@@ -11,6 +11,10 @@
 //       keys with people:read, Admins, or the person asking about
 //       themselves. Unknown and outside users (Customer, Guest, Partner)
 //       get the same 404. Contract: docs/features/person-summary-api.md.
+//   GET /api/v1/solutions — the active solutions and their active
+//       components, for an app that keeps the same catalog (ImpactIQ's
+//       Products import). Names, type, description and icon name only.
+//       Contract: docs/features/solutions-api.md.
 //
 // Callers: internal users and API keys with projects:read. Customer, Guest
 // and Partner sessions are refused. Every project still goes through
@@ -111,6 +115,27 @@ export function registerApiV1Routes(app: Express) {
     } catch (error) {
       console.error("[api/v1] Couldn't load a project summary:", error);
       return res.status(500).json({ message: "Failed to load the project summary" });
+    }
+  });
+
+  app.get("/api/v1/solutions", isAuthenticated, requireInternalUser, async (_req: Request, res: Response) => {
+    try {
+      const solutions = await storage.getEvaluationRequestSolutions();
+      res.set("Cache-Control", "private, no-store");
+      // graphicUrl is left out: the file it points at needs another key scope.
+      return res.json({
+        data: solutions.map((s) => ({
+          id: s.id,
+          name: s.name,
+          solutionType: s.solutionType,
+          description: s.description,
+          iconName: s.iconName,
+          components: s.components,
+        })),
+      });
+    } catch (error) {
+      console.error("[api/v1] Couldn't list solutions:", error);
+      return res.status(500).json({ message: "Failed to load the solutions" });
     }
   });
 

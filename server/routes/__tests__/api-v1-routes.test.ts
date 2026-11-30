@@ -69,6 +69,7 @@ const storageMock = vi.hoisted(() => ({
   getProjectSummaryData: vi.fn(async (rows: unknown[]) => ({ rows, criteria: [], phases: [], tasks: [], users: [] })),
   getUserByEmail: vi.fn(),
   getPersonSummaryData: vi.fn(),
+  getEvaluationRequestSolutions: vi.fn(),
 }));
 
 vi.mock("../../storage", () => ({ storage: storageMock }));
@@ -254,5 +255,48 @@ describe("people:read scope", () => {
     expect(checkApiKeyAccess(["people:read"], "GET", "/api/projects").allowed).toBe(false);
     expect(checkApiKeyAccess(["people:read"], "GET", "/api/users").allowed).toBe(false);
     expect(checkApiKeyAccess(["projects:read"], "GET", "/api/v1/people/summary").allowed).toBe(false);
+  });
+});
+
+describe("GET /api/v1/solutions", () => {
+  const SOLUTIONS = [
+    {
+      id: 4,
+      name: "Acme Vault",
+      iconName: "ShieldCheck",
+      graphicUrl: "/api/files/system/solution-icons/vault.png",
+      solutionType: "Solution",
+      description: "Keeps secrets safe",
+      components: [{ id: 9, name: "Cloud", description: null }],
+    },
+  ];
+
+  it("lists solutions with their components, without the graphic path", async () => {
+    storageMock.getEvaluationRequestSolutions.mockResolvedValue(SOLUTIONS);
+    const { status, body } = await get("/api/v1/solutions");
+    expect(status).toBe(200);
+    expect(body.data).toEqual([
+      {
+        id: 4,
+        name: "Acme Vault",
+        solutionType: "Solution",
+        description: "Keeps secrets safe",
+        iconName: "ShieldCheck",
+        components: [{ id: 9, name: "Cloud", description: null }],
+      },
+    ]);
+  });
+
+  it("refuses outside users", async () => {
+    state.user = { id: "cust-1", role: "Customer", email: "cust@example.com" };
+    expect((await get("/api/v1/solutions")).status).toBe(403);
+    expect(storageMock.getEvaluationRequestSolutions).not.toHaveBeenCalled();
+  });
+
+  it("is read with projects:read, and never written", () => {
+    expect(checkApiKeyAccess(["projects:read"], "GET", "/api/v1/solutions")).toEqual({ allowed: true });
+    expect(checkApiKeyAccess(["projects:read", "projects:write"], "POST", "/api/v1/solutions").allowed).toBe(false);
+    expect(checkApiKeyAccess(["people:read"], "GET", "/api/v1/solutions").allowed).toBe(false);
+    expect(checkApiKeyAccess(["evaluation-requests:write"], "GET", "/api/v1/solutions").allowed).toBe(false);
   });
 });

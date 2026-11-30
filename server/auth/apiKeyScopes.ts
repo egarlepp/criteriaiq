@@ -107,6 +107,9 @@ interface PathRule {
 const SCOPE_ROUTES: readonly PathRule[] = [
   { prefix: "/api/projects", area: "projects" },
   { prefix: "/api/v1/projects", area: "projects", readOnly: true },
+  // The solution catalog (names, types, components). Read with the same
+  // scope as project summaries, which already name each project's solution.
+  { prefix: "/api/v1/solutions", area: "projects", readOnly: true },
   { prefix: "/api/project-outcomes", area: "projects" },
   { prefix: "/api/project-dependencies", area: "projects" },
   { prefix: "/api/project-competitors", area: "projects" },

@@ -12,7 +12,8 @@ Code: `server/routes/api-v1-routes.ts` (routes),
 `shared/project-summary.ts` (the `ProjectSummaryV1` type).
 
 Per-person counts for VectorIQ live next to it, under their own key scope:
-[person-summary-api.md](person-summary-api.md).
+[person-summary-api.md](person-summary-api.md). The solution catalog, read
+with the same `projects:read` scope, is in [solutions-api.md](solutions-api.md).
 
 ## Endpoints
 
