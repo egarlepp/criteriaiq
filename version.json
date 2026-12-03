@@ -1,10 +1,24 @@
 {
-  "version": "v0.12.17",
+  "version": "v0.12.19",
   "release": "v0.12.0",
-  "buildDate": "2026-12-03T14:30:05Z",
-  "gitCommit": "8a792b8",
+  "buildDate": "2026-12-03T14:59:21Z",
+  "gitCommit": "d0948bd",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.19",
+      "date": "2026-12-03",
+      "pr": 22,
+      "title": "chore(deps): Bump websocket-driver from 0.7.5 to 0.8.3",
+      "category": "security"
+    },
+    {
+      "version": "v0.12.18",
+      "date": "2026-12-03",
+      "pr": 21,
+      "title": "chore(deps): Bump fast-xml-parser from 5.12.0 to 5.12.1",
+      "category": "security"
+    },
     {
       "version": "v0.12.17",
       "date": "2026-12-03",
