@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.16",
+  "version": "v0.12.17",
   "release": "v0.12.0",
-  "buildDate": "2026-12-02T21:49:31Z",
-  "gitCommit": "535035a",
+  "buildDate": "2026-12-03T14:30:05Z",
+  "gitCommit": "8a792b8",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.17",
+      "date": "2026-12-03",
+      "pr": 20,
+      "title": "chore(deps): Bump cross-spawn from 7.0.6 to 7.1.2",
+      "category": "security"
+    },
     {
       "version": "v0.12.16",
       "date": "2026-12-02",
