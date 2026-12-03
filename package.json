@@ -213,10 +213,11 @@
     "bufferutil": "^4.2.0"
   },
   "overrides": {
-    "fast-xml-parser": "^5.3.4",
+    "fast-xml-parser": "^5.12.1",
     "lodash": "^4.18.0",
     "postcss-selector-parser": "^7.1.6",
     "uuid": "^11.1.1",
+    "websocket-driver": "^0.8.3",
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.12"
     }
