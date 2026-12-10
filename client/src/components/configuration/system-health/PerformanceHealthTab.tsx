@@ -139,7 +139,7 @@ export function PerformanceHealthTab() {
   if (error || !data) {
     return (
       <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
-        <CardContent className="pt-6">
+        <CardContent className="pt-4">
           <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
             <AlertTriangle className="h-5 w-5" />
             <span>Failed to load performance health data.</span>
@@ -537,7 +537,7 @@ export function PerformanceHealthTab() {
       )}
 
       <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-        <CardContent className="pt-6">
+        <CardContent className="pt-4">
           <div className="flex items-start gap-3">
             <div className="p-2 bg-blue-100 dark:bg-blue-800/30 rounded-lg">
               <Gauge className="h-5 w-5 text-blue-600 dark:text-blue-400" />

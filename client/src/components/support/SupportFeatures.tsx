@@ -308,7 +308,7 @@ export default function SupportFeaturesPage() {
 
         {/* Search and Filters */}
         <SearchFiltersSection activeFilterCount={activeFilterCount} onClearFilters={clearAllFilters}>
-          <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
             <div>
               <FilterLabel>Search Requests</FilterLabel>
               <div className="relative">
@@ -417,7 +417,7 @@ export default function SupportFeaturesPage() {
                 value={filters.customer} 
                 onValueChange={(value) => setFilters({ ...filters, customer: value })}
               >
-                <SelectTrigger className="min-w-[200px]">
+                <SelectTrigger>
                   <SelectValue placeholder="All Customers" />
                 </SelectTrigger>
                 <SelectContent className="w-64">
@@ -436,7 +436,7 @@ export default function SupportFeaturesPage() {
                 value={filters.assignedTo} 
                 onValueChange={(value) => setFilters({ ...filters, assignedTo: value })}
               >
-                <SelectTrigger className="min-w-[200px]">
+                <SelectTrigger>
                   <SelectValue placeholder="All Assignees" />
                 </SelectTrigger>
                 <SelectContent className="w-64">

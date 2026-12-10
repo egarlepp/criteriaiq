@@ -30,7 +30,7 @@ export default function NotFound() {
       
       {/* Content with higher z-index */}
       <Card className="w-full max-w-md mx-4 relative z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-lg">
-        <CardContent className="pt-6">
+        <CardContent className="pt-4">
           <div className="flex mb-4 gap-2">
             <AlertCircle className="h-8 w-8 text-red-500" />
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">404 Page Not Found...</h1>

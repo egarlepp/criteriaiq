@@ -195,28 +195,28 @@ function LinkTable({ items, solutions, onEdit, onDelete }: LinkTableProps) {
       <SortableTable>
         <SortableTableHeader>
           <SortableTableRow>
-            <SortableTableHead sortKey="name" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by name" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="name" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by name" className="px-3 py-2 text-left">
               Name
             </SortableTableHead>
-            <SortableTableHead sortKey="linkType" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by type" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="linkType" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by type" className="px-3 py-2 text-left">
               Type
             </SortableTableHead>
-            <SortableTableHead sortKey="solutionIds" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by solutions" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="solutionIds" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by solutions" className="px-3 py-2 text-left">
               Solutions
             </SortableTableHead>
-            <SortableTableHead sortKey="url" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by URL" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="url" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by URL" className="px-3 py-2 text-left">
               URL
             </SortableTableHead>
-            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by creator" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by creator" className="px-3 py-2 text-left">
               Created By
             </SortableTableHead>
-            <SortableTableHead sortKey="createdAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by created date" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="createdAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by created date" className="px-3 py-2 text-left">
               Created
             </SortableTableHead>
-            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by last updated" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by last updated" className="px-3 py-2 text-left">
               Last Updated
             </SortableTableHead>
-            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-3 py-2 text-left">
               <span className="text-xs font-medium uppercase tracking-wide text-gray-500">Actions</span>
             </SortableTableHead>
           </SortableTableRow>
@@ -230,13 +230,13 @@ function LinkTable({ items, solutions, onEdit, onDelete }: LinkTableProps) {
             const borderColor = iconColor.replace("text-", "border-").replace("-500", "-200");
             return (
               <SortableTableRow key={link.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800">
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <div>
                     <p className="font-medium">{link.name}</p>
                     <p className="text-sm text-gray-500">{link.description}</p>
                   </div>
                 </SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <Badge variant="outline" className={`${bgColor} ${iconColor} ${borderColor}`}>
                     <div className="flex items-center gap-1">
                       <IconComponent className={`h-3 w-3 ${iconColor}`} />
@@ -244,7 +244,7 @@ function LinkTable({ items, solutions, onEdit, onDelete }: LinkTableProps) {
                     </div>
                   </Badge>
                 </SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <div className="flex flex-wrap gap-1">
                     {solutions.length > 0 && solutions.every((sol) => link.solutionIds?.includes(sol.id)) ? (
                       <AllSolutionsBadge />
@@ -258,7 +258,7 @@ function LinkTable({ items, solutions, onEdit, onDelete }: LinkTableProps) {
                     )}
                   </div>
                 </SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <a
                     href={link.url}
                     target="_blank"
@@ -269,10 +269,10 @@ function LinkTable({ items, solutions, onEdit, onDelete }: LinkTableProps) {
                     <span className="text-sm">Visit</span>
                   </a>
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600">{link.owner || "—"}</SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600">{formatDateForDisplay(link.createdAt)}</SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600">{formatDateForDisplay(link.updatedAt)}</SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{link.owner || "—"}</SortableTableCell>
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{formatDateForDisplay(link.createdAt)}</SortableTableCell>
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{formatDateForDisplay(link.updatedAt)}</SortableTableCell>
+                <SortableTableCell className="px-3 py-2">
                   <ResponsiveTableActionsMenu
                     actions={[
                       { id: "edit", label: "Edit link", icon: Edit, onClick: () => onEdit(link) },

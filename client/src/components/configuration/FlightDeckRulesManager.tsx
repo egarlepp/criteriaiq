@@ -1529,7 +1529,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
       {/* Configurations Table */}
       <Card className="relative overflow-hidden">
         <DecorativeCardIcon icon={TicketsPlane} />
-        <CardContent className="pt-6 relative z-10">
+        <CardContent className="pt-4 relative z-10">
           {isLoadingConfigs ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>

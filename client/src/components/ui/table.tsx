@@ -96,7 +96,7 @@ function TableHead({ className, sortable, sortDirection, onSort, children, ref, 
     <th
       ref={ref}
       className={cn(
-        "h-12 px-4 text-left align-middle font-semibold text-gray-900 bg-gray-50 border-b border-gray-200 dark:text-white dark:bg-gray-800 dark:border-gray-700 [&:has([role=checkbox])]:pr-0 text-sm tracking-wide",
+        "h-10 px-3 text-left align-middle font-semibold text-gray-900 bg-gray-50 border-b border-gray-200 dark:text-white dark:bg-gray-800 dark:border-gray-700 [&:has([role=checkbox])]:pr-0 text-sm tracking-wide",
         sortable && "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none",
         className
       )}
@@ -120,7 +120,7 @@ function TableCell({ className, ref, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       ref={ref}
-      className={cn("p-4 align-middle border-b border-gray-200/50 dark:border-gray-700 [&:has([role=checkbox])]:pr-0 dark:text-white", className)}
+      className={cn("px-3 py-2 align-middle border-b border-gray-200/50 dark:border-gray-700 [&:has([role=checkbox])]:pr-0 dark:text-white", className)}
       {...props}
     />
   )

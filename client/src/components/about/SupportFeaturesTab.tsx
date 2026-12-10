@@ -314,7 +314,7 @@ export const SupportFeaturesTab = ({
           </div>
         </div>
 
-        <CardContent className="p-6 pt-[8px] pb-[8px] relative z-10">
+        <CardContent className="p-4 pt-[8px] pb-[8px] relative z-10">
           <TooltipProvider>
             <div
               className={
@@ -327,7 +327,7 @@ export const SupportFeaturesTab = ({
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                   <Lightbulb className="h-32 w-32 opacity-10 text-purple-600" />
                 </div>
-                <CardContent className="relative p-6">
+                <CardContent className="relative p-4">
                   <div className="flex items-center space-x-2 mb-2">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -350,7 +350,7 @@ export const SupportFeaturesTab = ({
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                   <LayoutGrid className="h-32 w-32 opacity-10 text-indigo-600" />
                 </div>
-                <CardContent className="relative p-6">
+                <CardContent className="relative p-4">
                   <div className="flex items-center space-x-2 mb-2">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -383,7 +383,7 @@ export const SupportFeaturesTab = ({
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                   <Wrench className="h-32 w-32 opacity-10 text-blue-600" />
                 </div>
-                <CardContent className="relative p-6">
+                <CardContent className="relative p-4">
                   <div className="flex items-center space-x-2 mb-2">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -406,7 +406,7 @@ export const SupportFeaturesTab = ({
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                   <LayoutGrid className="h-32 w-32 opacity-10 text-cyan-600" />
                 </div>
-                <CardContent className="relative p-6">
+                <CardContent className="relative p-4">
                   <div className="flex items-center space-x-2 mb-2">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -456,7 +456,7 @@ export const SupportFeaturesTab = ({
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                     <Bug className="h-32 w-32 opacity-10 text-red-600" />
                   </div>
-                  <CardContent className="relative p-6">
+                  <CardContent className="relative p-4">
                     <div className="flex items-center space-x-2 mb-2">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -640,7 +640,7 @@ export const SupportFeaturesTab = ({
         </SearchFiltersSection>
       ) : (
         <SearchFiltersSection activeFilterCount={activeFilterCount} onClearFilters={clearAllFilters}>
-          <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
             <div>
               <FilterLabel>Search Requests</FilterLabel>
               <div className="relative">
@@ -749,7 +749,7 @@ export const SupportFeaturesTab = ({
                 value={filters.customer} 
                 onValueChange={(value) => setFilters({ ...filters, customer: value })}
               >
-                <SelectTrigger className="min-w-[200px]">
+                <SelectTrigger>
                   <SelectValue placeholder="All Customers" />
                 </SelectTrigger>
                 <SelectContent className="w-64">
@@ -768,7 +768,7 @@ export const SupportFeaturesTab = ({
                 value={filters.assignedTo} 
                 onValueChange={(value) => setFilters({ ...filters, assignedTo: value })}
               >
-                <SelectTrigger className="min-w-[200px]">
+                <SelectTrigger>
                   <SelectValue placeholder="All Assignees" />
                 </SelectTrigger>
                 <SelectContent className="w-64">

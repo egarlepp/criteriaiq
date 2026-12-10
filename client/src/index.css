@@ -653,6 +653,14 @@ button[class*="bg-primary"]:not([data-state]):hover {
   color: #d1d5db;
 }
 
+/* --- Page gutter ---
+   Left/right padding of every page's scroll area (PageLayout). Full-bleed
+   bands inside it (PageTabNav, ProjectHero) pull out by the same amount, so
+   change it here only. */
+.page-scroll-content {
+  --page-gutter: 24px;
+}
+
 /* --- Page scroll content: conditional top spacing ---
    16px below the header on pages without a top tab bar (the tab bar brings
    its own mb-4). A zero-height spacer's margin, not padding, so it collapses

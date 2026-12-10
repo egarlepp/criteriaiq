@@ -186,7 +186,7 @@ export function ColorPicker({
           <Button
             variant="outline"
             className={cn(
-              "w-full h-10 justify-start gap-2 px-3",
+              "w-full h-9 justify-start gap-2 px-3",
               triggerClassName
             )}
             type="button"

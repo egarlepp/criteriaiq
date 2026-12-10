@@ -1618,7 +1618,7 @@ function ArchiveContent() {
                         <SortableTableRow>
                           <SortableTableCell
                             colSpan={6}
-                            className="text-center py-4 text-gray-500"
+                            className="text-center py-2 text-gray-500"
                           >
                             No archived customers found
                           </SortableTableCell>
@@ -1856,7 +1856,7 @@ function ArchiveContent() {
                             sortConfig={logSortConfig}
                             onSort={handleLogSortWithAnnouncement}
                             tooltipText="Click to sort by type"
-                            className="px-4 py-3 text-left w-1/5"
+                            className="px-3 py-2 text-left w-1/5"
                           >
                             Type
                           </SortableTableHead>
@@ -1865,7 +1865,7 @@ function ArchiveContent() {
                             sortConfig={logSortConfig}
                             onSort={handleLogSortWithAnnouncement}
                             tooltipText="Click to sort by entity"
-                            className="px-4 py-3 text-left w-1/5"
+                            className="px-3 py-2 text-left w-1/5"
                           >
                             Entity
                           </SortableTableHead>
@@ -1874,7 +1874,7 @@ function ArchiveContent() {
                             sortConfig={logSortConfig}
                             onSort={handleLogSortWithAnnouncement}
                             tooltipText="Click to sort by user"
-                            className="px-4 py-3 text-left w-1/5"
+                            className="px-3 py-2 text-left w-1/5"
                           >
                             Archived By
                           </SortableTableHead>
@@ -1883,7 +1883,7 @@ function ArchiveContent() {
                             sortConfig={logSortConfig}
                             onSort={handleLogSortWithAnnouncement}
                             tooltipText="Click to sort by date"
-                            className="px-4 py-3 text-left w-1/5"
+                            className="px-3 py-2 text-left w-1/5"
                           >
                             Archived At
                           </SortableTableHead>
@@ -1892,7 +1892,7 @@ function ArchiveContent() {
                             sortConfig={logSortConfig}
                             onSort={handleLogSortWithAnnouncement}
                             tooltipText="Click to sort by reason"
-                            className="px-4 py-3 text-left w-1/5"
+                            className="px-3 py-2 text-left w-1/5"
                           >
                             Reason
                           </SortableTableHead>
@@ -1903,7 +1903,7 @@ function ArchiveContent() {
                           <SortableTableRow>
                             <SortableTableCell
                               colSpan={5}
-                              className="text-center py-4 text-gray-500"
+                              className="text-center py-2 text-gray-500"
                             >
                               No archive activity found
                             </SortableTableCell>
@@ -1929,7 +1929,7 @@ function ArchiveContent() {
                               <SortableTableRow
                                 key={`${log.entityType}-${log.entityId}-${log.id}`}
                               >
-                                <SortableTableCell className="px-4 py-3 w-1/5">
+                                <SortableTableCell className="px-3 py-2 w-1/5">
                                   <Badge
                                     variant="secondary"
                                     className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-white"
@@ -1946,10 +1946,10 @@ function ArchiveContent() {
                                       log.entityType.slice(1)}
                                   </Badge>
                                 </SortableTableCell>
-                                <SortableTableCell className="px-4 py-3 w-1/5">
+                                <SortableTableCell className="px-3 py-2 w-1/5">
                                   {log.entityName}
                                 </SortableTableCell>
-                                <SortableTableCell className="px-4 py-3 w-1/5">
+                                <SortableTableCell className="px-3 py-2 w-1/5">
                                   <div className="flex items-center min-w-0">
                                     <div className="shrink-0 h-8 w-8 mr-3">
                                       <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
@@ -1970,14 +1970,14 @@ function ArchiveContent() {
                                     </div>
                                   </div>
                                 </SortableTableCell>
-                                <SortableTableCell className="px-4 py-3 w-1/5">
+                                <SortableTableCell className="px-3 py-2 w-1/5">
                                   {(log.archivedAt || log.createdAt) &&
                                     formatDistanceToNow(
                                       new Date(log.archivedAt || log.createdAt),
                                       { addSuffix: true },
                                     )}
                                 </SortableTableCell>
-                                <SortableTableCell className="px-4 py-3 w-1/5">
+                                <SortableTableCell className="px-3 py-2 w-1/5">
                                   {log.reason || "No reason provided"}
                                 </SortableTableCell>
                               </SortableTableRow>

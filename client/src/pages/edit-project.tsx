@@ -1009,7 +1009,7 @@ export default function EditProject({ params }: EditProjectProps) {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="p-6 pt-0">
+            <CardContent className="p-4 pt-0">
               <div className="space-y-4">
                 <ProjectForm 
                   ref={formRef}

@@ -518,7 +518,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by user"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               User
             </SortableTableHead>
@@ -527,7 +527,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by action"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               Action
             </SortableTableHead>
@@ -536,7 +536,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by IP address"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               IP Address
             </SortableTableHead>
@@ -545,7 +545,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by user agent"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               User Agent
             </SortableTableHead>
@@ -554,7 +554,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by status"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               Status
             </SortableTableHead>
@@ -563,7 +563,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by method"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               Method
             </SortableTableHead>
@@ -572,7 +572,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
               sortConfig={auditSortConfig}
               onSort={handleAuditSortWithAnnouncement}
               tooltipText="Click to sort by timestamp"
-              className="px-4 py-3 text-left"
+              className="px-3 py-2 text-left"
             >
               Timestamp
             </SortableTableHead>
@@ -604,7 +604,7 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
 
                 return (
                   <SortableTableRow key={log.id} className={rowHighlightClass}>
-                    <SortableTableCell className="px-4 py-3">
+                    <SortableTableCell className="px-3 py-2">
                       <div className="flex items-center min-w-0">
                         <div className="shrink-0 h-8 w-8 mr-3">
                           <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
@@ -623,18 +623,18 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
                         </div>
                       </div>
                     </SortableTableCell>
-                    <SortableTableCell className="px-4 py-3">
+                    <SortableTableCell className="px-3 py-2">
                       <Badge variant="outline" className="text-xs">{log.action || 'login'}</Badge>
                     </SortableTableCell>
-                    <SortableTableCell className="px-4 py-3 text-sm">
+                    <SortableTableCell className="px-3 py-2 text-sm">
                       {log.ipAddress || 'N/A'}
                     </SortableTableCell>
-                    <SortableTableCell className="px-4 py-3">
+                    <SortableTableCell className="px-3 py-2">
                       <div className="text-sm truncate" title={log.userAgent || undefined}>
                         {log.userAgent || 'N/A'}
                       </div>
                     </SortableTableCell>
-                    <SortableTableCell className="px-4 py-3">
+                    <SortableTableCell className="px-3 py-2">
                       <Badge
                         variant={isSuccess ? "default" : "destructive"}
                         className={`text-xs ${isSuccess ? "bg-green-500 hover:bg-green-600" : ""}`}
@@ -642,10 +642,10 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
                         {isSuccess ? "Success" : "Failed"}
                       </Badge>
                     </SortableTableCell>
-                    <SortableTableCell className="px-4 py-3">
+                    <SortableTableCell className="px-3 py-2">
                       <LoginMethodBadge method={log.loginMethod ?? log.method} />
                     </SortableTableCell>
-                    <SortableTableCell className="px-4 py-3 text-sm">
+                    <SortableTableCell className="px-3 py-2 text-sm">
                       {log.createdAt ? new Date(log.createdAt).toLocaleString() :
                        log.loginTime ? new Date(log.loginTime).toLocaleString() : 'N/A'}
                     </SortableTableCell>
@@ -1066,7 +1066,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by first name"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Name
                   </SortableTableHead>
@@ -1075,7 +1075,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by email"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Email
                   </SortableTableHead>
@@ -1084,7 +1084,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by approval status"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Status
                   </SortableTableHead>
@@ -1093,7 +1093,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by account attachments"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Account
                   </SortableTableHead>
@@ -1102,7 +1102,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by role"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Role
                   </SortableTableHead>
@@ -1111,7 +1111,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText={t("teams.users.sortTooltip")}
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     {t("teams.users.column")}
                   </SortableTableHead>
@@ -1120,7 +1120,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="How this user signs in (Okta vs password)"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Identity Source
                   </SortableTableHead>
@@ -1129,7 +1129,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by title"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Title
                   </SortableTableHead>
@@ -1138,7 +1138,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by department"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Department
                   </SortableTableHead>
@@ -1147,7 +1147,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by region"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Region
                   </SortableTableHead>
@@ -1156,7 +1156,7 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by creator"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Created By
                   </SortableTableHead>
@@ -1165,11 +1165,11 @@ function UserManagementTableSection({
                     sortConfig={usersSortConfig}
                     onSort={handleUsersSortWithAnnouncement}
                     tooltipText="Click to sort by creation date"
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     Created
                   </SortableTableHead>
-                  <SortableTableHead className="px-4 py-3 text-left">
+                  <SortableTableHead className="px-3 py-2 text-left">
                     Actions
                   </SortableTableHead>
                 </SortableTableRow>
@@ -1183,7 +1183,7 @@ function UserManagementTableSection({
 
                   return (
                     <SortableTableRow key={user.id}>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-3">
                           <div
                             className="w-8 h-8 min-w-[2rem] shrink-0 rounded-full flex items-center justify-center text-white font-medium text-xs"
@@ -1196,10 +1196,10 @@ function UserManagementTableSection({
                           </p>
                         </div>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <span className="text-sm">{user.email}</span>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-1">
                           {user.isApproved === false ? (
                             <Badge variant="destructive" className="text-xs">
@@ -1221,10 +1221,10 @@ function UserManagementTableSection({
                           )}
                         </div>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <CustomerAttachments userId={user.id} userEmail={user.email} />
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <Badge
                           style={{ backgroundColor: roleData.color, color: 'white' }}
                           className="text-xs px-2 py-1 flex items-center gap-1.5 w-fit"
@@ -1235,10 +1235,10 @@ function UserManagementTableSection({
                           {user.role}
                         </Badge>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <UserTeamBadges teams={teams} userId={user.id} />
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         {/* Identity source — Okta vs password. Read
                             from users.ssoProvider (null = password-only).
                             See docs/features/single-sign-on.md. */}
@@ -1260,26 +1260,26 @@ function UserManagementTableSection({
                           </Badge>
                         )}
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <span className="text-sm">{user.title || '-'}</span>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <span className="text-sm">{user.department || '-'}</span>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <span className="text-sm">{user.region || '-'}</span>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <span className="text-sm">
                           {user.createdBy ? getCreatorName(user.createdBy, users) : "System"}
                         </span>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <span className="text-sm">
                           {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
                         </span>
                       </SortableTableCell>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-2">
                           <RequestsActionButton userId={user.id} />
                           <ResponsiveTableActionsMenu

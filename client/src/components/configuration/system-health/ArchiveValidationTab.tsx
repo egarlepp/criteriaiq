@@ -103,7 +103,7 @@ export function ArchiveValidationTab() {
   if (error || !data) {
     return (
       <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
-        <CardContent className="pt-6">
+        <CardContent className="pt-4">
           <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
             <AlertTriangle className="h-5 w-5" />
             <span>Failed to load archive validation data.</span>

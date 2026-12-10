@@ -951,7 +951,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by name"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-left"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-left"
                       >
                         Name
                       </SortableTableHead>
@@ -960,7 +960,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="User account status"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         {t('common.status')}
                       </SortableTableHead>
@@ -969,7 +969,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by account"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         Account
                       </SortableTableHead>
@@ -978,7 +978,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by role"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         {t('users.role')}
                       </SortableTableHead>
@@ -987,7 +987,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig}
                         onSort={handleSort}
                         tooltipText="How this user signs in (Okta vs password)"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         Identity Source
                       </SortableTableHead>
@@ -996,7 +996,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig}
                         onSort={handleSort}
                         tooltipText="Click to sort by security health"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         Security Health
                       </SortableTableHead>
@@ -1005,7 +1005,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by department"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         {t('users.department')}
                       </SortableTableHead>
@@ -1014,7 +1014,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by region"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         {t('users.region')}
                       </SortableTableHead>
@@ -1023,7 +1023,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by email preference"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         {t('users.receiveEmails')}
                       </SortableTableHead>
@@ -1032,7 +1032,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="Click to sort by creation date"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                       >
                         {t('common.created')}
                       </SortableTableHead>
@@ -1041,7 +1041,7 @@ export default function TeamUsersSection() {
                         sortConfig={sortConfig} 
                         onSort={handleSort} 
                         tooltipText="User actions"
-                        className="text-xs font-semibold text-gray-700 tracking-wider px-4 py-3 bg-gray-50 dark:bg-gray-800 text-center"
+                        className="text-xs font-semibold text-gray-700 tracking-wider px-3 py-2 bg-gray-50 dark:bg-gray-800 text-center"
                         sortable={false}
                       >
                         {t('common.actions')}
@@ -1051,7 +1051,7 @@ export default function TeamUsersSection() {
                   <SortableTableBody>
                     {paginatedUsers.map((user: User) => (
                       <SortableTableRow key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-                        <SortableTableCell className="px-4 py-3">
+                        <SortableTableCell className="px-3 py-2">
                           <div className="flex items-center gap-3">
                             <div
                               className="w-8 h-8 rounded-full flex items-center justify-center text-white font-medium text-xs"

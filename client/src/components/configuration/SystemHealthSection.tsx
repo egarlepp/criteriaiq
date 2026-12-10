@@ -852,7 +852,7 @@ export function SystemHealthSection() {
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                     <CheckCircle2 className="h-32 w-32 opacity-10 text-green-600" />
                   </div>
-                  <CardContent className="relative p-6">
+                  <CardContent className="relative p-4">
                     <div className="flex items-center space-x-2 mb-2">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -875,7 +875,7 @@ export function SystemHealthSection() {
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                     <AlertTriangle className="h-32 w-32 opacity-10 text-yellow-600" />
                   </div>
-                  <CardContent className="relative p-6">
+                  <CardContent className="relative p-4">
                     <div className="flex items-center space-x-2 mb-2">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -898,7 +898,7 @@ export function SystemHealthSection() {
                   <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                     <XCircle className="h-32 w-32 opacity-10 text-red-600" />
                   </div>
-                  <CardContent className="relative p-6">
+                  <CardContent className="relative p-4">
                     <div className="flex items-center space-x-2 mb-2">
                       <Tooltip>
                         <TooltipTrigger asChild>

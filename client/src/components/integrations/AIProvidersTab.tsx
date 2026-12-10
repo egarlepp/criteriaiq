@@ -434,7 +434,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
                           </Badge>
                         </div>
                       )}
-                      <CardContent className="pt-6">
+                      <CardContent className="pt-4">
                         <div className="flex items-start gap-3 mb-4">
                           <div 
                             className="p-2 rounded-lg"

@@ -963,7 +963,7 @@ export function FlightDeckModal() {
                 if (!widgetData?.philosophy) return null;
                 return (
                   <Card key={widgetKey} className="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 dark:from-indigo-950/30 dark:via-purple-950/30 dark:to-pink-950/30 border-indigo-100 dark:border-indigo-900/30">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                       <div className="flex items-start gap-4">
                         <div className="p-2 bg-white/60 dark:bg-gray-900/60 rounded-lg">
                           <Lightbulb className="h-5 w-5 text-amber-500" />
