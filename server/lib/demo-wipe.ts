@@ -74,7 +74,7 @@ export interface WipeResult {
   products: number;
   /** Demo components, criteria, expected outcomes, actions taken and value mappings. */
   libraryItems: number;
-  /** Demo scheduled reports (Analytics › Calendar); their run logs cascade. */
+  /** Demo scheduled reports (the Reports calendar); their run logs cascade. */
   reportSchedules: number;
   /** Demo teams; their subteams and memberships go with them. */
   teams: number;

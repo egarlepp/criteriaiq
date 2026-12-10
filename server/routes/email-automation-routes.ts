@@ -1231,7 +1231,7 @@ export function registerEmailAutomationRoutes(app: Express) {
         if (problem) return res.status(400).json({ message: problem });
       }
 
-      // The creator is recorded server-side (Analytics › Calendar's Created By).
+      // The creator is recorded server-side (the Reports calendar's Created By).
       const scheduleMetadata = {
         ...(metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {}),
         createdBy: req.session.user.id,

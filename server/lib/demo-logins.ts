@@ -26,6 +26,7 @@ import { storage } from "../storage";
 import { decryptText, encryptText } from "../auth/mfaUtils";
 import { revokeUserAccess } from "../auth/session-revocation";
 import { copyRolePermissions } from "./demo-story";
+import { placeDemoLoginsOnDemoProjects } from "./demo-login-placement";
 
 export const DEMO_LOGIN_PASSWORDS_KEY = "demo_login_passwords";
 export const DEMO_LOGIN_EMAIL_DOMAIN = "criteriaiq.invalid";
@@ -206,6 +207,9 @@ export async function createDemoLogin(kind: DemoLoginKind, actorId: string): Pro
     demoLogin: kind,
   } as typeof users.$inferInsert);
   await copyRolePermissions(id, role);
+  // When demo data already exists, the new login joins its share of the
+  // demo projects now rather than at the next seed.
+  await placeDemoLoginsOnDemoProjects();
   return password;
 }
 

@@ -1,4 +1,4 @@
-// Demo Mode scheduled reports for Analytics › Calendar.
+// Demo Mode scheduled reports for the Reports calendar.
 //
 // A few report_generation schedules owned by Demo Staff, sent to Demo
 // Staff (never a real address), with past runs so the Calendar shows
@@ -175,7 +175,7 @@ export async function seedDemoReportSchedules(
           message: failed
             ? "Report not sent: Email service not configured"
             : `Sent "${plan.reportName}" to ${recipients.length} ${recipients.length === 1 ? "recipient" : "recipients"}`,
-          // details.delivered marks the run "Sent" on Analytics › Calendar.
+          // details.delivered marks the run "Sent" on the Reports calendar.
           rawOutput: { success: !failed, demo: true, details: { delivered: !failed } },
         };
       }),

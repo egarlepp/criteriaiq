@@ -161,7 +161,7 @@ export class EmailScheduler {
     const now = new Date();
 
     // Find all active schedules where nextRunAt <= now. Demo Mode schedules
-    // only exist to fill Analytics › Calendar and never run.
+    // only exist to fill the Reports calendar and never run.
     const dueSchedules = await this.storage.db
       .select()
       .from(this.storage.schema.emailSchedules)

@@ -248,6 +248,13 @@ describe("planGaps", () => {
     }
     expect(planGaps("early", "Identity Governance", [])).toEqual([]);
   });
+
+  it("always finds a gap in a lost validation, so its outcome has one to link", () => {
+    faker.seed(5);
+    for (let i = 0; i < 30; i++) {
+      expect(planGaps("lost", "Identity Governance", []).length).toBeGreaterThanOrEqual(1);
+    }
+  });
 });
 
 describe("planRiskAssessment", () => {

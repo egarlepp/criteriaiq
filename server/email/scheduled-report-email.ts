@@ -20,7 +20,7 @@
  * Scheduled reports are not held by quiet hours or the hourly send limit:
  * the person chose the time when they scheduled it.
  *
- * The result's details.delivered tells Analytics › Calendar the run sent
+ * The result's details.delivered tells the Reports calendar the run sent
  * the report ("Sent" rather than the legacy "Completed").
  */
 import { storage } from "../storage";
