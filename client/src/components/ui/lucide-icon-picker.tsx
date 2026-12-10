@@ -81,7 +81,7 @@ export function LucideIconPicker({ value, onChange, label, compact, align = 'sta
           ) : (
             <Button
               variant="outline"
-              className="w-full h-10 justify-start gap-2"
+              className="w-full h-9 justify-start gap-2"
               type="button"
               data-icon-picker-trigger
             >

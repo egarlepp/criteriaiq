@@ -887,7 +887,7 @@ export function MapAutomationTab() {
 
       {/* Info Banner */}
       <Card className="bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800">
-        <CardContent className="pt-6">
+        <CardContent className="pt-4">
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center shrink-0">
               <FolderGit2 className="h-4 w-4 text-blue-600" />

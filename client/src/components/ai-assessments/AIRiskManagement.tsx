@@ -652,7 +652,7 @@ export default function AIRisk() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Card className="w-96">
-          <CardContent className="pt-6">
+          <CardContent className="pt-4">
             <div className="text-center">
               <AlertCircle className="h-8 w-8 text-yellow-500 mx-auto mb-4" />
               <h2 className="text-lg font-semibold mb-2">Authentication Required</h2>
@@ -880,14 +880,14 @@ export default function AIRisk() {
                 </Button>
               </CardHeader>
 
-              <CardContent className="p-6 pt-[8px] pb-[8px]">
+              <CardContent className="p-4 pt-[8px] pb-[8px]">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {/* Card 1: Total Analyzed */}
           <Card className="relative overflow-hidden bg-blue-50/80 dark:bg-blue-950/75 border-blue-200 dark:border-blue-800">
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               <BarChart3 className="h-32 w-32 opacity-10 text-blue-600" />
             </div>
-            <CardContent className="relative p-6">
+            <CardContent className="relative p-4">
               <div className="flex items-center space-x-2 mb-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -929,7 +929,7 @@ export default function AIRisk() {
                 'text-red-600'
               }`} />
             </div>
-            <CardContent className="relative p-6">
+            <CardContent className="relative p-4">
               <div className="flex items-center space-x-2 mb-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -973,7 +973,7 @@ export default function AIRisk() {
                 'text-gray-600'
               }`} />
             </div>
-            <CardContent className="relative p-6">
+            <CardContent className="relative p-4">
               <div className="flex items-center space-x-2 mb-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -1016,7 +1016,7 @@ export default function AIRisk() {
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               <Layers className="h-32 w-32 opacity-10 text-purple-600" />
             </div>
-            <CardContent className="relative p-6">
+            <CardContent className="relative p-4">
               <div className="flex items-center space-x-2 mb-2">
                 <Tooltip>
                   <TooltipTrigger asChild>

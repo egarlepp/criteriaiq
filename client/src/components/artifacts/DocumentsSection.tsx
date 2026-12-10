@@ -152,31 +152,31 @@ function DocumentTable({ items, products, onEdit, onDelete, onDownload }: Docume
       <SortableTable>
         <SortableTableHeader>
           <SortableTableRow>
-            <SortableTableHead sortKey="givenName" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by name" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="givenName" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by name" className="px-3 py-2 text-left">
               Name
             </SortableTableHead>
-            <SortableTableHead sortKey="documentType" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by type" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="documentType" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by type" className="px-3 py-2 text-left">
               Type
             </SortableTableHead>
-            <SortableTableHead sortKey="solutionIds" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by solutions" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="solutionIds" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by solutions" className="px-3 py-2 text-left">
               Solutions
             </SortableTableHead>
-            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by creator" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by creator" className="px-3 py-2 text-left">
               Created By
             </SortableTableHead>
-            <SortableTableHead sortKey="fileName" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by file name" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="fileName" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by file name" className="px-3 py-2 text-left">
               File Name
             </SortableTableHead>
-            <SortableTableHead sortKey="fileSize" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by size" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="fileSize" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by size" className="px-3 py-2 text-left">
               Size
             </SortableTableHead>
-            <SortableTableHead sortKey="createdAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by created date" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="createdAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by created date" className="px-3 py-2 text-left">
               Created
             </SortableTableHead>
-            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by last updated" className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by last updated" className="px-3 py-2 text-left">
               Last Updated
             </SortableTableHead>
-            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-3 py-2 text-left">
               <span className="text-xs font-medium uppercase tracking-wide text-gray-500">Actions</span>
             </SortableTableHead>
           </SortableTableRow>
@@ -184,16 +184,16 @@ function DocumentTable({ items, products, onEdit, onDelete, onDownload }: Docume
         <SortableTableBody>
           {paged.map((doc) => (
             <SortableTableRow key={doc.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800">
-              <SortableTableCell className="p-4">
+              <SortableTableCell className="px-3 py-2">
                 <div>
                   <p className="font-medium">{doc.givenName}</p>
                   {doc.description && <p className="text-sm text-gray-500">{doc.description}</p>}
                 </div>
               </SortableTableCell>
-              <SortableTableCell className="p-4">
+              <SortableTableCell className="px-3 py-2">
                 <Badge variant="secondary">{doc.documentType || "Other"}</Badge>
               </SortableTableCell>
-              <SortableTableCell className="p-4">
+              <SortableTableCell className="px-3 py-2">
                 <div className="flex flex-wrap gap-1">
                   {doc.solutionIds && doc.solutionIds.length > 0 ? (
                     products.length > 0 && products.every((p) => doc.solutionIds?.includes(p.id)) ? (
@@ -211,14 +211,14 @@ function DocumentTable({ items, products, onEdit, onDelete, onDownload }: Docume
                   )}
                 </div>
               </SortableTableCell>
-              <SortableTableCell className="p-4 text-sm text-gray-600">
+              <SortableTableCell className="px-3 py-2 text-sm text-gray-600">
                 {doc.owner || "—"}
               </SortableTableCell>
-              <SortableTableCell className="p-4 text-sm text-gray-600">{doc.fileName}</SortableTableCell>
-              <SortableTableCell className="p-4 text-sm text-gray-600">{formatFileSize(doc.fileSize)}</SortableTableCell>
-              <SortableTableCell className="p-4 text-sm text-gray-600">{formatDateForDisplay(doc.createdAt)}</SortableTableCell>
-              <SortableTableCell className="p-4 text-sm text-gray-600">{formatDateForDisplay(doc.updatedAt)}</SortableTableCell>
-              <SortableTableCell className="p-4">
+              <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{doc.fileName}</SortableTableCell>
+              <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{formatFileSize(doc.fileSize)}</SortableTableCell>
+              <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{formatDateForDisplay(doc.createdAt)}</SortableTableCell>
+              <SortableTableCell className="px-3 py-2 text-sm text-gray-600">{formatDateForDisplay(doc.updatedAt)}</SortableTableCell>
+              <SortableTableCell className="px-3 py-2">
                 <ResponsiveTableActionsMenu
                   actions={[
                     {

@@ -40,7 +40,13 @@ All UI components MUST include dark mode support. Follow these patterns:
 ### UI/UX Design Standards
 
 **Page Layout:**
-- All pages use the `PageLayout` component, which applies **91px left/right** and **24px top/bottom** margins as standard padding. Do not add additional outer margins inside page components.
+- All pages use the `PageLayout` component, which applies a **24px left/right gutter** (`--page-gutter` on `.page-scroll-content` in `index.css`) and 24px bottom padding. Do not add additional outer margins inside page components. A full-width band that bleeds to the edges (`PageTabNav`, `ProjectHero`) pulls out with `calc(-1 * var(--page-gutter))`, never a hardcoded pixel value.
+
+**Density (shared primitive sizes):** pages are compact, close to ImpactIQ. The `ui/` primitives carry the sizes, so don't restore the old shadcn defaults at call sites:
+- Table header cells `h-10 px-3` (`SortableTableHead` `px-3 py-2`); body cells `px-3 py-2`.
+- `CardHeader` / `CardContent` / `CardFooter` padding `p-4`.
+- Buttons 36px (`h-9`), `size="sm"` 32px, `lg` 40px, `icon` 36px square. `Input`, `SelectTrigger` and the picker triggers are 36px (`h-9`). `TabsList` is 36px.
+- Manage Projects keeps its own Compact / Comfortable row toggle on top of these.
 
 **Tab Menu Standards:**
 - Top-level page tabs are rendered on a single line using `flex flex-wrap gap-0`. Do not use `gap-*` spacing between tabs or stack them vertically.

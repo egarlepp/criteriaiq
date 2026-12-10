@@ -363,7 +363,7 @@ export function MFAManagement({
                     sortConfig={sortConfig}
                     onSort={handleSort}
                     sortable={false}
-                    className="px-4 py-3 text-left"
+                    className="px-3 py-2 text-left"
                   >
                     {t("security.mfa.management.columns.actions")}
                   </SortableTableHead>
@@ -375,7 +375,7 @@ export function MFAManagement({
                   
                   return (
                     <SortableTableRow key={user.id}>
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-3">
                           <div
                             className="w-8 h-8 rounded-full flex items-center justify-center text-white font-medium text-xs"
@@ -395,7 +395,7 @@ export function MFAManagement({
                         </div>
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <Badge
                           style={{ backgroundColor: roleData.color, color: 'white' }}
                           className="text-xs px-2 py-1 flex items-center gap-1 w-fit"
@@ -407,7 +407,7 @@ export function MFAManagement({
                         </Badge>
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-1">
                           {user.isApproved === false ? (
                             <Badge variant="destructive" className="text-xs">
@@ -425,7 +425,7 @@ export function MFAManagement({
                         </div>
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-2">
                           {getHealthIcon(user.health)}
                           <span className="text-sm font-medium">
@@ -434,7 +434,7 @@ export function MFAManagement({
                         </div>
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3">
+                      <SortableTableCell className="px-3 py-2">
                         <div className="flex items-center gap-2">
                           {user.mfaEnabled ? (
                             <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-500" />
@@ -447,7 +447,7 @@ export function MFAManagement({
                         </div>
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                      <SortableTableCell className="px-3 py-2 text-sm text-gray-900 dark:text-gray-100">
                         {user.mfaEnabled && user.mfaEnrolledAt 
                           ? new Date(user.mfaEnrolledAt).toLocaleDateString()
                           : user.mfaEnabled 
@@ -456,15 +456,15 @@ export function MFAManagement({
                         }
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                      <SortableTableCell className="px-3 py-2 text-sm text-gray-900 dark:text-gray-100">
                         {t("security.mfa.management.recoveryCodesCount", { count: user.recoveryCount || 0 })}
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">
+                      <SortableTableCell className="px-3 py-2 text-sm text-gray-900 dark:text-gray-100">
                         {t("security.mfa.management.passkeysCount", { count: user.passkeyCount || 0 })}
                       </SortableTableCell>
                       
-                      <SortableTableCell className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-gray-100 text-center">
+                      <SortableTableCell className="px-3 py-2 text-sm font-medium text-gray-900 dark:text-gray-100 text-center">
                         <div className="flex items-center justify-center space-x-2">
                           <Tooltip>
                             <TooltipTrigger asChild>

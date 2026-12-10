@@ -368,7 +368,7 @@ export function SortableTableHead({
 
   return (
     <TableHead
-      className={cn("font-medium px-3 py-3 group", align === 'right' && 'text-right', align === 'center' && 'text-center', className)}
+      className={cn("font-medium px-3 py-2 group", align === 'right' && 'text-right', align === 'center' && 'text-center', className)}
       aria-sort={ariaSort}
       {...props}
     >
@@ -389,7 +389,7 @@ interface StaticTableHeadProps extends React.ThHTMLAttributes<HTMLTableCellEleme
 export function StaticTableHead({ children, className = '', ...props }: StaticTableHeadProps) {
   return (
     <TableHead
-      className={cn("font-medium px-3 py-3 text-muted-foreground", className)}
+      className={cn("font-medium px-3 py-2 text-muted-foreground", className)}
       {...props}
     >
       {children}

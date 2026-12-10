@@ -71,7 +71,7 @@ export function SearchableSelect({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn("h-10 w-full justify-between", className)}
+          className={cn("h-9 w-full justify-between", className)}
           disabled={disabled}
         >
           <div className="flex items-center gap-2 truncate">

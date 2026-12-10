@@ -62,7 +62,7 @@ export function ProjectHero({
   return (
     <div
       className="project-hero mb-4 border-b border-slate-200 bg-card text-slate-900 print:mb-2 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
-      style={{ marginLeft: "-80px", marginRight: "-80px", paddingLeft: "80px", paddingRight: "80px" }}
+      style={{ marginLeft: "calc(-1 * var(--page-gutter))", marginRight: "calc(-1 * var(--page-gutter))", paddingLeft: "var(--page-gutter)", paddingRight: "var(--page-gutter)" }}
       data-testid="project-hero"
     >
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3 pt-4 pb-3">

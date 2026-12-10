@@ -2060,7 +2060,7 @@ export const Clear2CloseTab = () => {
 
       {/* ── Your Validation Journey ──────────────────────────────────────────── */}
       <Card>
-        <CardContent className="p-6 space-y-6">
+        <CardContent className="p-4 space-y-6">
           <div>
             <h2 className="text-xl font-bold text-foreground">
               <div className="flex items-center gap-2">

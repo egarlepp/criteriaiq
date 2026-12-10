@@ -86,22 +86,22 @@ export function ResourceTable({ rows, sortPrefix, canEditPortal, permissionsFor,
       <SortableTable>
         <SortableTableHeader>
           <SortableTableRow>
-            <SortableTableHead sortKey="title" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.resource") })} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="title" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.resource") })} className="px-3 py-2 text-left">
               {t("resourceContent.table.resource")}
             </SortableTableHead>
-            <SortableTableHead sortKey="link" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.link") })} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="link" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.link") })} className="px-3 py-2 text-left">
               {t("resourceContent.table.link")}
             </SortableTableHead>
-            <SortableTableHead sortKey="portal" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.portal") })} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="portal" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.portal") })} className="px-3 py-2 text-left">
               {t("resourceContent.table.portal")}
             </SortableTableHead>
-            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.createdBy") })} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.createdBy") })} className="px-3 py-2 text-left">
               {t("resourceContent.table.createdBy")}
             </SortableTableHead>
-            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.updated") })} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText={t("resourceContent.table.sortBy", { column: t("resourceContent.table.updated") })} className="px-3 py-2 text-left">
               {t("resourceContent.table.updated")}
             </SortableTableHead>
-            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-4 py-3 text-left">
+            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-3 py-2 text-left">
               <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">{t("common.actions")}</span>
             </SortableTableHead>
           </SortableTableRow>
@@ -131,7 +131,7 @@ export function ResourceTable({ rows, sortPrefix, canEditPortal, permissionsFor,
             ];
             return (
               <SortableTableRow key={row.id} className="border-b border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" data-testid={`resource-row-${row.id}`}>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <div className="flex items-start gap-3">
                     <DynamicIcon name={row.icon} className="mt-0.5 h-4 w-4 shrink-0" style={{ color: row.iconColor }} />
                     <div className="min-w-0">
@@ -140,7 +140,7 @@ export function ResourceTable({ rows, sortPrefix, canEditPortal, permissionsFor,
                     </div>
                   </div>
                 </SortableTableCell>
-                <SortableTableCell className="max-w-[280px] p-4">
+                <SortableTableCell className="max-w-[280px] px-3 py-2">
                   <ResourceLink resource={row} className="group flex items-center gap-2 text-sm text-blue-600 hover:underline dark:text-blue-400">
                     {row.linkType === "internal" ? <Link2 className="h-3.5 w-3.5 shrink-0" /> : <ExternalLink className="h-3.5 w-3.5 shrink-0" />}
                     <span className="truncate">{row.url}</span>
@@ -149,7 +149,7 @@ export function ResourceTable({ rows, sortPrefix, canEditPortal, permissionsFor,
                     {t(row.linkType === "internal" ? "resourceContent.linkTypes.internal" : "resourceContent.linkTypes.external")}
                   </span>
                 </SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   {onCard ? (
                     <Badge className="border-transparent bg-emerald-100 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 dark:hover:bg-emerald-900/40">
                       {t("resourceContent.table.shownAt", { position: (row.portalPosition ?? 0) + 1 })}
@@ -158,11 +158,11 @@ export function ResourceTable({ rows, sortPrefix, canEditPortal, permissionsFor,
                     <span className="text-sm text-gray-400 dark:text-gray-500">{t("resourceContent.table.notShown")}</span>
                   )}
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600 dark:text-gray-300">
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600 dark:text-gray-300">
                   {row.isSystem ? t("resourceContent.table.system") : row.ownerName ?? "—"}
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600 dark:text-gray-300">{formatDateForDisplay(row.updatedAt)}</SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600 dark:text-gray-300">{formatDateForDisplay(row.updatedAt)}</SortableTableCell>
+                <SortableTableCell className="px-3 py-2">
                   <ResponsiveTableActionsMenu actions={actions} />
                 </SortableTableCell>
               </SortableTableRow>

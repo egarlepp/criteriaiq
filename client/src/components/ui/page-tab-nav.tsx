@@ -15,10 +15,10 @@ export function PageTabNav({ children, className, style }: PageTabNavProps) {
         className
       )}
       style={{
-        marginLeft: '-80px',
-        marginRight: '-80px',
-        paddingLeft: '80px',
-        paddingRight: '80px',
+        marginLeft: 'calc(-1 * var(--page-gutter))',
+        marginRight: 'calc(-1 * var(--page-gutter))',
+        paddingLeft: 'var(--page-gutter)',
+        paddingRight: 'var(--page-gutter)',
         ...style,
       }}
     >

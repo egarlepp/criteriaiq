@@ -341,7 +341,7 @@ export function PageLayout({ children }: PageLayoutProps) {
       </div>
       <div className="flex flex-1 min-h-0 print:block">
         <SecondTierNav />
-        <div ref={scrollRef} className="@container/main flex-1 min-w-0 overflow-y-auto relative project-form-scroll page-scroll-content print:overflow-visible print:!p-0" style={{ padding: '0 80px 24px 80px' }}>
+        <div ref={scrollRef} className="@container/main flex-1 min-w-0 overflow-y-auto relative project-form-scroll page-scroll-content print:overflow-visible print:!p-0" style={{ padding: '0 var(--page-gutter) 24px var(--page-gutter)' }}>
           {/* Page background logo */}
           <div className="page-background-logo"></div>
 

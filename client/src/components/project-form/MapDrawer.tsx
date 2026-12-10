@@ -290,7 +290,7 @@ export function MapDrawer({ projectId, open, onOpenChange, accessLevel = "view" 
           <div className="flex-1 px-6 py-4">
             {mapError ? (
               <Card className="border-red-200 dark:border-red-800">
-                <CardContent className="pt-6 text-sm text-red-600 dark:text-red-400">
+                <CardContent className="pt-4 text-sm text-red-600 dark:text-red-400">
                   {t("projects.form.mapDrawer.failedToLoadMapData")}
                 </CardContent>
               </Card>

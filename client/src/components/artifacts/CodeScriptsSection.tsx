@@ -174,25 +174,25 @@ function CodeScriptTable({ items, products, onView, onCopy, onEdit, onDelete }: 
       <SortableTable>
         <SortableTableHeader>
           <SortableTableRow>
-            <SortableTableHead sortKey="name" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by name" className="px-4 py-3 text-left w-[25%]">
+            <SortableTableHead sortKey="name" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by name" className="px-3 py-2 text-left w-[25%]">
               Name
             </SortableTableHead>
-            <SortableTableHead sortKey="scriptType" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by type" className="px-4 py-3 text-left w-[12%]">
+            <SortableTableHead sortKey="scriptType" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by type" className="px-3 py-2 text-left w-[12%]">
               Type
             </SortableTableHead>
-            <SortableTableHead sortKey="solutionIds" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by solutions" className="px-4 py-3 text-left w-[20%]">
+            <SortableTableHead sortKey="solutionIds" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by solutions" className="px-3 py-2 text-left w-[20%]">
               Solutions
             </SortableTableHead>
-            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by creator" className="px-4 py-3 text-left w-[13%]">
+            <SortableTableHead sortKey="owner" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by creator" className="px-3 py-2 text-left w-[13%]">
               Created By
             </SortableTableHead>
-            <SortableTableHead sortKey="createdAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by created date" className="px-4 py-3 text-left w-[12%]">
+            <SortableTableHead sortKey="createdAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by created date" className="px-3 py-2 text-left w-[12%]">
               Created
             </SortableTableHead>
-            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by last updated" className="px-4 py-3 text-left w-[12%]">
+            <SortableTableHead sortKey="updatedAt" sortConfig={sortConfig} onSort={handleSort} tooltipText="Sort by last updated" className="px-3 py-2 text-left w-[12%]">
               Last Updated
             </SortableTableHead>
-            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-4 py-3 text-right w-[6%]">
+            <SortableTableHead sortKey="" sortConfig={sortConfig} onSort={handleSort} sortable={false} className="px-3 py-2 text-right w-[6%]">
               <span className="text-xs font-medium uppercase tracking-wide text-gray-500">Actions</span>
             </SortableTableHead>
           </SortableTableRow>
@@ -206,7 +206,7 @@ function CodeScriptTable({ items, products, onView, onCopy, onEdit, onDelete }: 
             const borderColor = iconColor.replace("text-", "border-").replace("-500", "-200").replace("-600", "-200");
             return (
               <SortableTableRow key={script.id} className="border-b hover:bg-gray-50 dark:hover:bg-gray-800">
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <div>
                     <p className="font-medium">{script.name}</p>
                     {script.description && (
@@ -214,7 +214,7 @@ function CodeScriptTable({ items, products, onView, onCopy, onEdit, onDelete }: 
                     )}
                   </div>
                 </SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <Badge variant="outline" className={`${bgColor} ${iconColor} ${borderColor}`}>
                     <div className="flex items-center gap-1">
                       <IconComponent className={`h-3 w-3 ${iconColor}`} />
@@ -222,7 +222,7 @@ function CodeScriptTable({ items, products, onView, onCopy, onEdit, onDelete }: 
                     </div>
                   </Badge>
                 </SortableTableCell>
-                <SortableTableCell className="p-4">
+                <SortableTableCell className="px-3 py-2">
                   <div className="flex flex-wrap gap-1">
                     {script.solutionIds && script.solutionIds.length > 0 ? (
                       products.length > 0 && products.every((p) => script.solutionIds?.includes(p.id)) ? (
@@ -240,16 +240,16 @@ function CodeScriptTable({ items, products, onView, onCopy, onEdit, onDelete }: 
                     )}
                   </div>
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600">
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600">
                   {script.owner || "—"}
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600">
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600">
                   {formatDateForDisplay(script.createdAt)}
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-sm text-gray-600">
+                <SortableTableCell className="px-3 py-2 text-sm text-gray-600">
                   {formatDateForDisplay(script.updatedAt)}
                 </SortableTableCell>
-                <SortableTableCell className="p-4 text-right">
+                <SortableTableCell className="px-3 py-2 text-right">
                   <ResponsiveTableActionsMenu
                     actions={[
                       { id: "view", label: "View code", icon: Eye, onClick: () => onView(script) },
