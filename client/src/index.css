@@ -737,6 +737,19 @@ button[class*="bg-primary"]:not([data-state]):hover {
   border-color: var(--brand-sidebar-border);
 }
 
+/* Sidebar collapse badge: half of it sits over the page, so it carries the
+   sidebar's own top color and border. */
+.brand-sidebar-toggle {
+  color: var(--brand-sidebar-text);
+  background-color: var(--brand-sidebar-bg-top);
+  border-color: var(--brand-sidebar-border);
+}
+
+.brand-sidebar-toggle:hover {
+  background-color: var(--brand-nav-hover-bg);
+  color: var(--brand-user-pill-name);
+}
+
 .brand-sidebar-heading {
   color: var(--brand-sidebar-heading);
 }

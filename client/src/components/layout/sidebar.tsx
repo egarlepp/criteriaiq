@@ -151,8 +151,18 @@ export function Sidebar({ user }: SidebarProps) {
       {/* CriteriaIQ logo, the same height as the header bar. Collapsed it
           shows the logo mark only. The admin-chosen graphic (Configuration →
           Media) sits at the right end of the header instead. */}
-      <div className={cn("relative h-[70px] shrink-0 flex", isCollapsed ? "justify-center items-end pb-2 px-2" : "items-center px-4")}>
-        <button onClick={() => setIsCollapsed(!isCollapsed)} className="absolute z-20 top-0 right-0 p-1 rounded-md brand-sidebar-link transition-colors" title={isCollapsed ? t("layout.sidebar.expand") : t("layout.sidebar.collapse")}>
+      {/* Collapse toggle: a small round badge hanging half outside the
+          sidebar's right edge, centered on the logo row, in the same place
+          open or collapsed; the icon shows which way it will go (as in ImpactIQ). */}
+      <div className={cn("relative h-[70px] shrink-0 flex items-center", isCollapsed ? "pl-2" : "px-4")}>
+        <button
+          type="button"
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="brand-sidebar-toggle absolute z-20 top-[21px] -right-3 p-1.5 rounded-full border shadow-sm transition-colors"
+          title={isCollapsed ? t("layout.sidebar.expand") : t("layout.sidebar.collapse")}
+          aria-label={isCollapsed ? t("layout.sidebar.expand") : t("layout.sidebar.collapse")}
+          aria-expanded={!isCollapsed}
+        >
           {isCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
         </button>
         {isCollapsed ? (
