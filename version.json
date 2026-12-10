@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.21",
+  "version": "v0.12.22",
   "release": "v0.12.0",
-  "buildDate": "2026-12-10T18:12:15Z",
-  "gitCommit": "a876998",
+  "buildDate": "2026-12-10T18:15:30Z",
+  "gitCommit": "15b19c9",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.22",
+      "date": "2026-12-10",
+      "pr": 25,
+      "title": "Demo Data: evaluation requests from customers, linked gaps, compliance, TAP/TCC, account logos and demo login projects",
+      "category": "fix"
+    },
     {
       "version": "v0.12.21",
       "date": "2026-12-10",
