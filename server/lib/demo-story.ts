@@ -651,7 +651,9 @@ export function planGaps(stage: DemoStage, solutionName: string, componentNames:
   impactedSolution: string; impactedComponent: string | null; workaroundDetail: string | null;
 }> {
   if (stage === "early") return [];
-  const count = faker.number.int({ min: stage === "mid" || stage === "late" ? 1 : 0, max: 2 });
+  // Lost validations always found at least one gap, so their outcome can
+  // link the gaps that cost the deal.
+  const count = faker.number.int({ min: stage === "mid" || stage === "late" || stage === "lost" ? 1 : 0, max: 2 });
   return faker.helpers.arrayElements(GAP_LIBRARY, count).map((g) => {
     const open = stage === "mid" || stage === "late" || stage === "other";
     const status = g.workaround

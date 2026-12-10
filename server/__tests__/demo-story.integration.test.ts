@@ -5,16 +5,22 @@
 // open the customer portal, MAP tasks have owners and dates, criteria and
 // outcomes match each project's stage, CRM ids follow the install's CRM,
 // the bell shows demo notifications only in demo, and the Validation
-// Criteria library is demo-only in demo and hidden outside it. Then wipes
-// and checks the demo users are gone.
+// Criteria library is demo-only in demo and hidden outside it. Accounts
+// carry a logo and website, evaluation requests come from the account's
+// champion with solutions, projects name their regulations and TCC
+// approver, lost outcomes link their gaps, and a demo login joins its share
+// of the projects. Then wipes and checks the demo users are gone (the demo
+// login stays).
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, asc, eq, inArray, like } from "drizzle-orm";
 import { db, dbReady } from "../db";
 import {
   projects, users, successCriteria, projectOutcomes, mapTasks,
   statusConfigs, systemSettings, customers, projectMaps, outcomeRequests,
   projectGaps, mapTemplates, products, mapPhases, mapSteps,
   mapTemplatePhases, mapTemplateSteps, mapTemplateTasks,
+  evaluationRequests, evaluationRequestProducts, industryComplianceRegulations,
+  userNotifications,
 } from "@shared/schema";
 import { seedDemoData, wipeDemoData } from "../lib/demo-seeder";
 import { DEMO_ENVIRONMENTS, DEMO_USER_EMAIL_DOMAIN, stageForStatus } from "../lib/demo-story";
@@ -33,6 +39,9 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
   let adminId: string;
   let addedStatusIds: number[] = [];
   let previousCrm: unknown = undefined;
+  // A stand-in Demo Engineer login, made here unless one exists.
+  let demoEngineerId: string;
+  let madeDemoEngineer = false;
 
   beforeAll(async () => {
     await acquireDemoTestLock("demo-story.integration");
@@ -55,12 +64,30 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
 
     const [crm] = await db.select().from(systemSettings).where(eq(systemSettings.key, "crm_provider"));
     previousCrm = crm?.value;
+
+    const [engineer] = await db.select({ id: users.id }).from(users).where(eq(users.demoLogin, "engineer")).limit(1);
+    if (engineer) {
+      demoEngineerId = engineer.id;
+    } else {
+      demoEngineerId = `demo-login-test-${Date.now()}`;
+      await db.insert(users).values({
+        id: demoEngineerId,
+        email: `demo.engineer.test.${Date.now()}@criteriaiq.invalid`,
+        firstName: "Demo",
+        lastName: "Engineer",
+        role: "Engineer",
+        isActive: true,
+        demoLogin: "engineer",
+      } as typeof users.$inferInsert);
+      madeDemoEngineer = true;
+    }
     await db.insert(systemSettings).values({ key: "crm_provider", value: "hubspot" })
       .onConflictDoUpdate({ target: systemSettings.key, set: { value: "hubspot" } });
   });
 
   afterAll(async () => {
     try {
+      if (madeDemoEngineer) await db.delete(users).where(eq(users.id, demoEngineerId));
       if (addedStatusIds.length > 0) await db.delete(statusConfigs).where(inArray(statusConfigs.id, addedStatusIds));
       if (previousCrm === undefined) {
         await db.delete(systemSettings).where(eq(systemSettings.key, "crm_provider"));
@@ -88,6 +115,12 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
     const demoUsers = await db.select({ id: users.id, email: users.email, role: users.role })
       .from(users).where(like(users.email, `%@${DEMO_USER_EMAIL_DOMAIN}`));
     const demoUserIds = new Set(demoUsers.map((u) => u.id));
+    const [demoAdminLogin] = await db.select({ id: users.id }).from(users).where(eq(users.demoLogin, "admin")).limit(1);
+    const demoAdminLoginId = demoAdminLogin?.id ?? null;
+    const demoAccountsById = new Map(
+      (await db.select().from(customers).where(eq(customers.isDemo, true))).map((a) => [a.id, a]),
+    );
+    const industryLinks = await db.select().from(industryComplianceRegulations);
 
     expect(demoProjects.filter((p) => (p.supportingEngineers ?? []).includes(adminId)))
       .toHaveLength(Math.ceil(demoProjects.length / 2));
@@ -96,7 +129,26 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
       expect(demoUserIds.has(project.primaryEngineerId ?? "")).toBe(true);
       expect(demoUserIds.has(project.specialistEngineerId ?? "")).toBe(true);
       // The person who seeds supports some projects (for "my projects" views).
-      for (const id of project.supportingEngineers ?? []) expect(demoUserIds.has(id) || id === adminId).toBe(true);
+      for (const id of project.supportingEngineers ?? []) {
+        expect(demoUserIds.has(id) || id === adminId || id === demoEngineerId || id === demoAdminLoginId).toBe(true);
+      }
+
+      // The champion approves Technically Cleared To Close; won projects are cleared.
+      expect(project.tccUseProjectUser).toBe(true);
+      expect(project.tccUserId).toBe(project.customerUserId);
+      expect(project.tapTccApproved).toBe(stageForStatus(project.status ?? "") === "won");
+      expect(project.customerLogo).toMatch(/^data:image\/svg\+xml;base64,/);
+
+      // Regulations come from the account's industry, at most three.
+      const regs = project.complianceRegulations ?? [];
+      expect(regs.length).toBeLessThanOrEqual(3);
+      if (regs.length > 0) {
+        const account = demoAccountsById.get(project.customerId ?? -1);
+        const links = industryLinks.filter((l) => l.industryId === account?.industryId);
+        if (!links.some((l) => l.isAll)) {
+          for (const id of regs) expect(links.some((l) => l.complianceRegulationId === id)).toBe(true);
+        }
+      }
 
       // CRM ids in the install's CRM format.
       expect(project.crmProvider).toBe("hubspot");
@@ -128,6 +180,14 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
       if (stage === "won" || stage === "lost") {
         const missing = await db.select().from(outcomeRequests).where(eq(outcomeRequests.projectId, project.id));
         expect(outcomes.length + missing.length).toBe(1);
+        // A lost outcome links the project's gaps.
+        const outcome = outcomes[0];
+        if (outcome?.outcomeType === "lost") {
+          const projectGapIds = (await db.select({ id: projectGaps.id }).from(projectGaps)
+            .where(eq(projectGaps.projectId, project.id))).map((g) => g.id);
+          expect([...(outcome.linkedGapIds ?? [])].sort()).toEqual([...projectGapIds].sort());
+          expect(projectGapIds).toContain(outcome.primaryGapId);
+        }
       } else {
         expect(outcomes).toHaveLength(0);
       }
@@ -146,7 +206,41 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
       expect(contacts).toHaveLength(2);
       for (const c of contacts) expect(demoUsers.find((u) => u.id === c.userId)?.role).toBe("Customer");
       expect(account.productInterests?.length ?? 0).toBeGreaterThan(0);
+      // A logo and a website on the reserved .example domain.
+      expect(account.logoUrl).toMatch(/^data:image\/svg\+xml;base64,/);
+      expect(account.website).toMatch(/^https:\/\/www\.[a-z0-9-]+\.example$/);
     }
+
+    // Evaluation requests come from the account's champion and name demo solutions.
+    const requests = await db.select().from(evaluationRequests)
+      .where(inArray(evaluationRequests.customerId, demoAccounts.map((a) => a.id)));
+    expect(requests).toHaveLength(counts.evaluationRequests);
+    expect(requests.length).toBeGreaterThan(0);
+    const demoSolutionIds = new Set((await db.select({ id: products.id }).from(products)
+      .where(eq(products.isDemo, true))).map((p) => p.id));
+    for (const request of requests) {
+      const account = demoAccounts.find((a) => a.id === request.customerId)!;
+      const champion = ((account.contactUsers ?? []) as Array<{ userId: string }>)[0];
+      expect(request.userId).toBe(champion.userId);
+      expect(request.startDate.getUTCHours()).toBe(0);
+      const requested = await db.select().from(evaluationRequestProducts)
+        .where(eq(evaluationRequestProducts.evaluationRequestId, request.id));
+      expect(requested.length).toBeGreaterThanOrEqual(1);
+      for (const r of requested) expect(demoSolutionIds.has(r.productId)).toBe(true);
+    }
+
+    // The demo engineer login supports the projects the presenter doesn't,
+    // with their notifications.
+    const ordered = await db.select({ id: projects.id, supportingEngineers: projects.supportingEngineers })
+      .from(projects).where(eq(projects.isDemo, true)).orderBy(asc(projects.id));
+    ordered.forEach((project, position) => {
+      expect((project.supportingEngineers ?? []).includes(demoEngineerId)).toBe(position % 2 === 1);
+    });
+    const loginNotes = await db.select({ projectId: userNotifications.projectId }).from(userNotifications)
+      .where(eq(userNotifications.userId, demoEngineerId));
+    expect(loginNotes.length).toBeGreaterThan(0);
+    const engineerProjectIds = new Set(ordered.filter((_, i) => i % 2 === 1).map((p) => p.id));
+    for (const note of loginNotes) expect(engineerProjectIds.has(note.projectId ?? -1)).toBe(true);
 
     // Gaps exist on demo projects.
     const gaps = await db.select({ id: projectGaps.id }).from(projectGaps)
@@ -247,5 +341,8 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
     expect(left).toHaveLength(0);
     expect(await db.select().from(projects).where(eq(projects.isDemo, true))).toHaveLength(0);
     expect(await db.select({ id: users.id }).from(users).where(eq(users.id, adminId))).toHaveLength(1);
+    // The demo login stays; its places and notifications went with the projects.
+    expect(await db.select({ id: users.id }).from(users).where(eq(users.id, demoEngineerId))).toHaveLength(1);
+    expect(await db.select().from(userNotifications).where(eq(userNotifications.userId, demoEngineerId))).toHaveLength(0);
   });
 });

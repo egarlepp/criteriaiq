@@ -1,4 +1,4 @@
-// Analytics › Calendar against a live DB: getReportScheduleCalendar returns
+// The Reports calendar against a live DB: getReportScheduleCalendar returns
 // report schedules with their runs and upcoming occurrences, and keeps
 // Demo Mode and real scheduled reports apart.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

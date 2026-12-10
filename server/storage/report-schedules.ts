@@ -1,6 +1,6 @@
 // Scheduled reports — mixin for DatabaseStorage.
 //
-// Backs Analytics › Calendar: report_generation schedules (email_schedules)
+// Backs the Reports calendar: report_generation schedules (email_schedules)
 // with their run history (automation_run_logs) and upcoming occurrences
 // expanded from each schedule's cron. Demo Mode sees only demo schedules,
 // everyone else only real ones (email_schedules.is_demo, migration 117).

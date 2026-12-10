@@ -45,6 +45,9 @@ import {
   riskCriteria,
   supportRequests,
   evaluationRequests,
+  evaluationRequestProducts,
+  complianceRegulations,
+  industryComplianceRegulations,
   userNotifications,
   projectGaps,
   projectMaps,
@@ -64,6 +67,16 @@ import { seedDemoAutomation } from "./demo-automation";
 import { seedDemoCriteriaTemplates } from "./demo-criteria-templates";
 import { seedDemoArtifacts, type DemoArtifactAccount, type DemoArtifactProject } from "./demo-artifacts";
 import { seedDemoPortalResources } from "./demo-portal-resources";
+import {
+  demoAccountLogo,
+  demoAccountWebsite,
+  linkOutcomeGaps,
+  pickDemoRegulations,
+  planTapTcc,
+  utcDayFromNow,
+  withRegulationLines,
+} from "./demo-project-details";
+import { placeDemoLoginsOnDemoProjects } from "./demo-login-placement";
 
 // The wipe lives in demo-wipe.ts; re-exported so callers keep one import.
 import { wipeDemoData, type WipeResult } from "./demo-wipe";
@@ -137,7 +150,7 @@ export interface SeedResult {
   gaps: number;
   /** Weekly KPI and MAP history points for the dashboard sparklines. */
   metricSnapshots: number;
-  /** Scheduled reports with run history for Analytics › Calendar. */
+  /** Scheduled reports with run history for the Reports calendar. */
   reportSchedules: number;
   teams: number;
   subteams: number;
@@ -561,6 +574,24 @@ export async function seedDemoData(
     .select({ id: industries.id, name: industries.name })
     .from(industries)
     .where(eq(industries.isActive, true));
+  // The compliance regulations each industry names, for the projects'
+  // Requirements (Configuration › Industries and Compliance).
+  const regulationRows = await db
+    .select({
+      id: complianceRegulations.id,
+      name: complianceRegulations.name,
+      objective: complianceRegulations.objective,
+      keyRequirements: complianceRegulations.keyRequirements,
+    })
+    .from(complianceRegulations)
+    .where(eq(complianceRegulations.isActive, true));
+  const industryRegulationLinks = await db
+    .select({
+      industryId: industryComplianceRegulations.industryId,
+      complianceRegulationId: industryComplianceRegulations.complianceRegulationId,
+      isAll: industryComplianceRegulations.isAll,
+    })
+    .from(industryComplianceRegulations);
 
   // 5. AI risk ruleset — demo projects carry two runs of it, so AI
   //    Assessments and the R-Index have scores. Skipped when none exists.
@@ -607,6 +638,10 @@ export async function seedDemoData(
   // the dashboard always shows the mix.
   for (let c = 0; c < customerCount; c++) {
     const accountName = `[demo] ${faker.company.name()}`;
+    const accountAbbreviation = demoAccountAbbreviation(accountName);
+    // An inline logo of the abbreviation (no upload, no real brand) and a
+    // website on the reserved .example domain.
+    const accountLogo = demoAccountLogo(accountAbbreviation, c);
     // Pick a real industry so purpose/goals content is industry-aware
     const customerIndustry =
       _industryRows.length > 0
@@ -616,7 +651,10 @@ export async function seedDemoData(
       .insert(customers)
       .values({
         accountName,
-        abbreviation: demoAccountAbbreviation(accountName),
+        abbreviation: accountAbbreviation,
+        website: demoAccountWebsite(accountName),
+        logoUrl: accountLogo.logoUrl,
+        logoSize: accountLogo.logoSize,
         region: faker.location.country(),
         industryId: customerIndustry?.id ?? undefined,
         isActive: true,
@@ -647,7 +685,9 @@ export async function seedDemoData(
     }).where(eq(customers.id, customer.id));
 
     // One support request per account, raised by its champion and worked
-    // by a demo SE; one evaluation request on every other account.
+    // by a demo SE; one evaluation request on every other account, also
+    // from the champion (requests come from the account's customers), for
+    // one or two demo solutions.
     const support = planSupportRequest(customer.accountName);
     await db.insert(supportRequests).values({
       ...support,
@@ -659,15 +699,26 @@ export async function seedDemoData(
     } as typeof supportRequests.$inferInsert);
     result.supportRequests++;
     if (c % 2 === 0) {
-      await db.insert(evaluationRequests).values({
-        userId: staff.sales,
+      const requestStart = faker.number.int({ min: 7, max: 21 });
+      const [request] = await db.insert(evaluationRequests).values({
+        userId: champion.id,
         customerId: customer.id,
-        startDate: faker.date.soon({ days: 21 }),
-        endDate: faker.date.soon({ days: 75, refDate: new Date(Date.now() + 21 * 86_400_000) }),
+        // Stored as midnight UTC, as the request form sends them.
+        startDate: utcDayFromNow(requestStart),
+        endDate: utcDayFromNow(requestStart + faker.number.int({ min: 30, max: 60 })),
         topReasons: "Failed the last access-review audit; manual certifications take six weeks each quarter.",
         compellingEvent: "External audit next quarter; the board wants the findings closed first.",
         status: "open",
-      } as typeof evaluationRequests.$inferInsert);
+      } as typeof evaluationRequests.$inferInsert).returning({ id: evaluationRequests.id });
+      const requestedSolutions = faker.helpers.arrayElements(
+        library.solutions,
+        { min: 1, max: Math.min(2, library.solutions.length) },
+      );
+      if (requestedSolutions.length > 0) {
+        await db.insert(evaluationRequestProducts).values(
+          requestedSolutions.map((sol) => ({ evaluationRequestId: request.id, productId: sol.id })),
+        );
+      }
       result.evaluationRequests++;
     }
 
@@ -731,8 +782,12 @@ export async function seedDemoData(
       const solutionName = projectSolutions.map((sol) => sol.name).join(", ");
       projectSolutions.forEach((sol) => accountSolutions.add(sol.name));
 
-      // ── Industry-aware Project Purpose & Goals
+      // ── Industry-aware Project Purpose & Goals, with the industry's
+      //    regulations ticked in Requirements and listed in Policy
+      //    Considerations, as the project form does.
       const purposeGoals = buildPurposeGoals(customerIndustry?.name, solutionName);
+      const regulations = pickDemoRegulations(customerIndustry?.id, industryRegulationLinks, regulationRows);
+      purposeGoals.policyConsiderations = withRegulationLines(purposeGoals.policyConsiderations, regulations);
 
       const projectType = faker.helpers.arrayElement(PROJECT_TYPES);
       const projectValues: typeof projects.$inferInsert = {
@@ -775,6 +830,11 @@ export async function seedDemoData(
         ...(fakeCrmIds(crmProvider) ?? {}),
         isDemo: true,
         ...purposeGoals,
+        complianceRegulations: regulations.map((r) => r.id),
+        // The account's logo, as Create Project copies it.
+        customerLogo: accountLogo.logoUrl,
+        // TAP fields and who clears the deal technically (TCC).
+        ...planTapTcc(stage, projectStatus, acvK, champion),
       };
       // Every project links back to the MAP template its plan came from
       // via map_template_id / map_template_name (columns added by
@@ -1055,11 +1115,12 @@ export async function seedDemoData(
       }
 
       // Solution gaps found during the validation (Gap Analysis). They
-      // cascade with the project.
+      // cascade with the project. A lost outcome links them below.
+      const projectGapRows: Array<{ id: number; criticality: string | null }> = [];
       for (const sol of projectSolutions) {
         const gaps = planGaps(stage, sol.name, sol.componentNames);
         if (gaps.length === 0) continue;
-        await db.insert(projectGaps).values(gaps.map((g) => ({
+        const gapRows = await db.insert(projectGaps).values(gaps.map((g) => ({
           ...g,
           projectId: project.id,
           customerId: customer.id,
@@ -1067,7 +1128,9 @@ export async function seedDemoData(
           reportedBy: primaryEngineerId,
           createdAt: new Date(startDate.getTime() + 14 * 86_400_000),
           finalDispositionDate: closed ? endDate : null,
-        })) as Array<typeof projectGaps.$inferInsert>);
+        })) as Array<typeof projectGaps.$inferInsert>)
+          .returning({ id: projectGaps.id, criticality: projectGaps.criticality });
+        projectGapRows.push(...gapRows);
         result.gaps += gaps.length;
       }
 
@@ -1077,7 +1140,11 @@ export async function seedDemoData(
       const outcome = planOutcome(stage, projectStatus);
       if (outcome) closedSeen++;
       if (outcome && closedSeen !== 3) {
-        await db.insert(projectOutcomes).values({ projectId: project.id, ...outcome } as typeof projectOutcomes.$inferInsert);
+        await db.insert(projectOutcomes).values({
+          projectId: project.id,
+          ...outcome,
+          ...linkOutcomeGaps(outcome.outcomeType, projectGapRows),
+        } as typeof projectOutcomes.$inferInsert);
         result.outcomes++;
       } else if (outcome) {
         // "preexisting" (closed before capture rules) lists it as missing
@@ -1339,7 +1406,7 @@ export async function seedDemoData(
     )
     .returning({ id: customReports.id, name: customReports.name });
 
-  // ─── Scheduled reports for Analytics › Calendar (never run, see the file) ─
+  // ─── Scheduled reports for the Reports calendar (never run, see the file) ─
   result.reportSchedules = await seedDemoReportSchedules(staff, reportRows);
 
   // ─── Email Logs, webhooks, MCP activity and announcements ────────────────
@@ -1384,6 +1451,10 @@ export async function seedDemoData(
   // Weekly KPI and MAP history for the dashboard sparklines, computed from
   // the demo projects as they stood each week.
   result.metricSnapshots = await seedDemoMetricHistory();
+
+  // The demo logins (Demo Admin, Demo Engineer), when they exist, join
+  // their share of the projects and get the bell notifications on them.
+  await placeDemoLoginsOnDemoProjects();
 
   return result;
 }
