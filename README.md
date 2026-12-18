@@ -237,4 +237,6 @@ Please do not report security vulnerabilities in public issues. See [`SECURITY.m
 
 ## License
 
-CriteriaIQ is released under the [MIT License](LICENSE.txt). Third-party components keep their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+CriteriaIQ is released under the [MIT License with the Commons Clause](LICENSE.txt) License Condition v1.0. Third-party components keep their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+In short: you may use, change and share CriteriaIQ, including inside a company, for free. You may not sell CriteriaIQ or a changed copy of it, or charge for hosting, support or consulting whose value comes entirely or substantially from it. Because of that condition this is a source-available license, not an OSI-approved open-source one. Versions published before this change were released under the plain MIT License and stay under it. This summary is not legal advice; the LICENSE file is what applies.

@@ -57,4 +57,4 @@ npx vitest run    # unit and route tests
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE.txt).
+By contributing, you agree that your contributions are licensed under the [MIT License with the Commons Clause License Condition v1.0](LICENSE.txt), as the rest of the project is.
