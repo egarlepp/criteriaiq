@@ -42,7 +42,7 @@ export function TablePaginationFooter({
   const formattedEntityLabel = toTitleCase(entityLabel);
 
   return (
-    <div className={`flex items-center justify-end p-3 border-t dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 gap-4 ${className}`}>
+    <div data-view-control="" className={`flex items-center justify-end p-3 border-t dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 gap-4 ${className}`}>
       {totalPages > 1 && (
         <div className="flex space-x-2">
           <Tooltip>

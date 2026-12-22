@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { showErrorToast, showSuccessToast } from "@/lib/toast-helper";
 import { McpActivityCard } from "./McpActivityCard";
@@ -86,7 +87,10 @@ export function McpServerTab() {
   const [revokeTarget, setRevokeTarget] = useState<ApiKeyRow | null>(null);
 
   const { data: config, isLoading } = useQuery<McpConfig>({ queryKey: CONFIG_KEY });
-  const { data: keysData } = useQuery<{ keys: ApiKeyRow[] }>({ queryKey: KEYS_KEY });
+  // Access keys aren't shown to a demo login, and the API refuses them.
+  const { user } = useAuth();
+  const showKeys = !user?.demoLogin;
+  const { data: keysData } = useQuery<{ keys: ApiKeyRow[] }>({ queryKey: KEYS_KEY, enabled: showKeys });
   const scope = config?.scope ?? "mcp:read";
   const mcpKeys = (keysData?.keys ?? []).filter((k) => k.isActive && (k.scopes ?? []).includes(scope));
 
@@ -210,82 +214,84 @@ export function McpServerTab() {
         </Collapsible>
       </Card>
 
-      <Card className="flex flex-col gap-4 p-5" data-testid="mcp-keys">
-        <div>
-          <p className="flex items-center gap-2 font-medium text-gray-900 dark:text-gray-100">
-            <KeyRound className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-            {t("integrations.mcp.keys.title")}
-          </p>
-          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("integrations.mcp.keys.description", { scope })}</p>
-        </div>
-
-        <form
-          className="flex flex-col gap-2 sm:flex-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (newKeyLabel.trim()) createKeyMutation.mutate(newKeyLabel.trim());
-          }}
-        >
-          <Input
-            value={newKeyLabel}
-            onChange={(e) => setNewKeyLabel(e.target.value)}
-            placeholder={t("integrations.mcp.keys.labelPlaceholder")}
-            aria-label={t("integrations.mcp.keys.labelPlaceholder")}
-            maxLength={255}
-            className="sm:max-w-sm"
-          />
-          <Button type="submit" size="sm" className="h-9 gap-1.5" disabled={!newKeyLabel.trim() || createKeyMutation.isPending}>
-            {createKeyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-            {t("integrations.mcp.keys.create")}
-          </Button>
-        </form>
-
-        {createdToken && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
-            <p className="text-sm font-medium text-amber-900 dark:text-amber-200">{t("integrations.mcp.keys.createdTitle")}</p>
-            <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">{t("integrations.mcp.keys.createdHint")}</p>
-            <div className="mt-2 flex items-center gap-2">
-              <code className="flex-1 break-all rounded-md bg-white px-2 py-1 text-xs text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-                {createdToken}
-              </code>
-              <CopyButton value={createdToken} label={t("integrations.mcp.connection.copy")} />
-            </div>
-            <Button type="button" variant="ghost" size="sm" className="mt-2 h-7 px-2 text-xs" onClick={() => setCreatedToken(null)}>
-              {t("integrations.mcp.keys.dismiss")}
-            </Button>
+      {showKeys && (
+        <Card className="flex flex-col gap-4 p-5" data-testid="mcp-keys">
+          <div>
+            <p className="flex items-center gap-2 font-medium text-gray-900 dark:text-gray-100">
+              <KeyRound className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+              {t("integrations.mcp.keys.title")}
+            </p>
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("integrations.mcp.keys.description", { scope })}</p>
           </div>
-        )}
 
-        {mcpKeys.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t("integrations.mcp.keys.empty")}</p>
-        ) : (
-          <ul className="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-            {mcpKeys.map((key) => (
-              <li key={key.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                <div className="min-w-0">
-                  <p className="text-sm text-gray-900 dark:text-gray-100">
-                    {key.label}
-                    <span className="ml-2 font-mono text-xs text-gray-400 dark:text-gray-500">{key.keyPrefix}…</span>
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {t("integrations.mcp.keys.meta", { created: formatDate(key.createdAt), lastUsed: formatDate(key.lastUsedAt) })}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 gap-1 px-2.5 text-xs text-red-700 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
-                  onClick={() => setRevokeTarget(key)}
-                >
-                  <Trash2 className="h-3 w-3" />
-                  {t("integrations.mcp.keys.revoke")}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+          <form
+            className="flex flex-col gap-2 sm:flex-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (newKeyLabel.trim()) createKeyMutation.mutate(newKeyLabel.trim());
+            }}
+          >
+            <Input
+              value={newKeyLabel}
+              onChange={(e) => setNewKeyLabel(e.target.value)}
+              placeholder={t("integrations.mcp.keys.labelPlaceholder")}
+              aria-label={t("integrations.mcp.keys.labelPlaceholder")}
+              maxLength={255}
+              className="sm:max-w-sm"
+            />
+            <Button type="submit" size="sm" className="h-9 gap-1.5" disabled={!newKeyLabel.trim() || createKeyMutation.isPending}>
+              {createKeyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+              {t("integrations.mcp.keys.create")}
+            </Button>
+          </form>
+
+          {createdToken && (
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40">
+              <p className="text-sm font-medium text-amber-900 dark:text-amber-200">{t("integrations.mcp.keys.createdTitle")}</p>
+              <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">{t("integrations.mcp.keys.createdHint")}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <code className="flex-1 break-all rounded-md bg-white px-2 py-1 text-xs text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+                  {createdToken}
+                </code>
+                <CopyButton value={createdToken} label={t("integrations.mcp.connection.copy")} />
+              </div>
+              <Button type="button" variant="ghost" size="sm" className="mt-2 h-7 px-2 text-xs" onClick={() => setCreatedToken(null)}>
+                {t("integrations.mcp.keys.dismiss")}
+              </Button>
+            </div>
+          )}
+
+          {mcpKeys.length === 0 ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t("integrations.mcp.keys.empty")}</p>
+          ) : (
+            <ul className="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+              {mcpKeys.map((key) => (
+                <li key={key.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-900 dark:text-gray-100">
+                      {key.label}
+                      <span className="ml-2 font-mono text-xs text-gray-400 dark:text-gray-500">{key.keyPrefix}…</span>
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {t("integrations.mcp.keys.meta", { created: formatDate(key.createdAt), lastUsed: formatDate(key.lastUsedAt) })}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 gap-1 px-2.5 text-xs text-red-700 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                    onClick={() => setRevokeTarget(key)}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    {t("integrations.mcp.keys.revoke")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-3 p-5" data-testid="mcp-tools">
         <p className="flex items-center gap-2 font-medium text-gray-900 dark:text-gray-100">

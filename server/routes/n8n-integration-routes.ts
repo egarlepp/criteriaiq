@@ -26,6 +26,7 @@
 import type { Express } from "express";
 import { storage } from "../storage";
 import type { N8nConfig } from "@shared/schema";
+import { isDemoLoginKind } from "@shared/demo-login";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { requireApiKeyScope } from "../auth/apiKeyAuth";
 import { encryptText, decryptText } from "../auth/mfaUtils";
@@ -139,7 +140,9 @@ export function registerN8nIntegrationRoutes(app: Express) {
       const config = await storage.getN8nConfig();
 
       // Never return the decrypted API key — only signal whether one is set
-      res.json({ config: config ? toConfigResponse(config) : null });
+      // A demo login sees whether n8n is set up, not which host it runs on.
+      const response = config ? toConfigResponse(config) : null;
+      res.json({ config: response && isDemoLoginKind(req.session.user.demoLogin) ? { ...response, hostUrl: null } : response });
     } catch (err: any) {
       console.error("[n8n-integration-routes] GET /api/admin/n8n/config:", err);
       res.status(500).json({ message: "Failed to fetch n8n configuration" });

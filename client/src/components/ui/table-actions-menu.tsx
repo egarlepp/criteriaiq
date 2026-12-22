@@ -25,6 +25,8 @@ export interface TableAction {
   disabled?: boolean;
   hidden?: boolean;
   separator?: boolean;
+  /** Only opens something to look at, so its icon stays live in a ReadOnlyArea. */
+  viewOnly?: boolean;
   /** Draws the icon bold and in the primary blue, e.g. when the row has data behind the action. */
   emphasized?: boolean;
   /** Hover text for the icon button; defaults to `label`. */
@@ -156,6 +158,7 @@ export function TableActionsMenu({
                 onClick={action.onClick}
                 disabled={action.disabled}
                 aria-label={action.label}
+                data-view-control={action.viewOnly ? "" : undefined}
                 className={cn("h-8 w-8 p-0", styles.button)}
               >
                 <ActionIcon action={action} className="h-4 w-4" />
@@ -207,6 +210,7 @@ export function ResponsiveTableActionsMenu({
                   onClick={action.onClick}
                   disabled={action.disabled}
                   aria-label={action.label}
+                data-view-control={action.viewOnly ? "" : undefined}
                   className={cn("h-8 w-8 p-0", styles.button)}
                 >
                   <ActionIcon action={action} className="h-4 w-4" />

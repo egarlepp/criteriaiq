@@ -295,7 +295,7 @@ export function SchedulerSection() {
               </CardTitle>
               <CardDescription>{t("scheduler.jobs.description")}</CardDescription>
             </div>
-            <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
+            <Button data-view-control="" size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
               <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
               {t("scheduler.refresh")}
             </Button>
@@ -362,7 +362,7 @@ export function SchedulerSection() {
               <CardDescription>{t("scheduler.runs.description")}</CardDescription>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-64">
+              <div className="w-64" data-view-control="">
                 <Select value={historyJob} onValueChange={showRunsFor}>
                   <SelectTrigger aria-label={t("scheduler.runs.filterLabel")}>
                     <SelectValue />

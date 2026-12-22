@@ -9040,6 +9040,10 @@
     }
   },
   "admin": {
+    "demoReadOnly": {
+      "note": "Nur Ansicht. Sie sind als Demo-Besucher angemeldet und können sich diese Einstellungen ansehen, aber nicht ändern.",
+      "connectionHidden": "Verbindungsdetails werden Demo-Besuchern nicht angezeigt."
+    },
     "accessRestricted": {
       "title": "Zugriff eingeschränkt",
       "description": "Sie haben keine Berechtigung, Admin-Seiten anzuzeigen."

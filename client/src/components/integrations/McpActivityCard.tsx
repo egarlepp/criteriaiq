@@ -111,7 +111,7 @@ export function McpActivityCard() {
           <p className="font-medium text-gray-900 dark:text-gray-100">{t("integrations.mcp.activity.title")}</p>
           <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("integrations.mcp.activity.description")}</p>
         </div>
-        <Button variant="outline" size="sm" className="h-8 gap-1.5" onClick={() => refetch()} disabled={isFetching}>
+        <Button data-view-control="" variant="outline" size="sm" className="h-8 gap-1.5" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} />
           {t("integrations.mcp.activity.refresh")}
         </Button>
@@ -129,7 +129,7 @@ export function McpActivityCard() {
         />
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div data-view-control="" className="flex flex-col gap-2 sm:flex-row">
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

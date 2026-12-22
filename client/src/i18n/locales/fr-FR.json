@@ -9040,6 +9040,10 @@
     }
   },
   "admin": {
+    "demoReadOnly": {
+      "note": "Lecture seule. Vous êtes connecté en tant que visiteur de la démo : vous pouvez consulter ces paramètres, mais pas les modifier.",
+      "connectionHidden": "Les détails de connexion ne sont pas affichés aux visiteurs de la démo."
+    },
     "accessRestricted": {
       "title": "Accès restreint",
       "description": "Vous n'êtes pas autorisé à afficher les pages d'administration."

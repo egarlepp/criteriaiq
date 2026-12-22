@@ -5,6 +5,7 @@ import { useLocation, useSearch } from "wouter";
 import type { LucideIcon } from "lucide-react";
 import { Activity, AlertCircle, Brain, CalendarDays, CheckCircle2, CircleSlash, Cloud, Hexagon, KeyRound, KeySquare, Loader2, MailPlus, Server, Shield, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/useAuth";
 import { useCrmProvider } from "@/hooks/use-crm-provider";
 import { CRM_DISPLAY_NAMES } from "@shared/crm-provider";
 import { RateLimitCard } from "./RateLimitCard";
@@ -34,6 +35,9 @@ type IntegrationDef = {
   | /** Configured in its own Integrations view. */ { href: string; inline?: never }
   | /** Configured inline on this page, as ImpactIQ does for SSO and HubSpot. */ { inline: InlineForm; href?: never }
 );
+
+/** Sign-in and access: not shown to a demo login. */
+const HIDDEN_FOR_DEMO_LOGIN: readonly IntegrationKey[] = ["okta", "azure", "apiKeys"];
 
 const INTEGRATIONS_HREF = "/admin?tab=salesforce-configuration";
 
@@ -112,6 +116,10 @@ function IntegrationCard({
   notChosen?: boolean;
 }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  // Inline settings name real accounts and hosts, and the API doesn't send
+  // them to a demo login (server/lib/demo-login-guard.ts).
+  const locked = !!def.inline && !!user?.demoLogin;
   const [, navigate] = useLocation();
   // `?open=<key>` (e.g. EMAIL_CONFIGURATION_HREF) opens that card on arrival.
   const openParam = new URLSearchParams(useSearch()).get("open");
@@ -130,9 +138,10 @@ function IntegrationCard({
       active={!!status?.configured && status.enabled}
       title={t(`integrations.overview.cards.${def.key}.name`)}
       description={t(`integrations.overview.cards.${def.key}.description`)}
-      note={notChosen ? t("integrations.overview.notChosenNote", { crm: crmName }) : undefined}
+      note={notChosen ? t("integrations.overview.notChosenNote", { crm: crmName }) : locked ? t("admin.demoReadOnly.connectionHidden") : undefined}
       badge={<StatusBadge status={status} notChosen={notChosen} />}
       dimmed={notChosen}
+      locked={locked}
       expanded={expanded}
       onToggle={() => (def.href ? navigate(def.href) : setExpanded((open) => !open))}
     >
@@ -163,6 +172,8 @@ function IntegrationCard({
  */
 export function IntegrationsOverview() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const shown = (defs: IntegrationDef[]) => (user?.demoLogin ? defs.filter((def) => !HIDDEN_FOR_DEMO_LOGIN.includes(def.key)) : defs);
   const { data, isLoading, isError } = useQuery<{ integrations: IntegrationStatus[] }>({
     queryKey: ["/api/admin/integrations/status"],
   });
@@ -186,7 +197,7 @@ export function IntegrationsOverview() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {SIGN_IN_INTEGRATIONS.map((def) => (
+          {shown(SIGN_IN_INTEGRATIONS).map((def) => (
             <IntegrationCard key={def.key} def={def} status={byKey.get(def.key)} />
           ))}
 
@@ -207,13 +218,13 @@ export function IntegrationsOverview() {
             )}
           </section>
 
-          {OTHER_INTEGRATIONS.map((def) => (
+          {shown(OTHER_INTEGRATIONS).map((def) => (
             <IntegrationCard key={def.key} def={def} status={byKey.get(def.key)} />
           ))}
         </div>
       )}
 
-      <RateLimitCard />
+      {!user?.demoLogin && <RateLimitCard />}
     </div>
   );
 }

@@ -321,6 +321,7 @@ export default function WebhooksSection({ activeTab }: WebhooksSectionProps) {
                             {
                               id: 'history',
                               label: 'View History',
+                              viewOnly: true,
                               icon: History,
                               onClick: () => setHistoryWebhook(webhook)
                             },

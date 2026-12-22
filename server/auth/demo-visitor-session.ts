@@ -91,9 +91,9 @@ export function registerDemoVisitorSignIn(app: Express): void {
       return res.json({ ok: true });
     } catch (error) {
       if (error instanceof DemoVisitorError) {
-        if (error.code === "visitor_invalid") {
-          await recordFailedLogin(req, { email: DEMO_LOGIN_SPECS.admin.email }, method, error.message);
-        }
+        // Every refusal, not only a bad link: Login History then says why a
+        // visitor couldn't get in (no Demo Admin login, links turned off).
+        await recordFailedLogin(req, { email: DEMO_LOGIN_SPECS.admin.email }, method, error.message);
         return res.status(error.status).json({ message: error.message, errorCode: error.code });
       }
       console.error("[demo-visitor] sign-in failed:", error);

@@ -9054,6 +9054,10 @@
     }
   },
   "admin": {
+    "demoReadOnly": {
+      "note": "Solo lectura. Ha iniciado sesión como visitante de la demo: puede ver estos ajustes, pero no cambiarlos.",
+      "connectionHidden": "Los detalles de conexión no se muestran a los visitantes de la demo."
+    },
     "accessRestricted": {
       "title": "Acceso restringido",
       "description": "No tiene permiso para ver ninguna página de administración."

@@ -1567,7 +1567,12 @@ export default function ConfigPage() {
   const { t } = useTranslation();
   const [location, setLocation] = useLocation();
   const { canView: canViewSection } = usePermissions();
-  const [activeTab, setActiveTab] = useState("system-health");
+  // Starts on the URL's tab: starting anywhere else lets the "tab you can't
+  // open" fallback below run first and replace the page that was asked for.
+  const [activeTab, setActiveTab] = useState(() => {
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    return tabParam && (CONFIG_TABS as readonly string[]).includes(tabParam) ? tabParam : "system-health";
+  });
   const [appearanceSubTab, setAppearanceSubTab] = useState<AppearanceSubTab>("theming");
 
   // Reads the tab from /admin?tab=… (old URLs are redirected before this
@@ -2202,7 +2207,7 @@ export default function ConfigPage() {
 
   // The tabs this viewer may open, with the permission each one checks
   // (the same sections as the Admin menu in sidebar-nav-config.ts).
-  const menuItems: { id: string; section?: string | readonly string[]; adminOnly?: boolean }[] = [
+  const menuItems: { id: string; section?: string | readonly string[]; adminOnly?: boolean; hideForDemoLogin?: boolean }[] = [
     { id: "system-health", section: "config.system-health" },
     { id: "login-history", section: "config.login-history" },
     { id: "configuration", section: "config.configuration" },
@@ -2217,7 +2222,7 @@ export default function ConfigPage() {
     { id: "terminology", adminOnly: true },
     // Integrations opens when any of its pages does; IntegrationsTab picks the view.
     { id: "salesforce-configuration", section: Object.values(INTEGRATION_SUBTAB_SECTIONS) },
-    { id: "storage-providers", adminOnly: true },
+    { id: "storage-providers", adminOnly: true, hideForDemoLogin: true },
     { id: "appearance", section: "config.appearance", adminOnly: true },
     { id: "page-usage", section: "config.system-health", adminOnly: true },
     { id: "scheduler", section: "config.scheduler" },
@@ -2225,6 +2230,7 @@ export default function ConfigPage() {
     { id: "backup", section: "config.system-health", adminOnly: true },
     { id: "demo-mode", section: "config.demo-mode" },
   ].filter((item) => {
+    if (item.hideForDemoLogin && user?.demoLogin) return false;
     const isAdminUser = user?.role === "Admin";
     const sections = typeof item.section === "string" ? [item.section] : item.section ?? [];
     // An Admin-only page with a section also needs that section (a demo

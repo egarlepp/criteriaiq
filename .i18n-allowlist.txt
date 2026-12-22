@@ -208,3 +208,4 @@ client/src/components/resource-content/ResourceTable.tsx
 client/src/components/resource-content/ResourceDialog.tsx
 client/src/components/resource-content/PortalResourceCards.tsx
 client/src/components/resource-content/PortalCardEditor.tsx
+client/src/components/shared/read-only-area.tsx

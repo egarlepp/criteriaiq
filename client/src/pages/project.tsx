@@ -43,6 +43,7 @@ import { DynamicIcon } from "@/components/ui/dynamic-icon";
 import ProjectsSection from "@/components/projects/ProjectsSection";
 import ArtifactsSection from "@/components/artifacts/ArtifactsSection";
 import { ResourceContentSection } from "@/components/resource-content/ResourceContentSection";
+import { DemoLoginReadOnly } from "@/components/shared/read-only-area";
 import { ComplianceSection } from "@/components/configuration/ComplianceSection";
 import { AccountsSection } from "@/components/accounts";
 import { redirectToSignIn } from "@/lib/sign-in-redirect";
@@ -652,7 +653,9 @@ export default function Project() {
 
           {/* Compliance Tab (Knowledge) */}
           <TabsContent value="compliance" className="mt-0 space-y-6">
-            <ComplianceSection />
+            <DemoLoginReadOnly>
+              <ComplianceSection />
+            </DemoLoginReadOnly>
           </TabsContent>
         </Tabs>
 

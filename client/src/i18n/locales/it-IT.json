@@ -9041,6 +9041,10 @@
     }
   },
   "admin": {
+    "demoReadOnly": {
+      "note": "Sola lettura. Hai effettuato l'accesso come visitatore della demo: puoi consultare queste impostazioni, ma non modificarle.",
+      "connectionHidden": "I dettagli della connessione non vengono mostrati ai visitatori della demo."
+    },
     "accessRestricted": {
       "title": "Accesso limitato",
       "description": "Non hai l'autorizzazione per visualizzare le pagine di amministrazione."

@@ -53,6 +53,7 @@ function CollapsibleSection({
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={expanded}
         className="w-full flex items-center gap-3 px-4 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-left"
       >
         <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} />
@@ -1011,7 +1012,7 @@ export default function EmailDesignsSection({ activeTab }: EmailDesignsSectionPr
                           <SortableTableCell className="text-center">
                             <ResponsiveTableActionsMenu
                               actions={[
-                                { id: 'preview', label: 'Preview design', icon: Eye, onClick: () => { setSelectedDesign(design); setIsPreviewDesignDialogOpen(true); } },
+                                { id: 'preview', label: 'Preview design', viewOnly: true, icon: Eye, onClick: () => { setSelectedDesign(design); setIsPreviewDesignDialogOpen(true); } },
                                 { id: 'edit', label: 'Edit design', icon: Edit, onClick: () => { setSelectedDesign(design); setIsEditDesignDialogOpen(true); } },
                                 {
                                   id: 'duplicate',

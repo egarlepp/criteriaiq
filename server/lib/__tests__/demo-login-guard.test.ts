@@ -28,6 +28,20 @@ describe("decideDemoLoginRequest", () => {
     expect(blocked(decide("POST", "/api/error-logs"))).toBe(false);
   });
 
+  it("doesn't send connection settings, only whether Outlook is set up", () => {
+    for (const path of ["/api/email-configuration", "/api/admin/hubspot", "/api/admin/impactiq", "/api/admin/outlook-signin", "/api/admin/rate-limit", "/api/admin/api-keys"]) {
+      expect(blocked(decide("GET", path)), path).toBe(true);
+    }
+    expect(blocked(decide("GET", "/api/email-configuration/outlook-status"))).toBe(false);
+    expect(blocked(decide("GET", "/api/admin/integrations/status"))).toBe(false);
+  });
+
+  it("refuses changes on every Admin page a demo login sees grayed out", () => {
+    for (const path of ["/api/admin/n8n/config", "/api/admin/ai-providers", "/api/admin/mcp/config", "/api/admin/themes", "/api/webhooks", "/api/industries", "/api/admin/announcements", "/api/scheduler/jobs/x"]) {
+      expect(blocked(decide("PUT", path)), path).toBe(true);
+    }
+  });
+
   it("keeps real settings read-only", () => {
     expect(blocked(decide("GET", "/api/status-configs"))).toBe(false);
     expect(blocked(decide("PUT", "/api/status-configs/1"))).toBe(true);
