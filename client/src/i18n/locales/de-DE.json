@@ -7659,7 +7659,7 @@
       "sessionDescription": "Betrifft nur Ihre aktuelle Browsersitzung. Wird beim Abmelden zurückgesetzt.",
       "sessionToggleLabel": "Demo für meine Sitzung starten",
       "appWideTitle": "Anwendungsweit",
-      "appWideDescription": "Versetzt jeden Benutzer (auch Nicht-Admins) in den Demo-Modus. Sparsam einsetzen – in der Produktion ausgeschaltet lassen, außer Sie führen eine aufgezeichnete Demo durch.",
+      "appWideDescription": "Versetzt jeden Benutzer (auch Nicht-Admins) in den Demo-Modus. Sparsam einsetzen – in der Produktion ausgeschaltet lassen, außer Sie führen eine aufgezeichnete Demo durch. Beim Ausschalten werden auch die persönlichen Zugangslinks geschlossen und alle Demo-Besucher abgemeldet.",
       "appWideToggleLabel": "Demo für die gesamte Anwendung aktivieren",
       "appWideConfirmTitle": "Anwendungsweiten Demo-Modus aktivieren?",
       "appWideConfirmDescription": "Jeder Benutzer – Admins und Nicht-Admins – sieht bei der nächsten Abfrage seines Browsers (innerhalb von 30 Sekunden) synthetische Daten statt echter Kundendatensätze. Verwaltungsseiten (Systemeinstellungen, Benutzer, Audit) arbeiten weiterhin mit den Produktionsdaten. Sie können dies jederzeit auf derselben Seite wieder ausschalten.",
@@ -7721,6 +7721,8 @@
         "demo_visitor_create": "Zugangslink erstellt",
         "demo_visitor_revoke": "Zugangslink widerrufen",
         "demo_visitor_sign_out": "Prüfer abgemeldet",
+        "demo_visitor_links_on": "Persönliche Zugangslinks eingeschaltet",
+        "demo_visitor_links_off": "Persönliche Zugangslinks ausgeschaltet",
         "demo_reviewer_access_on": "Prüferzugang gespeichert: ein",
         "demo_reviewer_access_off": "Prüferzugang gespeichert: aus"
       },
@@ -7844,6 +7846,12 @@
         "title": "Persönliche Zugangslinks",
         "description": "Geben Sie jeder Person einen eigenen Link, um den Demo-Admin ohne Passwort und MFA zu öffnen. Der Anmeldeverlauf zeigt bei jeder Anmeldung ihren Namen.",
         "limits": "Wer einen Link hat, kann sich anmelden, bis er abläuft oder Sie ihn widerrufen. Senden Sie jeden Link also nur an seine Person. Besucher arbeiten nur mit Demodaten und werden nach spätestens 8 Stunden abgemeldet.",
+        "on": "Ein",
+        "off": "Aus",
+        "enable": "Persönliche Zugangslinks einschalten",
+        "enableHint": "Standardmäßig aus. Beim Ausschalten funktioniert kein Link mehr, und alle, die einen benutzt haben, werden abgemeldet. Die Links bleiben in der Liste und funktionieren nach dem Einschalten wieder, sofern sie nicht abgelaufen sind.",
+        "turnedOn": "Persönliche Zugangslinks eingeschaltet",
+        "turnedOff": "Persönliche Zugangslinks ausgeschaltet",
         "nameLabel": "Für wen",
         "namePlaceholder": "z. B. Jamie Rivera",
         "expiresLabel": "Läuft ab nach",
@@ -7865,6 +7873,7 @@
         "fromWebsite": "Von Ihrer Website",
         "never": "Nie",
         "statusActive": "Aktiv",
+        "statusPaused": "Pausiert",
         "statusExpired": "Abgelaufen",
         "statusRevoked": "Widerrufen",
         "revoke": "Widerrufen",
@@ -7880,6 +7889,7 @@
           "visitor_days_invalid": "Wählen Sie, wie lange der Link gültig ist.",
           "visitor_no_login": "Erstellen und aktivieren Sie zuerst die Demo-Admin-Anmeldung.",
           "visitor_too_many": "Es gibt bereits 25 offene Links. Widerrufen Sie zuerst einen.",
+          "visitor_links_off": "Schalten Sie zuerst die persönlichen Zugangslinks ein.",
           "visitor_not_found": "Dieser Link wurde bereits widerrufen.",
           "visitor_failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
           "reviewer_key_private": "Das ist der private Schlüssel. Lassen Sie ihn auf der Website und fügen Sie hier den öffentlichen Schlüssel ein.",
@@ -7896,8 +7906,7 @@
         "keyHelp": "Fügen Sie nur den öffentlichen Schlüssel ein. Der private Schlüssel bleibt auf der Website und kommt nie hierher.",
         "enable": "Prüfer von der Website zulassen",
         "offNote": "Wenn Sie dies ausschalten oder den Schlüssel ändern, werden alle abgemeldet, die über die Website gekommen sind.",
-        "saved": "Prüferzugang gespeichert",
-        "loadFailed": "Der Prüferzugang konnte nicht geladen werden."
+        "saved": "Prüferzugang gespeichert"
       }
     },
     "maintenance": {

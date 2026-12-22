@@ -7673,7 +7673,7 @@
       "sessionDescription": "Afecta solo a su sesión actual del navegador. Se borra al cerrar sesión.",
       "sessionToggleLabel": "Activar demo en mi sesión",
       "appWideTitle": "Toda la aplicación",
-      "appWideDescription": "Pone a todos los usuarios (incluidos los no administradores) en modo demo. Úselo con moderación: déjelo desactivado en producción salvo que esté grabando una demo.",
+      "appWideDescription": "Pone a todos los usuarios (incluidos los no administradores) en modo demo. Úselo con moderación: déjelo desactivado en producción salvo que esté grabando una demo. Al desactivarlo también se cierran los enlaces de acceso personales y la sesión de todos los visitantes de la demo.",
       "appWideToggleLabel": "Activar demo en toda la aplicación",
       "appWideConfirmTitle": "¿Activar el modo demo en toda la aplicación?",
       "appWideConfirmDescription": "Todos los usuarios, administradores o no, verán datos sintéticos en lugar de registros reales de clientes la próxima vez que su navegador consulte (en menos de 30 segundos). Las pantallas de administración (configuración del sistema, usuarios, auditoría) siguen funcionando con producción. Puede desactivarlo en cualquier momento desde esta misma página.",
@@ -7735,6 +7735,8 @@
         "demo_visitor_create": "Enlace de acceso creado",
         "demo_visitor_revoke": "Enlace de acceso revocado",
         "demo_visitor_sign_out": "Sesión de revisor cerrada",
+        "demo_visitor_links_on": "Activó los enlaces de acceso personales",
+        "demo_visitor_links_off": "Desactivó los enlaces de acceso personales",
         "demo_reviewer_access_on": "Acceso de revisores guardado: activado",
         "demo_reviewer_access_off": "Acceso de revisores guardado: desactivado"
       },
@@ -7858,6 +7860,12 @@
         "title": "Enlaces de acceso personales",
         "description": "Da a cada persona su propio enlace para abrir el Admin de demostración, sin contraseña ni MFA. El historial de inicios de sesión muestra su nombre en cada inicio.",
         "limits": "Quien tenga un enlace puede iniciar sesión hasta que caduque o lo revoques, así que envía cada uno solo a su persona. Un visitante trabaja solo con datos de demostración y su sesión se cierra como máximo a las 8 horas.",
+        "on": "Activado",
+        "off": "Desactivado",
+        "enable": "Activar los enlaces de acceso personales",
+        "enableHint": "Desactivado de forma predeterminada. Al desactivarlo, ningún enlace funciona y se cierra la sesión de quienes usaron uno. Los enlaces siguen en la lista y vuelven a funcionar al activarlo de nuevo, salvo que hayan caducado.",
+        "turnedOn": "Enlaces de acceso personales activados",
+        "turnedOff": "Enlaces de acceso personales desactivados",
         "nameLabel": "Para quién es",
         "namePlaceholder": "p. ej., Jamie Rivera",
         "expiresLabel": "Caduca después de",
@@ -7879,6 +7887,7 @@
         "fromWebsite": "Desde tu sitio web",
         "never": "Nunca",
         "statusActive": "Activo",
+        "statusPaused": "En pausa",
         "statusExpired": "Caducado",
         "statusRevoked": "Revocado",
         "revoke": "Revocar",
@@ -7894,6 +7903,7 @@
           "visitor_days_invalid": "Elige cuánto dura el enlace.",
           "visitor_no_login": "Primero crea y activa el acceso del Admin de demostración.",
           "visitor_too_many": "Ya tienes 25 enlaces abiertos. Revoca uno primero.",
+          "visitor_links_off": "Primero activa los enlaces de acceso personales.",
           "visitor_not_found": "Ese enlace ya se había revocado.",
           "visitor_failed": "Algo salió mal. Inténtalo de nuevo.",
           "reviewer_key_private": "Esa es la clave privada. Déjala en el sitio web y pega aquí la clave pública.",
@@ -7910,8 +7920,7 @@
         "keyHelp": "Pega solo la clave pública. La clave privada se queda en el sitio web y nunca llega aquí.",
         "enable": "Permitir la entrada de revisores del sitio web",
         "offNote": "Si lo desactivas o cambias la clave, se cierra la sesión de todas las personas que entraron desde el sitio web.",
-        "saved": "Acceso de revisores guardado",
-        "loadFailed": "No se pudo cargar el acceso de revisores."
+        "saved": "Acceso de revisores guardado"
       }
     },
     "maintenance": {

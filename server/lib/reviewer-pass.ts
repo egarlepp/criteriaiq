@@ -20,7 +20,29 @@ import {
   VISITOR_NAME_MAX,
   type ReviewerAccessSettings,
 } from "@shared/demo-visitors";
-import { DemoVisitorError, signOutWebsiteReviewers, visitorAccountId, type AdmittedVisitor } from "./demo-visitors";
+import { recordDemoEvent } from "./demo-events";
+import {
+  DemoVisitorError,
+  getVisitorLinkSettings,
+  saveVisitorLinkSettings,
+  signOutVisitors,
+  visitorAccountId,
+  type AdmittedVisitor,
+} from "./demo-visitors";
+
+/**
+ * Whether this install offers reviewer access at all. Few installs have a
+ * website that signs passes, so unless the server sets DEMO_REVIEWER_ACCESS=on
+ * the card is hidden, its settings can't be changed and every pass is refused.
+ */
+export function reviewerAccessOffered(): boolean {
+  return process.env.DEMO_REVIEWER_ACCESS?.trim().toLowerCase() === "on";
+}
+
+/** At startup: an install that doesn't offer reviewer access keeps no reviewer signed in. */
+export async function signOutReviewersIfNotOffered(): Promise<void> {
+  if (!reviewerAccessOffered()) await signOutVisitors("website");
+}
 
 export const REVIEWER_ACCESS_KEY = "demo_reviewer_access";
 
@@ -52,7 +74,24 @@ export async function saveReviewerAccess(next: ReviewerAccessSettings, actorId: 
       target: systemSettings.key,
       set: { value: next, updatedBy: actorId, updatedAt: new Date() },
     });
-  if (!next.enabled || next.publicKey !== before.publicKey) await signOutWebsiteReviewers();
+  if (!next.enabled || next.publicKey !== before.publicKey) await signOutVisitors("website");
+}
+
+/**
+ * App-wide demo mode was turned off: nobody outside the company gets into the
+ * demo any more. Turns off personal links and reviewer access (its key is
+ * kept) and signs every visitor out. An Admin can turn either on again.
+ */
+export async function closeVisitorAccess(actorId: string): Promise<void> {
+  if ((await getVisitorLinkSettings()).enabled) {
+    await saveVisitorLinkSettings({ enabled: false }, actorId);
+    await recordDemoEvent(actorId, "demo_visitor_links_off");
+  }
+  const reviewers = await getReviewerAccess();
+  if (reviewers.enabled) {
+    await saveReviewerAccess({ ...reviewers, enabled: false }, actorId);
+    await recordDemoEvent(actorId, "demo_reviewer_access_off");
+  }
 }
 
 function ed25519PublicKey(pem: string): crypto.KeyObject | null {
@@ -127,6 +166,7 @@ export function verifyReviewerPass(pass: string, publicKeyPem: string, now: Date
 /** Checks a pass for sign-in and uses it up. */
 export async function redeemReviewerPass(pass: string, now = new Date()): Promise<AdmittedVisitor> {
   const invalid = () => new DemoVisitorError("visitor_invalid", 401, "This sign-in has expired or was already used.");
+  if (!reviewerAccessOffered()) throw invalid();
   const settings = await getReviewerAccess();
   if (!settings.enabled || !settings.publicKey) throw invalid();
   const claims = verifyReviewerPass(pass, settings.publicKey, now);

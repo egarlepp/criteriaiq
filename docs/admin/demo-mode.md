@@ -76,7 +76,8 @@ All endpoints below require `role = Admin` and write a `demo_mode_events` row (s
 | GET    | `/api/demo/visitors`              | People with a personal access link, and website reviewers who came in |
 | POST   | `/api/demo/visitors`              | `{ name, days }` makes a link; the token is in this answer only |
 | POST   | `/api/demo/visitors/:id/revoke`   | Revoke a link, or sign a website reviewer out      |
-| GET, PUT | `/api/demo/reviewer-access`     | `{ enabled, publicKey }` for the website that signs reviewer passes |
+| GET, PUT | `/api/demo/visitor-links`       | `{ enabled }` for personal access links            |
+| GET, PUT | `/api/demo/reviewer-access`     | `{ enabled, publicKey }` for the website that signs reviewer passes; `null` (and 404 on PUT) unless the server sets `DEMO_REVIEWER_ACCESS=on` |
 
 A demo login is refused by every endpoint here except `GET /api/demo/status`, which also returns `demoLogin` and reports `isAdmin: false` for it.
 
@@ -247,11 +248,13 @@ Accepted risk: with MFA cleared on each sign-in, the password is the only real c
 
 Named people can open the **Demo Admin** without its password or an authenticator. The account has to exist and be enabled. There are two ways in:
 
-- **Personal access links** (card on this page). An Admin gives a name and a length (1, 7 or 30 days) and gets a link, shown once. At most 25 can be open.
-- **Reviewers from your website** (card below it). A website that keeps a reviewer list signs a single-use pass. The website decides who has access; see [`reviewer-access.md`](reviewer-access.md).
+- **Personal access links** (card on this page), off until an Admin turns them on. An Admin gives a name and a length (1, 7 or 30 days) and gets a link, shown once. At most 25 can be open.
+- **Reviewers from your website** (card below it), shown only where the server sets `DEMO_REVIEWER_ACCESS=on`. A website that keeps a reviewer list signs a single-use pass. The website decides who has access; see [`reviewer-access.md`](reviewer-access.md).
 
 How it works:
 
+- **On and off.** `system_settings.demo_visitor_links` (`{ enabled }`, off when missing) is read at every sign-in. Off refuses every link, stops new ones and signs out everyone who used one; the links stay in the list as Paused and work again once it is on. Reviewer access has its own switch.
+- **Turning app-wide demo mode off** turns both switches off and signs every visitor out (`closeVisitorAccess` in `server/lib/reviewer-pass.ts`). The public key is kept. An Admin can turn either on again without app-wide demo mode, since a visitor is always in the demo and real users needn't be. The session and per-user switches don't affect visitors.
 - **Storage.** `demo_visitors` (migration 138) has a row per link and per website reviewer. Only the SHA-256 of a link's token is stored.
 - **Sign-in.** The link or pass is in the URL fragment (`#demo-access=`, `#demo-pass=`), so it never reaches an access log. The sign-in page removes it from the address and posts it to `POST /api/auth/demo-visit`. 20 failed tries per address in 15 minutes are allowed; the count is kept in memory (`express-rate-limit`), so a restart clears it.
 - **Name.** Login History shows the person's name on each sign-in, with the method **Personal access link** or **Reviewer from website**.
@@ -263,7 +266,7 @@ How it works:
 
 Every toggle (session, user, app-wide), seed, reseed and wipe writes one row to `demo_mode_events` (migration 134) with:
 
-- `action ∈ {demo_session_enter, demo_session_exit, demo_user_enter, demo_user_exit, demo_app_wide_enable, demo_app_wide_disable, demo_seed, demo_reseed, demo_wipe, demo_login_create, demo_login_regenerate, demo_login_enable, demo_login_disable, demo_visitor_create, demo_visitor_revoke, demo_visitor_sign_out, demo_reviewer_access_on, demo_reviewer_access_off}`
+- `action ∈ {demo_session_enter, demo_session_exit, demo_user_enter, demo_user_exit, demo_app_wide_enable, demo_app_wide_disable, demo_seed, demo_reseed, demo_wipe, demo_login_create, demo_login_regenerate, demo_login_enable, demo_login_disable, demo_visitor_create, demo_visitor_revoke, demo_visitor_sign_out, demo_visitor_links_on, demo_visitor_links_off, demo_reviewer_access_on, demo_reviewer_access_off}`
 - `details`, the event's facts as JSON (`DemoEventData` in `server/lib/demo-events.ts`): `targetUserId` for a per-user switch, `visitorName` for a visitor, `counts` for what a seed or reseed added, `wiped` for what a wipe or reseed removed
 - `user_id`, the admin who made it
 

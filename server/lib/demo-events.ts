@@ -26,6 +26,8 @@ export const DEMO_EVENT_ACTIONS = [
   "demo_visitor_create",
   "demo_visitor_revoke",
   "demo_visitor_sign_out",
+  "demo_visitor_links_on",
+  "demo_visitor_links_off",
   "demo_reviewer_access_on",
   "demo_reviewer_access_off",
 ] as const;

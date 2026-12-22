@@ -7,13 +7,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CircleSlash, Clock, Copy, Globe, Info, Link2, Link2Off, Loader2, LogOut, Plus } from "lucide-react";
+import { CheckCircle2, CircleSlash, Clock, Copy, Globe, Info, Link2, Link2Off, Loader2, LogOut, PauseCircle, Plus } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { sortRows, useUrlSortState } from "@/lib/sorting";
 import { showErrorToast, showSuccessToast } from "@/lib/toast-helper";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,16 +28,27 @@ import {
   visitorLinkUrl,
   type DemoVisitorStatus,
   type DemoVisitorView,
+  type VisitorLinkSettings,
 } from "@shared/demo-visitors";
 import { demoVisitorErrorText } from "./demo-visitor-error";
 
 const K = "configuration.demoMode.visitors";
 
-const STATUS: Record<DemoVisitorStatus, { icon: typeof Clock; label: string; tone: string }> = {
+const LINKS_KEY = ["/api/demo/visitor-links"];
+
+/** `paused`: a link that would work if personal links were turned on. */
+type ShownStatus = DemoVisitorStatus | "paused";
+
+const STATUS: Record<ShownStatus, { icon: typeof Clock; label: string; tone: string }> = {
   active: {
     icon: CheckCircle2,
     label: `${K}.statusActive`,
     tone: "border-emerald-300 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300",
+  },
+  paused: {
+    icon: PauseCircle,
+    label: `${K}.statusPaused`,
+    tone: "border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300",
   },
   expired: { icon: Clock, label: `${K}.statusExpired`, tone: "text-muted-foreground" },
   revoked: {
@@ -57,11 +69,27 @@ export default function DemoVisitorsCard() {
 
   const visitorsQ = useQuery<DemoVisitorView[]>({ queryKey: ["/api/demo/visitors"], retry: false, staleTime: 0 });
 
+  const linksQ = useQuery<VisitorLinkSettings>({ queryKey: LINKS_KEY, retry: false, staleTime: 0 });
+  const linksOn = linksQ.data?.enabled ?? false;
+  const shownStatus = (row: DemoVisitorView): ShownStatus =>
+    row.source === "link" && row.status === "active" && linksQ.data && !linksOn ? "paused" : row.status;
+
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["/api/demo/visitors"] });
     qc.invalidateQueries({ queryKey: ["/api/demo/audit"] });
   };
   const onError = (error: unknown) => showErrorToast(demoVisitorErrorText(t, error));
+
+  const toggleLinks = useMutation({
+    mutationFn: (enabled: boolean) => apiRequest("PUT", "/api/demo/visitor-links", { enabled }) as Promise<VisitorLinkSettings>,
+    onSuccess: (next) => {
+      qc.setQueryData(LINKS_KEY, next);
+      setMade(null);
+      showSuccessToast(t(next.enabled ? `${K}.turnedOn` : `${K}.turnedOff`));
+      refresh();
+    },
+    onError,
+  });
 
   const create = useMutation({
     mutationFn: () => apiRequest("POST", "/api/demo/visitors", { name: name.trim(), days }) as Promise<{ name: string; token: string }>,
@@ -92,7 +120,7 @@ export default function DemoVisitorsCard() {
   const date = (iso: string) => dateFormat.format(new Date(iso));
   const rows = sortRows(visitorsQ.data ?? [], sort, {
     name: (r) => r.name,
-    status: (r) => t(STATUS[r.status].label),
+    status: (r) => t(STATUS[shownStatus(r)].label),
     ends: (r) => r.revokedAt ?? r.expiresAt,
     lastUsed: (r) => r.lastUsedAt ?? "",
     uses: (r) => r.useCount,
@@ -102,8 +130,17 @@ export default function DemoVisitorsCard() {
   return (
     <Card data-testid="demo-visitors-card">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className="flex flex-wrap items-center gap-2">
           <Link2 className="h-5 w-5 text-blue-600 dark:text-blue-400" /> {t(`${K}.title`)}
+          {linksQ.data && (linksOn ? (
+            <Badge variant="outline" className="gap-1 border-emerald-300 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" /> {t(`${K}.on`)}
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="gap-1 text-muted-foreground">
+              <CircleSlash className="h-3.5 w-3.5" /> {t(`${K}.off`)}
+            </Badge>
+          ))}
         </CardTitle>
         <CardDescription>{t(`${K}.description`)}</CardDescription>
       </CardHeader>
@@ -113,7 +150,22 @@ export default function DemoVisitorsCard() {
           <span>{t(`${K}.limits`)}</span>
         </div>
 
-        <form
+        <div className="flex items-start gap-2">
+          <Checkbox
+            id="demo-visitor-links-enabled"
+            className="mt-0.5"
+            checked={linksOn}
+            disabled={!linksQ.data || toggleLinks.isPending}
+            onCheckedChange={(on) => toggleLinks.mutate(on === true)}
+            data-testid="demo-visitor-links-toggle"
+          />
+          <div className="space-y-0.5">
+            <Label htmlFor="demo-visitor-links-enabled">{t(`${K}.enable`)}</Label>
+            <p className="text-xs text-muted-foreground">{t(`${K}.enableHint`)}</p>
+          </div>
+        </div>
+
+        {linksOn && <form
           className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
             e.preventDefault();
@@ -149,7 +201,7 @@ export default function DemoVisitorsCard() {
             {create.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />}
             {t(`${K}.create`)}
           </Button>
-        </form>
+        </form>}
 
         {made && (
           <div
@@ -186,7 +238,7 @@ export default function DemoVisitorsCard() {
             </thead>
             <tbody>
               {rows.map((row) => {
-                const status = STATUS[row.status];
+                const status = STATUS[shownStatus(row)];
                 return (
                   <tr key={row.id} className="border-t align-middle" data-testid={`demo-visitor-row-${row.id}`}>
                     <td className="px-3 py-2">

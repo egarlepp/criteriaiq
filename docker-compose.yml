@@ -17,6 +17,7 @@ services:
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-}
+      DEMO_REVIEWER_ACCESS: ${DEMO_REVIEWER_ACCESS:-}
     depends_on:
       postgres:
         condition: service_healthy

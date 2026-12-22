@@ -869,6 +869,15 @@ app.use(scrubUserCredentialsMiddleware);
     console.error('Failed to seed default roles:', error);
   }
 
+  // Reviewer access is offered by an environment variable, so a restart
+  // without it must also end sessions reviewers still have open.
+  try {
+    const { signOutReviewersIfNotOffered } = await import('./lib/reviewer-pass');
+    await signOutReviewersIfNotOffered();
+  } catch (error) {
+    console.error('Failed to sign out demo reviewers:', error);
+  }
+
   // Resource Content: the Account Portal's built-in Resources links.
   try {
     const added = await storage.seedSystemPortalResources();

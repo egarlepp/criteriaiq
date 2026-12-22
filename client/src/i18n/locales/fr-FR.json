@@ -7659,7 +7659,7 @@
       "sessionDescription": "Concerne uniquement votre session de navigateur actuelle. Réinitialisé à la déconnexion.",
       "sessionToggleLabel": "Passer en démo pour ma session",
       "appWideTitle": "Toute l'application",
-      "appWideDescription": "Force tous les utilisateurs (y compris les non-administrateurs) en mode démo. À utiliser avec parcimonie — laissez désactivé en production sauf pour une démo enregistrée.",
+      "appWideDescription": "Force tous les utilisateurs (y compris les non-administrateurs) en mode démo. À utiliser avec parcimonie — laissez désactivé en production sauf pour une démo enregistrée. La désactivation ferme aussi les liens d'accès personnels et déconnecte tous les visiteurs de la démo.",
       "appWideToggleLabel": "Activer la démo pour toute l'application",
       "appWideConfirmTitle": "Activer le mode démo pour toute l'application ?",
       "appWideConfirmDescription": "Tous les utilisateurs — administrateurs ou non — verront des données synthétiques au lieu des enregistrements réels des clients lors de la prochaine interrogation de leur navigateur (sous 30 secondes). Les écrans d'administration (paramètres système, utilisateurs, audit) continuent de fonctionner sur la production. Vous pouvez désactiver cette option à tout moment depuis cette même page.",
@@ -7721,6 +7721,8 @@
         "demo_visitor_create": "Lien d'accès créé",
         "demo_visitor_revoke": "Lien d'accès révoqué",
         "demo_visitor_sign_out": "Évaluateur déconnecté",
+        "demo_visitor_links_on": "Liens d'accès personnels activés",
+        "demo_visitor_links_off": "Liens d'accès personnels désactivés",
         "demo_reviewer_access_on": "Accès des évaluateurs enregistré : activé",
         "demo_reviewer_access_off": "Accès des évaluateurs enregistré : désactivé"
       },
@@ -7844,6 +7846,12 @@
         "title": "Liens d'accès personnels",
         "description": "Donnez à chaque personne son propre lien pour ouvrir l'Admin de démo, sans mot de passe ni MFA. L'historique des connexions affiche son nom à chaque connexion.",
         "limits": "Toute personne qui a un lien peut se connecter jusqu'à son expiration ou sa révocation : envoyez donc chaque lien à sa seule personne. Un visiteur ne travaille qu'avec des données de démo et est déconnecté au bout de 8 heures au plus.",
+        "on": "Activé",
+        "off": "Désactivé",
+        "enable": "Activer les liens d'accès personnels",
+        "enableHint": "Désactivé par défaut. La désactivation bloque tous les liens et déconnecte toutes les personnes qui en ont utilisé un. Les liens restent dans la liste et fonctionnent à nouveau après la réactivation, sauf s'ils ont expiré.",
+        "turnedOn": "Liens d'accès personnels activés",
+        "turnedOff": "Liens d'accès personnels désactivés",
         "nameLabel": "Pour qui",
         "namePlaceholder": "ex. Jamie Rivera",
         "expiresLabel": "Expire après",
@@ -7865,6 +7873,7 @@
         "fromWebsite": "Depuis votre site web",
         "never": "Jamais",
         "statusActive": "Actif",
+        "statusPaused": "En pause",
         "statusExpired": "Expiré",
         "statusRevoked": "Révoqué",
         "revoke": "Révoquer",
@@ -7880,6 +7889,7 @@
           "visitor_days_invalid": "Choisissez la durée de validité du lien.",
           "visitor_no_login": "Créez et activez d'abord l'identifiant de l'Admin de démo.",
           "visitor_too_many": "Vous avez déjà 25 liens ouverts. Révoquez-en un d'abord.",
+          "visitor_links_off": "Activez d'abord les liens d'accès personnels.",
           "visitor_not_found": "Ce lien a déjà été révoqué.",
           "visitor_failed": "Une erreur s'est produite. Réessayez.",
           "reviewer_key_private": "C'est la clé privée. Gardez-la sur le site web et collez ici la clé publique.",
@@ -7896,8 +7906,7 @@
         "keyHelp": "Collez uniquement la clé publique. La clé privée reste sur le site web et ne vient jamais ici.",
         "enable": "Laisser entrer les évaluateurs du site web",
         "offNote": "Désactiver cette option ou changer la clé déconnecte toutes les personnes venues du site web.",
-        "saved": "Accès des évaluateurs enregistré",
-        "loadFailed": "Impossible de charger l'accès des évaluateurs."
+        "saved": "Accès des évaluateurs enregistré"
       }
     },
     "maintenance": {

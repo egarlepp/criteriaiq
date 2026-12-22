@@ -12,7 +12,8 @@
  *                                       userFlag, appWideFlag, excluded }
  * /api/demo/session/enter|exit POST — toggle session flag for caller.
  * /api/demo/users/:id/(enter|exit) POST — toggle per-user flag.
- * /api/demo/app-wide          POST  — { enabled } updates system_settings.
+ * /api/demo/app-wide          POST  — { enabled } updates system_settings; off
+ *                                       also closes visitor access.
  * /api/demo/seed              POST  — { customers?, projectsPerCustomer?,
  *                                       mapDepth?, includeAi? } returns counts;
  *                                       409 when demo data already exists.
@@ -29,8 +30,10 @@
  * /api/demo/visitors          POST  — { name, days } makes a link; the token
  *                                       is in this answer only.
  * /api/demo/visitors/:id/revoke POST — revoke a link, or sign a reviewer out.
+ * /api/demo/visitor-links     GET|PUT — { enabled } for personal links.
  * /api/demo/reviewer-access   GET|PUT — { enabled, publicKey } for the website
- *                                       that signs reviewer passes.
+ *                                       that signs reviewer passes; null where the
+ *                                       server doesn't offer it.
  */
 import type { Express, Request, Response, NextFunction } from "express";
 import { db } from "../db";
@@ -58,8 +61,21 @@ import {
   regenerateDemoLogin,
   setDemoLoginEnabled,
 } from "../lib/demo-logins";
-import { createVisitorLink, DemoVisitorError, listDemoVisitors, revokeDemoVisitor } from "../lib/demo-visitors";
-import { getReviewerAccess, readPublicKey, saveReviewerAccess } from "../lib/reviewer-pass";
+import {
+  createVisitorLink,
+  DemoVisitorError,
+  getVisitorLinkSettings,
+  listDemoVisitors,
+  revokeDemoVisitor,
+  saveVisitorLinkSettings,
+} from "../lib/demo-visitors";
+import {
+  closeVisitorAccess,
+  getReviewerAccess,
+  readPublicKey,
+  reviewerAccessOffered,
+  saveReviewerAccess,
+} from "../lib/reviewer-pass";
 import { isDemoLoginKind, type DemoLoginKind } from "@shared/demo-login";
 import { demoDataExists, reseedDemoData, seedDemoData, wipeDemoData, type SeedOptions } from "../lib/demo-seeder";
 
@@ -189,6 +205,7 @@ export function registerDemoRoutes(app: Express): void {
     const session = (req as unknown as { session: { user: { id: string } } }).session;
     await setAppWideDemoEnabled(enabled, session.user.id);
     await recordDemoEvent(session.user.id, enabled ? "demo_app_wide_enable" : "demo_app_wide_disable");
+    if (!enabled) await closeVisitorAccess(session.user.id);
     res.json({ ok: true, appWideFlag: enabled });
   });
 
@@ -403,9 +420,30 @@ export function registerDemoRoutes(app: Express): void {
   app.get("/api/demo/visitors", requireAdmin, async (_req: Request, res: Response) => {
     try {
       res.setHeader("Cache-Control", "no-store");
-      res.json(await listDemoVisitors());
+      const visitors = await listDemoVisitors();
+      res.json(reviewerAccessOffered() ? visitors : visitors.filter((v) => v.source === "link"));
     } catch (err: unknown) {
       sendVisitorError(res, err, "Visitor list");
+    }
+  });
+
+  app.get("/api/demo/visitor-links", requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      res.json(await getVisitorLinkSettings());
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Link settings read");
+    }
+  });
+
+  app.put("/api/demo/visitor-links", requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const body = z.object({ enabled: z.boolean() }).safeParse(req.body);
+      if (!body.success) return res.status(400).json({ error: "enabled must be true or false", errorCode: "visitor_failed" });
+      await saveVisitorLinkSettings(body.data, actorId(req));
+      await recordDemoEvent(actorId(req), body.data.enabled ? "demo_visitor_links_on" : "demo_visitor_links_off");
+      res.json(body.data);
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Link settings save");
     }
   });
 
@@ -439,7 +477,7 @@ export function registerDemoRoutes(app: Express): void {
 
   app.get("/api/demo/reviewer-access", requireAdmin, async (_req: Request, res: Response) => {
     try {
-      res.json(await getReviewerAccess());
+      res.json(reviewerAccessOffered() ? await getReviewerAccess() : null);
     } catch (err: unknown) {
       sendVisitorError(res, err, "Reviewer access read");
     }
@@ -448,6 +486,7 @@ export function registerDemoRoutes(app: Express): void {
   const reviewerAccessSchema = z.object({ enabled: z.boolean(), publicKey: z.string().max(2000).nullable() });
 
   app.put("/api/demo/reviewer-access", requireAdmin, async (req: Request, res: Response) => {
+    if (!reviewerAccessOffered()) return res.status(404).json({ error: "Not found", errorCode: "visitor_failed" });
     const refuse = (errorCode: string) => res.status(400).json({ error: errorCode, errorCode });
     try {
       const body = reviewerAccessSchema.safeParse(req.body);

@@ -7660,7 +7660,7 @@
       "sessionDescription": "Riguarda solo la tua sessione del browser corrente. Viene azzerato alla disconnessione.",
       "sessionToggleLabel": "Attiva la demo per la mia sessione",
       "appWideTitle": "Intera applicazione",
-      "appWideDescription": "Porta tutti gli utenti (anche i non amministratori) in modalità demo. Usalo con parsimonia: lascialo disattivato in produzione, a meno che tu non stia registrando una demo.",
+      "appWideDescription": "Porta tutti gli utenti (anche i non amministratori) in modalità demo. Usalo con parsimonia: lascialo disattivato in produzione, a meno che tu non stia registrando una demo. Quando la disattivi vengono chiusi anche i link di accesso personali e tutti i visitatori della demo vengono disconnessi.",
       "appWideToggleLabel": "Attiva la demo per l'intera applicazione",
       "appWideConfirmTitle": "Attivare la modalità demo per l'intera applicazione?",
       "appWideConfirmDescription": "Tutti gli utenti, amministratori e non, vedranno dati sintetici al posto dei record reali dei clienti al prossimo aggiornamento del browser (entro 30 secondi). Le schermate di amministrazione (impostazioni di sistema, utenti, audit) continuano a usare i dati di produzione. Puoi disattivarla in qualsiasi momento da questa stessa pagina.",
@@ -7722,6 +7722,8 @@
         "demo_visitor_create": "Link di accesso creato",
         "demo_visitor_revoke": "Link di accesso revocato",
         "demo_visitor_sign_out": "Revisore disconnesso",
+        "demo_visitor_links_on": "Link di accesso personali attivati",
+        "demo_visitor_links_off": "Link di accesso personali disattivati",
         "demo_reviewer_access_on": "Accesso dei revisori salvato: attivo",
         "demo_reviewer_access_off": "Accesso dei revisori salvato: disattivato"
       },
@@ -7845,6 +7847,12 @@
         "title": "Link di accesso personali",
         "description": "Dai a ogni persona il proprio link per aprire l'Admin demo, senza password né MFA. La cronologia degli accessi mostra il suo nome a ogni accesso.",
         "limits": "Chiunque abbia un link può accedere finché non scade o non lo revochi, quindi invia ogni link solo alla sua persona. Un visitatore lavora solo con dati demo e viene disconnesso al massimo dopo 8 ore.",
+        "on": "Attivo",
+        "off": "Disattivato",
+        "enable": "Attiva i link di accesso personali",
+        "enableHint": "Disattivato per impostazione predefinita. Quando lo disattivi, nessun link funziona e chi ne ha usato uno viene disconnesso. I link restano nell'elenco e tornano a funzionare quando lo riattivi, a meno che non siano scaduti.",
+        "turnedOn": "Link di accesso personali attivati",
+        "turnedOff": "Link di accesso personali disattivati",
         "nameLabel": "Per chi è",
         "namePlaceholder": "es. Jamie Rivera",
         "expiresLabel": "Scade dopo",
@@ -7866,6 +7874,7 @@
         "fromWebsite": "Dal tuo sito web",
         "never": "Mai",
         "statusActive": "Attivo",
+        "statusPaused": "In pausa",
         "statusExpired": "Scaduto",
         "statusRevoked": "Revocato",
         "revoke": "Revoca",
@@ -7881,6 +7890,7 @@
           "visitor_days_invalid": "Scegli la durata del link.",
           "visitor_no_login": "Prima crea e attiva l'accesso dell'Admin demo.",
           "visitor_too_many": "Hai già 25 link aperti. Revocane prima uno.",
+          "visitor_links_off": "Attiva prima i link di accesso personali.",
           "visitor_not_found": "Quel link è già stato revocato.",
           "visitor_failed": "Qualcosa è andato storto. Riprova.",
           "reviewer_key_private": "Questa è la chiave privata. Lasciala sul sito web e incolla qui la chiave pubblica.",
@@ -7897,8 +7907,7 @@
         "keyHelp": "Incolla solo la chiave pubblica. La chiave privata resta sul sito web e non arriva mai qui.",
         "enable": "Consenti l'accesso ai revisori del sito web",
         "offNote": "Se disattivi questa opzione o cambi la chiave, tutti quelli entrati dal sito web vengono disconnessi.",
-        "saved": "Accesso dei revisori salvato",
-        "loadFailed": "Impossibile caricare l'accesso dei revisori."
+        "saved": "Accesso dei revisori salvato"
       }
     },
     "maintenance": {

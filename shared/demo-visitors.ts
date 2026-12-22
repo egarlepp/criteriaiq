@@ -1,5 +1,5 @@
 // Demo visitors: named people from outside the company who open the Demo
-// Engineer account without its password. Two ways in:
+// Admin account without its password. Two ways in:
 //
 // - A personal access link an Admin makes on the Demo Mode page.
 // - A reviewer pass, signed by the website that keeps the reviewer list.
@@ -54,6 +54,11 @@ export interface DemoVisitorView {
   lastUsedAt: string | null;
   useCount: number;
   status: DemoVisitorStatus;
+}
+
+/** Whether personal access links work at all. Off until an Admin turns them on. */
+export interface VisitorLinkSettings {
+  enabled: boolean;
 }
 
 export interface ReviewerAccessSettings {

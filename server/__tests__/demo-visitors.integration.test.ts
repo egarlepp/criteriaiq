@@ -7,19 +7,22 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import crypto from "node:crypto";
 import express, { type Express, type Request } from "express";
 import type { Server } from "node:http";
-import { eq, like } from "drizzle-orm";
+import { eq, inArray, like } from "drizzle-orm";
 import { db, dbReady } from "../db";
 import { auditLogins, demoVisitors, systemSettings, users } from "@shared/schema";
 import { VISITOR_SESSION_MAX_MS, type DemoVisitorView } from "@shared/demo-visitors";
 import { setupSimpleAuth } from "../auth/simpleAuth";
 import { createDemoLogin, findDemoLogin, setDemoLoginEnabled } from "../lib/demo-logins";
-import { REVIEWER_ACCESS_KEY } from "../lib/reviewer-pass";
+import { VISITOR_LINKS_KEY } from "../lib/demo-visitors";
+import { DEMO_APP_WIDE_KEY } from "../lib/demo-mode";
+import { REVIEWER_ACCESS_KEY, signOutReviewersIfNotOffered } from "../lib/reviewer-pass";
 import { registerDemoRoutes } from "../routes/demo-routes";
 import { acquireDemoTestLock, releaseDemoTestLock } from "./_demo-test-lock";
 
 // Longer than a visit, so it is the visitor's own limit that ends the session.
 vi.hoisted(() => {
   process.env.SESSION_TTL_HOURS = "24";
+  process.env.DEMO_REVIEWER_ACCESS = "on";
 });
 
 const SHOULD_RUN = Boolean(process.env.DATABASE_URL) && dbReady;
@@ -70,6 +73,7 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
   const makeLink = async (name: string) =>
     (await call("POST", "/api/demo/visitors", { admin: true, body: { name: `${TAG} ${name}`, days: 7 } })).json as { id: number; token: string };
   const visitors = async () => (await call("GET", "/api/demo/visitors", { admin: true })).json as DemoVisitorView[];
+  const setLinks = (enabled: boolean) => call("PUT", "/api/demo/visitor-links", { admin: true, body: { enabled } });
   const setReviewerAccess = (body: unknown) => call("PUT", "/api/demo/reviewer-access", { admin: true, body });
 
   beforeAll(async () => {
@@ -104,7 +108,7 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
     process.env.NODE_ENV = nodeEnv;
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await db.delete(demoVisitors).where(like(demoVisitors.name, `${TAG}%`));
-    await db.delete(systemSettings).where(eq(systemSettings.key, REVIEWER_ACCESS_KEY));
+    await db.delete(systemSettings).where(inArray(systemSettings.key, [REVIEWER_ACCESS_KEY, VISITOR_LINKS_KEY, DEMO_APP_WIDE_KEY]));
     if (madeLogin) {
       const login = await findDemoLogin("admin");
       if (login) {
@@ -113,6 +117,14 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
       }
     }
     releaseDemoTestLock();
+  });
+
+  it("has personal links off until an Admin turns them on", async () => {
+    await db.delete(systemSettings).where(eq(systemSettings.key, VISITOR_LINKS_KEY));
+    expect((await call("GET", "/api/demo/visitor-links", { admin: true })).json).toEqual({ enabled: false });
+    const refused = await call("POST", "/api/demo/visitors", { admin: true, body: { name: `${TAG} Early`, days: 7 } });
+    expect([refused.status, refused.json.errorCode]).toEqual([409, "visitor_links_off"]);
+    expect((await setLinks(true)).json).toEqual({ enabled: true });
   });
 
   it("opens the Demo Admin with a link, under the person's name and with no MFA step", async () => {
@@ -139,6 +151,7 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
       ["POST", "/api/mfa/totp/setup"],
       ["GET", "/api/demo/visitors"],
       ["PUT", "/api/demo/reviewer-access"],
+      ["PUT", "/api/demo/visitor-links"],
     ]) {
       expect((await call(method, path, { cookie, ...(method === "GET" ? {} : { body: {} }) })).status, path).toBe(403);
     }
@@ -215,6 +228,50 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
       expect((await call("GET", "/api/auth/user", { cookie: brief.cookie })).json.code).toBe("DEMO_VISIT_ENDED");
     } finally {
       Date.now = realNow;
+    }
+  });
+
+  it("turning links off signs link visitors out, keeps reviewers in, and the link works again once on", async () => {
+    await setReviewerAccess({ enabled: true, publicKey: publicPem });
+    const link = await makeLink("Switch");
+    const visitor = await enter("link", link.token);
+    const reviewer = await enter("pass", pass({ sub: `${TAG}-stay`, name: `${TAG} Stay` }));
+    await setLinks(false);
+    expect((await call("GET", "/api/auth/user", { cookie: visitor.cookie })).status).toBe(401);
+    expect((await call("GET", "/api/auth/user", { cookie: reviewer.cookie })).status).toBe(200);
+    expect((await enter("link", link.token)).json.errorCode).toBe("visitor_links_off");
+    await setLinks(true);
+    expect((await enter("link", link.token)).status).toBe(200);
+  });
+
+  it("turning app-wide demo mode off closes both ways in and signs every visitor out", async () => {
+    await setReviewerAccess({ enabled: true, publicKey: publicPem });
+    const link = await makeLink("Closed");
+    const open = [await enter("link", link.token), await enter("pass", pass({ sub: `${TAG}-closed`, name: `${TAG} Closed` }))];
+    expect(open.map((s) => s.status)).toEqual([200, 200]);
+    await call("POST", "/api/demo/app-wide", { admin: true, body: { enabled: false } });
+    for (const { cookie } of open) expect((await call("GET", "/api/auth/user", { cookie })).status).toBe(401);
+    expect((await enter("link", link.token)).status).toBe(409);
+    expect((await enter("pass", pass())).status).toBe(401);
+    expect((await call("GET", "/api/demo/visitor-links", { admin: true })).json).toEqual({ enabled: false });
+    const reviewers = (await call("GET", "/api/demo/reviewer-access", { admin: true })).json;
+    expect(reviewers).toMatchObject({ enabled: false, publicKey: publicPem.trim() });
+    await setLinks(true);
+  });
+
+  it("hides reviewer access and refuses passes where the server doesn't offer it", async () => {
+    await setReviewerAccess({ enabled: true, publicKey: publicPem });
+    const { cookie } = await enter("pass", pass({ sub: `${TAG}-hidden`, name: `${TAG} Hidden` }));
+    process.env.DEMO_REVIEWER_ACCESS = "";
+    try {
+      expect((await call("GET", "/api/demo/reviewer-access", { admin: true })).json).toBeNull();
+      expect((await setReviewerAccess({ enabled: true, publicKey: publicPem })).status).toBe(404);
+      expect((await visitors()).some((v) => v.source === "website")).toBe(false);
+      expect((await enter("pass", pass())).status).toBe(401);
+      await signOutReviewersIfNotOffered();
+      expect((await call("GET", "/api/auth/user", { cookie })).status).toBe(401);
+    } finally {
+      process.env.DEMO_REVIEWER_ACCESS = "on";
     }
   });
 
