@@ -6064,7 +6064,7 @@
       "loginsAlwaysDemo": "A demo login is always in Demo Mode.",
       "visitors": {
         "title": "Personal access links",
-        "description": "Give each person their own link to open the Demo Engineer, with no password or MFA. Login History shows their name on every sign-in.",
+        "description": "Give each person their own link to open the Demo Admin, with no password or MFA. Login History shows their name on every sign-in.",
         "limits": "Anyone holding a link can sign in until it expires or you revoke it, so send each one to its person only. A visitor works with demo data only and is signed out after 8 hours at most.",
         "nameLabel": "Who it is for",
         "namePlaceholder": "e.g. Jamie Rivera",
@@ -6100,7 +6100,7 @@
         "errors": {
           "visitor_name_invalid": "Enter a name of up to 80 characters.",
           "visitor_days_invalid": "Choose how long the link lasts.",
-          "visitor_no_login": "Create and enable the Demo Engineer login first.",
+          "visitor_no_login": "Create and enable the Demo Admin login first.",
           "visitor_too_many": "There are already 25 open links. Revoke one first.",
           "visitor_not_found": "That link was already revoked.",
           "visitor_failed": "Something went wrong. Try again.",
@@ -6111,7 +6111,7 @@
       },
       "reviewers": {
         "title": "Reviewers from your website",
-        "description": "Let the people on your website's reviewer list open the Demo Engineer from there. The website decides who has access and until when; each person appears by name in the list above and in Login History.",
+        "description": "Let the people on your website's reviewer list open the Demo Admin from there. The website decides who has access and until when; each person appears by name in the list above and in Login History.",
         "on": "On",
         "off": "Off",
         "keyLabel": "The website's public key",

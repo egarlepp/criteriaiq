@@ -1619,7 +1619,7 @@ export type DemoModeEvent = typeof demoModeEvents.$inferSelect;
 export type InsertDemoModeEvent = typeof demoModeEvents.$inferInsert;
 
 // Demo visitors (migration 138): one row per outside person who opens the
-// Demo Engineer account without its password. A personal access link has a
+// Demo Admin account without its password. A personal access link has a
 // token_hash (the token itself is never stored); a reviewer sent by the
 // website has a reviewer_id. signed_out_at ends every session opened before
 // it. Real data, never tagged is_demo; see docs/admin/demo-mode.md.

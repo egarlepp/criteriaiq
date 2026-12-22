@@ -7842,7 +7842,7 @@
       "loginsAlwaysDemo": "Un identifiant de démo est toujours en mode démo.",
       "visitors": {
         "title": "Liens d'accès personnels",
-        "description": "Donnez à chaque personne son propre lien pour ouvrir l'ingénieur de démo, sans mot de passe ni MFA. L'historique des connexions affiche son nom à chaque connexion.",
+        "description": "Donnez à chaque personne son propre lien pour ouvrir l'Admin de démo, sans mot de passe ni MFA. L'historique des connexions affiche son nom à chaque connexion.",
         "limits": "Toute personne qui a un lien peut se connecter jusqu'à son expiration ou sa révocation : envoyez donc chaque lien à sa seule personne. Un visiteur ne travaille qu'avec des données de démo et est déconnecté au bout de 8 heures au plus.",
         "nameLabel": "Pour qui",
         "namePlaceholder": "ex. Jamie Rivera",
@@ -7878,7 +7878,7 @@
         "errors": {
           "visitor_name_invalid": "Saisissez un nom de 80 caractères maximum.",
           "visitor_days_invalid": "Choisissez la durée de validité du lien.",
-          "visitor_no_login": "Créez et activez d'abord l'identifiant de l'ingénieur de démo.",
+          "visitor_no_login": "Créez et activez d'abord l'identifiant de l'Admin de démo.",
           "visitor_too_many": "Vous avez déjà 25 liens ouverts. Révoquez-en un d'abord.",
           "visitor_not_found": "Ce lien a déjà été révoqué.",
           "visitor_failed": "Une erreur s'est produite. Réessayez.",
@@ -7889,7 +7889,7 @@
       },
       "reviewers": {
         "title": "Évaluateurs de votre site web",
-        "description": "Permettez aux personnes de la liste d'évaluateurs de votre site web d'ouvrir l'ingénieur de démo depuis celui-ci. Le site décide qui a accès et jusqu'à quand ; chaque personne apparaît par son nom dans la liste ci-dessus et dans l'historique des connexions.",
+        "description": "Permettez aux personnes de la liste d'évaluateurs de votre site web d'ouvrir l'Admin de démo depuis celui-ci. Le site décide qui a accès et jusqu'à quand ; chaque personne apparaît par son nom dans la liste ci-dessus et dans l'historique des connexions.",
         "on": "Activé",
         "off": "Désactivé",
         "keyLabel": "Clé publique du site web",

@@ -1,5 +1,5 @@
 // Reviewer passes: a website that keeps a list of reviewers signs a short,
-// single-use pass, and CriteriaIQ opens the Demo Engineer under that person's
+// single-use pass, and CriteriaIQ opens the Demo Admin under that person's
 // name. The website is the only place access is given or removed.
 //
 // A pass is a compact JWT signed with Ed25519 ({ alg: "EdDSA" }). CriteriaIQ

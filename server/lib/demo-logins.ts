@@ -14,7 +14,7 @@
 // - Their address is on the reserved .invalid domain, so no mail reaches
 //   anyone, and it differs from the Demo Staff domain, so a wipe keeps them.
 //
-// - A visitor can also open the Demo Engineer without the password, with a
+// - A visitor can also open the Demo Admin without the password, with a
 //   personal link or a signed pass (server/lib/demo-visitors.ts).
 //
 // See docs/admin/demo-mode.md "Demo logins".

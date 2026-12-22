@@ -1,5 +1,5 @@
 // Personal access links on the Demo Mode page (real Admins only). An Admin
-// makes a link per person; it opens the Demo Engineer with no password or MFA
+// makes a link per person; it opens the Demo Admin with no password or MFA
 // and Login History shows the person's name. The list also holds the reviewers
 // the website sent (ReviewerAccessCard), who can be signed out here but are
 // added and removed on the website only.

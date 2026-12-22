@@ -7856,7 +7856,7 @@
       "loginsAlwaysDemo": "Un acceso de demostración siempre está en modo demostración.",
       "visitors": {
         "title": "Enlaces de acceso personales",
-        "description": "Da a cada persona su propio enlace para abrir el ingeniero de demostración, sin contraseña ni MFA. El historial de inicios de sesión muestra su nombre en cada inicio.",
+        "description": "Da a cada persona su propio enlace para abrir el Admin de demostración, sin contraseña ni MFA. El historial de inicios de sesión muestra su nombre en cada inicio.",
         "limits": "Quien tenga un enlace puede iniciar sesión hasta que caduque o lo revoques, así que envía cada uno solo a su persona. Un visitante trabaja solo con datos de demostración y su sesión se cierra como máximo a las 8 horas.",
         "nameLabel": "Para quién es",
         "namePlaceholder": "p. ej., Jamie Rivera",
@@ -7892,7 +7892,7 @@
         "errors": {
           "visitor_name_invalid": "Escribe un nombre de hasta 80 caracteres.",
           "visitor_days_invalid": "Elige cuánto dura el enlace.",
-          "visitor_no_login": "Primero crea y activa el acceso del ingeniero de demostración.",
+          "visitor_no_login": "Primero crea y activa el acceso del Admin de demostración.",
           "visitor_too_many": "Ya tienes 25 enlaces abiertos. Revoca uno primero.",
           "visitor_not_found": "Ese enlace ya se había revocado.",
           "visitor_failed": "Algo salió mal. Inténtalo de nuevo.",
@@ -7903,7 +7903,7 @@
       },
       "reviewers": {
         "title": "Revisores de tu sitio web",
-        "description": "Permite que las personas de la lista de revisores de tu sitio web abran desde allí el ingeniero de demostración. El sitio web decide quién tiene acceso y hasta cuándo; cada persona aparece con su nombre en la lista de arriba y en el historial de inicios de sesión.",
+        "description": "Permite que las personas de la lista de revisores de tu sitio web abran desde allí el Admin de demostración. El sitio web decide quién tiene acceso y hasta cuándo; cada persona aparece con su nombre en la lista de arriba y en el historial de inicios de sesión.",
         "on": "Activado",
         "off": "Desactivado",
         "keyLabel": "Clave pública del sitio web",

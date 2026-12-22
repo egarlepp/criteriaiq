@@ -2,13 +2,13 @@
 
 > Contract for a website that keeps a list of reviewers and lets each of them open the CriteriaIQ demo.
 
-A signed-in reviewer opens the **Demo Engineer** from the website, with no password or authenticator code. The website is the only place access is given or removed.
+A signed-in reviewer opens the **Demo Admin** from the website, with no password or authenticator code. The website is the only place access is given or removed.
 
 ## How it works
 
 1. The reviewer clicks Open on the website. The website's **server** signs a pass and sends the browser to `https://<your CriteriaIQ>/#demo-pass=<pass>`. The pass is in the URL fragment, which browsers never send to a server.
 2. The sign-in page removes the pass from the address and posts it to `POST /api/auth/demo-visit` as `{ "kind": "pass", "value": "<pass>" }`.
-3. CriteriaIQ checks the signature with the website's public key and opens the Demo Engineer under that person's name.
+3. CriteriaIQ checks the signature with the website's public key and opens the Demo Admin under that person's name.
 
 The website never calls CriteriaIQ, and CriteriaIQ never calls the website.
 
@@ -31,7 +31,7 @@ Don't put an email address in the pass; CriteriaIQ has no use for it.
 
 1. Make a key pair: `openssl genpkey -algorithm ed25519 -out reviewer-private.pem && openssl pkey -in reviewer-private.pem -pubout`
 2. Keep the private key in the website's server-side secret store. It never belongs in a repository or in CriteriaIQ, which refuses it if pasted.
-3. On **Admin › Demo › Demo Mode**, create the Demo Engineer login, paste the public key into **Reviewers from your website** and turn it on.
+3. On **Admin › Demo › Demo Mode**, create the Demo Admin login, paste the public key into **Reviewers from your website** and turn it on.
 
 ## Limits
 

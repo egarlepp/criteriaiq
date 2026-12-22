@@ -7944,7 +7944,7 @@
       "loginsAlwaysDemo": "Um acesso de demonstração está sempre no modo demonstração.",
       "visitors": {
         "title": "Links de acesso pessoais",
-        "description": "Dê a cada pessoa o próprio link para abrir o engenheiro de demonstração, sem senha nem MFA. O histórico de logins mostra o nome dela em cada entrada.",
+        "description": "Dê a cada pessoa o próprio link para abrir o Admin de demonstração, sem senha nem MFA. O histórico de logins mostra o nome dela em cada entrada.",
         "limits": "Quem tiver um link pode entrar até ele expirar ou você revogá-lo, então envie cada link apenas para a sua pessoa. Um visitante trabalha só com dados de demonstração e é desconectado em no máximo 8 horas.",
         "nameLabel": "Para quem é",
         "namePlaceholder": "ex.: Jamie Rivera",
@@ -7980,7 +7980,7 @@
         "errors": {
           "visitor_name_invalid": "Digite um nome de até 80 caracteres.",
           "visitor_days_invalid": "Escolha quanto tempo o link dura.",
-          "visitor_no_login": "Primeiro crie e ative o acesso do engenheiro de demonstração.",
+          "visitor_no_login": "Primeiro crie e ative o acesso do Admin de demonstração.",
           "visitor_too_many": "Você já tem 25 links abertos. Revogue um primeiro.",
           "visitor_not_found": "Esse link já foi revogado.",
           "visitor_failed": "Algo deu errado. Tente novamente.",
@@ -7991,7 +7991,7 @@
       },
       "reviewers": {
         "title": "Avaliadores do seu site",
-        "description": "Permita que as pessoas da lista de avaliadores do seu site abram de lá o engenheiro de demonstração. O site decide quem tem acesso e até quando; cada pessoa aparece pelo nome na lista acima e no histórico de logins.",
+        "description": "Permita que as pessoas da lista de avaliadores do seu site abram de lá o Admin de demonstração. O site decide quem tem acesso e até quando; cada pessoa aparece pelo nome na lista acima e no histórico de logins.",
         "on": "Ativado",
         "off": "Desativado",
         "keyLabel": "Chave pública do site",

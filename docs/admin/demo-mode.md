@@ -245,7 +245,7 @@ Accepted risk: with MFA cleared on each sign-in, the password is the only real c
 
 ## Personal access
 
-Named people can open the **Demo Engineer** without its password or an authenticator. The account has to exist and be enabled. There are two ways in:
+Named people can open the **Demo Admin** without its password or an authenticator. The account has to exist and be enabled. There are two ways in:
 
 - **Personal access links** (card on this page). An Admin gives a name and a length (1, 7 or 30 days) and gets a link, shown once. At most 25 can be open.
 - **Reviewers from your website** (card below it). A website that keeps a reviewer list signs a single-use pass. The website decides who has access; see [`reviewer-access.md`](reviewer-access.md).
@@ -253,11 +253,11 @@ Named people can open the **Demo Engineer** without its password or an authentic
 How it works:
 
 - **Storage.** `demo_visitors` (migration 138) has a row per link and per website reviewer. Only the SHA-256 of a link's token is stored.
-- **Sign-in.** The link or pass is in the URL fragment (`#demo-access=`, `#demo-pass=`), so it never reaches an access log. The sign-in page removes it from the address and posts it to `POST /api/auth/demo-visit`. 20 failed tries per address in 15 minutes are allowed.
+- **Sign-in.** The link or pass is in the URL fragment (`#demo-access=`, `#demo-pass=`), so it never reaches an access log. The sign-in page removes it from the address and posts it to `POST /api/auth/demo-visit`. 20 failed tries per address in 15 minutes are allowed; the count is kept in memory (`express-rate-limit`), so a restart clears it.
 - **Name.** Login History shows the person's name on each sign-in, with the method **Personal access link** or **Reviewer from website**.
 - **Session.** It ends after 8 hours, when the link expires, or when the person's access ends, whichever comes first (`server/auth/demo-visitor-session.ts`). Revoking a link, or signing a reviewer out, ends it at the next request.
 - **Limits.** The demo sandbox above applies. A visitor also can't use the account's password sign-in, MFA or passkeys, and sees only their own session.
-- **Shared data.** Visitors and the Demo Engineer password login work on the same demo data, so one person's edits show for the others.
+- **Shared data.** Visitors and the Demo Admin password login work on the same demo data, so one person's edits show for the others.
 
 ## Audit
 

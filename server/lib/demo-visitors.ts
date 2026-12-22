@@ -1,8 +1,8 @@
-// Demo visitors: named people who open the Demo Engineer account without its
+// Demo visitors: named people who open the Demo Admin account without its
 // password, with a personal access link made on the Demo Mode page or a pass
 // signed by the website that keeps the reviewer list (./reviewer-pass.ts).
 //
-// - Only the Demo Engineer can be opened this way. It is found by
+// - Only the Demo Admin can be opened this way. It is found by
 //   users.demo_login, which no screen can change, so neither way in can sign
 //   anyone in as a real person, and the demo sandbox always applies.
 // - Only the SHA-256 of a link's token is stored; the link is shown once.
@@ -59,9 +59,9 @@ export function hashVisitorToken(token: string): string {
 
 /** The account visitors open. Throws when it isn't there or is turned off. */
 export async function visitorAccountId(): Promise<string> {
-  const login = await findDemoLogin("engineer");
+  const login = await findDemoLogin("admin");
   if (!login || login.isActive === false) {
-    throw new DemoVisitorError("visitor_no_login", 409, "The Demo Engineer login doesn't exist or is disabled.");
+    throw new DemoVisitorError("visitor_no_login", 409, "The Demo Admin login doesn't exist or is disabled.");
   }
   return login.id;
 }

@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // Demo visitors end to end: a personal access link and a signed reviewer pass
-// each open the Demo Engineer through the real auth stack (setupSimpleAuth),
+// each open the Demo Admin through the real auth stack (setupSimpleAuth),
 // and the Demo Mode routes an Admin manages them with.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import crypto from "node:crypto";
@@ -9,7 +9,7 @@ import express, { type Express, type Request } from "express";
 import type { Server } from "node:http";
 import { eq, like } from "drizzle-orm";
 import { db, dbReady } from "../db";
-import { auditLogins, authRateLimits, demoVisitors, systemSettings, users } from "@shared/schema";
+import { auditLogins, demoVisitors, systemSettings, users } from "@shared/schema";
 import { VISITOR_SESSION_MAX_MS, type DemoVisitorView } from "@shared/demo-visitors";
 import { setupSimpleAuth } from "../auth/simpleAuth";
 import { createDemoLogin, findDemoLogin, setDemoLoginEnabled } from "../lib/demo-logins";
@@ -77,8 +77,8 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
     const [admin] = await db.select({ id: users.id }).from(users).where(eq(users.role, "Admin")).limit(1);
     if (!admin) throw new Error("Integration test needs at least one Admin user row");
     adminId = admin.id;
-    if (!(await findDemoLogin("engineer"))) {
-      await createDemoLogin("engineer", adminId);
+    if (!(await findDemoLogin("admin"))) {
+      await createDemoLogin("admin", adminId);
       madeLogin = true;
     }
 
@@ -105,9 +105,8 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await db.delete(demoVisitors).where(like(demoVisitors.name, `${TAG}%`));
     await db.delete(systemSettings).where(eq(systemSettings.key, REVIEWER_ACCESS_KEY));
-    await db.delete(authRateLimits).where(like(authRateLimits.bucketKey, "demo_visit_ip:%"));
     if (madeLogin) {
-      const login = await findDemoLogin("engineer");
+      const login = await findDemoLogin("admin");
       if (login) {
         await db.delete(auditLogins).where(eq(auditLogins.userId, login.id));
         await db.delete(users).where(eq(users.id, login.id));
@@ -116,7 +115,7 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
     releaseDemoTestLock();
   });
 
-  it("opens the Demo Engineer with a link, under the person's name and with no MFA step", async () => {
+  it("opens the Demo Admin with a link, under the person's name and with no MFA step", async () => {
     const link = await makeLink("Jamie");
     const session = await enter("link", link.token);
     expect(session.status).toBe(200);
@@ -125,7 +124,7 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
     const me = await call("GET", "/api/auth/user", { cookie: session.cookie });
     process.env.NODE_ENV = nodeEnv;
     expect(me.status).toBe(200);
-    expect(me.json).toMatchObject({ email: "demo.engineer@criteriaiq.invalid", demoVisitor: true });
+    expect(me.json).toMatchObject({ email: "demo.admin@criteriaiq.invalid", demoVisitor: true });
 
     const rows = await db.select().from(auditLogins).where(like(auditLogins.userName, `${TAG} Jamie%`));
     expect(rows.map((r) => r.loginMethod)).toEqual(["demo-link"]);
@@ -219,14 +218,22 @@ describe.skipIf(!SHOULD_RUN)("demo visitors (HTTP integration)", () => {
     }
   });
 
-  it("lets nobody in while the Demo Engineer is disabled", async () => {
+  it("lets nobody in while the Demo Admin is disabled", async () => {
     const link = await makeLink("Disabled");
-    await setDemoLoginEnabled("engineer", false, adminId);
+    await setDemoLoginEnabled("admin", false, adminId);
     try {
       expect((await enter("link", link.token)).json.errorCode).toBe("visitor_no_login");
       expect((await call("POST", "/api/demo/visitors", { admin: true, body: { name: `${TAG} X`, days: 7 } })).status).toBe(409);
     } finally {
-      await setDemoLoginEnabled("engineer", true, adminId);
+      await setDemoLoginEnabled("admin", true, adminId);
     }
+  });
+
+  it("stops an address after 20 failed tries, and answers 429", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 21; i++) statuses.push((await enter("link", crypto.randomBytes(32).toString("base64url"))).status);
+    expect(statuses[0]).toBe(401);
+    expect(statuses[20]).toBe(429);
+    expect((await enter("link", "x".repeat(43))).json.errorCode).toBe("visitor_rate_limited");
   });
 });

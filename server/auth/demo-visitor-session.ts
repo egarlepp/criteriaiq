@@ -1,18 +1,18 @@
 // Demo visitor sessions: the sign-in for a personal access link or a reviewer
 // pass, and the check that ends such a session on time.
 //
-// The session is the Demo Engineer's, plus `demoVisitor`: who it really is and
+// The session is the Demo Admin's, plus `demoVisitor`: who it really is and
 // when it ends. Login History names the person, not the shared account. There
 // is no MFA step (server/auth/mfa-enforcement.ts): the link or the pass is the
 // way in, and the demo sandbox (server/lib/demo-login-guard.ts) keeps a
 // visitor off the account's MFA. See docs/admin/demo-mode.md "Personal access".
 
 import type { Express, NextFunction, Request, Response } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { VISITOR_ENTRY_KINDS, VISITOR_SESSION_MAX_MS } from "@shared/demo-visitors";
 import { toSafeUser } from "../lib/safe-user";
 import { storage } from "../storage";
-import { checkRateLimit, recordAttemptResult } from "./mfaUtils";
 import { SESSION_COOKIE_NAME, recordFailedLogin, recordSuccessfulLogin } from "./simpleAuth";
 
 export interface DemoVisitorSession {
@@ -25,8 +25,17 @@ export interface DemoVisitorSession {
   endsAt: number;
 }
 
-const MAX_FAILED_PER_IP = 20;
-const WINDOW_MS = 15 * 60 * 1000;
+// Failed tries only, so people behind one office address don't lock each other
+// out. A known library rather than server/lib/rate-limiter.ts or the login
+// limiter: code scanning recognizes it on a sign-in route.
+const failedTriesLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts. Please try again later.", errorCode: "visitor_rate_limited" },
+});
 
 /** Ends a visitor's session once its time is up or an Admin signed them out. */
 export async function demoVisitorSessionMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -49,7 +58,7 @@ const entrySchema = z.object({ kind: z.enum(VISITOR_ENTRY_KINDS), value: z.strin
 
 /** POST /api/auth/demo-visit: { kind: "link" | "pass", value }. */
 export function registerDemoVisitorSignIn(app: Express): void {
-  app.post("/api/auth/demo-visit", async (req: Request, res: Response) => {
+  app.post("/api/auth/demo-visit", failedTriesLimiter, async (req: Request, res: Response) => {
     // Taken before the link or pass is checked, so an Admin who signs the
     // person out while this runs still ends the session it opens.
     const now = new Date();
@@ -58,18 +67,14 @@ export function registerDemoVisitorSignIn(app: Express): void {
     const { redeemReviewerPass } = await import("../lib/reviewer-pass");
     const { DEMO_LOGIN_SPECS } = await import("../lib/demo-logins");
     let method = "demo-link";
-    const bucket = `demo_visit_ip:${req.ip ?? "unknown"}`;
     try {
-      if (!(await checkRateLimit(bucket, MAX_FAILED_PER_IP, WINDOW_MS))) {
-        return res.status(429).json({ message: "Too many attempts. Please try again later.", errorCode: "visitor_rate_limited" });
-      }
       const entry = entrySchema.safeParse(req.body);
       if (!entry.success) throw new DemoVisitorError("visitor_invalid", 401, "This link isn't valid.");
       const { kind, value } = entry.data;
       if (kind === "pass") method = "demo-pass";
       const admitted = kind === "link" ? await redeemVisitorLink(value, now) : await redeemReviewerPass(value, now);
       const user = await storage.getUser(admitted.userId);
-      if (!user) throw new DemoVisitorError("visitor_no_login", 409, "The Demo Engineer login doesn't exist.");
+      if (!user) throw new DemoVisitorError("visitor_no_login", 409, "The Demo Admin login doesn't exist.");
 
       // A fresh session id, so nobody can plant one beforehand.
       await new Promise<void>((resolve, reject) => req.session.regenerate((err) => (err ? reject(err) : resolve())));
@@ -87,8 +92,7 @@ export function registerDemoVisitorSignIn(app: Express): void {
     } catch (error) {
       if (error instanceof DemoVisitorError) {
         if (error.code === "visitor_invalid") {
-          await recordAttemptResult(bucket, false, WINDOW_MS);
-          await recordFailedLogin(req, { email: DEMO_LOGIN_SPECS.engineer.email }, method, error.message);
+          await recordFailedLogin(req, { email: DEMO_LOGIN_SPECS.admin.email }, method, error.message);
         }
         return res.status(error.status).json({ message: error.message, errorCode: error.code });
       }

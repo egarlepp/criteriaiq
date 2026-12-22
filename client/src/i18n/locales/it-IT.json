@@ -7843,7 +7843,7 @@
       "loginsAlwaysDemo": "Un accesso demo è sempre in modalità demo.",
       "visitors": {
         "title": "Link di accesso personali",
-        "description": "Dai a ogni persona il proprio link per aprire l'ingegnere demo, senza password né MFA. La cronologia degli accessi mostra il suo nome a ogni accesso.",
+        "description": "Dai a ogni persona il proprio link per aprire l'Admin demo, senza password né MFA. La cronologia degli accessi mostra il suo nome a ogni accesso.",
         "limits": "Chiunque abbia un link può accedere finché non scade o non lo revochi, quindi invia ogni link solo alla sua persona. Un visitatore lavora solo con dati demo e viene disconnesso al massimo dopo 8 ore.",
         "nameLabel": "Per chi è",
         "namePlaceholder": "es. Jamie Rivera",
@@ -7879,7 +7879,7 @@
         "errors": {
           "visitor_name_invalid": "Inserisci un nome di massimo 80 caratteri.",
           "visitor_days_invalid": "Scegli la durata del link.",
-          "visitor_no_login": "Prima crea e attiva l'accesso dell'ingegnere demo.",
+          "visitor_no_login": "Prima crea e attiva l'accesso dell'Admin demo.",
           "visitor_too_many": "Hai già 25 link aperti. Revocane prima uno.",
           "visitor_not_found": "Quel link è già stato revocato.",
           "visitor_failed": "Qualcosa è andato storto. Riprova.",
@@ -7890,7 +7890,7 @@
       },
       "reviewers": {
         "title": "Revisori dal tuo sito web",
-        "description": "Consenti alle persone nell'elenco dei revisori del tuo sito web di aprire da lì l'ingegnere demo. È il sito a decidere chi ha accesso e fino a quando; ogni persona compare per nome nell'elenco qui sopra e nella cronologia degli accessi.",
+        "description": "Consenti alle persone nell'elenco dei revisori del tuo sito web di aprire da lì l'Admin demo. È il sito a decidere chi ha accesso e fino a quando; ogni persona compare per nome nell'elenco qui sopra e nella cronologia degli accessi.",
         "on": "Attivo",
         "off": "Disattivato",
         "keyLabel": "Chiave pubblica del sito web",
