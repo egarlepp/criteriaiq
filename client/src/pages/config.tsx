@@ -472,6 +472,8 @@ function AuditLoginSection({ filterContainerRef, filterReady }: { filterContaine
             <SelectItem value="email">{describeLoginMethod("email").label}</SelectItem>
             <SelectItem value="mfa-totp">{describeLoginMethod("mfa-totp").label}</SelectItem>
             <SelectItem value="mfa-recovery">{describeLoginMethod("mfa-recovery").label}</SelectItem>
+            <SelectItem value="demo-link">{describeLoginMethod("demo-link").label}</SelectItem>
+            <SelectItem value="demo-pass">{describeLoginMethod("demo-pass").label}</SelectItem>
             {/* Session-resumed + idle-timeout rows written by the
                 session-lifecycle middleware. Filtering on this surfaces
                 the per-hour visit pings + the auto-kicks separately

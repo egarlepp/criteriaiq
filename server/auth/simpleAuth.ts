@@ -362,12 +362,15 @@ export async function recordSuccessfulLogin(
     loginCount?: number | null;
   },
   loginMethod: string,
+  /** Who is really signing in, when the account is shared (a demo visitor). */
+  personName?: string,
 ): Promise<{ loginCount: number; lastLogin: Date }> {
   const now = new Date();
   const ipAddress = req.ip || req.connection?.remoteAddress || "unknown";
   const userAgent = req.get?.("User-Agent") || req.headers?.["user-agent"] || "unknown";
   const sessionId = req.sessionID || "unknown";
   const userName =
+    personName ||
     `${user.firstName || ""} ${user.lastName || ""}`.trim() ||
     user.email ||
     "";
@@ -1108,6 +1111,8 @@ export async function verifyWebSocketSession(
     });
   });
 
+  const visitor = sessionRecord?.demoVisitor;
+  if (visitor && Date.now() >= visitor.endsAt) return null;
   const user = (sessionRecord as any)?.user as Partial<VerifiedSessionUser> | undefined;
   if (!user || typeof user.id !== "string" || typeof user.email !== "string" || typeof user.role !== "string") {
     return null;
@@ -1470,6 +1475,11 @@ export async function setupSimpleAuth(app: Express) {
   // The middleware itself exempts the pre-auth endpoints (`/api/login`,
   // `/api/logout`, `/api/register`, `/api/mfa/*`, `/api/setup/*`) so
   // we're safe to mount it ahead of those route registrations.
+  //
+  // Demo visitors first: a session past its 8 hours, or signed out by an
+  // Admin, is gone before anything else reads it.
+  const { demoVisitorSessionMiddleware, registerDemoVisitorSignIn } = await import("./demo-visitor-session");
+  app.use(demoVisitorSessionMiddleware);
   const { sessionLifecycleMiddleware } = await import("./session-lifecycle");
   app.use(sessionLifecycleMiddleware);
 
@@ -1483,6 +1493,7 @@ export async function setupSimpleAuth(app: Express) {
   // change and profile edits are covered too. See ../lib/demo-login-guard.ts.
   const { demoLoginGuard } = await import("../lib/demo-login-guard");
   app.use(demoLoginGuard);
+  registerDemoVisitorSignIn(app);
 
   // Login route for user authentication
   app.post("/api/login", async (req: any, res) => {
@@ -2186,7 +2197,7 @@ export async function setupSimpleAuth(app: Express) {
         // Production only, so local dev logins aren't blocked.
         const freshUser = await storage.getUser(userId);
         const securityHealth = await getUserSecurityHealth(userId);
-        const mfaSetupRequired = mfaSetupRequiredFor(securityHealth);
+        const mfaSetupRequired = !req.session.demoVisitor && mfaSetupRequiredFor(securityHealth);
 
         const enhancedUser = {
           ...req.session.user,
@@ -2197,6 +2208,7 @@ export async function setupSimpleAuth(app: Express) {
           securityHealth,
           lastLogin,
           forcePasswordChange: freshUser?.forcePasswordChange || false,
+          demoVisitor: !!req.session.demoVisitor,
         };
 
         res.json(enhancedUser);
@@ -2205,7 +2217,7 @@ export async function setupSimpleAuth(app: Express) {
         res.json({
           ...req.session.user,
           mfaEnabled: false,
-          mfaSetupRequired: mfaEnforcementActive(), // Fail closed for security (prod only)
+          mfaSetupRequired: !req.session.demoVisitor && mfaEnforcementActive(), // Fail closed for security (prod only)
           securityHealth: {
             enabled: false,
             method: null,
@@ -2769,7 +2781,10 @@ export async function setupSimpleAuth(app: Express) {
         projectCount = projects.length;
       }
 
-      const recentLogins = await storage.getAuditLoginsByUserId(userId, 5);
+      // A demo login is shared: show only this visitor's own sign-in.
+      const recentLogins = (await storage.getAuditLoginsByUserId(userId, req.session.user.demoLogin ? 50 : 5))
+        .filter((login) => !req.session.user.demoLogin || login.sessionId === req.sessionID)
+        .slice(0, 5);
 
       res.json({
         projectCount,
@@ -2795,7 +2810,9 @@ export async function setupSimpleAuth(app: Express) {
     }
 
     try {
-      const sessions = await storage.getUserSessions(req.session.user.id);
+      // A demo login is shared: other visitors' devices and addresses stay private.
+      const sessions = (await storage.getUserSessions(req.session.user.id))
+        .filter((s) => !req.session.user.demoLogin || s.sessionId === req.sessionID);
       res.json(
         sessions.map((s: any) => ({
           id: s.id,

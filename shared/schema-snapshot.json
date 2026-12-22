@@ -1025,6 +1025,31 @@
     "uniqueConstraints": [],
     "primaryKeys": []
   },
+  "demo_visitor_used_passes": {
+    "columns": {
+      "expires_at": "timestamp NOT NULL",
+      "pass_id": "varchar(100) NOT NULL PK"
+    },
+    "uniqueConstraints": [],
+    "primaryKeys": []
+  },
+  "demo_visitors": {
+    "columns": {
+      "created_at": "timestamp NOT NULL DEFAULT",
+      "created_by": "varchar",
+      "expires_at": "timestamp NOT NULL",
+      "id": "serial NOT NULL DEFAULT PK",
+      "last_used_at": "timestamp",
+      "name": "varchar(80) NOT NULL",
+      "reviewer_id": "varchar(100)",
+      "revoked_at": "timestamp",
+      "signed_out_at": "timestamp",
+      "token_hash": "varchar(64)",
+      "use_count": "integer NOT NULL DEFAULT"
+    },
+    "uniqueConstraints": [],
+    "primaryKeys": []
+  },
   "dependencies": {
     "columns": {
       "category_id": "integer",

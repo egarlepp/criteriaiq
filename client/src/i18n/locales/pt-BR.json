@@ -3658,6 +3658,12 @@
           "expired": "Este login expirou. Entre novamente."
         }
       }
+    },
+    "demoVisit": {
+      "signingIn": "Abrindo a demonstração…",
+      "link": "Este link de acesso não é válido, expirou ou foi revogado. Peça um novo a quem o enviou.",
+      "pass": "Este acesso expirou ou já foi usado. Volte ao site e abra o CriteriaIQ novamente.",
+      "unavailable": "A demonstração não está disponível no momento. Tente mais tarde."
     }
   },
   "profile": {
@@ -3703,7 +3709,9 @@
         "mfaRecovery": "E-mail + código de recuperação",
         "recoveryCodeTag": "Código de recuperação",
         "unknown": "Desconhecido",
-        "sessionCookie": "Cookie de sessão"
+        "sessionCookie": "Cookie de sessão",
+        "demoLink": "Link de acesso pessoal",
+        "demoPass": "Avaliador do site"
       }
     },
     "notifications": {
@@ -7811,7 +7819,12 @@
         "demo_login_create": "Acesso de demonstração criado",
         "demo_login_regenerate": "Nova senha gerada para o acesso de demonstração",
         "demo_login_enable": "Acesso de demonstração ativado",
-        "demo_login_disable": "Acesso de demonstração desativado"
+        "demo_login_disable": "Acesso de demonstração desativado",
+        "demo_visitor_create": "Link de acesso criado",
+        "demo_visitor_revoke": "Link de acesso revogado",
+        "demo_visitor_sign_out": "Avaliador desconectado",
+        "demo_reviewer_access_on": "Acesso de avaliadores salvo: ativado",
+        "demo_reviewer_access_off": "Acesso de avaliadores salvo: desativado"
       },
       "lastSeededAt": "Última geração em {{time}}",
       "sessionSeedCount_one": "Gerado {{count}}× nesta sessão",
@@ -7928,7 +7941,66 @@
       "loginsDisableTitle": "Desativar {{account}}?",
       "loginsDisableDescription": "Ninguém consegue entrar com este acesso até você ativá-lo de novo, e quem estiver usando agora é desconectado.",
       "loginsDetailsText": "Demonstração do CriteriaIQ\nEntre em: {{url}}\nE-mail: {{email}}\nSenha: {{password}}\nAo entrar, você vai configurar a MFA com um aplicativo autenticador.",
-      "loginsAlwaysDemo": "Um acesso de demonstração está sempre no modo demonstração."
+      "loginsAlwaysDemo": "Um acesso de demonstração está sempre no modo demonstração.",
+      "visitors": {
+        "title": "Links de acesso pessoais",
+        "description": "Dê a cada pessoa o próprio link para abrir o Admin de demonstração, sem senha nem MFA. O histórico de logins mostra o nome dela em cada entrada.",
+        "limits": "Quem tiver um link pode entrar até ele expirar ou você revogá-lo, então envie cada link apenas para a sua pessoa. Um visitante trabalha só com dados de demonstração e é desconectado em no máximo 8 horas.",
+        "nameLabel": "Para quem é",
+        "namePlaceholder": "ex.: Jamie Rivera",
+        "expiresLabel": "Expira após",
+        "days1": "1 dia",
+        "days7": "7 dias",
+        "days30": "30 dias",
+        "create": "Criar link",
+        "createdTitle": "Link para {{name}}",
+        "createdNote": "Este link é mostrado só uma vez. Envie-o apenas para {{name}}; se for perdido, revogue-o e crie outro.",
+        "copy": "Copiar link",
+        "empty": "Ainda não há visitantes.",
+        "loadFailed": "Não foi possível carregar os visitantes.",
+        "colName": "Nome",
+        "colStatus": "Status",
+        "colEnds": "Fim do acesso",
+        "colLastUsed": "Último login",
+        "colUses": "Logins",
+        "madeBy": "Criado por {{name}}",
+        "fromWebsite": "Do seu site",
+        "never": "Nunca",
+        "statusActive": "Ativo",
+        "statusExpired": "Expirado",
+        "statusRevoked": "Revogado",
+        "revoke": "Revogar",
+        "revokeTitle": "Revogar o link de {{name}}?",
+        "revokeDescription": "A pessoa é desconectada e o link deixa de funcionar.",
+        "revokeDone": "Link revogado",
+        "signOut": "Desconectar",
+        "signOutTitle": "Desconectar {{name}}?",
+        "signOutDescription": "A pessoa pode voltar pelo site até você removê-la de lá.",
+        "signOutDone": "Desconectado",
+        "errors": {
+          "visitor_name_invalid": "Digite um nome de até 80 caracteres.",
+          "visitor_days_invalid": "Escolha quanto tempo o link dura.",
+          "visitor_no_login": "Primeiro crie e ative o acesso do Admin de demonstração.",
+          "visitor_too_many": "Você já tem 25 links abertos. Revogue um primeiro.",
+          "visitor_not_found": "Esse link já foi revogado.",
+          "visitor_failed": "Algo deu errado. Tente novamente.",
+          "reviewer_key_private": "Essa é a chave privada. Mantenha-a no site e cole aqui a chave pública.",
+          "reviewer_key_invalid": "Isso não é uma chave pública Ed25519.",
+          "reviewer_key_required": "Cole a chave pública do site antes de ativar esta opção."
+        }
+      },
+      "reviewers": {
+        "title": "Avaliadores do seu site",
+        "description": "Permita que as pessoas da lista de avaliadores do seu site abram de lá o Admin de demonstração. O site decide quem tem acesso e até quando; cada pessoa aparece pelo nome na lista acima e no histórico de logins.",
+        "on": "Ativado",
+        "off": "Desativado",
+        "keyLabel": "Chave pública do site",
+        "keyHelp": "Cole apenas a chave pública. A chave privada fica no site e nunca vem para cá.",
+        "enable": "Permitir a entrada de avaliadores do site",
+        "offNote": "Desativar esta opção ou trocar a chave desconecta todos que entraram pelo site.",
+        "saved": "Acesso de avaliadores salvo",
+        "loadFailed": "Não foi possível carregar o acesso de avaliadores."
+      }
     },
     "maintenance": {
       "title": "Janela de manutenção",

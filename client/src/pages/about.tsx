@@ -317,6 +317,13 @@ export default function AboutPage() {
           endpoint: "/api/docs/demo-mode",
         },
         {
+          id: "reviewer_access",
+          name: "Reviewer Access from a Website",
+          icon: Globe,
+          description: "How a website that keeps a reviewer list lets each reviewer open the demo with a signed, single-use pass: the pass format, the key pair and the limits.",
+          endpoint: "/api/docs/reviewer-access",
+        },
+        {
           id: "standard_table_pattern",
           name: "Standard Table Pattern",
           icon: AlignVerticalSpaceAround,

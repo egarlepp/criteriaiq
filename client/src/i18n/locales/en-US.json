@@ -3651,6 +3651,12 @@
       "tooManyAttempts": "Too many attempts — please wait a few minutes before trying again.",
       "tooManyAttemptsCountdown": "Too many attempts — try again in {{time}}.",
       "loginMethodOktaOnly": "This account must sign in with single sign-on. Use a Continue with button."
+    },
+    "demoVisit": {
+      "signingIn": "Opening the demo…",
+      "link": "This access link isn't valid, has expired or was revoked. Ask the person who sent it for a new one.",
+      "pass": "This sign-in has expired or was already used. Go back to the website and open CriteriaIQ again.",
+      "unavailable": "The demo isn't available right now. Try again later."
     }
   },
   "profile": {
@@ -3696,7 +3702,9 @@
         "mfaRecovery": "Email + Recovery code",
         "sessionCookie": "Session Cookie",
         "recoveryCodeTag": "Recovery code",
-        "unknown": "Unknown"
+        "unknown": "Unknown",
+        "demoLink": "Personal access link",
+        "demoPass": "Reviewer from website"
       }
     },
     "notifications": {
@@ -5931,7 +5939,12 @@
         "demo_login_create": "Created demo login",
         "demo_login_regenerate": "Regenerated demo login password",
         "demo_login_enable": "Enabled demo login",
-        "demo_login_disable": "Disabled demo login"
+        "demo_login_disable": "Disabled demo login",
+        "demo_visitor_create": "Created access link",
+        "demo_visitor_revoke": "Revoked access link",
+        "demo_visitor_sign_out": "Signed out reviewer",
+        "demo_reviewer_access_on": "Saved reviewer access: on",
+        "demo_reviewer_access_off": "Saved reviewer access: off"
       },
       "lastSeededAt": "Last seeded at {{time}}",
       "sessionSeedCount_one": "Seeded {{count}}× this session",
@@ -6048,7 +6061,66 @@
       "loginsDisableTitle": "Disable {{account}}?",
       "loginsDisableDescription": "Nobody can sign in with this login until you enable it again, and anyone using it now is signed out.",
       "loginsDetailsText": "CriteriaIQ demo\nSign in at: {{url}}\nEmail: {{email}}\nPassword: {{password}}\nYou'll set up MFA with an authenticator app when you sign in.",
-      "loginsAlwaysDemo": "A demo login is always in Demo Mode."
+      "loginsAlwaysDemo": "A demo login is always in Demo Mode.",
+      "visitors": {
+        "title": "Personal access links",
+        "description": "Give each person their own link to open the Demo Admin, with no password or MFA. Login History shows their name on every sign-in.",
+        "limits": "Anyone holding a link can sign in until it expires or you revoke it, so send each one to its person only. A visitor works with demo data only and is signed out after 8 hours at most.",
+        "nameLabel": "Who it is for",
+        "namePlaceholder": "e.g. Jamie Rivera",
+        "expiresLabel": "Expires after",
+        "days1": "1 day",
+        "days7": "7 days",
+        "days30": "30 days",
+        "create": "Create link",
+        "createdTitle": "Link for {{name}}",
+        "createdNote": "This link is shown only once. Send it to {{name}} only; if it is lost, revoke it and make a new one.",
+        "copy": "Copy link",
+        "empty": "No visitors yet.",
+        "loadFailed": "Couldn't load the visitors.",
+        "colName": "Name",
+        "colStatus": "Status",
+        "colEnds": "Access ends",
+        "colLastUsed": "Last sign-in",
+        "colUses": "Sign-ins",
+        "madeBy": "Made by {{name}}",
+        "fromWebsite": "From your website",
+        "never": "Never",
+        "statusActive": "Active",
+        "statusExpired": "Expired",
+        "statusRevoked": "Revoked",
+        "revoke": "Revoke",
+        "revokeTitle": "Revoke {{name}}'s link?",
+        "revokeDescription": "They are signed out and the link stops working.",
+        "revokeDone": "Link revoked",
+        "signOut": "Sign out",
+        "signOutTitle": "Sign out {{name}}?",
+        "signOutDescription": "They can come back from the website until you remove them there.",
+        "signOutDone": "Signed out",
+        "errors": {
+          "visitor_name_invalid": "Enter a name of up to 80 characters.",
+          "visitor_days_invalid": "Choose how long the link lasts.",
+          "visitor_no_login": "Create and enable the Demo Admin login first.",
+          "visitor_too_many": "There are already 25 open links. Revoke one first.",
+          "visitor_not_found": "That link was already revoked.",
+          "visitor_failed": "Something went wrong. Try again.",
+          "reviewer_key_private": "That is the private key. Keep it on the website and paste the public key here.",
+          "reviewer_key_invalid": "That isn't an Ed25519 public key.",
+          "reviewer_key_required": "Paste the website's public key before turning this on."
+        }
+      },
+      "reviewers": {
+        "title": "Reviewers from your website",
+        "description": "Let the people on your website's reviewer list open the Demo Admin from there. The website decides who has access and until when; each person appears by name in the list above and in Login History.",
+        "on": "On",
+        "off": "Off",
+        "keyLabel": "The website's public key",
+        "keyHelp": "Paste the public key only. The private key stays on the website and never comes here.",
+        "enable": "Let reviewers in from the website",
+        "offNote": "Turning this off, or changing the key, signs out everyone who came from the website.",
+        "saved": "Reviewer access saved",
+        "loadFailed": "Couldn't load reviewer access."
+      }
     },
     "terminology": {
       "title": "Terminology",

@@ -67,6 +67,8 @@ export const EMPTIED_TABLES = [
   // against the restored install.
   "user_integrations",
   "api_keys",
+  "demo_visitors",
+  "demo_visitor_used_passes",
 ] as const;
 
 const USER_PERSON_COLUMNS: Record<string, MaskAs> = {
@@ -173,6 +175,7 @@ export const NOT_PERSONAL_COLUMNS: Record<string, string> = {
   "mcp_tool_calls.api_key_id": "emptied with the table",
   "trusted_devices.token_hash": "emptied with the table",
   "api_keys.key_hash": "emptied with the table",
+  "demo_visitors.token_hash": "emptied with the table",
 };
 
 export interface MaskingSummary {

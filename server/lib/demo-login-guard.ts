@@ -142,6 +142,13 @@ const WRITE_EXCEPTIONS: readonly RegExp[] = [
   /^\/api\/email-automation\/schedules\/[^/]+\/trigger/,
 ];
 
+/**
+ * Changes a demo visitor may not make on top of the above: they came in with
+ * a link or a pass, so the account's MFA belongs to whoever has its password,
+ * and signing in as someone else starts with signing out.
+ */
+const VISITOR_BLOCKED_WRITES: readonly string[] = ["/api/login", "/api/mfa", "/api/webauthn"];
+
 /** Fields of PUT /api/users/me a demo login may change. */
 const OWN_PREFERENCE_KEYS: ReadonlySet<string> = new Set(["timezone", "preferredLocale", "theme", "sidebarCollapsed", "showFlightDeck"]);
 
@@ -241,6 +248,8 @@ export interface DemoLoginRequest {
   userId: string;
   query?: Record<string, unknown>;
   body?: unknown;
+  /** Signed in with a personal link or a reviewer pass. */
+  visitor?: boolean;
 }
 
 /** Pure: what the guard does with one request from a demo login. */
@@ -262,6 +271,7 @@ export function decideDemoLoginRequest(req: DemoLoginRequest): DemoLoginDecision
   if (!isRead) {
     if (!WRITABLE.some((p) => under(path, p))) return { allow: false, status: 403 };
     if (WRITE_EXCEPTIONS.some((re) => re.test(path))) return { allow: false, status: 403 };
+    if (req.visitor && VISITOR_BLOCKED_WRITES.some((p) => under(path, p))) return { allow: false, status: 403 };
   }
 
   const checks: DemoIdCheck[] = [];
@@ -345,7 +355,8 @@ async function passesCheck(check: DemoIdCheck): Promise<boolean> {
 
 /** Express middleware: a no-op for everyone but a signed-in demo login. */
 export async function demoLoginGuard(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const user = (req as unknown as { session?: { user?: { id?: string; demoLogin?: string | null } } }).session?.user;
+  const session = (req as unknown as { session?: { user?: { id?: string; demoLogin?: string | null }; demoVisitor?: unknown } }).session;
+  const user = session?.user;
   if (!user?.id || !isDemoLoginKind(user.demoLogin)) return next();
 
   const decision = decideDemoLoginRequest({
@@ -354,6 +365,7 @@ export async function demoLoginGuard(req: Request, res: Response, next: NextFunc
     userId: user.id,
     query: req.query as Record<string, unknown>,
     body: req.body,
+    visitor: !!session?.demoVisitor,
   });
   if (!decision.allow) {
     if (decision.status === 404) {

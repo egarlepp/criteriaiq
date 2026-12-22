@@ -73,6 +73,10 @@ All endpoints below require `role = Admin` and write a `demo_mode_events` row (s
 | POST   | `/api/demo/logins/:kind`          | Create the Demo Admin (`admin`) or Demo Engineer (`engineer`); 409 if it exists |
 | POST   | `/api/demo/logins/:kind/regenerate` | New password, MFA cleared, open sessions ended  |
 | POST   | `/api/demo/logins/:kind/enable`, `/disable` | Turn sign-in on or off; disable ends open sessions |
+| GET    | `/api/demo/visitors`              | People with a personal access link, and website reviewers who came in |
+| POST   | `/api/demo/visitors`              | `{ name, days }` makes a link; the token is in this answer only |
+| POST   | `/api/demo/visitors/:id/revoke`   | Revoke a link, or sign a website reviewer out      |
+| GET, PUT | `/api/demo/reviewer-access`     | `{ enabled, publicKey }` for the website that signs reviewer passes |
 
 A demo login is refused by every endpoint here except `GET /api/demo/status`, which also returns `demoLogin` and reports `isAdmin: false` for it.
 
@@ -239,12 +243,28 @@ Two shared accounts for people outside the company who want to try the app witho
 
 Accepted risk: with MFA cleared on each sign-in, the password is the only real control. Regenerate after each visit, or disable the login when it isn't needed.
 
+## Personal access
+
+Named people can open the **Demo Admin** without its password or an authenticator. The account has to exist and be enabled. There are two ways in:
+
+- **Personal access links** (card on this page). An Admin gives a name and a length (1, 7 or 30 days) and gets a link, shown once. At most 25 can be open.
+- **Reviewers from your website** (card below it). A website that keeps a reviewer list signs a single-use pass. The website decides who has access; see [`reviewer-access.md`](reviewer-access.md).
+
+How it works:
+
+- **Storage.** `demo_visitors` (migration 138) has a row per link and per website reviewer. Only the SHA-256 of a link's token is stored.
+- **Sign-in.** The link or pass is in the URL fragment (`#demo-access=`, `#demo-pass=`), so it never reaches an access log. The sign-in page removes it from the address and posts it to `POST /api/auth/demo-visit`. 20 failed tries per address in 15 minutes are allowed; the count is kept in memory (`express-rate-limit`), so a restart clears it.
+- **Name.** Login History shows the person's name on each sign-in, with the method **Personal access link** or **Reviewer from website**.
+- **Session.** It ends after 8 hours, when the link expires, or when the person's access ends, whichever comes first (`server/auth/demo-visitor-session.ts`). Revoking a link, or signing a reviewer out, ends it at the next request.
+- **Limits.** The demo sandbox above applies. A visitor also can't use the account's password sign-in, MFA or passkeys, and sees only their own session.
+- **Shared data.** Visitors and the Demo Admin password login work on the same demo data, so one person's edits show for the others.
+
 ## Audit
 
 Every toggle (session, user, app-wide), seed, reseed and wipe writes one row to `demo_mode_events` (migration 134) with:
 
-- `action ∈ {demo_session_enter, demo_session_exit, demo_user_enter, demo_user_exit, demo_app_wide_enable, demo_app_wide_disable, demo_seed, demo_reseed, demo_wipe, demo_login_create, demo_login_regenerate, demo_login_enable, demo_login_disable}`
-- `details`, the event's facts as JSON (`DemoEventData` in `server/lib/demo-events.ts`): `targetUserId` for a per-user switch, `counts` for what a seed or reseed added, `wiped` for what a wipe or reseed removed
+- `action ∈ {demo_session_enter, demo_session_exit, demo_user_enter, demo_user_exit, demo_app_wide_enable, demo_app_wide_disable, demo_seed, demo_reseed, demo_wipe, demo_login_create, demo_login_regenerate, demo_login_enable, demo_login_disable, demo_visitor_create, demo_visitor_revoke, demo_visitor_sign_out, demo_reviewer_access_on, demo_reviewer_access_off}`
+- `details`, the event's facts as JSON (`DemoEventData` in `server/lib/demo-events.ts`): `targetUserId` for a per-user switch, `visitorName` for a visitor, `counts` for what a seed or reseed added, `wiped` for what a wipe or reseed removed
 - `user_id`, the admin who made it
 
 `GET /api/demo/audit` returns the last 50 events with the admin's and the target user's names and the counts. **Recent Activity** on the Demo Mode page shows them as a sortable table (When, Action, By, Details) in the reader's language: a seed or wipe lists its accounts and projects, and **Show all** lists every count (`client/src/components/configuration/DemoModeActivityTable.tsx`).

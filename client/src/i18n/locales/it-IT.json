@@ -3556,6 +3556,12 @@
           "expired": "Questo accesso è scaduto. Accedi di nuovo."
         }
       }
+    },
+    "demoVisit": {
+      "signingIn": "Apertura della demo…",
+      "link": "Questo link di accesso non è valido, è scaduto o è stato revocato. Chiedine uno nuovo a chi te l'ha inviato.",
+      "pass": "Questo accesso è scaduto o è già stato usato. Torna al sito web e apri di nuovo CriteriaIQ.",
+      "unavailable": "La demo non è disponibile al momento. Riprova più tardi."
     }
   },
   "profile": {
@@ -3601,7 +3607,9 @@
         "mfaRecovery": "E-mail + codice di recupero",
         "recoveryCodeTag": "Codice di recupero",
         "unknown": "Sconosciuto",
-        "sessionCookie": "Cookie di sessione"
+        "sessionCookie": "Cookie di sessione",
+        "demoLink": "Link di accesso personale",
+        "demoPass": "Revisore dal sito web"
       }
     },
     "notifications": {
@@ -7710,7 +7718,12 @@
         "demo_login_create": "Accesso demo creato",
         "demo_login_regenerate": "Password dell'accesso demo rigenerata",
         "demo_login_enable": "Accesso demo attivato",
-        "demo_login_disable": "Accesso demo disattivato"
+        "demo_login_disable": "Accesso demo disattivato",
+        "demo_visitor_create": "Link di accesso creato",
+        "demo_visitor_revoke": "Link di accesso revocato",
+        "demo_visitor_sign_out": "Revisore disconnesso",
+        "demo_reviewer_access_on": "Accesso dei revisori salvato: attivo",
+        "demo_reviewer_access_off": "Accesso dei revisori salvato: disattivato"
       },
       "lastSeededAt": "Ultima generazione: {{time}}",
       "sessionSeedCount_one": "Generati {{count}}× in questa sessione",
@@ -7827,7 +7840,66 @@
       "loginsDisableTitle": "Disattivare {{account}}?",
       "loginsDisableDescription": "Nessuno potrà accedere con questo account finché non lo riattivi, e chi lo sta usando ora viene disconnesso.",
       "loginsDetailsText": "Demo di CriteriaIQ\nAccedi su: {{url}}\nE-mail: {{email}}\nPassword: {{password}}\nAll'accesso configurerai l'MFA con un'app di autenticazione.",
-      "loginsAlwaysDemo": "Un accesso demo è sempre in modalità demo."
+      "loginsAlwaysDemo": "Un accesso demo è sempre in modalità demo.",
+      "visitors": {
+        "title": "Link di accesso personali",
+        "description": "Dai a ogni persona il proprio link per aprire l'Admin demo, senza password né MFA. La cronologia degli accessi mostra il suo nome a ogni accesso.",
+        "limits": "Chiunque abbia un link può accedere finché non scade o non lo revochi, quindi invia ogni link solo alla sua persona. Un visitatore lavora solo con dati demo e viene disconnesso al massimo dopo 8 ore.",
+        "nameLabel": "Per chi è",
+        "namePlaceholder": "es. Jamie Rivera",
+        "expiresLabel": "Scade dopo",
+        "days1": "1 giorno",
+        "days7": "7 giorni",
+        "days30": "30 giorni",
+        "create": "Crea link",
+        "createdTitle": "Link per {{name}}",
+        "createdNote": "Questo link viene mostrato una sola volta. Invialo solo a {{name}}; se va perso, revocalo e creane uno nuovo.",
+        "copy": "Copia link",
+        "empty": "Ancora nessun visitatore.",
+        "loadFailed": "Impossibile caricare i visitatori.",
+        "colName": "Nome",
+        "colStatus": "Stato",
+        "colEnds": "Fine accesso",
+        "colLastUsed": "Ultimo accesso",
+        "colUses": "Accessi",
+        "madeBy": "Creato da {{name}}",
+        "fromWebsite": "Dal tuo sito web",
+        "never": "Mai",
+        "statusActive": "Attivo",
+        "statusExpired": "Scaduto",
+        "statusRevoked": "Revocato",
+        "revoke": "Revoca",
+        "revokeTitle": "Revocare il link di {{name}}?",
+        "revokeDescription": "La persona viene disconnessa e il link smette di funzionare.",
+        "revokeDone": "Link revocato",
+        "signOut": "Disconnetti",
+        "signOutTitle": "Disconnettere {{name}}?",
+        "signOutDescription": "Potrà rientrare dal sito web finché non la rimuovi da lì.",
+        "signOutDone": "Disconnesso",
+        "errors": {
+          "visitor_name_invalid": "Inserisci un nome di massimo 80 caratteri.",
+          "visitor_days_invalid": "Scegli la durata del link.",
+          "visitor_no_login": "Prima crea e attiva l'accesso dell'Admin demo.",
+          "visitor_too_many": "Hai già 25 link aperti. Revocane prima uno.",
+          "visitor_not_found": "Quel link è già stato revocato.",
+          "visitor_failed": "Qualcosa è andato storto. Riprova.",
+          "reviewer_key_private": "Questa è la chiave privata. Lasciala sul sito web e incolla qui la chiave pubblica.",
+          "reviewer_key_invalid": "Questa non è una chiave pubblica Ed25519.",
+          "reviewer_key_required": "Incolla la chiave pubblica del sito web prima di attivare questa opzione."
+        }
+      },
+      "reviewers": {
+        "title": "Revisori dal tuo sito web",
+        "description": "Consenti alle persone nell'elenco dei revisori del tuo sito web di aprire da lì l'Admin demo. È il sito a decidere chi ha accesso e fino a quando; ogni persona compare per nome nell'elenco qui sopra e nella cronologia degli accessi.",
+        "on": "Attivo",
+        "off": "Disattivato",
+        "keyLabel": "Chiave pubblica del sito web",
+        "keyHelp": "Incolla solo la chiave pubblica. La chiave privata resta sul sito web e non arriva mai qui.",
+        "enable": "Consenti l'accesso ai revisori del sito web",
+        "offNote": "Se disattivi questa opzione o cambi la chiave, tutti quelli entrati dal sito web vengono disconnessi.",
+        "saved": "Accesso dei revisori salvato",
+        "loadFailed": "Impossibile caricare l'accesso dei revisori."
+      }
     },
     "maintenance": {
       "title": "Finestra di manutenzione",

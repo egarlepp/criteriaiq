@@ -9,6 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   ChevronDown, ChevronUp, DatabaseZap, Globe, GlobeLock, KeyRound, MonitorOff, MonitorPlay,
   Power, PowerOff, RefreshCw, RotateCcwKey, Trash2, UserCheck, UserX, History,
+  Link2, Link2Off, LogOut,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,11 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   demo_login_regenerate: RotateCcwKey,
   demo_login_enable: Power,
   demo_login_disable: PowerOff,
+  demo_visitor_create: Link2,
+  demo_visitor_revoke: Link2Off,
+  demo_visitor_sign_out: LogOut,
+  demo_reviewer_access_on: Globe,
+  demo_reviewer_access_off: GlobeLock,
 };
 
 const ACTION_TONES: Record<string, string> = {
@@ -113,6 +119,9 @@ function EventDetails({ row }: { row: DemoEventView }) {
     case "demo_login_regenerate":
     case "demo_login_enable":
     case "demo_login_disable":
+    case "demo_visitor_create":
+    case "demo_visitor_revoke":
+    case "demo_visitor_sign_out":
       return row.target
         ? <span title={row.target.email ?? undefined}>{row.target.name}</span>
         : <span className="text-muted-foreground">—</span>;

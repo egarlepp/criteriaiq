@@ -24,6 +24,13 @@
  * /api/demo/logins/:kind/regenerate POST — new password, MFA cleared,
  *                                       sessions ended.
  * /api/demo/logins/:kind/(enable|disable) POST — turn sign-in on or off.
+ * /api/demo/visitors          GET   — people with a personal link, and website
+ *                                       reviewers.
+ * /api/demo/visitors          POST  — { name, days } makes a link; the token
+ *                                       is in this answer only.
+ * /api/demo/visitors/:id/revoke POST — revoke a link, or sign a reviewer out.
+ * /api/demo/reviewer-access   GET|PUT — { enabled, publicKey } for the website
+ *                                       that signs reviewer passes.
  */
 import type { Express, Request, Response, NextFunction } from "express";
 import { db } from "../db";
@@ -35,6 +42,7 @@ import {
   tags,
 } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import {
   getAppWideDemoEnabled,
   setAppWideDemoEnabled,
@@ -50,6 +58,8 @@ import {
   regenerateDemoLogin,
   setDemoLoginEnabled,
 } from "../lib/demo-logins";
+import { createVisitorLink, DemoVisitorError, listDemoVisitors, revokeDemoVisitor } from "../lib/demo-visitors";
+import { getReviewerAccess, readPublicKey, saveReviewerAccess } from "../lib/reviewer-pass";
 import { isDemoLoginKind, type DemoLoginKind } from "@shared/demo-login";
 import { demoDataExists, reseedDemoData, seedDemoData, wipeDemoData, type SeedOptions } from "../lib/demo-seeder";
 
@@ -376,4 +386,86 @@ export function registerDemoRoutes(app: Express): void {
       }
     });
   }
+
+  // ── Demo visitors (server/lib/demo-visitors.ts, reviewer-pass.ts) ────────
+  // Real Admins only, like the demo logins.
+
+  const actorId = (req: Request) => (req as unknown as { session: { user: { id: string } } }).session.user.id;
+
+  function sendVisitorError(res: Response, err: unknown, label: string) {
+    if (err instanceof DemoVisitorError) {
+      return res.status(err.status).json({ error: err.message, message: err.message, errorCode: err.code });
+    }
+    console.error(`[demo-mode] ${label} failed:`, err);
+    return res.status(500).json({ error: `${label} failed`, errorCode: "visitor_failed" });
+  }
+
+  app.get("/api/demo/visitors", requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await listDemoVisitors());
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Visitor list");
+    }
+  });
+
+  const linkSchema = z.object({ name: z.string(), days: z.number() });
+
+  app.post("/api/demo/visitors", requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const body = linkSchema.safeParse(req.body);
+      if (!body.success) throw new DemoVisitorError("visitor_name_invalid", 400, "A name and a number of days are needed.");
+      const link = await createVisitorLink({ ...body.data, actorId: actorId(req) });
+      await recordDemoEvent(actorId(req), "demo_visitor_create", { visitorName: link.name });
+      res.setHeader("Cache-Control", "no-store");
+      res.status(201).json(link);
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Link create");
+    }
+  });
+
+  app.post("/api/demo/visitors/:id/revoke", requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      const revoked = Number.isSafeInteger(id) && id > 0 ? await revokeDemoVisitor(id) : null;
+      if (!revoked) return res.status(404).json({ error: "Not found", errorCode: "visitor_not_found" });
+      const action = revoked.source === "link" ? "demo_visitor_revoke" : "demo_visitor_sign_out";
+      await recordDemoEvent(actorId(req), action, { visitorName: revoked.name });
+      res.json({ ok: true });
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Revoke");
+    }
+  });
+
+  app.get("/api/demo/reviewer-access", requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      res.json(await getReviewerAccess());
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Reviewer access read");
+    }
+  });
+
+  const reviewerAccessSchema = z.object({ enabled: z.boolean(), publicKey: z.string().max(2000).nullable() });
+
+  app.put("/api/demo/reviewer-access", requireAdmin, async (req: Request, res: Response) => {
+    const refuse = (errorCode: string) => res.status(400).json({ error: errorCode, errorCode });
+    try {
+      const body = reviewerAccessSchema.safeParse(req.body);
+      if (!body.success) return refuse("reviewer_key_invalid");
+      const pasted = body.data.publicKey?.trim() ?? "";
+      let publicKey: string | null = null;
+      if (pasted) {
+        const read = readPublicKey(pasted);
+        if (!read.ok) return refuse(read.code);
+        publicKey = read.pem;
+      }
+      if (body.data.enabled && !publicKey) return refuse("reviewer_key_required");
+      const next = { enabled: body.data.enabled, publicKey };
+      await saveReviewerAccess(next, actorId(req));
+      await recordDemoEvent(actorId(req), next.enabled ? "demo_reviewer_access_on" : "demo_reviewer_access_off");
+      res.json(next);
+    } catch (err: unknown) {
+      sendVisitorError(res, err, "Reviewer access save");
+    }
+  });
 }

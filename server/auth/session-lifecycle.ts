@@ -37,6 +37,7 @@
 
 import type { Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
+import type { DemoVisitorSession } from "./demo-visitor-session";
 import { SESSION_IDLE_TIMEOUT_MINUTES, SESSION_COOKIE_NAME, parseUserAgent } from "./simpleAuth";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -131,6 +132,8 @@ declare module "express-session" {
     lastActivity?: number;
     /** Epoch ms of the last `session_resumed` audit write (hour-bucket dedup). */
     lastAuditedAt?: number;
+    /** Set when the session was opened with a personal link or a reviewer pass. */
+    demoVisitor?: DemoVisitorSession;
   }
 }
 
@@ -200,7 +203,7 @@ export function sessionLifecycleMiddleware(
         .createAuditLogin({
           userId: idleUserId,
           userEmail: idleUserEmail,
-          userName: idleUserEmail,
+          userName: req.session.demoVisitor?.name || idleUserEmail,
           ipAddress,
           userAgent,
           sessionId,
@@ -270,7 +273,7 @@ export function sessionLifecycleMiddleware(
     const userAgent = req.get("user-agent") || "unknown";
     const sessionId = req.sessionID || "unknown";
     const ua = parseUserAgent(userAgent);
-    const userName = user.email || ua.deviceName || "";
+    const userName = req.session.demoVisitor?.name || user.email || ua.deviceName || "";
 
     storage
       .createAuditLogin({

@@ -23,6 +23,11 @@ export const DEMO_EVENT_ACTIONS = [
   "demo_login_regenerate",
   "demo_login_enable",
   "demo_login_disable",
+  "demo_visitor_create",
+  "demo_visitor_revoke",
+  "demo_visitor_sign_out",
+  "demo_reviewer_access_on",
+  "demo_reviewer_access_off",
 ] as const;
 export type DemoEventAction = (typeof DEMO_EVENT_ACTIONS)[number];
 
@@ -31,6 +36,8 @@ export type DemoEventCounts = Record<string, number>;
 /** The facts stored with an event. Only the fields that apply are set. */
 export interface DemoEventData {
   targetUserId?: string;
+  /** A demo visitor, who has no user row. */
+  visitorName?: string;
   counts?: DemoEventCounts;
   wiped?: DemoEventCounts;
 }
@@ -73,6 +80,7 @@ export function parseDemoEventData(details: string | null | undefined): DemoEven
   const obj = raw as Record<string, unknown>;
   const data: DemoEventData = {};
   if (typeof obj.targetUserId === "string" && obj.targetUserId) data.targetUserId = obj.targetUserId;
+  if (typeof obj.visitorName === "string" && obj.visitorName) data.visitorName = obj.visitorName;
   const counts = countsFrom(obj.counts);
   if (counts) data.counts = counts;
   const wiped = countsFrom(obj.wiped);
@@ -102,7 +110,7 @@ export function buildDemoEventViews(
       action: row.action,
       createdAt: row.createdAt ? row.createdAt.toISOString() : null,
       actor: person(row.userId),
-      target: person(data.targetUserId),
+      target: data.visitorName ? { id: "", name: data.visitorName, email: null } : person(data.targetUserId),
       counts: data.counts ?? null,
       wiped: data.wiped ?? null,
     };

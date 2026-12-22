@@ -14,6 +14,9 @@
 // - Their address is on the reserved .invalid domain, so no mail reaches
 //   anyone, and it differs from the Demo Staff domain, so a wipe keeps them.
 //
+// - A visitor can also open the Demo Admin without the password, with a
+//   personal link or a signed pass (server/lib/demo-visitors.ts).
+//
 // See docs/admin/demo-mode.md "Demo logins".
 
 import crypto from "node:crypto";
@@ -119,7 +122,7 @@ function readablePassword(enc: string | undefined): string | null {
   }
 }
 
-async function findDemoLogin(kind: DemoLoginKind) {
+export async function findDemoLogin(kind: DemoLoginKind) {
   const [row] = await db
     .select({
       id: users.id,

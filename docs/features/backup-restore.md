@@ -128,7 +128,7 @@ The rules:
 - **Logs and sign-in state are emptied:** Login History, user sessions,
   trusted devices, passkeys, MFA recovery codes, access-code use, email logs,
   client errors, MCP calls and webhook deliveries. Per-user CRM tokens
-  (`user_integrations`) and API keys are deleted too, since they would still
+  (`user_integrations`), API keys and demo access links are deleted too, since they would still
   work against the restored install.
 - **People get fake names and emails:** users, archived users, project
   access, project customer users, stakeholder and TCC, dependency assignees,
