@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.29",
+  "version": "v0.12.30",
   "release": "v0.12.0",
-  "buildDate": "2026-12-22T13:47:22Z",
-  "gitCommit": "78969a4",
+  "buildDate": "2026-12-22T16:13:37Z",
+  "gitCommit": "1292f78",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.30",
+      "date": "2026-12-22",
+      "pr": 33,
+      "title": "Turn demo visitor access on and off",
+      "category": "improvement"
+    },
     {
       "version": "v0.12.29",
       "date": "2026-12-22",
