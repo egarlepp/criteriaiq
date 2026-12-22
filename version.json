@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.30",
+  "version": "v0.12.31",
   "release": "v0.12.0",
-  "buildDate": "2026-12-22T16:13:37Z",
-  "gitCommit": "1292f78",
+  "buildDate": "2026-12-22T17:53:26Z",
+  "gitCommit": "3c2b4ea",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.31",
+      "date": "2026-12-22",
+      "pr": 34,
+      "title": "Security: update parse5 and tighten API path checks",
+      "category": "security"
+    },
     {
       "version": "v0.12.30",
       "date": "2026-12-22",
