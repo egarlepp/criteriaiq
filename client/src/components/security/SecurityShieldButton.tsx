@@ -18,7 +18,7 @@ export function SecurityShieldButton({ className }: SecurityShieldButtonProps) {
   // Fetch user's security health status
   const { data: securityHealth } = useQuery({
     queryKey: ["/api/me/security"],
-    enabled: !!user?.id,
+    enabled: !!user?.id && !user.demoVisitor,
     staleTime: 30000, // 30 seconds
     refetchInterval: 60000, // Refresh every minute
   });
@@ -55,6 +55,9 @@ export function SecurityShieldButton({ className }: SecurityShieldButtonProps) {
 
   const shieldConfig = getShieldConfig();
   const ShieldIcon = shieldConfig.icon;
+
+  // MFA is the shared demo account's, not this visitor's.
+  if (user?.demoVisitor) return null;
 
   return (
     <>

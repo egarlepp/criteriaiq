@@ -26,6 +26,8 @@ interface User {
   role?: string;
   /** "admin" or "engineer" for a shared Demo Mode login, else null. */
   demoLogin?: string | null;
+  /** Signed in with a personal access link or a reviewer pass: no MFA of their own. */
+  demoVisitor?: boolean;
   timezone?: string | null;
   isApproved?: boolean;
   mfaEnabled?: boolean | null;

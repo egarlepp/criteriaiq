@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { LayoutDashboard, Users, CheckCircle, BarChart3, Eye, EyeOff, X, HelpCircle, Play, LogIn, UserPlus, IdCardLanyard, UserCheck, LockKeyhole, CirclePower, Shield, Loader2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { showErrorToast, showInfoToast, showSuccessToast } from "@/lib/toast-helper";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, isApiError } from "@/lib/queryClient";
 import { markSessionEstablished } from "@/lib/session-marker";
 import { consumeSessionEndReason } from "@/lib/sign-in-redirect";
 import { clearCameFromSetup, hasCameFromSetup } from "@/lib/from-setup-marker";
@@ -36,6 +36,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { SolutionBadge } from "@/components/ui/solution-badge";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
 import { validateAdminPasswordField } from "@shared/admin-validation";
+import { visitorEntryFromHash, type VisitorEntryKind } from "@shared/demo-visitors";
 
 export default function Landing() {
   const { t } = useTranslation();
@@ -243,6 +244,23 @@ export default function Landing() {
     const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
   }, [lockoutResetAt]);
+
+  // A personal access link or a reviewer pass in the address (#demo-access=,
+  // #demo-pass=) opens the demo with no form. It is taken out of the address
+  // first, so it doesn't stay in the browser's history.
+  const [demoVisit, setDemoVisit] = useState<VisitorEntryKind | 'signingIn' | 'unavailable' | null>(null);
+  useEffect(() => {
+    const entry = visitorEntryFromHash(window.location.hash);
+    if (!entry) return;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setDemoVisit('signingIn');
+    apiRequest('POST', '/api/auth/demo-visit', entry)
+      .then(() => {
+        markSessionEstablished();
+        window.location.replace('/');
+      })
+      .catch((error: unknown) => setDemoVisit(isApiError(error) && error.status === 401 ? entry.kind : 'unavailable'));
+  }, []);
 
   const dismissSetupCompleteBanner = () => {
     setShowSetupCompleteBanner(false);
@@ -582,6 +600,20 @@ export default function Landing() {
   return (
     <AuthShell>
       <div className="container mx-auto px-4 py-16 relative z-10">
+        {demoVisit && (
+          <div
+            className={`mx-auto mb-6 max-w-2xl flex items-start gap-2 rounded-md border p-3 text-sm ${demoVisit === 'signingIn'
+              ? 'border-blue-300 bg-blue-50 text-blue-900 dark:border-blue-700 dark:bg-blue-950 dark:text-blue-100'
+              : 'border-red-300 bg-red-50 text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100'}`}
+            role={demoVisit === 'signingIn' ? 'status' : 'alert'}
+            data-testid="banner-demo-visit"
+          >
+            {demoVisit === 'signingIn'
+              ? <Loader2 className="w-4 h-4 mt-0.5 shrink-0 animate-spin" />
+              : <Shield className="w-4 h-4 mt-0.5 shrink-0" />}
+            <p className="flex-1">{t(`auth.demoVisit.${demoVisit}`)}</p>
+          </div>
+        )}
         {showSetupCompleteBanner && (
           <div
             className="mx-auto mb-6 max-w-2xl flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"

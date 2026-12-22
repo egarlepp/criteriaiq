@@ -47,6 +47,14 @@ describe("decideDemoLoginRequest", () => {
     expect(blocked(decide("POST", "/api/logout"))).toBe(false);
   });
 
+  it("keeps a visitor with a link or a pass off the shared account's sign-in and MFA", () => {
+    const visit = (path: string) => decideDemoLoginRequest({ method: "POST", path, userId: ME, visitor: true });
+    for (const path of ["/api/login", "/api/mfa/totp/setup", "/api/webauthn/register/options"]) {
+      expect(blocked(visit(path)), path).toBe(true);
+    }
+    expect(blocked(visit("/api/logout"))).toBe(false);
+  });
+
   it("checks that a record named in the path is demo data", () => {
     expect(checks(decide("GET", "/api/projects/42"))).toEqual([{ table: "projects", id: 42 }]);
     expect(checks(decide("PATCH", "/api/products/7"))).toEqual([{ table: "products", id: 7 }]);

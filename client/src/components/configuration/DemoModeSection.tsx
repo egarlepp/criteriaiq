@@ -32,6 +32,8 @@ import { useDemoStatus } from "@/hooks/useDemoStatus";
 import { useDemoCountLabels } from "./demo-count-labels";
 import DemoModeActivityTable from "./DemoModeActivityTable";
 import DemoLoginsCard from "./DemoLoginsCard";
+import DemoVisitorsCard from "./DemoVisitorsCard";
+import ReviewerAccessCard from "./ReviewerAccessCard";
 import {
   Database, DatabaseZap, FlaskConical, Skull, Trash2, Users, AlertTriangle, Search, BookOpen,
   MonitorPlay, Clock, Globe, History, RefreshCw,
@@ -471,6 +473,10 @@ export default function DemoModeSection() {
       </Card>
 
       <DemoLoginsCard />
+
+      <DemoVisitorsCard />
+
+      <ReviewerAccessCard />
 
       <Card data-testid="demo-counts-card">
         <CardHeader>

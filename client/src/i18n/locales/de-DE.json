@@ -3556,6 +3556,12 @@
           "expired": "Diese Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an."
         }
       }
+    },
+    "demoVisit": {
+      "signingIn": "Die Demo wird geöffnet…",
+      "link": "Dieser Zugangslink ist ungültig, abgelaufen oder wurde widerrufen. Bitten Sie die Person, die ihn gesendet hat, um einen neuen.",
+      "pass": "Diese Anmeldung ist abgelaufen oder wurde bereits verwendet. Gehen Sie zurück zur Website und öffnen Sie CriteriaIQ erneut.",
+      "unavailable": "Die Demo ist derzeit nicht verfügbar. Versuchen Sie es später erneut."
     }
   },
   "profile": {
@@ -3601,7 +3607,9 @@
         "mfaRecovery": "E-Mail + Wiederherstellungscode",
         "recoveryCodeTag": "Wiederherstellungscode",
         "unknown": "Unbekannt",
-        "sessionCookie": "Sitzungscookie"
+        "sessionCookie": "Sitzungscookie",
+        "demoLink": "Persönlicher Zugangslink",
+        "demoPass": "Prüfer von der Website"
       }
     },
     "notifications": {
@@ -7709,7 +7717,12 @@
         "demo_login_create": "Demo-Anmeldung erstellt",
         "demo_login_regenerate": "Passwort der Demo-Anmeldung neu erzeugt",
         "demo_login_enable": "Demo-Anmeldung aktiviert",
-        "demo_login_disable": "Demo-Anmeldung deaktiviert"
+        "demo_login_disable": "Demo-Anmeldung deaktiviert",
+        "demo_visitor_create": "Zugangslink erstellt",
+        "demo_visitor_revoke": "Zugangslink widerrufen",
+        "demo_visitor_sign_out": "Prüfer abgemeldet",
+        "demo_reviewer_access_on": "Prüferzugang gespeichert: ein",
+        "demo_reviewer_access_off": "Prüferzugang gespeichert: aus"
       },
       "lastSeededAt": "Zuletzt angelegt am {{time}}",
       "sessionSeedCount_one": "In dieser Sitzung {{count}}× angelegt",
@@ -7826,7 +7839,66 @@
       "loginsDisableTitle": "{{account}} deaktivieren?",
       "loginsDisableDescription": "Niemand kann sich mit dieser Anmeldung anmelden, bis Sie sie wieder aktivieren. Wer sie gerade nutzt, wird abgemeldet.",
       "loginsDetailsText": "CriteriaIQ-Demo\nAnmelden unter: {{url}}\nE-Mail: {{email}}\nPasswort: {{password}}\nBei der Anmeldung richten Sie MFA mit einer Authenticator-App ein.",
-      "loginsAlwaysDemo": "Eine Demo-Anmeldung ist immer im Demo-Modus."
+      "loginsAlwaysDemo": "Eine Demo-Anmeldung ist immer im Demo-Modus.",
+      "visitors": {
+        "title": "Persönliche Zugangslinks",
+        "description": "Geben Sie jeder Person einen eigenen Link, um den Demo-Engineer ohne Passwort und MFA zu öffnen. Der Anmeldeverlauf zeigt bei jeder Anmeldung ihren Namen.",
+        "limits": "Wer einen Link hat, kann sich anmelden, bis er abläuft oder Sie ihn widerrufen. Senden Sie jeden Link also nur an seine Person. Besucher arbeiten nur mit Demodaten und werden nach spätestens 8 Stunden abgemeldet.",
+        "nameLabel": "Für wen",
+        "namePlaceholder": "z. B. Jamie Rivera",
+        "expiresLabel": "Läuft ab nach",
+        "days1": "1 Tag",
+        "days7": "7 Tagen",
+        "days30": "30 Tagen",
+        "create": "Link erstellen",
+        "createdTitle": "Link für {{name}}",
+        "createdNote": "Dieser Link wird nur einmal angezeigt. Senden Sie ihn nur an {{name}}; geht er verloren, widerrufen Sie ihn und erstellen Sie einen neuen.",
+        "copy": "Link kopieren",
+        "empty": "Noch keine Besucher.",
+        "loadFailed": "Die Besucher konnten nicht geladen werden.",
+        "colName": "Name",
+        "colStatus": "Status",
+        "colEnds": "Zugang endet",
+        "colLastUsed": "Letzte Anmeldung",
+        "colUses": "Anmeldungen",
+        "madeBy": "Erstellt von {{name}}",
+        "fromWebsite": "Von Ihrer Website",
+        "never": "Nie",
+        "statusActive": "Aktiv",
+        "statusExpired": "Abgelaufen",
+        "statusRevoked": "Widerrufen",
+        "revoke": "Widerrufen",
+        "revokeTitle": "Link von {{name}} widerrufen?",
+        "revokeDescription": "Die Person wird abgemeldet und der Link funktioniert nicht mehr.",
+        "revokeDone": "Link widerrufen",
+        "signOut": "Abmelden",
+        "signOutTitle": "{{name}} abmelden?",
+        "signOutDescription": "Die Person kann über die Website zurückkommen, bis Sie sie dort entfernen.",
+        "signOutDone": "Abgemeldet",
+        "errors": {
+          "visitor_name_invalid": "Geben Sie einen Namen mit bis zu 80 Zeichen ein.",
+          "visitor_days_invalid": "Wählen Sie, wie lange der Link gültig ist.",
+          "visitor_no_login": "Erstellen und aktivieren Sie zuerst die Demo-Engineer-Anmeldung.",
+          "visitor_too_many": "Es gibt bereits 25 offene Links. Widerrufen Sie zuerst einen.",
+          "visitor_not_found": "Dieser Link wurde bereits widerrufen.",
+          "visitor_failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+          "reviewer_key_private": "Das ist der private Schlüssel. Lassen Sie ihn auf der Website und fügen Sie hier den öffentlichen Schlüssel ein.",
+          "reviewer_key_invalid": "Das ist kein öffentlicher Ed25519-Schlüssel.",
+          "reviewer_key_required": "Fügen Sie den öffentlichen Schlüssel der Website ein, bevor Sie dies einschalten."
+        }
+      },
+      "reviewers": {
+        "title": "Prüfer von Ihrer Website",
+        "description": "Lassen Sie die Personen auf der Prüferliste Ihrer Website den Demo-Engineer von dort öffnen. Die Website entscheidet, wer Zugriff hat und wie lange. Jede Person erscheint namentlich in der Liste oben und im Anmeldeverlauf.",
+        "on": "Ein",
+        "off": "Aus",
+        "keyLabel": "Öffentlicher Schlüssel der Website",
+        "keyHelp": "Fügen Sie nur den öffentlichen Schlüssel ein. Der private Schlüssel bleibt auf der Website und kommt nie hierher.",
+        "enable": "Prüfer von der Website zulassen",
+        "offNote": "Wenn Sie dies ausschalten oder den Schlüssel ändern, werden alle abgemeldet, die über die Website gekommen sind.",
+        "saved": "Prüferzugang gespeichert",
+        "loadFailed": "Der Prüferzugang konnte nicht geladen werden."
+      }
     },
     "maintenance": {
       "title": "Wartungsfenster",

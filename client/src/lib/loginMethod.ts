@@ -76,6 +76,15 @@ const KNOWN_LABELS: Record<string, KnownLabel> = {
     i18nKey: "profile.activity.methods.mfaRecovery",
     defaultLabel: "Email + Recovery code",
   },
+  // Demo visitors (server/auth/demo-visitor-session.ts).
+  "demo-link": {
+    i18nKey: "profile.activity.methods.demoLink",
+    defaultLabel: "Personal access link",
+  },
+  "demo-pass": {
+    i18nKey: "profile.activity.methods.demoPass",
+    defaultLabel: "Reviewer from website",
+  },
   // Written by the session-lifecycle middleware for two row types
   // (`event_type='session_resumed'` and `event_type='session_idle_timeout'`).
   // Distinct from the explicit-login methods above so admins can filter

@@ -6,6 +6,8 @@
 //
 // A user counts as enrolled when CriteriaIQ MFA is on, or when they sign in
 // through an SSO provider whose MFA the admin trusts ("trust IdP MFA").
+// A demo visitor (server/lib/demo-visitors.ts) never enrolls: the link or the
+// signed pass let them in, and the account's MFA isn't theirs to change.
 // Enforcement is production-only, matching the setup screen, so local dev
 // and test logins aren't blocked.
 import { storage } from "../storage";
@@ -69,10 +71,11 @@ export async function passesMfaGate(req: {
   originalUrl?: string;
   path?: string;
   apiKeyContext?: unknown;
-  session?: { user?: { id?: string }; viewAs?: { realUser?: { id?: string } }; mfaGate?: MfaGateCache };
+  session?: { user?: { id?: string }; viewAs?: { realUser?: { id?: string } }; mfaGate?: MfaGateCache; demoVisitor?: unknown };
 }): Promise<boolean> {
   if (!mfaEnforcementActive() || req.apiKeyContext) return true;
   const session = req.session;
+  if (session?.demoVisitor) return true;
   // During View As the gate applies to the Admin signed in, not the person viewed.
   const userId = session?.viewAs?.realUser?.id ?? session?.user?.id;
   if (!session || !userId) return true;

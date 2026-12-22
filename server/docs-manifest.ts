@@ -391,6 +391,10 @@ export const docsManifest: DocsManifestEntry[] = [
     source: "docs/admin/demo-mode.md",
     apiRoutes: ["/api/docs/demo-mode"],
   },
+  {
+    source: "docs/admin/reviewer-access.md",
+    apiRoutes: ["/api/docs/reviewer-access"],
+  },
 
   // ── Developer Guides (additional) ─────────────────────────────────
   {

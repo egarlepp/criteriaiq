@@ -12,6 +12,7 @@ import {
   unique,
   date,
   primaryKey,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql, relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -1616,6 +1617,43 @@ export const demoModeEvents = pgTable(
 
 export type DemoModeEvent = typeof demoModeEvents.$inferSelect;
 export type InsertDemoModeEvent = typeof demoModeEvents.$inferInsert;
+
+// Demo visitors (migration 138): one row per outside person who opens the
+// Demo Engineer account without its password. A personal access link has a
+// token_hash (the token itself is never stored); a reviewer sent by the
+// website has a reviewer_id. signed_out_at ends every session opened before
+// it. Real data, never tagged is_demo; see docs/admin/demo-mode.md.
+export const demoVisitors = pgTable(
+  "demo_visitors",
+  {
+    id: serial("id").primaryKey(),
+    tokenHash: varchar("token_hash", { length: 64 }),
+    reviewerId: varchar("reviewer_id", { length: 100 }),
+    name: varchar("name", { length: 80 }).notNull(),
+    createdBy: varchar("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull(),
+    revokedAt: timestamp("revoked_at"),
+    signedOutAt: timestamp("signed_out_at"),
+    lastUsedAt: timestamp("last_used_at"),
+    useCount: integer("use_count").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("demo_visitors_token_hash_unique").on(table.tokenHash),
+    uniqueIndex("demo_visitors_reviewer_id_unique").on(table.reviewerId),
+  ],
+);
+
+export type DemoVisitor = typeof demoVisitors.$inferSelect;
+export type InsertDemoVisitor = typeof demoVisitors.$inferInsert;
+
+/** The signed passes already used, so each works once. Rows go once the pass has run out. */
+export const demoVisitorUsedPasses = pgTable("demo_visitor_used_passes", {
+  passId: varchar("pass_id", { length: 100 }).primaryKey(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
+export type DemoVisitorUsedPass = typeof demoVisitorUsedPasses.$inferSelect;
 
 // Page views — one row per day, page and signed-in user, counting how often
 // they opened that page (server/routes/page-views-routes.ts). Shown only as

@@ -102,6 +102,8 @@ client/src/components/projects/project-grouped-views.tsx
 client/src/components/shared/ProjectCard.tsx
 client/src/components/dashboard/main-dashboard.tsx
 client/src/components/configuration/DemoModeSection.tsx
+client/src/components/configuration/DemoVisitorsCard.tsx
+client/src/components/configuration/ReviewerAccessCard.tsx
 client/src/components/appearance/MediaSection.tsx
 client/src/components/integrations/SsoProviderForm.tsx
 client/src/pages/sso-error.tsx
