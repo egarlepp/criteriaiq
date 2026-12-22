@@ -34,6 +34,10 @@ describe('MarkdownContent', () => {
     expect(html).toContain('Careful');
   });
 
+  it('survives HTML with two low surrogates in a row', () => {
+    expect(render('<p>before \uDC00\uDC00 after</p>')).toContain('after');
+  });
+
   it('renders nothing for empty content', () => {
     expect(render('')).toBe('');
   });
