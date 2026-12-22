@@ -7761,7 +7761,7 @@
       "sessionDescription": "Afeta apenas sua sessão atual do navegador. É limpo ao sair.",
       "sessionToggleLabel": "Entrar em demonstração na minha sessão",
       "appWideTitle": "Todo o aplicativo",
-      "appWideDescription": "Coloca todos os usuários (inclusive não administradores) no modo demo. Use com moderação — deixe desligado em produção, a menos que esteja gravando uma demonstração.",
+      "appWideDescription": "Coloca todos os usuários (inclusive não administradores) no modo demo. Use com moderação — deixe desligado em produção, a menos que esteja gravando uma demonstração. Ao desativar, os links de acesso pessoais também são fechados e todos os visitantes da demonstração são desconectados.",
       "appWideToggleLabel": "Ativar demonstração para todo o aplicativo",
       "appWideConfirmTitle": "Ativar o modo demo em todo o aplicativo?",
       "appWideConfirmDescription": "Todos os usuários — administradores ou não — verão dados sintéticos em vez dos registros reais dos clientes na próxima consulta do navegador (em até 30 segundos). As telas administrativas (configurações do sistema, usuários, auditoria) continuam operando com a produção. Você pode desativar isso a qualquer momento nesta mesma página.",
@@ -7823,6 +7823,8 @@
         "demo_visitor_create": "Link de acesso criado",
         "demo_visitor_revoke": "Link de acesso revogado",
         "demo_visitor_sign_out": "Avaliador desconectado",
+        "demo_visitor_links_on": "Ativou os links de acesso pessoais",
+        "demo_visitor_links_off": "Desativou os links de acesso pessoais",
         "demo_reviewer_access_on": "Acesso de avaliadores salvo: ativado",
         "demo_reviewer_access_off": "Acesso de avaliadores salvo: desativado"
       },
@@ -7946,6 +7948,12 @@
         "title": "Links de acesso pessoais",
         "description": "Dê a cada pessoa o próprio link para abrir o Admin de demonstração, sem senha nem MFA. O histórico de logins mostra o nome dela em cada entrada.",
         "limits": "Quem tiver um link pode entrar até ele expirar ou você revogá-lo, então envie cada link apenas para a sua pessoa. Um visitante trabalha só com dados de demonstração e é desconectado em no máximo 8 horas.",
+        "on": "Ativado",
+        "off": "Desativado",
+        "enable": "Ativar links de acesso pessoais",
+        "enableHint": "Desativado por padrão. Ao desativar, nenhum link funciona e quem entrou com um deles é desconectado. Os links continuam na lista e voltam a funcionar quando você reativar, a menos que tenham expirado.",
+        "turnedOn": "Links de acesso pessoais ativados",
+        "turnedOff": "Links de acesso pessoais desativados",
         "nameLabel": "Para quem é",
         "namePlaceholder": "ex.: Jamie Rivera",
         "expiresLabel": "Expira após",
@@ -7967,6 +7975,7 @@
         "fromWebsite": "Do seu site",
         "never": "Nunca",
         "statusActive": "Ativo",
+        "statusPaused": "Pausado",
         "statusExpired": "Expirado",
         "statusRevoked": "Revogado",
         "revoke": "Revogar",
@@ -7982,6 +7991,7 @@
           "visitor_days_invalid": "Escolha quanto tempo o link dura.",
           "visitor_no_login": "Primeiro crie e ative o acesso do Admin de demonstração.",
           "visitor_too_many": "Você já tem 25 links abertos. Revogue um primeiro.",
+          "visitor_links_off": "Primeiro ative os links de acesso pessoais.",
           "visitor_not_found": "Esse link já foi revogado.",
           "visitor_failed": "Algo deu errado. Tente novamente.",
           "reviewer_key_private": "Essa é a chave privada. Mantenha-a no site e cole aqui a chave pública.",
@@ -7998,8 +8008,7 @@
         "keyHelp": "Cole apenas a chave pública. A chave privada fica no site e nunca vem para cá.",
         "enable": "Permitir a entrada de avaliadores do site",
         "offNote": "Desativar esta opção ou trocar a chave desconecta todos que entraram pelo site.",
-        "saved": "Acesso de avaliadores salvo",
-        "loadFailed": "Não foi possível carregar o acesso de avaliadores."
+        "saved": "Acesso de avaliadores salvo"
       }
     },
     "maintenance": {

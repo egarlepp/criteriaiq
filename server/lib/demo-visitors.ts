@@ -14,13 +14,15 @@
 
 import crypto from "node:crypto";
 import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "../db";
-import { demoVisitors, sessions, users } from "@shared/schema";
+import { demoVisitors, sessions, systemSettings, users } from "@shared/schema";
 import {
   MAX_OPEN_VISITOR_LINKS,
   VISITOR_LINK_DAY_CHOICES,
   VISITOR_NAME_MAX,
   type DemoVisitorView,
+  type VisitorLinkSettings,
 } from "@shared/demo-visitors";
 import { findDemoLogin } from "./demo-logins";
 
@@ -32,6 +34,7 @@ export type DemoVisitorErrorCode =
   | "visitor_days_invalid"
   | "visitor_no_login"
   | "visitor_too_many"
+  | "visitor_links_off"
   | "visitor_invalid";
 
 export class DemoVisitorError extends Error {
@@ -55,6 +58,44 @@ export interface AdmittedVisitor {
 
 export function hashVisitorToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+export const VISITOR_LINKS_KEY = "demo_visitor_links";
+
+const linkSettingsSchema = z.object({ enabled: z.boolean() });
+
+/** Read fresh every time, like the reviewer settings: off must mean off at once. */
+export async function getVisitorLinkSettings(): Promise<VisitorLinkSettings> {
+  const [row] = await db
+    .select({ value: systemSettings.value })
+    .from(systemSettings)
+    .where(eq(systemSettings.key, VISITOR_LINKS_KEY))
+    .limit(1);
+  const parsed = linkSettingsSchema.safeParse(row?.value);
+  return parsed.success ? parsed.data : { enabled: false };
+}
+
+/** Turns personal links on or off. Off signs out everyone who used one; the links stay and work again once it is on. */
+export async function saveVisitorLinkSettings(next: VisitorLinkSettings, actorId: string): Promise<void> {
+  await db
+    .insert(systemSettings)
+    .values({
+      key: VISITOR_LINKS_KEY,
+      value: next,
+      description: "Personal access links to the Demo Admin (Demo Mode page)",
+      updatedBy: actorId,
+    })
+    .onConflictDoUpdate({
+      target: systemSettings.key,
+      set: { value: next, updatedBy: actorId, updatedAt: new Date() },
+    });
+  if (!next.enabled) await signOutVisitors("link");
+}
+
+async function requireLinksOn(): Promise<void> {
+  if (!(await getVisitorLinkSettings()).enabled) {
+    throw new DemoVisitorError("visitor_links_off", 409, "Personal access links are turned off.");
+  }
 }
 
 /** The account visitors open. Throws when it isn't there or is turned off. */
@@ -116,6 +157,7 @@ export async function createVisitorLink(
   if (!(VISITOR_LINK_DAY_CHOICES as readonly number[]).includes(args.days)) {
     throw new DemoVisitorError("visitor_days_invalid", 400, "Choose how long the link lasts.");
   }
+  await requireLinksOn();
   await visitorAccountId();
   const open = await db
     .select({ id: demoVisitors.id })
@@ -133,7 +175,7 @@ export async function createVisitorLink(
   return { id: row.id, name, token, expiresAt: expiresAt.toISOString() };
 }
 
-/** Deletes the stored sessions of one visitor, or of every website reviewer. */
+/** Deletes the stored sessions of these visitors. */
 async function deleteVisitorSessions(visitorIds: number[]): Promise<void> {
   for (const id of visitorIds) {
     await db.delete(sessions).where(sql`${sessions.sess}->'demoVisitor'->>'id' = ${String(id)}`);
@@ -164,12 +206,12 @@ export async function revokeDemoVisitor(
   return { name: row.name, source };
 }
 
-/** Signs out everyone the website sent (reviewer access turned off, or its key changed). */
-export async function signOutWebsiteReviewers(now = new Date()): Promise<void> {
+/** Signs out everyone who came in with a personal link, or everyone the website sent. */
+export async function signOutVisitors(source: DemoVisitorView["source"], now = new Date()): Promise<void> {
   const rows = await db
     .update(demoVisitors)
     .set({ signedOutAt: now })
-    .where(isNotNull(demoVisitors.reviewerId))
+    .where(source === "website" ? isNotNull(demoVisitors.reviewerId) : isNull(demoVisitors.reviewerId))
     .returning({ id: demoVisitors.id });
   await deleteVisitorSessions(rows.map((r) => r.id));
 }
@@ -184,6 +226,7 @@ export async function redeemVisitorLink(token: string, now = new Date()): Promis
   if (!link || visitorStatus(link, now) !== "active") {
     throw new DemoVisitorError("visitor_invalid", 401, "This link isn't valid, has expired or was revoked.");
   }
+  await requireLinksOn();
   const userId = await visitorAccountId();
   await db
     .update(demoVisitors)

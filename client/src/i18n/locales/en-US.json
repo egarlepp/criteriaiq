@@ -5881,7 +5881,7 @@
       "sessionDescription": "Affects only your current browser session. Cleared on logout.",
       "sessionToggleLabel": "Enter demo for my session",
       "appWideTitle": "App-Wide",
-      "appWideDescription": "Forces every user (including non-admins) into demo mode. Use sparingly — leave off in production unless you are running a recorded demo.",
+      "appWideDescription": "Forces every user (including non-admins) into demo mode. Use sparingly — leave off in production unless you are running a recorded demo. Turning it off also closes personal access links and signs out every demo visitor.",
       "appWideToggleLabel": "Enable demo for the entire application",
       "appWideConfirmTitle": "Enable app-wide demo mode?",
       "appWideConfirmDescription": "Every user — admins and non-admins — will see synthetic data instead of real customer records the next time their browser polls (within 30 seconds). Administrative screens (system settings, users, audit) continue to operate against production. You can flip this off at any time from this same page.",
@@ -5943,6 +5943,8 @@
         "demo_visitor_create": "Created access link",
         "demo_visitor_revoke": "Revoked access link",
         "demo_visitor_sign_out": "Signed out reviewer",
+        "demo_visitor_links_on": "Turned on personal access links",
+        "demo_visitor_links_off": "Turned off personal access links",
         "demo_reviewer_access_on": "Saved reviewer access: on",
         "demo_reviewer_access_off": "Saved reviewer access: off"
       },
@@ -6066,6 +6068,12 @@
         "title": "Personal access links",
         "description": "Give each person their own link to open the Demo Admin, with no password or MFA. Login History shows their name on every sign-in.",
         "limits": "Anyone holding a link can sign in until it expires or you revoke it, so send each one to its person only. A visitor works with demo data only and is signed out after 8 hours at most.",
+        "on": "On",
+        "off": "Off",
+        "enable": "Turn on personal access links",
+        "enableHint": "Off by default. Turning this off stops every link and signs out anyone who used one. The links stay in the list and work again when you turn it back on, unless they have expired.",
+        "turnedOn": "Personal access links turned on",
+        "turnedOff": "Personal access links turned off",
         "nameLabel": "Who it is for",
         "namePlaceholder": "e.g. Jamie Rivera",
         "expiresLabel": "Expires after",
@@ -6087,6 +6095,7 @@
         "fromWebsite": "From your website",
         "never": "Never",
         "statusActive": "Active",
+        "statusPaused": "Paused",
         "statusExpired": "Expired",
         "statusRevoked": "Revoked",
         "revoke": "Revoke",
@@ -6102,6 +6111,7 @@
           "visitor_days_invalid": "Choose how long the link lasts.",
           "visitor_no_login": "Create and enable the Demo Admin login first.",
           "visitor_too_many": "There are already 25 open links. Revoke one first.",
+          "visitor_links_off": "Turn on personal access links first.",
           "visitor_not_found": "That link was already revoked.",
           "visitor_failed": "Something went wrong. Try again.",
           "reviewer_key_private": "That is the private key. Keep it on the website and paste the public key here.",
@@ -6118,8 +6128,7 @@
         "keyHelp": "Paste the public key only. The private key stays on the website and never comes here.",
         "enable": "Let reviewers in from the website",
         "offNote": "Turning this off, or changing the key, signs out everyone who came from the website.",
-        "saved": "Reviewer access saved",
-        "loadFailed": "Couldn't load reviewer access."
+        "saved": "Reviewer access saved"
       }
     },
     "terminology": {

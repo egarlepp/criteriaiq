@@ -50,6 +50,8 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   demo_visitor_create: Link2,
   demo_visitor_revoke: Link2Off,
   demo_visitor_sign_out: LogOut,
+  demo_visitor_links_on: Power,
+  demo_visitor_links_off: PowerOff,
   demo_reviewer_access_on: Globe,
   demo_reviewer_access_off: GlobeLock,
 };
