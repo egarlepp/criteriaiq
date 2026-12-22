@@ -36,8 +36,8 @@ describe("decideDemoLoginRequest", () => {
     expect(blocked(decide("GET", "/api/admin/integrations/status"))).toBe(false);
   });
 
-  it("refuses changes on every Admin page a demo login sees grayed out", () => {
-    for (const path of ["/api/admin/n8n/config", "/api/admin/ai-providers", "/api/admin/mcp/config", "/api/admin/themes", "/api/webhooks", "/api/industries", "/api/admin/announcements", "/api/scheduler/jobs/x"]) {
+  it("refuses changes on every page a demo login sees grayed out", () => {
+    for (const path of ["/api/admin/n8n/config", "/api/admin/ai-providers", "/api/admin/mcp/config", "/api/admin/themes", "/api/webhooks", "/api/industries", "/api/admin/announcements", "/api/scheduler/jobs/x", "/api/assessment/rulesets/1", "/api/risk/criteria/1", "/api/docs-repo-configs/1", "/api/docs-sync/sync-all"]) {
       expect(blocked(decide("PUT", path)), path).toBe(true);
     }
   });

@@ -441,6 +441,7 @@ export function DocsSourceManagement() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
+                    data-view-control=""
                     size="icon"
                     variant="ghost"
                     className="h-10 w-10 p-0"
@@ -662,6 +663,7 @@ export function DocsSourceManagement() {
                         if (!linkedSchedule) return null;
                         return (
                           <Button
+                            data-view-control=""
                             variant="ghost"
                             size="sm"
                             onClick={() => {
@@ -678,6 +680,7 @@ export function DocsSourceManagement() {
                       })()}
                       {config.totalPages != null && config.totalPages > 0 && (
                         <Button
+                          data-view-control=""
                           variant="ghost"
                           size="sm"
                           onClick={() => setViewPagesConfig(config)}
