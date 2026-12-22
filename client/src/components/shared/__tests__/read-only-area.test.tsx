@@ -7,6 +7,7 @@ const { auth } = vi.hoisted(() => ({ auth: { user: null as { demoLogin: string |
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }));
 
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { DemoLoginReadOnly, ReadOnlyArea } from "../read-only-area";
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -48,6 +49,18 @@ describe("ReadOnlyArea", () => {
     for (const id of ["save", "name", "pick", "switch", "combobox", "menu"]) expect(inert(id), id).toBe(true);
     for (const id of ["tab", "expander", "search", "sort"]) expect(inert(id), id).toBe(false);
     expect(get("read-only-note").textContent).toBe("admin.demoReadOnly.note");
+  });
+
+  it("keeps a dialog closed when the trigger is an element around its button", () => {
+    render(
+      <ReadOnlyArea>
+        <Dialog>
+          <DialogTrigger asChild><div data-testid="trigger"><button data-testid="edit" /></div></DialogTrigger>
+        </Dialog>
+      </ReadOnlyArea>,
+    );
+    expect(inert("trigger")).toBe(true);
+    expect(inert("edit")).toBe(true);
   });
 
   it("locks controls that appear later", async () => {

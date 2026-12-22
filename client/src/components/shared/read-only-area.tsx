@@ -12,6 +12,9 @@ const CONTROLS = [
   "[role='switch']",
   "[role='checkbox']",
   "[role='combobox']",
+  // A dialog trigger can be a plain element around its button. With only the
+  // button inert, the click would land on that element and open the dialog.
+  "[aria-haspopup='dialog']",
 ].join(",");
 
 /**
@@ -76,7 +79,7 @@ export function ReadOnlyArea({ children }: { children: ReactNode }) {
         ref={rootRef}
         onClickCapture={keepLabelsQuiet}
         onDragStartCapture={(event) => event.preventDefault()}
-        className="[&_[inert]]:cursor-not-allowed [&_[inert]:not(:disabled)]:opacity-40 [&_[inert]]:grayscale"
+        className="[&_[inert]]:cursor-not-allowed [&_[inert]:not(:disabled)]:opacity-40 [&_[inert]_[inert]:not(:disabled)]:opacity-100 [&_[inert]]:grayscale"
         data-testid="read-only-area"
       >
         {children}

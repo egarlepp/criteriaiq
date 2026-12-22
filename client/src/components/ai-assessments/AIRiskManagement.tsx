@@ -77,6 +77,7 @@ import type { RiskCriteria, ProjectRiskPrediction } from "@shared/schema";
 import { createEnhancedErrorHandler, handleNetworkError } from '@/lib/error-utils'; // Import error handling utilities
 import { showSuccessToast, showErrorToast } from "@/lib/toast-helper";
 import { DangerIconButton } from "@/components/shared/danger-icon-button";
+import { DemoLoginReadOnly } from "@/components/shared/read-only-area";
 import { DocsSourceManagement } from "@/components/ai-assessments/docs-source-management";
 import { AssessmentJobsCard } from "@/components/ai-assessments/assessment-jobs-card";
 import { ScheduleCreatorDialog } from "@/components/automation/ScheduleCreatorDialog";
@@ -1228,6 +1229,7 @@ export default function AIRisk() {
           </TabsContent>
 
           <TabsContent value="criteria" className="space-y-4">
+            <DemoLoginReadOnly>
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
               {/* LEFT CARD - Ruleset List */}
               <div className="lg:col-span-2">
@@ -1551,10 +1553,13 @@ export default function AIRisk() {
                 </Card>
               </div>
             </div>
+            </DemoLoginReadOnly>
           </TabsContent>
 
           <TabsContent value="docs" className="space-y-4">
-            <DocsSourceManagement />
+            <DemoLoginReadOnly>
+              <DocsSourceManagement />
+            </DemoLoginReadOnly>
           </TabsContent>
           </div>
         </Tabs>
