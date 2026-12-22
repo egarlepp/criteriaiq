@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.31",
+  "version": "v0.12.32",
   "release": "v0.12.0",
-  "buildDate": "2026-12-22T17:53:26Z",
-  "gitCommit": "3c2b4ea",
+  "buildDate": "2026-12-22T18:43:08Z",
+  "gitCommit": "74c3c6a",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.32",
+      "date": "2026-12-22",
+      "pr": 35,
+      "title": "Show Admin read only to demo visitors, and fix the wrong page on first click",
+      "category": "improvement"
+    },
     {
       "version": "v0.12.31",
       "date": "2026-12-22",
