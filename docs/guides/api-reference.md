@@ -751,6 +751,8 @@ The API implements rate limiting on authentication endpoints to prevent abuse:
 - Login attempts: Limited per IP address
 - Password reset: Limited per email address
 
+API paths must start with lowercase `/api/`. Any other casing (`/API/...`) returns 404.
+
 ---
 
 ## WebSocket Events

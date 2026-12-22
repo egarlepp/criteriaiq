@@ -103,6 +103,7 @@ import { registerN8nIntegrationRoutes } from "./routes/n8n-integration-routes";
 import { apiKeyAuth } from "./auth/apiKeyAuth";
 import { requireCsrfTokenMiddleware } from "./lib/csrf";
 import { createDynamicRateLimiter } from "./lib/rate-limiter";
+import { requireLowercaseApiPrefix } from "./lib/api-path-case";
 import { loadRateLimitSettings, getRateLimitForMiddleware } from "./lib/rate-limit-settings";
 // Re-export revealDbConnectionHandler (now in lib/db-connection-reveal)
 // so server/__tests__/secret-reveal-guards.test.ts can keep importing
@@ -356,6 +357,11 @@ const requireAuth = (req: any, res: any, next: any) => {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Register email automation system triggers
+
+  // 1. Express matches routes in any letter case, while everything below
+  // recognizes an API request by a lowercase "/api/". Refuse other casings
+  // first, so no request reaches a route without these checks.
+  app.use(requireLowercaseApiPrefix);
 
   // 1a. API Key auth (migration 056). MUST be mounted BEFORE any
   // route handler — including /api/login and /api/setup/* registered
