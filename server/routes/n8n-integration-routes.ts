@@ -49,10 +49,11 @@ const n8nConfigBodySchema = z.object({
   isEnabled: z.boolean().optional(),
 });
 
-function toConfigResponse(config: N8nConfig) {
+/** A demo login sees whether n8n is set up, not which host it runs on. */
+function toConfigResponse(config: N8nConfig, viewer: { demoLogin?: string | null }) {
   return {
     id: config.id,
-    hostUrl: config.hostUrl,
+    hostUrl: isDemoLoginKind(viewer.demoLogin) ? null : config.hostUrl,
     hasApiKey: !!config.apiKeyEnc,
     isEnabled: config.isEnabled,
     lastTestedAt: config.lastTestedAt,
@@ -140,9 +141,7 @@ export function registerN8nIntegrationRoutes(app: Express) {
       const config = await storage.getN8nConfig();
 
       // Never return the decrypted API key — only signal whether one is set
-      // A demo login sees whether n8n is set up, not which host it runs on.
-      const response = config ? toConfigResponse(config) : null;
-      res.json({ config: response && isDemoLoginKind(req.session.user.demoLogin) ? { ...response, hostUrl: null } : response });
+      res.json({ config: config ? toConfigResponse(config, req.session.user) : null });
     } catch (err: any) {
       console.error("[n8n-integration-routes] GET /api/admin/n8n/config:", err);
       res.status(500).json({ message: "Failed to fetch n8n configuration" });
@@ -179,7 +178,7 @@ export function registerN8nIntegrationRoutes(app: Express) {
       if (apiKey) patch.apiKeyEnc = encryptText(apiKey);
 
       const config = await storage.upsertN8nConfig(patch);
-      res.json({ config: toConfigResponse(config) });
+      res.json({ config: toConfigResponse(config, req.session.user) });
     } catch (err: any) {
       console.error("[n8n-integration-routes] PUT /api/admin/n8n/config:", err);
       res.status(500).json({ message: "Failed to save n8n configuration" });
