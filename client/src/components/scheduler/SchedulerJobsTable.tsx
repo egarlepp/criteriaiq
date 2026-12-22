@@ -154,6 +154,7 @@ export function SchedulerJobsTable({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              data-view-control=""
               type="button"
               variant="outline"
               size="sm"
@@ -377,6 +378,7 @@ export function SchedulerJobsTable({
                               {
                                 id: "history",
                                 label: t("scheduler.jobs.viewHistory"),
+                                viewOnly: true,
                                 icon: History,
                                 onClick: () => onShowHistory(job),
                               },

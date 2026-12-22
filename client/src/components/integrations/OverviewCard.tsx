@@ -19,8 +19,10 @@ interface OverviewCardProps {
   note?: ReactNode;
   /** Grays the whole card out and disables Configure. */
   dimmed?: boolean;
+  /** Disables Configure while the card itself stays as it is. */
+  locked?: boolean;
   expanded: boolean;
-  /** Configure / Close. Ignored while `dimmed`. */
+  /** Configure / Close. Ignored while `dimmed` or `locked`. */
   onToggle: () => void;
   configureTestId: string;
   /** Inline settings shown under the header while expanded. */
@@ -41,13 +43,14 @@ export function OverviewCard({
   badge,
   note,
   dimmed = false,
+  locked = false,
   expanded,
   onToggle,
   configureTestId,
   children,
 }: OverviewCardProps) {
   const { t } = useTranslation();
-  const open = expanded && !dimmed;
+  const open = expanded && !dimmed && !locked;
 
   return (
     <Card className="p-5" data-testid={testId} data-dimmed={dimmed || undefined}>
@@ -77,7 +80,8 @@ export function OverviewCard({
             size="sm"
             className="h-7 gap-1 px-2.5 text-xs"
             aria-expanded={children ? open : undefined}
-            disabled={dimmed}
+            disabled={dimmed || locked}
+            data-view-control=""
             onClick={onToggle}
             data-testid={configureTestId}
           >

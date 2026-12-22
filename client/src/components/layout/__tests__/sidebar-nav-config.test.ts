@@ -231,14 +231,16 @@ describe("filterSidebarNav", () => {
     expect(admin.items.map((i) => i.id)).not.toContain("team-people");
   });
 
-  it("hides Demo Mode, people, logs and the error log from a demo login", () => {
+  it("hides Demo Mode, people, access keys, storage and logs from a demo login", () => {
     const ids = (groups: ReturnType<typeof filterSidebarNav>) =>
       groups.flatMap((g) => g.items.flatMap((i) => [i.id, ...(i.children ?? []).map((c) => c.id)]));
     const demo = ids(filterSidebarNav(SIDEBAR_NAV, demoLoginCanView, true, undefined, true));
-    for (const id of ["demo-mode", "users", "teams", "roles", "login-history", "error-log", "email-logs", "backup"]) {
+    for (const id of ["demo-mode", "users", "teams", "roles", "login-history", "error-log", "email-logs", "backup", "integrations-api-keys", "storage-providers"]) {
       expect(demo).not.toContain(id);
     }
-    expect(demo).toContain("dashboard");
+    for (const id of ["dashboard", "field-settings", "integrations-n8n", "appearance-theming", "scheduler"]) {
+      expect(demo).toContain(id);
+    }
     expect(ids(filterSidebarNav(SIDEBAR_NAV, () => true, true))).toContain("error-log");
   });
 });

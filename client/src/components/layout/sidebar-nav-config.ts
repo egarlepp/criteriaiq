@@ -457,7 +457,7 @@ export const SIDEBAR_NAV: SidebarNavGroup[] = [
           {
             // No TAB_DEFAULT_PARAMS entry: without a subtab the page opens on
             // the saved provider and writes it into the URL.
-            id: "storage-providers", labelKey: "layout.sidebar.items.storageProviders", icon: Cloud, href: "/admin?tab=storage-providers", adminOnly: true,
+            id: "storage-providers", labelKey: "layout.sidebar.items.storageProviders", icon: Cloud, href: "/admin?tab=storage-providers", adminOnly: true, hideForDemoLogin: true,
             views: [
               { id: "storage-providers-gcs", labelKey: "layout.sidebar.items.storageGcs", icon: Cloud, href: "/admin?tab=storage-providers&subtab=gcs", adminOnly: true },
               { id: "storage-providers-aws", labelKey: "layout.sidebar.items.storageAws", icon: Cloud, href: "/admin?tab=storage-providers&subtab=aws", adminOnly: true },

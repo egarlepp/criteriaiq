@@ -447,6 +447,7 @@ export function AnnouncementsManager({ user }: AnnouncementsManagerProps) {
                             {
                               id: 'view',
                               label: 'View Announcement',
+                              viewOnly: true,
                               icon: Eye,
                               onClick: () => setViewingAnnouncement(announcement)
                             },

@@ -28,7 +28,7 @@ function under(path: string, prefix: string): boolean {
   return path === prefix || path.startsWith(`${prefix}/`);
 }
 
-/** Refused for every method: real records, people admin, secrets, live CRM data. */
+/** Refused for every method: real records, people admin, secrets, connection settings, live CRM data. */
 const BLOCKED: readonly string[] = [
   "/api/demo",
   "/api/audit",
@@ -51,6 +51,12 @@ const BLOCKED: readonly string[] = [
   "/api/admin/schema-migrations",
   "/api/admin/sso",
   "/api/admin/api-keys",
+  // Connection settings name real accounts, tenants and hosts.
+  "/api/admin/hubspot",
+  "/api/admin/impactiq",
+  "/api/admin/outlook-signin",
+  "/api/admin/rate-limit",
+  "/api/email-configuration",
   "/api/admin/backup",
   "/api/admin/runtime-info",
   "/api/admin/runtime-apply-database-url",
@@ -69,7 +75,7 @@ const BLOCKED: readonly string[] = [
 ];
 
 /** Reads still allowed under a BLOCKED prefix. */
-const READ_EXCEPTIONS: readonly string[] = ["/api/demo/status"];
+const READ_EXCEPTIONS: readonly string[] = ["/api/demo/status", "/api/email-configuration/outlook-status"];
 
 /** Reads refused even though writes are allowed (the error log is real). */
 const BLOCKED_READS: readonly string[] = ["/api/error-logs"];

@@ -1,4 +1,6 @@
 import { useSearch } from "wouter";
+import { demoLoginAdminTabReadOnly } from "@shared/demo-login";
+import { DemoLoginReadOnly } from "@/components/shared/read-only-area";
 import { lazyWithReload as lazy } from "@/lib/lazy-with-reload";
 
 // Every Admin page lives on /admin?tab=… (sidebar-nav-config.ts). The pages
@@ -29,9 +31,8 @@ export function adminHostFor(tab: string | null): AdminHost {
   return "config";
 }
 
-export default function AdminPage() {
-  const search = useSearch();
-  const host = adminHostFor(new URLSearchParams(search).get("tab"));
+function AdminHostPage({ tab }: { tab: string | null }) {
+  const host = adminHostFor(tab);
   switch (host) {
     case "communications":
       return <Communications />;
@@ -44,4 +45,13 @@ export default function AdminPage() {
     default:
       return <Config />;
   }
+}
+
+export default function AdminPage() {
+  const tab = new URLSearchParams(useSearch()).get("tab");
+  return (
+    <DemoLoginReadOnly readOnly={demoLoginAdminTabReadOnly(tab)}>
+      <AdminHostPage tab={tab} />
+    </DemoLoginReadOnly>
+  );
 }

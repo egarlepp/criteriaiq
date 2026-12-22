@@ -9106,6 +9106,10 @@
     }
   },
   "admin": {
+    "demoReadOnly": {
+      "note": "View only. You're signed in as a demo visitor, so you can look around but not change these settings.",
+      "connectionHidden": "Connection details aren't shown to demo visitors."
+    },
     "accessRestricted": {
       "title": "Access Restricted",
       "description": "You don't have permission to view any Admin pages."

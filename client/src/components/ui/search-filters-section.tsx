@@ -34,6 +34,7 @@ export function SearchFiltersSection({
   
   return (
     <div 
+      data-view-control=""
       className="rounded-lg border mb-4 px-3 search-filters-container transition-all duration-300 py-2 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 pt-[12px] pb-[12px]"
     >
       <div className={`flex items-center justify-between ${hasActions ? 'mb-2' : 'mb-3'}`}>

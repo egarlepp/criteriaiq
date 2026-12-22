@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import WebhookWizardModal from "@/components/communications/webhooks/WebhookWizardModal";
+import { usePermissions } from "@/hooks/usePermissions";
 import { CopyButton } from "./CopyButton";
 
 const API_KEYS_HREF = "/admin?tab=salesforce-configuration&subtab=api-keys";
@@ -74,6 +75,7 @@ interface N8nTabProps {
 export function N8nTab({ user }: N8nTabProps) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const { canView } = usePermissions();
   const isAdmin = user?.role === "Admin";
 
   // ─── Connection form ────────────────────────────────────────────────
@@ -317,12 +319,14 @@ export function N8nTab({ user }: N8nTabProps) {
             </p>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("integrations.n8n.callDescription")}</p>
           </div>
-          <Button asChild size="sm" variant="outline" className="h-8 shrink-0 gap-1.5">
-            <Link href={API_KEYS_HREF}>
-              <KeyRound className="h-3.5 w-3.5" />
-              {t("integrations.n8n.manageApiKeys")}
-            </Link>
-          </Button>
+          {canView("config.api-keys") && (
+            <Button asChild size="sm" variant="outline" className="h-8 shrink-0 gap-1.5">
+              <Link href={API_KEYS_HREF}>
+                <KeyRound className="h-3.5 w-3.5" />
+                {t("integrations.n8n.manageApiKeys")}
+              </Link>
+            </Button>
+          )}
         </div>
 
         <div>

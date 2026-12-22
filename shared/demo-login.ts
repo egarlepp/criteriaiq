@@ -19,8 +19,8 @@ export const DEMO_LOGIN_ROLES: Record<DemoLoginKind, string> = {
 
 /**
  * Pages a demo login never sees: people, teams, roles and sign-in settings
- * (they may not create teams or people), Demo Mode itself, and the pages
- * that show real records (logs, archives, health, database).
+ * (they may not create teams or people), Demo Mode itself, access keys, and
+ * the pages that show real records (logs, archives, health, database).
  */
 export const DEMO_LOGIN_HIDDEN_SECTIONS: readonly string[] = [
   "config.demo-mode",
@@ -32,6 +32,7 @@ export const DEMO_LOGIN_HIDDEN_SECTIONS: readonly string[] = [
   "config.archives",
   "config.database-connection",
   "config.system-health",
+  "config.api-keys",
   "communications.email-logs",
 ];
 
@@ -55,6 +56,18 @@ export function demoLoginCanEdit(section: string): boolean {
   if (!demoLoginCanView(section)) return false;
   if (DEMO_LOGIN_EDITABLE_SETTINGS.includes(section)) return true;
   return !section.startsWith("config.") && !section.startsWith("communications.");
+}
+
+/**
+ * Admin tabs (/admin?tab=…) where a demo login can change things: the ones
+ * that edit demo rows. The rest are shown grayed out (ReadOnlyArea). An
+ * allowlist, so a new Admin page is read-only until it is added here.
+ */
+const DEMO_LOGIN_EDITABLE_ADMIN_TABS: readonly string[] = ["workflow-automation", "email-templates", "support-requests"];
+
+/** Pure: does a demo login see this Admin tab read-only? */
+export function demoLoginAdminTabReadOnly(tab: string | null): boolean {
+  return !tab || !DEMO_LOGIN_EDITABLE_ADMIN_TABS.includes(tab);
 }
 
 /** The 403 code the API returns when a demo login reaches a blocked route. */
