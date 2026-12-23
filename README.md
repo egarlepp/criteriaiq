@@ -181,6 +181,12 @@ Open http://localhost:5000 and follow the first-run setup wizard at `/setup`. It
 
 For local development without Docker, see [`docs/guides/local-dev-setup.md`](docs/guides/local-dev-setup.md).
 
+### Let people try it with demo data
+
+On your own install, an Admin can seed synthetic data on **Admin › Demo › Demo Mode** and let visitors in without giving them a real account: either a shared demo login (Demo Admin or Demo Engineer) or a personal access link that expires after 1, 7 or 30 days. Visitors can change only demo data; settings are read-only for them. See [`docs/admin/demo-mode.md`](docs/admin/demo-mode.md).
+
+If your website keeps its own list of reviewers, it can sign them in to the demo too. This is off unless the server sets `DEMO_REVIEWER_ACCESS=on`; see [`docs/admin/reviewer-access.md`](docs/admin/reviewer-access.md).
+
 ## Project Status
 
 CriteriaIQ is in **beta** (see [`version.json`](version.json) for the current version). Expect breaking changes between minor versions until 1.0, and back up your database before upgrading.
