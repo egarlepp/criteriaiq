@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.33",
+  "version": "v0.12.34",
   "release": "v0.12.0",
-  "buildDate": "2026-12-22T19:04:45Z",
-  "gitCommit": "4ec35c5",
+  "buildDate": "2026-12-23T16:28:11Z",
+  "gitCommit": "05baf77",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.34",
+      "date": "2026-12-23",
+      "pr": 37,
+      "title": "chore(deps): Bump hono from 4.13.18 to 4.13.28",
+      "category": "security"
+    },
     {
       "version": "v0.12.33",
       "date": "2026-12-22",
