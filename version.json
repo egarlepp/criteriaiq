@@ -1,10 +1,17 @@
 {
-  "version": "v0.12.34",
+  "version": "v0.12.35",
   "release": "v0.12.0",
-  "buildDate": "2026-12-23T16:28:11Z",
-  "gitCommit": "05baf77",
+  "buildDate": "2026-12-23T16:53:58Z",
+  "gitCommit": "3661466",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.12.35",
+      "date": "2026-12-23",
+      "pr": 38,
+      "title": "Update postcss-selector-parser to fix a security alert",
+      "category": "security"
+    },
     {
       "version": "v0.12.34",
       "date": "2026-12-23",
