@@ -19,10 +19,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import ImportUsersResults, { type ImportResult } from "@/components/accounts/ImportUsersResults";
 import { ImportUsersDocumentation } from "@/components/accounts/ImportUsersDocumentation";
 import {
-  Upload, Download, FileSpreadsheet, AlertTriangle, CheckCircle2,
-  XCircle, Users, Info, X, ArrowLeft, Loader2, Copy, Check, BookOpen
+  Upload, Download, FileSpreadsheet, AlertTriangle, CheckCircle2, XCircle, Users, Info, ArrowLeft, Loader2, BookOpen
 } from "lucide-react";
 
 interface ImportUsersDialogProps {
@@ -46,20 +46,6 @@ interface ParsedUser {
   errors: string[];
   warnings: string[];
   isDuplicate: boolean;
-}
-
-interface ImportResult {
-  success: boolean;
-  created: number;
-  failed: number;
-  skipped: number;
-  defaultPassword: string;
-  results: {
-    rowNumber: number;
-    email: string;
-    status: "created" | "failed" | "skipped";
-    reason?: string;
-  }[];
 }
 
 const VALID_ROLES = [
@@ -119,7 +105,6 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
   const [skipWelcomeEmails, setSkipWelcomeEmails] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [fileName, setFileName] = useState("");
-  const [passwordCopied, setPasswordCopied] = useState(false);
   const [showDocumentation, setShowDocumentation] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
   const [selectedAccessCodeId, setSelectedAccessCodeId] = useState<number | null>(null);
@@ -157,7 +142,6 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
     setImportResult(null);
     setSkipWelcomeEmails(false);
     setFileName("");
-    setPasswordCopied(false);
     setSelectedRows(new Set());
     setSelectedAccessCodeId(null);
     setSelectedEmailTemplateId(null);
@@ -357,7 +341,7 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
       "## Notes:",
       "## - Specializations (Solutions & Stakeholder Types) will default to 'None'",
       "##   Update each user's specializations after import via their profile",
-      "## - All imported users will receive a system-generated default password",
+      "## - Each imported user gets their own temporary password, shown once after the import",
       "## - Users will be required to change their password on first login",
       "## - Remove these instruction lines (##) before importing, or leave them - they will be skipped",
       "##",
@@ -461,17 +445,15 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
     }
   };
 
-  const copyPassword = () => {
-    if (importResult?.defaultPassword) {
-      navigator.clipboard.writeText(importResult.defaultPassword);
-      setPasswordCopied(true);
-      setTimeout(() => setPasswordCopied(false), 2000);
-    }
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[750px] w-full max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        className="max-w-[750px] w-full max-h-[90vh] overflow-y-auto"
+        // The temporary passwords show only once, so a stray click must not close the results.
+        onInteractOutside={(e) => {
+          if (step === "results") e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5" />
@@ -772,94 +754,7 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
         )}
 
         {step === "results" && importResult && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              {importResult.created > 0 && (
-                <Badge className="bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
-                  <CheckCircle2 className="h-3 w-3 mr-1" />
-                  {t("accounts.importUsers.createdBadge", { count: importResult.created })}
-                </Badge>
-              )}
-              {importResult.failed > 0 && (
-                <Badge className="bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800">
-                  <XCircle className="h-3 w-3 mr-1" />
-                  {t("accounts.importUsers.failedBadge", { count: importResult.failed })}
-                </Badge>
-              )}
-              {importResult.skipped > 0 && (
-                <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800">
-                  <AlertTriangle className="h-3 w-3 mr-1" />
-                  {t("accounts.importUsers.skippedBadge", { count: importResult.skipped })}
-                </Badge>
-              )}
-            </div>
-
-            {importResult.created > 0 && (
-              <Alert className="bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800">
-                <Info className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <AlertDescription className="text-blue-800 dark:text-blue-200">
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium">{t("accounts.importUsers.defaultPasswordLabel")}</p>
-                    <div className="flex items-center gap-2">
-                      <code className="bg-white dark:bg-gray-800 px-3 py-1.5 rounded border border-blue-200 dark:border-blue-700 font-mono text-sm select-all">
-                        {importResult.defaultPassword}
-                      </code>
-                      <Button variant="ghost" size="sm" className="h-8 px-2" onClick={copyPassword}>
-                        {passwordCopied ? (
-                          <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                    <p className="text-xs text-blue-600 dark:text-blue-400">
-                      {t("accounts.importUsers.defaultPasswordHelp")}
-                    </p>
-                  </div>
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <ScrollArea className="max-h-[250px] border rounded-lg">
-              <table className="w-full text-xs">
-                <thead className="sticky top-0 bg-gray-50 dark:bg-gray-800">
-                  <tr>
-                    <th className="text-left p-2 font-medium text-gray-600 dark:text-gray-400">{t("accounts.importUsers.tableHeaderRow")}</th>
-                    <th className="text-left p-2 font-medium text-gray-600 dark:text-gray-400">{t("accounts.importUsers.tableHeaderEmail")}</th>
-                    <th className="text-left p-2 font-medium text-gray-600 dark:text-gray-400">{t("accounts.importUsers.tableHeaderStatus")}</th>
-                    <th className="text-left p-2 font-medium text-gray-600 dark:text-gray-400">{t("accounts.importUsers.tableHeaderDetails")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {importResult.results.map((result, idx) => (
-                    <tr key={idx} className="border-t">
-                      <td className="p-2 text-gray-500 dark:text-gray-400">{result.rowNumber}</td>
-                      <td className="p-2 dark:text-gray-300">{result.email}</td>
-                      <td className="p-2">
-                        {result.status === "created" && (
-                          <Badge className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-[10px]">{t("accounts.importUsers.statusCreated")}</Badge>
-                        )}
-                        {result.status === "failed" && (
-                          <Badge className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 text-[10px]">{t("accounts.importUsers.statusFailed")}</Badge>
-                        )}
-                        {result.status === "skipped" && (
-                          <Badge className="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400 text-[10px]">{t("accounts.importUsers.statusSkipped")}</Badge>
-                        )}
-                      </td>
-                      <td className="p-2 text-gray-500 dark:text-gray-400">{result.reason || t("accounts.importUsers.successDefault")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </ScrollArea>
-
-            <div className="flex justify-end pt-2 border-t border-gray-200 dark:border-gray-700">
-              <Button onClick={handleClose}>
-                <X className="h-4 w-4 mr-1" />
-                {t("accounts.importUsers.close")}
-              </Button>
-            </div>
-          </div>
+          <ImportUsersResults result={importResult} onClose={handleClose} />
         )}
       </DialogContent>
 

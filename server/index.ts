@@ -96,7 +96,8 @@ app.use((req, res, next) => {
         // Task #741: the env-panel DATABASE_URL reveal returns the
         // resolved plaintext URL — same sensitivity class as the
         // per-connection /reveal route, must NOT be logged.
-        path === '/api/system/secrets/reveal-database-url';
+        path === '/api/system/secrets/reveal-database-url' ||
+        path === '/api/users/import'; // returns each new user's temporary password
 
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
       if (capturedJsonResponse && !isSensitiveResponseBody) {

@@ -116,6 +116,10 @@ Users are created through a 4-step wizard interface:
 - Stakeholder Types (at least one required)
 - Exclusive selection logic: "All" disables individual selections
 
+### Bulk Import
+
+**Import Users** (Admins only) creates up to 200 users from a CSV file. Each created user gets their own random temporary password and must change it at first sign-in. The results screen shows each password once, on that user's row, with a copy button and a **Download passwords (CSV)** button. The server keeps only the bcrypt hash, and the welcome email never contains the password. If a password is lost before the user signs in, set a new one on the user, or have them use the password reset link on the sign-in page.
+
 ### Who Can Change Users
 
 User-management writes are checked on the server, not just hidden in the UI:
