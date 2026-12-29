@@ -21,6 +21,8 @@ Client → Multer (quarantine/) → Magic bytes check → SHA-256 hash
 | `server/lib/upload-config.ts` | Allowed types, size limits, path helpers |
 | `server/lib/cloud-storage.ts` | Multi-provider StorageDriver implementation |
 | `server/lib/virus-scanner.ts` | ClamAV integration with graceful fallback |
+| `server/lib/stored-file-access.ts` | Who may open a stored file |
+| `server/lib/bundled-assets.ts` | The shipped pictures served without sign-in |
 
 ---
 
@@ -95,7 +97,7 @@ URLs are generated as **Blob SAS URLs** (default expiry: 60 minutes) when an acc
 
 Files are stored in `attached_assets/<objectKey>` and served via:
 ```
-GET /api/files/:key     — authenticated route, path-traversal protected
+GET /api/files/:key     — access checked per file, path-traversal protected
 ```
 
 No configuration required. Used automatically when no cloud provider is configured.
@@ -147,6 +149,22 @@ buildSupportPath(filename)
 Every multer disk upload lands in `QUARANTINE_DIR`. Code that reads or deletes `req.file.path` first passes it through `quarantinedUploadPath()` (or `discardQuarantinedUpload()` for cleanup), which refuses any path that resolves outside that folder.
 
 SVG uploads are also cleaned by `sanitizeSvg()` (`server/lib/svg-sanitizer.ts`), which turns `<script>` tags into inert text, replaces event handlers, and strips `javascript:` links, `<foreignObject>` and external `<use>` refs, repeating until a pass changes nothing. `GET /api/files/:key` sends `X-Content-Type-Options: nosniff` on every file and, for SVGs, a `Content-Security-Policy` with no script and `sandbox`, so an SVG opened directly can't run script on the app's origin.
+
+### Who Can Open a File
+
+`GET /api/files/:key` picks a rule from the key's folder (`canOpenStoredFile()` in `server/lib/stored-file-access.ts`). A refused file answers `404`, the same as a missing one.
+
+| Files | Who can open them |
+|---|---|
+| Login logo and background (`system/branding/login_logo/`, `login_bg/`) | Anyone |
+| Other branding, email assets, Flight Deck banners, solution icons | Any signed-in user |
+| Account logos (`accounts/logos/`, `accounts/{id}/logo/`) | Internal users; outside users of that account or of one of its projects |
+| Support attachments with no `documents` row | Internal users; outside users of that account |
+| Every other file | Whoever can see its `documents` row in the Artifacts library (`canViewLibraryItem()`). Rich-text images and support attachments with no account: internal users and the uploader. |
+
+Files in none of these groups, and files whose document was deleted, are refused. **A new upload type needs either a `documents` row or its own rule there.**
+
+`/attached_assets/` serves only the pictures shipped with the app (`5a_steps/`, `system/branding/`), without sign-in.
 
 ### Size Limits
 

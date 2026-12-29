@@ -35,6 +35,14 @@ describe("canViewLibraryItem", () => {
   });
 });
 
+describe("files that belong to no account", () => {
+  it.each(["system/rich-text/a.png", "system/support-attachments/a.pdf"])("shows %s to its uploader and staff only", (gcsPath) => {
+    expect(canViewLibraryItem(customer, { gcsPath, accountIds: [], uploadedByUserId: "someone-else" })).toBe(false);
+    expect(canViewLibraryItem(customer, { gcsPath, accountIds: [], uploadedByUserId: "cust-1" })).toBe(true);
+    expect(canViewLibraryItem(internal, { gcsPath, accountIds: [], uploadedByUserId: "someone-else" })).toBe(true);
+  });
+});
+
 describe("filterLibraryItems", () => {
   it("keeps only what an outside user may see", () => {
     const items = [{ id: 1, accountIds: [7] }, { id: 2, accountIds: [8] }, { id: 3, competitorId: 2 }];

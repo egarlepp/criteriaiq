@@ -41,6 +41,7 @@ import {
   hasCustomerAccess,
   getUserAccessibleCustomers,
 } from "../lib/customer-access";
+import { requireInternalUser } from "../lib/internal-access";
 import { buildSupportPath, normalizeFilename, discardQuarantinedUpload } from "../lib/upload-config";
 import { processUpload } from "../lib/upload-processor";
 
@@ -602,8 +603,9 @@ export function registerSupportRequestsRoutes(
 
   // GET /api/support-requests/download/:filename — legacy local-disk download
   // Pre-cloud-migration attachments only. Cloud-promoted attachments are served
-  // directly from their `file.url` in the upload response.
-  app.get('/api/support-requests/download/:filename', isAuthenticated, async (req: any, res) => {
+  // directly from their `file.url` in the upload response. Internal only: these
+  // files carry no account, so an outside user's access can't be checked.
+  app.get('/api/support-requests/download/:filename', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const filename = req.params.filename;
 

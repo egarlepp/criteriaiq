@@ -463,6 +463,23 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return document;
   }
 
+  /** Every documents row for a stored file, deleted ones included (stored-file-access.ts). */
+  async getDocumentsByObjectKey(objectKey: string): Promise<Array<typeof documents.$inferSelect>> {
+    return await db.select().from(documents)
+      .where(or(eq(documents.gcsPath, objectKey), eq(documents.storedPath, objectKey)));
+  }
+
+  /** Accounts that use this stored file as their logo, on the account or on a project. */
+  async getAccountIdsByLogoKey(objectKey: string): Promise<number[]> {
+    const urls = [`/api/files/${encodeURIComponent(objectKey)}`, `/api/files/${objectKey}`];
+    const [accountRows, projectRows] = await Promise.all([
+      db.select({ id: customers.id }).from(customers).where(inArray(customers.logoUrl, urls)),
+      db.select({ id: projects.customerId }).from(projects).where(inArray(projects.customerLogo, urls)),
+    ]);
+    const ids = [...accountRows, ...projectRows].map((row) => row.id).filter((id): id is number => id != null);
+    return Array.from(new Set(ids));
+  }
+
   async getDocumentsByProject(projectId: number): Promise<any[]> {
     return await db.select().from(documents)
       .where(and(eq(documents.projectId, projectId), isNull(documents.deletedAt), applyDemoFilter(documents)))

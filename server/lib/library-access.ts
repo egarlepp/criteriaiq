@@ -1,7 +1,8 @@
 // Who may see and change the shared Artifacts library: documents, links and
 // code scripts. Internal staff see and edit everything. External users
 // (Customer, Guest, Partner) only read active items that are not tied to
-// another account, a competitor, or an internal-only type, and may only
+// another account, a competitor, or an internal-only type (nor someone
+// else's rich-text pictures and support attachments), and may only
 // delete documents they uploaded themselves.
 import { isExternalRole } from "./internal-access";
 import { getExternalUserAccountIds } from "./customer-access";
@@ -21,7 +22,15 @@ export interface LibraryItem {
   competitorId?: number | null;
   documentType?: string | null;
   linkType?: string | null;
+  /** Documents only: the file's storage key and who uploaded it. */
+  gcsPath?: string | null;
+  uploadedByUserId?: string | null;
 }
+
+// Files that belong to no account: pictures pasted into rich text, and
+// attachments on a support request with no account. They are stored as
+// documents but are not library items, so outside users see only their own.
+const UPLOADER_ONLY_PREFIXES = ["system/rich-text/", "system/support-attachments/"];
 
 export interface LibraryViewer {
   userId: string;
@@ -46,6 +55,9 @@ export async function getLibraryViewer(req: SessionRequest): Promise<LibraryView
 export function canViewLibraryItem(viewer: LibraryViewer, item: LibraryItem): boolean {
   if (!viewer.external) return true;
   if (item.isActive === false) return false;
+  if (UPLOADER_ONLY_PREFIXES.some((prefix) => item.gcsPath?.startsWith(prefix))) {
+    return item.uploadedByUserId === viewer.userId;
+  }
   if (item.competitorId != null) return false;
   if (item.documentType && INTERNAL_ONLY_LIBRARY_TYPES.has(item.documentType)) return false;
   if (item.linkType && INTERNAL_ONLY_LIBRARY_TYPES.has(item.linkType)) return false;
@@ -64,7 +76,7 @@ export function filterLibraryItems<T extends LibraryItem>(viewer: LibraryViewer,
 /** External users may delete only a document they uploaded and can still see. */
 export function canDeleteDocument(
   viewer: LibraryViewer,
-  document: LibraryItem & { uploadedByUserId?: string | null },
+  document: LibraryItem,
 ): boolean {
   if (!viewer.external) return true;
   return document.uploadedByUserId === viewer.userId && canViewLibraryItem(viewer, document);
