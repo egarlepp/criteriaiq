@@ -1,73 +1,94 @@
-import { describe, expect, it } from "vitest";
-import type { Request, Response } from "express";
-import { createDynamicRateLimiter, type DynamicRateLimitSettings } from "../rate-limiter";
+// @vitest-environment node
+//
+// The global limiter as server/routes.ts mounts it: express-rate-limit with
+// live settings, then the RateLimit-* headers.
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dynamicRateLimitOptions, rateLimitHeaders, type DynamicRateLimitSettings } from "../rate-limiter";
 
-function fakeReq(ip: string): Request {
-  return { ip, socket: { remoteAddress: ip }, headers: {} } as unknown as Request;
-}
+let settings: DynamicRateLimitSettings;
+let server: Server;
+let base: string;
 
-function fakeRes() {
-  const res = {
-    statusCode: 200,
-    headers: {} as Record<string, string>,
-    body: undefined as unknown,
-    setHeader(name: string, value: string) {
-      res.headers[name] = value;
-    },
-    status(code: number) {
-      res.statusCode = code;
-      return res;
-    },
-    json(payload: unknown) {
-      res.body = payload;
-      return res;
-    },
-  };
-  return res;
-}
+beforeEach(async () => {
+  settings = { enabled: true, max: 2, windowMs: 60_000 };
+  const app = express();
+  app.use(rateLimit(dynamicRateLimitOptions({
+    getSettings: () => settings,
+    keyFn: (req) => String(req.headers["x-session"] ?? "none"),
+    appliesTo: (req) => req.path.startsWith("/api/"),
+    label: "API request",
+  })));
+  app.use(rateLimitHeaders);
+  app.use((_req, res) => { res.json({ ok: true }); });
+  await new Promise<void>((resolve) => { server = app.listen(0, "127.0.0.1", () => resolve()); });
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
 
-function hit(limiter: ReturnType<typeof createDynamicRateLimiter>, ip: string) {
-  const res = fakeRes();
-  let passed = false;
-  limiter(fakeReq(ip), res as unknown as Response, () => {
-    passed = true;
-  });
-  return { passed, res };
-}
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await new Promise((resolve) => server.close(resolve));
+});
 
-describe("createDynamicRateLimiter", () => {
-  it("allows up to max requests per key, then answers 429 with Retry-After", () => {
-    const settings: DynamicRateLimitSettings = { enabled: true, max: 2, windowMs: 60_000 };
-    const limiter = createDynamicRateLimiter({ getSettings: () => settings });
-    expect(hit(limiter, "1.1.1.1").passed).toBe(true);
-    expect(hit(limiter, "1.1.1.1").passed).toBe(true);
-    const third = hit(limiter, "1.1.1.1");
-    expect(third.passed).toBe(false);
-    expect(third.res.statusCode).toBe(429);
-    expect(third.res.headers["Retry-After"]).toBeDefined();
-    expect(third.res.body).toMatchObject({ code: "RATE_LIMITED" });
-    // Another key has its own bucket.
-    expect(hit(limiter, "2.2.2.2").passed).toBe(true);
-  });
+const hit = (session = "a", path = "/api/ping") => fetch(base + path, { headers: { "x-session": session } });
 
-  it("reads the settings on every request, so disabling applies immediately", () => {
-    const settings: DynamicRateLimitSettings = { enabled: true, max: 1, windowMs: 60_000 };
-    const limiter = createDynamicRateLimiter({ getSettings: () => settings });
-    expect(hit(limiter, "1.1.1.1").passed).toBe(true);
-    expect(hit(limiter, "1.1.1.1").passed).toBe(false);
-    settings.enabled = false;
-    expect(hit(limiter, "1.1.1.1").passed).toBe(true);
-    settings.enabled = true;
-    settings.max = 100;
-    expect(hit(limiter, "1.1.1.1").passed).toBe(true);
-  });
-
-  it("uses the custom key function", () => {
-    const limiter = createDynamicRateLimiter({
-      getSettings: () => ({ enabled: true, max: 1, windowMs: 60_000 }),
-      keyFn: () => "shared",
+describe("global rate limiter", () => {
+  it("counts each key on its own and answers 429 over the limit", async () => {
+    expect((await hit()).status).toBe(200);
+    expect((await hit()).status).toBe(200);
+    const refused = await hit();
+    expect(refused.status).toBe(429);
+    const seconds = Number(refused.headers.get("retry-after"));
+    expect(seconds).toBeGreaterThan(0);
+    expect(seconds).toBeLessThanOrEqual(60);
+    expect(await refused.json()).toEqual({
+      message: `Too many API requests, please retry in ${seconds} seconds.`,
+      code: "RATE_LIMITED",
     });
-    expect(hit(limiter, "1.1.1.1").passed).toBe(true);
-    expect(hit(limiter, "2.2.2.2").passed).toBe(false);
+    expect((await hit("b")).status).toBe(200);
+  });
+
+  it("sends the RateLimit headers on allowed and refused requests", async () => {
+    const first = await hit();
+    expect(first.headers.get("ratelimit-limit")).toBe("2");
+    expect(first.headers.get("ratelimit-remaining")).toBe("1");
+    expect(Number(first.headers.get("ratelimit-reset"))).toBeGreaterThan(0);
+    await hit();
+    expect((await hit()).headers.get("ratelimit-remaining")).toBe("0");
+  });
+
+  it("applies a new limit and switching off at once", async () => {
+    await hit();
+    await hit();
+    expect((await hit()).status).toBe(429);
+    settings = { ...settings, max: 100 };
+    expect((await hit()).status).toBe(200);
+    settings = { ...settings, max: 1 };
+    expect((await hit()).status).toBe(429);
+    settings = { ...settings, enabled: false };
+    const off = await hit();
+    expect(off.status).toBe(200);
+    expect(off.headers.get("ratelimit-limit")).toBeNull();
+  });
+
+  it("uses a new window length from the next window", async () => {
+    const start = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+    await hit();
+    settings = { ...settings, windowMs: 600_000 };
+    expect((await hit()).headers.get("ratelimit-reset")).toBe("60");
+    expect((await hit()).status).toBe(429);
+    clock.mockReturnValue(start + 60_000);
+    const next = await hit();
+    expect(next.status).toBe(200);
+    expect(next.headers.get("ratelimit-reset")).toBe("600");
+  });
+
+  it("leaves other paths alone", async () => {
+    for (let i = 0; i < 4; i += 1) expect((await hit("a", "/dashboard")).status).toBe(200);
+    expect((await hit()).headers.get("ratelimit-remaining")).toBe("1");
   });
 });

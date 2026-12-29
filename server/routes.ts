@@ -102,7 +102,8 @@ import { registerApiKeyRoutes } from "./routes/api-key-routes";
 import { registerN8nIntegrationRoutes } from "./routes/n8n-integration-routes";
 import { apiKeyAuth } from "./auth/apiKeyAuth";
 import { requireCsrfTokenMiddleware } from "./lib/csrf";
-import { createDynamicRateLimiter } from "./lib/rate-limiter";
+import { rateLimit } from "express-rate-limit";
+import { dynamicRateLimitOptions, rateLimitHeaders } from "./lib/rate-limiter";
 import { requireLowercaseApiPrefix } from "./lib/api-path-case";
 import { loadRateLimitSettings, getRateLimitForMiddleware } from "./lib/rate-limit-settings";
 // Re-export revealDbConnectionHandler (now in lib/db-connection-reveal)
@@ -394,19 +395,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // handler — middleware mounted AFTER a matching route handler is
   // never reached for that route.
   await loadRateLimitSettings();
-  const apiGlobalRateLimiter = createDynamicRateLimiter({
+  const apiGlobalRateLimiter = rateLimit(dynamicRateLimitOptions({
     getSettings: getRateLimitForMiddleware,
+    appliesTo: (req) => req.path.startsWith("/api/"),
     keyFn: (req) => {
       const sid = signedSessionIdFromCookieHeader(req.headers.cookie);
       if (sid) return `s:${crypto.createHash("sha256").update(sid).digest("hex").slice(0, 32)}`;
       return `ip:${req.ip || req.socket.remoteAddress || "unknown"}`;
     },
     label: "API request",
-  });
-  app.use((req, res, next) => {
-    if (!req.path.startsWith("/api/")) return next();
-    return apiGlobalRateLimiter(req, res, next);
-  });
+  }));
+  // Mounted directly, not inside another function: that is how GitHub code
+  // scanning sees that every route below is rate limited.
+  app.use(apiGlobalRateLimiter);
+  app.use(rateLimitHeaders);
 
   // 1c. CSRF enforcement on mutating /api/* requests. MUST mount
   // BEFORE setupSimpleAuth for the same registration-order reason
