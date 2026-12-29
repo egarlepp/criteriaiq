@@ -468,19 +468,18 @@ export async function registerMiscRoutes(
       // never collide because admin uploads use unique hash-suffixed
       // filenames the bundled defaults never would.
       const cwd = process.cwd();
-      const candidates: string[] = [
-        path.join(cwd, 'uploads', gcsObjectKey),
-        path.join(cwd, 'attached_assets', gcsObjectKey),
-      ];
+      const roots: string[] = [path.join(cwd, 'uploads'), path.join(cwd, 'attached_assets')];
       const wtMatch = cwd.match(/^(.+)[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/);
       if (wtMatch) {
-        candidates.push(path.join(wtMatch[1], 'uploads', gcsObjectKey));
-        candidates.push(path.join(wtMatch[1], 'attached_assets', gcsObjectKey));
+        roots.push(path.join(wtMatch[1], 'uploads'), path.join(wtMatch[1], 'attached_assets'));
       }
 
       let localPath: string | undefined;
       let stat: fs.Stats | undefined;
-      for (const candidate of candidates) {
+      for (const root of roots) {
+        // The gate already refused non-canonical keys; never leave the folder.
+        const candidate = path.resolve(root, gcsObjectKey);
+        if (!candidate.startsWith(path.resolve(root) + path.sep)) continue;
         try {
           const s = fs.statSync(candidate);
           if (s.isFile()) {
