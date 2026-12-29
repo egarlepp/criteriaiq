@@ -4,10 +4,10 @@
 ### Document Information
 - **Version:** 3.0
 - **Date:** February 14, 2026
-- **Application Version:** v0.12.0 <!-- @managed-version: written by ./update-version.sh from version.json -->
+- **Application Version:** v0.13.0 <!-- @managed-version: written by ./update-version.sh from version.json -->
 - **Author:** CriteriaIQ Development Team
 
-### Recent Updates (v0.12.0) <!-- @managed-version: written by ./update-version.sh from version.json -->
+### Recent Updates (v0.13.0) <!-- @managed-version: written by ./update-version.sh from version.json -->
 
 **Multi-DB Management, Secret Lifecycle & Cleanup Schedulers (v0.7.20)**
 

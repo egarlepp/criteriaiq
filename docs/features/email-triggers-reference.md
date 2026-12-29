@@ -1,6 +1,6 @@
 # CriteriaIQ Workflow Automation Triggers Reference
 
-**Version:** v0.12.0 <!-- @managed-version: written by ./update-version.sh from version.json -->  
+**Version:** v0.13.0 <!-- @managed-version: written by ./update-version.sh from version.json -->  
 **Last Updated:** April 23, 2026  
 **Total Triggers:** 82
 
