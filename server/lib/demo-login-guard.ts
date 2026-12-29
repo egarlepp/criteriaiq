@@ -161,8 +161,10 @@ const OWN_PREFERENCE_KEYS: ReadonlySet<string> = new Set(["timezone", "preferred
 /** A record a request names by id, and how to tell whether it is demo data. */
 export interface DemoIdCheck {
   table: string;
-  /** A number for data rows; a user id (text) when table is "users". */
+  /** A number for data rows; a user id or a passkey's credential id (text) for "users" and "webauthn_credentials". */
   id: number | string;
+  /** For "webauthn_credentials": the user the passkey must belong to. */
+  ownerId?: string;
   /** Set when the row has no is_demo of its own: the parent it belongs to. */
   via?: { column: "project_id" | "customer_id"; table: "projects" | "customers" };
 }
@@ -180,9 +182,12 @@ const VIA_CUSTOMER = { column: "customer_id", table: "customers" } as const;
 
 // Longest prefixes first, so map/tasks wins over a shorter match.
 const ID_ROUTES: readonly IdRoute[] = [
+  { prefix: "/api/project-outcomes/check-required", table: "projects" },
   { prefix: "/api/project-competitors/sync", table: "projects" },
   { prefix: "/api/email-automation/rules", table: "email_rules" },
   { prefix: "/api/email-automation/schedules", table: "email_schedules" },
+  { prefix: "/api/customer-access", table: "projects" },
+  { prefix: "/api/risk/predictions", table: "projects" },
   { prefix: "/api/dashboard/layouts", table: "dashboard_layouts" },
   { prefix: "/api/map/templates", table: "map_templates" },
   { prefix: "/api/map/tasks", table: "map_tasks" },
@@ -229,9 +234,42 @@ export const DEMO_GUARD_TABLES: ReadonlySet<string> = new Set([
 const PROJECT_KEYS = ["projectId", "pocId"] as const;
 const CUSTOMER_KEYS = ["customerId", "accountId"] as const;
 
-function positiveInt(value: unknown): number | null {
-  const n = typeof value === "number" ? value : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN;
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+/** The same ids as lists: an array, a JSON array or comma-separated text. */
+const PROJECT_LIST_KEYS = ["projectIds", "pocIds"] as const;
+const CUSTOMER_LIST_KEYS = ["customerIds", "accountIds"] as const;
+
+/** More ids than any page sends; a longer list is refused rather than looked up. */
+const MAX_IDS_PER_REQUEST = 500;
+
+/**
+ * An id as the routes will read it. They use parseInt, Number or a Zod coerce,
+ * which all accept more than plain digits, so a value that any of them turns
+ * into an id but isn't written as one is "invalid" and the request is refused.
+ * null: not an id at all ("me", "by-solution", empty).
+ */
+function readId(value: unknown): number | "invalid" | null {
+  if (value === null || value === undefined || typeof value === "boolean") return null;
+  const text = String(value);
+  if (/^[1-9]\d*$/.test(text)) {
+    const n = Number(text);
+    return Number.isSafeInteger(n) ? n : "invalid";
+  }
+  return Number.parseInt(text, 10) > 0 || Number.parseInt(text) > 0 || Number(text) > 0 ? "invalid" : null;
+}
+
+function readIdList(value: unknown): Array<number | "invalid" | null> {
+  if (Array.isArray(value)) return value.map(readId);
+  if (typeof value === "string") return value.replace(/[[\]"]/g, "").split(",").map((part) => readId(part.trim()));
+  return [readId(value)];
+}
+
+/** One path segment as Express hands it to the route, or null when it can't be decoded. */
+function decodeSegment(segment: string): string | null {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
 }
 
 /** Files a demo login may open: demo uploads, branding and its own documents. */
@@ -262,7 +300,11 @@ export interface DemoLoginRequest {
 export function decideDemoLoginRequest(req: DemoLoginRequest): DemoLoginDecision {
   const method = req.method.toUpperCase();
   const isRead = READ_METHODS.has(method);
-  const path = trimTrailingChar(req.path, "/") || "/";
+  // Express matches routes in any letter case and decodes each parameter, so
+  // rules compare the lowercase path and ids are read from decoded segments.
+  // rawPath keeps the case, which user ids, passkey ids and file keys need.
+  const rawPath = trimTrailingChar(req.path, "/") || "/";
+  const path = rawPath.toLowerCase();
   if (!path.startsWith("/api/")) return { allow: true, checks: [] };
 
   const readException = isRead && READ_EXCEPTIONS.some((p) => under(path, p));
@@ -282,40 +324,63 @@ export function decideDemoLoginRequest(req: DemoLoginRequest): DemoLoginDecision
 
   const checks: DemoIdCheck[] = [];
 
+  const segments = rawPath.split("/").map(decodeSegment);
+  if (segments.includes(null)) return { allow: false, status: 404 };
+
   // One person's record: the visitor's own or a demo person's. Permissions:
   // the visitor's own only.
-  const userPath = /^\/api\/(users|user-permissions)\/([^/]+)/.exec(path);
-  if (userPath && userPath[2] !== "me" && userPath[2] !== "by-roles" && userPath[2] !== req.userId) {
-    if (userPath[1] === "user-permissions" || !isRead) return { allow: false, status: 403 };
-    checks.push({ table: "users", id: userPath[2] });
+  const area = path.split("/")[2];
+  if ((area === "users" || area === "user-permissions") && segments[3]) {
+    const target = segments[3];
+    const keyword = target.toLowerCase();
+    if (keyword !== "me" && keyword !== "by-roles" && target !== req.userId) {
+      if (area === "user-permissions" || !isRead) return { allow: false, status: 403 };
+      checks.push({ table: "users", id: target });
+    }
   }
+
+  // Sign-in security: the visitor's own only. The Demo Admin has the Admin
+  // role, which these routes would otherwise accept for anyone's account.
+  const passkey = under(path, "/api/webauthn/credentials") ? segments[4] : undefined;
+  if (passkey && method === "DELETE") {
+    checks.push({ table: "webauthn_credentials", id: passkey, ownerId: req.userId });
+  } else {
+    const securityTarget = passkey
+      ?? (under(path, "/api/mfa/status") ? segments[4] : undefined)
+      ?? (under(path, "/api/webauthn/register") ? segments[5] : undefined);
+    if (securityTarget && securityTarget !== req.userId) return { allow: false, status: 403 };
+  }
+
+  let invalidId = false;
+  const addId = (id: ReturnType<typeof readId>, check: Omit<DemoIdCheck, "id">) => {
+    if (id === "invalid") invalidId = true;
+    else if (id !== null) checks.push({ ...check, id });
+  };
 
   const route = ID_ROUTES.find((r) => under(path, r.prefix));
   if (route) {
-    const id = positiveInt(path.slice(route.prefix.length + 1).split("/")[0]);
-    if (id !== null) {
-      if (route.readsByProject && isRead) checks.push({ table: "projects", id });
-      else checks.push({ table: route.table, id, ...(route.via ? { via: route.via } : {}) });
-    }
+    const id = readId(segments[route.prefix.split("/").length]);
+    if (route.readsByProject && isRead) addId(id, { table: "projects" });
+    else addId(id, { table: route.table, ...(route.via ? { via: route.via } : {}) });
   }
+  // GET /api/criteria/by-solution/:solutionId and the like.
+  const bySolution = path.split("/").indexOf("by-solution");
+  if (bySolution !== -1) addId(readId(segments[bySolution + 1]), { table: "products" });
 
   const sources: unknown[] = [req.query];
   if (!isRead && req.body && typeof req.body === "object" && !Array.isArray(req.body)) sources.push(req.body);
   for (const source of sources) {
     if (!source || typeof source !== "object") continue;
     const record = source as Record<string, unknown>;
-    for (const key of PROJECT_KEYS) {
-      const id = positiveInt(record[key]);
-      if (id !== null) checks.push({ table: "projects", id });
-    }
-    for (const key of CUSTOMER_KEYS) {
-      const id = positiveInt(record[key]);
-      if (id !== null) checks.push({ table: "customers", id });
-    }
+    for (const key of PROJECT_KEYS) addId(readId(record[key]), { table: "projects" });
+    for (const key of CUSTOMER_KEYS) addId(readId(record[key]), { table: "customers" });
+    for (const key of PROJECT_LIST_KEYS) for (const id of readIdList(record[key])) addId(id, { table: "projects" });
+    for (const key of CUSTOMER_LIST_KEYS) for (const id of readIdList(record[key])) addId(id, { table: "customers" });
   }
+  if (invalidId || checks.length > MAX_IDS_PER_REQUEST) return { allow: false, status: 404 };
 
   if (under(path, "/api/files")) {
-    let key = path.slice("/api/files/".length);
+    let key = rawPath.slice("/api/files/".length);
     try {
       key = decodeURIComponent(key);
     } catch {
@@ -342,6 +407,13 @@ async function passesCheck(check: DemoIdCheck): Promise<boolean> {
     );
     const row = (result as unknown as { rows: Array<{ is_demo: boolean | null }> }).rows[0];
     return !row || row.is_demo === true;
+  }
+  if (check.table === "webauthn_credentials") {
+    const result = await db.execute(
+      sql`SELECT user_id FROM webauthn_credentials WHERE credential_id = ${String(check.id)} LIMIT 1`,
+    );
+    const row = (result as unknown as { rows: Array<{ user_id: string }> }).rows[0];
+    return !row || row.user_id === check.ownerId;
   }
   if (!DEMO_GUARD_TABLES.has(check.table)) return false;
   const table = sql.identifier(check.table);

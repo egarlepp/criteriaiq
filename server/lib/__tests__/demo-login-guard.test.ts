@@ -113,6 +113,79 @@ describe("decideDemoLoginRequest", () => {
     expect(checks(decide("GET", "/api/files/accounts/6/documents/a.pdf"))).toEqual([{ table: "customers", id: 6 }]);
   });
 
+  it("applies the same rules whatever the letter case of the path", () => {
+    expect(blocked(decide("GET", "/api/Audit-Logins"))).toBe(true);
+    expect(blocked(decide("GET", "/api/ERROR-logs"))).toBe(true);
+    expect(blocked(decide("GET", "/api/USER-permissions/someone-else"))).toBe(true);
+    expect(blocked(decide("POST", "/api/projects/4/Analyze-Risk"))).toBe(true);
+    expect(blocked(decide("PUT", "/api/users/ME", { body: { firstName: "Mallory" } }))).toBe(true);
+    expect(checks(decide("GET", "/api/PROJECTS/42"))).toEqual([{ table: "projects", id: 42 }]);
+    expect(checks(decide("GET", "/api/Users/Someone-Else"))).toEqual([{ table: "users", id: "Someone-Else" }]);
+    expect(checks(decide("GET", "/api/FILES/demo/Doc.pdf"))).toEqual([]);
+    expect(blocked(decide("GET", "/api/FILES/system/documents/other/a.pdf"))).toBe(true);
+  });
+
+  it("reads an encoded id the way the route does", () => {
+    expect(checks(decide("GET", "/api/projects/%34%32"))).toEqual([{ table: "projects", id: 42 }]);
+    expect(checks(decide("GET", "/api/users/someone%2Delse"))).toEqual([{ table: "users", id: "someone-else" }]);
+    expect(decide("GET", "/api/projects/%")).toEqual({ allow: false, status: 404 });
+  });
+
+  it("refuses an id a route would still parse but that isn't plain digits", () => {
+    for (const id of ["42x", "042", "+42", "%2042", "42.5", "0x2a", "4e1", "0.5e1", "42%2Fx", "99999999999999999999"]) {
+      expect(decide("GET", `/api/projects/${id}`), id).toEqual({ allow: false, status: 404 });
+    }
+    for (const projectId of ["42x", " 42", 42.5, ["42", "43"], "0x2a"]) {
+      expect(decide("POST", "/api/project-assumptions", { body: { projectId } }), String(projectId)).toEqual({ allow: false, status: 404 });
+      expect(decide("GET", "/api/success-criteria", { query: { projectId } }), String(projectId)).toEqual({ allow: false, status: 404 });
+    }
+  });
+
+  it("leaves words and empty values alone", () => {
+    for (const path of ["/api/projects", "/api/tags/system", "/api/customers/crm-suggestions", "/api/email-templates/key/welcome"]) {
+      expect(checks(decide("GET", path)), path).toEqual([]);
+    }
+    for (const projectId of [null, undefined, "", "all", "null", 0]) {
+      expect(checks(decide("GET", "/api/success-criteria", { query: { projectId } }))).toEqual([]);
+    }
+  });
+
+  it("checks every project and account in a list", () => {
+    const two = [{ table: "projects", id: 1 }, { table: "projects", id: 2 }];
+    expect(checks(decide("GET", "/api/project-messages", { query: { projectIds: "1, 2" } }))).toEqual(two);
+    expect(checks(decide("POST", "/api/custom-reports", { body: { projectIds: [1, "2"] } }))).toEqual(two);
+    expect(checks(decide("PATCH", "/api/documents/9", { body: { accountIds: "[3]" } }))).toEqual([
+      { table: "documents", id: 9 },
+      { table: "customers", id: 3 },
+    ]);
+    expect(blocked(decide("GET", "/api/project-messages", { query: { projectIds: "1,2x" } }))).toBe(true);
+    expect(blocked(decide("GET", "/api/project-messages", { query: { projectIds: Array.from({ length: 501 }, (_, i) => i + 1).join(",") } }))).toBe(true);
+  });
+
+  it("checks routes that name the project or solution further along", () => {
+    for (const path of ["/api/customer-access/7", "/api/risk/predictions/7", "/api/project-outcomes/check-required/7"]) {
+      expect(checks(decide("GET", path)), path).toEqual([{ table: "projects", id: 7 }]);
+    }
+    expect(checks(decide("GET", "/api/criteria/by-solution/7"))).toEqual([{ table: "products", id: 7 }]);
+  });
+
+  it("keeps a demo login to its own MFA and passkeys", () => {
+    for (const [method, path] of [
+      ["GET", "/api/mfa/status/someone-else"],
+      ["GET", "/api/webauthn/credentials/someone-else"],
+      ["POST", "/api/webauthn/register/begin/someone-else"],
+      ["POST", "/api/webauthn/Register/finish/someone-else"],
+    ]) {
+      expect(blocked(decide(method, path)), path).toBe(true);
+    }
+    expect(checks(decide("GET", `/api/mfa/status/${ME}`))).toEqual([]);
+    expect(checks(decide("GET", `/api/webauthn/credentials/${ME}`))).toEqual([]);
+    expect(checks(decide("POST", "/api/webauthn/register/begin"))).toEqual([]);
+    expect(checks(decide("DELETE", "/api/webauthn/credentials/Key-1"))).toEqual([
+      { table: "webauthn_credentials", id: "Key-1", ownerId: ME },
+    ]);
+  });
+
   it("only puts known table names into SQL", () => {
     for (const path of ["/api/projects/1", "/api/gaps/1", "/api/map/steps/1", "/api/dashboard/layouts/1"]) {
       const d = decide("DELETE", path);
