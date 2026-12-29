@@ -13,7 +13,8 @@
 //   real project by guessing its id.
 //
 // Mounted in setupSimpleAuth right after the View As guard, ahead of every
-// route. Refusals are 403 with code DEMO_LOGIN_READ_ONLY; a real record
+// route. An upload form's fields aren't read yet at that point, so each upload
+// route also mounts demoLoginUploadGuard right after multer. Refusals are 403 with code DEMO_LOGIN_READ_ONLY; a real record
 // asked for by id is a 404, as if it didn't exist.
 // See docs/admin/demo-mode.md "Demo logins".
 
@@ -21,6 +22,7 @@ import type { NextFunction, Request, Response } from "express";
 import { sql } from "drizzle-orm";
 import { DEMO_LOGIN_BLOCKED_CODE, isDemoLoginKind } from "@shared/demo-login";
 import { trimTrailingChar } from "@shared/trim-edge";
+import { discardQuarantinedUpload } from "./upload-config";
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -257,10 +259,19 @@ function readId(value: unknown): number | "invalid" | null {
   return Number.parseInt(text, 10) > 0 || Number.parseInt(text) > 0 || Number(text) > 0 ? "invalid" : null;
 }
 
+/** Every id in a list, whether it came as an array, JSON text or "1,2". */
 function readIdList(value: unknown): Array<number | "invalid" | null> {
-  if (Array.isArray(value)) return value.map(readId);
-  if (typeof value === "string") return value.replace(/[[\]"]/g, "").split(",").map((part) => readId(part.trim()));
-  return [readId(value)];
+  if (Array.isArray(value)) return value.flatMap(readIdList);
+  if (typeof value !== "string") return [readId(value)];
+  const text = value.trim();
+  if (text.startsWith("[") || text.startsWith('"')) {
+    try {
+      return readIdList(JSON.parse(text));
+    } catch {
+      // Not JSON: read it as comma-separated text.
+    }
+  }
+  return text.split(",").map((part) => readId(part.trim()));
 }
 
 /** One path segment as Express hands it to the route, or null when it can't be decoded. */
@@ -374,6 +385,8 @@ export function decideDemoLoginRequest(req: DemoLoginRequest): DemoLoginDecision
     const record = source as Record<string, unknown>;
     for (const key of PROJECT_KEYS) addId(readId(record[key]), { table: "projects" });
     for (const key of CUSTOMER_KEYS) addId(readId(record[key]), { table: "customers" });
+    addId(readId(record.supportRequestId), { table: "support_requests", via: VIA_CUSTOMER });
+    addId(readId(record.competitorId), { table: "competitors" });
     for (const key of PROJECT_LIST_KEYS) for (const id of readIdList(record[key])) addId(id, { table: "projects" });
     for (const key of CUSTOMER_LIST_KEYS) for (const id of readIdList(record[key])) addId(id, { table: "customers" });
   }
@@ -431,11 +444,14 @@ async function passesCheck(check: DemoIdCheck): Promise<boolean> {
   return !row || row.is_demo === true;
 }
 
-/** Express middleware: a no-op for everyone but a signed-in demo login. */
-export async function demoLoginGuard(req: Request, res: Response, next: NextFunction): Promise<void> {
+/**
+ * Answers a refused request and returns false; true lets it through. Always
+ * true for everyone but a signed-in demo login.
+ */
+async function admitDemoLogin(req: Request, res: Response): Promise<boolean> {
   const session = (req as unknown as { session?: { user?: { id?: string; demoLogin?: string | null }; demoVisitor?: unknown } }).session;
   const user = session?.user;
-  if (!user?.id || !isDemoLoginKind(user.demoLogin)) return next();
+  if (!user?.id || !isDemoLoginKind(user.demoLogin)) return true;
 
   const decision = decideDemoLoginRequest({
     method: req.method,
@@ -448,24 +464,38 @@ export async function demoLoginGuard(req: Request, res: Response, next: NextFunc
   if (!decision.allow) {
     if (decision.status === 404) {
       res.status(404).json({ message: "Not found" });
-      return;
+      return false;
     }
     res.status(403).json({
       message: "The demo login can't open or change this. It works with demo data only.",
       code: DEMO_LOGIN_BLOCKED_CODE,
     });
-    return;
+    return false;
   }
-  try {
-    for (const check of decision.checks) {
-      if (!(await passesCheck(check))) {
-        res.status(404).json({ message: "Not found" });
-        return;
-      }
+  for (const check of decision.checks) {
+    if (!(await passesCheck(check))) {
+      res.status(404).json({ message: "Not found" });
+      return false;
     }
-  } catch (error) {
-    next(error);
-    return;
   }
-  next();
+  return true;
+}
+
+/** Express middleware, mounted ahead of every route. */
+export async function demoLoginGuard(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (await admitDemoLogin(req, res)) next();
+}
+
+/**
+ * The same check for an upload form, mounted right after multer: only then are
+ * the form's fields in req.body. Removes the uploaded file when it refuses.
+ */
+export async function demoLoginUploadGuard(req: Request, res: Response, next: NextFunction): Promise<void> {
+  let admitted = false;
+  try {
+    admitted = await admitDemoLogin(req, res);
+  } finally {
+    if (!admitted) discardQuarantinedUpload(req.file?.path);
+  }
+  if (admitted) next();
 }

@@ -26,6 +26,7 @@ import { storage } from "../storage";
 import { db } from "../db";
 import { customers, customerCompetitors, competitors, technologySpaces, insertCustomerSchema } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import { getUserAccessibleCustomers, getExternalUserAccountIds } from "../lib/customer-access";
 import { internalAccountChangeRefusal, isExternalRole, isInternalAccount, requireInternalUser } from "../lib/internal-access";
 import { requireSectionEdit, userCanEditSection } from "../lib/section-permissions";
@@ -307,7 +308,7 @@ export function registerCustomersRoutes(app: Express) {
   });
 
   // Create customer endpoint
-  app.post('/api/customers', isAuthenticated, requireInternalUser, customerLogoUpload.single('logo'), async (req: any, res) => {
+  app.post('/api/customers', isAuthenticated, requireInternalUser, customerLogoUpload.single('logo'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
       console.log("Creating customer with body:", req.body);
@@ -521,7 +522,7 @@ export function registerCustomersRoutes(app: Express) {
   });
 
   // Update customer endpoint
-  app.put('/api/customers/:id', isAuthenticated, requireInternalUser, ACCOUNT_EDIT, requireExistingCustomer, customerLogoUpload.single('logo'), async (req: any, res) => {
+  app.put('/api/customers/:id', isAuthenticated, requireInternalUser, ACCOUNT_EDIT, requireExistingCustomer, customerLogoUpload.single('logo'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const customerId = parseInt(req.params.id as string);
       const userId = req.session.user.id;

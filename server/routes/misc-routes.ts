@@ -41,6 +41,7 @@ import { QUARANTINE_DIR, ensureQuarantineDir, ALLOWED_MIME_TYPES, BLOCKED_EXTENS
 import { processUpload } from "../lib/upload-processor";
 import { uploadFile as gcsUploadFile, generateSignedUrl } from "../lib/cloud-storage";
 import { requireInternalUser } from "../lib/internal-access";
+import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import { getLibraryViewer, canViewLibraryItem } from "../lib/library-access";
 import { canOpenStoredFile, isPublicStoredFile, storedFileKey } from "../lib/stored-file-access";
 
@@ -664,7 +665,7 @@ export async function registerMiscRoutes(
     },
   });
 
-  app.post('/api/upload-images', isAuthenticated, richTextImageUpload.single('file'), handleMulterError, async (req: any, res: any) => {
+  app.post('/api/upload-images', isAuthenticated, richTextImageUpload.single('file'), handleMulterError, demoLoginUploadGuard, async (req: any, res: any) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No image uploaded" });
@@ -707,7 +708,7 @@ export async function registerMiscRoutes(
   });
 
   // Document upload endpoint
-  app.post('/api/documents', isAuthenticated, requireInternalUser, upload.single('file'), async (req: any, res) => {
+  app.post('/api/documents', isAuthenticated, requireInternalUser, upload.single('file'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
 
@@ -791,7 +792,7 @@ export async function registerMiscRoutes(
   });
 
   // Customer-specific document upload endpoint
-  app.post('/api/customers/:customerId/documents', isAuthenticated, upload.single('file'), async (req: any, res) => {
+  app.post('/api/customers/:customerId/documents', isAuthenticated, upload.single('file'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
       const customerId = parseInt(req.params.customerId as string);
