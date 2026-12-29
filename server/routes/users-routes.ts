@@ -73,6 +73,11 @@ import {
   PASSWORD_RECENTLY_USED_ERROR_CODE,
 } from "@shared/admin-validation";
 
+/** Random first sign-in password. The fixed ends satisfy the password rules (upper, lower, digit, symbol). */
+function generateTemporaryPassword(): string {
+  return `CrIQ_${crypto.randomBytes(12).toString("base64url")}7!`;
+}
+
 /** Demo Staff, demo Customer users and the demo logins. */
 function isDemoPerson(user: { email?: string | null; demoLogin?: string | null }): boolean {
   return !!user.demoLogin || isDemoUserEmail(user.email);
@@ -685,9 +690,6 @@ export function registerUsersRoutes(app: Express) {
         return res.status(400).json({ message: "Maximum 200 users can be imported at once" });
       }
 
-      const defaultPassword = `CrIQ_${crypto.randomBytes(12).toString('base64url')}!`;
-      const hashedPassword = await bcrypt.hash(defaultPassword, 10);
-
       // Resolve and validate access code if one was provided
       let accessCodeRecord: any = undefined;
       if (accessCodeId) {
@@ -700,7 +702,7 @@ export function registerUsersRoutes(app: Express) {
       const blockedDomains = PERSONAL_EMAIL_DOMAINS;
 
       const internalRoles = ['Admin', 'Manager', 'se', 'CX', 'Engineer', 'Support', 'Services', 'Sales', 'Product'];
-      const results: { rowNumber: number; email: string; status: string; reason?: string }[] = [];
+      const results: { rowNumber: number; email: string; status: string; reason?: string; temporaryPassword?: string }[] = [];
       let created = 0;
       let failed = 0;
       let skipped = 0;
@@ -754,6 +756,8 @@ export function registerUsersRoutes(app: Express) {
             }
           }
 
+          const temporaryPassword = generateTemporaryPassword();
+
           const newUserData = {
             id: uniqueId,
             email,
@@ -764,7 +768,7 @@ export function registerUsersRoutes(app: Express) {
             department: userData.department?.trim() || "",
             region: userData.region?.trim() || "",
             timezone: userData.timezone || "America/New_York",
-            password: hashedPassword,
+            password: await bcrypt.hash(temporaryPassword, 10),
             isActive: userData.isActive !== false,
             isApproved: isApproved,
             receiveEmails: userData.receiveEmails !== false,
@@ -798,7 +802,7 @@ export function registerUsersRoutes(app: Express) {
             }
           }
 
-          results.push({ rowNumber, email, status: "created" });
+          results.push({ rowNumber, email, status: "created", temporaryPassword });
           created++;
 
           if (i < users.length - 1) {
@@ -818,7 +822,6 @@ export function registerUsersRoutes(app: Express) {
         created,
         failed,
         skipped,
-        defaultPassword,
         results,
       });
     } catch (error: any) {

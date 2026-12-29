@@ -433,10 +433,10 @@ function PasswordsSection() {
       <SectionTitle icon={KeyRound}>{t("accounts.importDocs.passwords.title")}</SectionTitle>
 
       <div className="space-y-3">
-        <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">{t("accounts.importDocs.passwords.defaultPasswordTitle")}</h4>
+        <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">{t("accounts.importDocs.passwords.temporaryPasswordTitle")}</h4>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           <Trans
-            i18nKey="accounts.importDocs.passwords.defaultPasswordIntro"
+            i18nKey="accounts.importDocs.passwords.temporaryPasswordIntro"
             components={{ strong: <strong /> }}
           />
         </p>
