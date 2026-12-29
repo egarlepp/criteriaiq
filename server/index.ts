@@ -12,6 +12,7 @@ import { recordApiRequest } from "./lib/api-metrics";
 import { securityHeaders } from "./lib/security-headers";
 import { issueCsrfTokenMiddleware } from "./lib/csrf";
 import { scrubUserCredentialsMiddleware } from "./lib/safe-user";
+import { mountBundledAssets } from "./lib/bundled-assets";
 
 process.on('unhandledRejection', (reason: any, promise) => {
   console.error('[SERVER] Unhandled promise rejection:', reason?.message || reason);
@@ -128,32 +129,7 @@ app.use((req, res, next) => {
 app.use(scrubUserCredentialsMiddleware);
 
 (async () => {
-  app.use('/attached_assets', express.static(path.join(process.cwd(), 'attached_assets'), {
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.png')) {
-        res.setHeader('Content-Type', 'image/png');
-      } else if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) {
-        res.setHeader('Content-Type', 'image/jpeg');
-      } else if (filePath.endsWith('.gif')) {
-        res.setHeader('Content-Type', 'image/gif');
-      } else if (filePath.endsWith('.svg')) {
-        res.setHeader('Content-Type', 'image/svg+xml');
-      }
-      
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Access-Control-Allow-Methods', 'GET');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-      
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
-    },
-    dotfiles: 'ignore',
-    etag: false,
-    fallthrough: true,
-    index: false,
-    maxAge: 0
-  }));
+  mountBundledAssets(app);
 
   /**
    * Boot in setup-only mode: only wizard routes are mounted, every

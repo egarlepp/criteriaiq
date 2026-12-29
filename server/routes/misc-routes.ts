@@ -6,7 +6,7 @@
 //   GET  /api/search                          (cross-entity search)
 //   GET  /api/version
 //   GET  /api/version/updates                 (interim updates, internal users)
-//   GET  /api/files/:key                      (signed-URL passthrough)
+//   GET  /api/files/:key                      (stored files, access checked)
 //   GET  /api/solution-icons
 //   POST /api/upload-images                   (rich-text image upload)
 //   POST /api/documents                       (project document upload)
@@ -42,6 +42,7 @@ import { processUpload } from "../lib/upload-processor";
 import { uploadFile as gcsUploadFile, generateSignedUrl } from "../lib/cloud-storage";
 import { requireInternalUser } from "../lib/internal-access";
 import { getLibraryViewer, canViewLibraryItem } from "../lib/library-access";
+import { canOpenStoredFile, isPublicStoredFile, storedFileKey } from "../lib/stored-file-access";
 
 export async function registerMiscRoutes(
   app: Express,
@@ -372,20 +373,21 @@ export async function registerMiscRoutes(
   // for branding uploads under attached_assets/system/branding/...).
   // Direct streaming bypasses send's internal checks while preserving
   // the same Content-Type detection via mime lookup on the filename.
-  // Auth gate that allows pre-auth access to the two login-screen
-  // branding slots (login_logo, login_bg) — those need to render before
-  // any session cookie exists. Everything else still requires auth.
-  const PUBLIC_BRANDING_PREFIXES = [
-    'system/branding/login_logo/',
-    'system/branding/login_bg/',
-  ];
+  // Auth gate: login-screen branding renders before any session exists.
+  // Every other file needs a signed-in user who may open it. A refused file
+  // answers like a missing one (server/lib/stored-file-access.ts).
   const filesAuthGate = (req: any, res: any, next: any) => {
-    const rawKey = Array.isArray(req.params.key) ? req.params.key.join('/') : (req.params.key || '');
-    let decoded = '';
-    try { decoded = decodeURIComponent(rawKey); } catch { decoded = rawKey; }
-    const isPublicBranding = PUBLIC_BRANDING_PREFIXES.some(p => decoded.startsWith(p));
-    if (isPublicBranding) return next();
-    return isAuthenticated(req, res, next);
+    const key = storedFileKey(req.params.key);
+    if (isPublicStoredFile(key)) return next();
+    return isAuthenticated(req, res, async (err?: unknown) => {
+      if (err) return next(err);
+      try {
+        if (await canOpenStoredFile(req, key)) return next();
+        res.status(404).json({ message: 'File not found' });
+      } catch (error) {
+        next(error);
+      }
+    });
   };
 
   // Stored files are user uploads. nosniff stops the browser guessing a
@@ -401,12 +403,7 @@ export async function registerMiscRoutes(
 
   app.get('/api/files/*key', filesAuthGate, async (req: any, res) => {
     try {
-      const rawKey = Array.isArray(req.params.key) ? req.params.key.join('/') : (req.params.key || '');
-      const gcsObjectKey = decodeURIComponent(rawKey);
-      // Prevent path traversal
-      if (gcsObjectKey.includes('..') || path.isAbsolute(gcsObjectKey)) {
-        return res.status(400).json({ message: 'Invalid file key' });
-      }
+      const gcsObjectKey = storedFileKey(req.params.key);
 
       // 0. Database blob store (the `db` storage provider). Checked FIRST
       //    because when DB-blob is active, runtime uploads live here, not
@@ -471,19 +468,18 @@ export async function registerMiscRoutes(
       // never collide because admin uploads use unique hash-suffixed
       // filenames the bundled defaults never would.
       const cwd = process.cwd();
-      const candidates: string[] = [
-        path.join(cwd, 'uploads', gcsObjectKey),
-        path.join(cwd, 'attached_assets', gcsObjectKey),
-      ];
+      const roots: string[] = [path.join(cwd, 'uploads'), path.join(cwd, 'attached_assets')];
       const wtMatch = cwd.match(/^(.+)[\\/]\.claude[\\/]worktrees[\\/][^\\/]+$/);
       if (wtMatch) {
-        candidates.push(path.join(wtMatch[1], 'uploads', gcsObjectKey));
-        candidates.push(path.join(wtMatch[1], 'attached_assets', gcsObjectKey));
+        roots.push(path.join(wtMatch[1], 'uploads'), path.join(wtMatch[1], 'attached_assets'));
       }
 
       let localPath: string | undefined;
       let stat: fs.Stats | undefined;
-      for (const candidate of candidates) {
+      for (const root of roots) {
+        // The gate already refused non-canonical keys; never leave the folder.
+        const candidate = path.resolve(root, gcsObjectKey);
+        if (!candidate.startsWith(path.resolve(root) + path.sep)) continue;
         try {
           const s = fs.statSync(candidate);
           if (s.isFile()) {

@@ -1,150 +1,131 @@
-// Simple in-memory per-IP rate limiter — a minimal
-// express-rate-limit equivalent.
+// Options for the global /api rate limiter, built on express-rate-limit.
 //
-// Why no `express-rate-limit` dependency: the package is a thin wrapper
-// around a Map<ip, {count, resetAt}>. We get the same behaviour in
-// ~40 lines and avoid a transitive dep. The login/MFA endpoints
-// already have a stronger DB-backed limiter in
-// server/storage/security.ts (auth_rate_limits table); this module
-// covers the OTHER endpoints — registration, password-reset request,
-// the rest of /api — so unauth POST traffic can't pin the event loop.
+// The limiter itself is created with `rateLimit(...)` and mounted directly
+// in server/routes.ts: GitHub code scanning only recognizes a limiter made
+// by a package it knows, mounted on the app ahead of the routes.
 //
-// Single-replica deploy assumption: CriteriaIQ self-hosted runs as
-// one Express instance per container (Dokploy default). For a future
-// multi-replica setup the rate limit would need to move to Redis or
-// the existing DB-backed limiter. Architect security review finding
-// #7.
+// The package fixes its window length at startup, but Admin › Integrations ›
+// Overview › Rate Limiting can change it live, so counts live in our own
+// store, which reads the settings when a window starts.
+//
+// Counts are in memory: CriteriaIQ self-hosted runs as one Express instance
+// per container. A multi-replica setup would need a shared store (Redis or
+// the database).
 
-import type { Request, RequestHandler } from "express";
+import type { Request, RequestHandler, Response } from "express";
+import type { IncrementResponse, Options, RateLimitInfo, Store } from "express-rate-limit";
 
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
-
-interface RateLimiterOptions {
-  /** Requests allowed per window per IP. */
-  max: number;
-  /** Window length in milliseconds. */
-  windowMs: number;
-  /** Identifier used in the response message + logs. */
-  label?: string;
-}
-
-/** Live limits for {@link createDynamicRateLimiter}, read on every request. */
+/** Live limits, read on every request. */
 export interface DynamicRateLimitSettings {
   enabled: boolean;
   max: number;
   windowMs: number;
 }
 
-interface DynamicRateLimiterOptions {
+interface DynamicRateLimitOptions {
   /** Called per request so an admin change applies without a restart. */
   getSettings: () => DynamicRateLimitSettings;
   /** Bucket key; defaults to the client IP. */
   keyFn?: (req: Request) => string;
-  /** Identifier used in the response message + logs. */
+  /** Requests this returns false for are neither counted nor limited. */
+  appliesTo?: (req: Request) => boolean;
+  /** Identifier used in the response message. */
   label?: string;
 }
 
+const SWEEP_INTERVAL_MS = 60_000;
+
+/** A bucket keeps the window it started with; a new length applies from the next one. */
+class LiveWindowStore implements Store {
+  readonly localKeys = true;
+  private readonly buckets = new Map<string, { count: number; resetAt: number }>();
+  private readonly sweep: NodeJS.Timeout;
+
+  constructor(private readonly getSettings: () => DynamicRateLimitSettings) {
+    // Drops ended windows, so one-shot clients don't grow the map forever.
+    this.sweep = setInterval(() => {
+      const now = Date.now();
+      for (const [key, bucket] of this.buckets) {
+        if (bucket.resetAt <= now) this.buckets.delete(key);
+      }
+    }, SWEEP_INTERVAL_MS);
+    this.sweep.unref?.();
+  }
+
+  increment(key: string): IncrementResponse {
+    const now = Date.now();
+    let bucket = this.buckets.get(key);
+    if (!bucket || bucket.resetAt <= now) {
+      bucket = { count: 0, resetAt: now + this.getSettings().windowMs };
+      this.buckets.set(key, bucket);
+    }
+    bucket.count += 1;
+    return { totalHits: bucket.count, resetTime: new Date(bucket.resetAt) };
+  }
+
+  decrement(key: string): void {
+    const bucket = this.buckets.get(key);
+    if (bucket && bucket.count > 0) bucket.count -= 1;
+  }
+
+  resetKey(key: string): void {
+    this.buckets.delete(key);
+  }
+
+  shutdown(): void {
+    clearInterval(this.sweep);
+  }
+}
+
 function clientIp(req: Request): string {
-  // `req.ip` honours `trust proxy`, which simpleAuth already
-  // configures via `resolveSessionConfig().trustProxyHops`. Behind
-  // Traefik/Dokploy the client IP is the X-Forwarded-For first hop.
+  // `req.ip` honours `trust proxy`, which simpleAuth configures via
+  // `resolveSessionConfig().trustProxyHops`.
   return req.ip || req.socket.remoteAddress || "unknown";
 }
 
-/**
- * Returns an Express middleware that enforces a per-IP request quota.
- * Hits over the limit get HTTP 429 with a JSON body that includes the
- * retry-after seconds. Adds standard `RateLimit-*` headers.
- *
- * The bucket store is a single in-process Map. Memory cost is O(active
- * IPs in the window); a sweep on access keeps it bounded.
- */
-export function createRateLimiter(opts: RateLimiterOptions): RequestHandler {
-  const { max, windowMs, label = "request" } = opts;
-  const buckets = new Map<string, Bucket>();
-
-  // Periodic sweep so a long-tail of one-shot IPs doesn't grow the
-  // Map forever even if no requests come in for them. Unref so the
-  // interval doesn't keep the process alive during tests.
-  const sweep = setInterval(() => {
-    const now = Date.now();
-    for (const [ip, b] of buckets) {
-      if (b.resetAt <= now) buckets.delete(ip);
-    }
-  }, Math.max(windowMs, 60_000));
-  if (typeof sweep.unref === "function") sweep.unref();
-
-  return (req, res, next) => {
-    const ip = clientIp(req);
-    const now = Date.now();
-    let b = buckets.get(ip);
-    if (!b || b.resetAt <= now) {
-      b = { count: 0, resetAt: now + windowMs };
-      buckets.set(ip, b);
-    }
-    b.count += 1;
-    const remaining = Math.max(0, max - b.count);
-    const retryAfterSec = Math.ceil((b.resetAt - now) / 1000);
-    res.setHeader("RateLimit-Limit", String(max));
-    res.setHeader("RateLimit-Remaining", String(remaining));
-    res.setHeader("RateLimit-Reset", String(retryAfterSec));
-    if (b.count > max) {
-      res.setHeader("Retry-After", String(retryAfterSec));
-      return res
-        .status(429)
-        .json({
-          message: `Too many ${label}s from this IP, please retry in ${retryAfterSec} seconds.`,
-          code: "RATE_LIMITED",
-        });
-    }
-    next();
-  };
+function rateLimitInfo(req: Request): RateLimitInfo | undefined {
+  return (req as Request & { rateLimit?: RateLimitInfo }).rateLimit;
 }
 
-/**
- * Like {@link createRateLimiter}, but reads `{ enabled, max, windowMs }`
- * from `getSettings()` on every request, so Admin › Integrations › Rate
- * Limiting can change or switch off the global limit live. A bucket keeps
- * the window it started with; new limits apply from the next window.
- */
-export function createDynamicRateLimiter(opts: DynamicRateLimiterOptions): RequestHandler {
-  const { getSettings, keyFn = clientIp, label = "request" } = opts;
-  const buckets = new Map<string, Bucket>();
+/** Sets the `RateLimit-*` headers and returns the seconds left in the window. */
+function setRateLimitHeaders(res: Response, info: RateLimitInfo): number {
+  const resetAt = info.resetTime?.getTime() ?? Date.now();
+  const secondsLeft = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+  res.setHeader("RateLimit-Limit", String(info.limit));
+  res.setHeader("RateLimit-Remaining", String(info.remaining));
+  res.setHeader("RateLimit-Reset", String(secondsLeft));
+  return secondsLeft;
+}
 
-  const sweep = setInterval(() => {
-    const now = Date.now();
-    for (const [key, b] of buckets) {
-      if (b.resetAt <= now) buckets.delete(key);
-    }
-  }, 60_000);
-  if (typeof sweep.unref === "function") sweep.unref();
-
-  return (req, res, next) => {
-    const { enabled, max, windowMs } = getSettings();
-    if (!enabled || max <= 0) return next();
-    const key = keyFn(req);
-    const now = Date.now();
-    let b = buckets.get(key);
-    if (!b || b.resetAt <= now) {
-      b = { count: 0, resetAt: now + windowMs };
-      buckets.set(key, b);
-    }
-    b.count += 1;
-    const remaining = Math.max(0, max - b.count);
-    const retryAfterSec = Math.max(1, Math.ceil((b.resetAt - now) / 1000));
-    res.setHeader("RateLimit-Limit", String(max));
-    res.setHeader("RateLimit-Remaining", String(remaining));
-    res.setHeader("RateLimit-Reset", String(retryAfterSec));
-    if (b.count > max) {
+/** Options for `rateLimit()`: live settings, our 429 body and our bucket keys. */
+export function dynamicRateLimitOptions(opts: DynamicRateLimitOptions): Partial<Options> {
+  const { getSettings, keyFn = clientIp, appliesTo = () => true, label = "request" } = opts;
+  return {
+    store: new LiveWindowStore(getSettings),
+    limit: () => getSettings().max,
+    skip: (req) => {
+      const { enabled, max } = getSettings();
+      return !enabled || max <= 0 || !appliesTo(req);
+    },
+    keyGenerator: (req) => keyFn(req),
+    // The package's own headers would name the startup window; see rateLimitHeaders.
+    standardHeaders: false,
+    legacyHeaders: false,
+    handler: (req, res) => {
+      const info = rateLimitInfo(req);
+      const retryAfterSec = info ? setRateLimitHeaders(res, info) : 1;
       res.setHeader("Retry-After", String(retryAfterSec));
-      return res.status(429).json({
+      res.status(429).json({
         message: `Too many ${label}s, please retry in ${retryAfterSec} seconds.`,
         code: "RATE_LIMITED",
       });
-    }
-    next();
+    },
   };
 }
+
+/** Mount right after the limiter: adds `RateLimit-*` headers to allowed requests. */
+export const rateLimitHeaders: RequestHandler = (req, res, next) => {
+  const info = rateLimitInfo(req);
+  if (info) setRateLimitHeaders(res, info);
+  next();
+};

@@ -157,7 +157,7 @@ The app keeps **bundled defaults** and **runtime admin uploads** in separate top
 
 The `LocalDriver` in `server/lib/cloud-storage.ts` writes to `uploads/`. The `/api/files/<key>` route in `server/routes/misc-routes.ts` resolves a key by checking `uploads/` first then falling back to `attached_assets/`, so URLs in the database (`/api/files/accounts%2Flogos%2F<file>.png`) keep working for both new and bundled content without any migration. The orphan-scan in `server/storage/branding.ts` uses the same candidate list so it never false-positives a freshly saved upload.
 
-**When you add a new feature with persistent uploads**, just call `cloud-storage.uploadFile(...)` — files automatically land in the active provider. Do NOT write to `attached_assets/<subdir>/` at runtime; those writes go to the ephemeral container layer and get wiped on every redeploy. The legacy mistake (everything wrote to `attached_assets/`) is documented for the operators who hit it before this split — see commit `c4b544c5` for the redeploy-wipe symptoms.
+**When you add a new feature with persistent uploads**, just call `cloud-storage.uploadFile(...)` — files automatically land in the active provider. Then make sure the file can be opened: `/api/files/<key>` refuses any key without a rule in `server/lib/stored-file-access.ts` (see `docs/features/file-upload-system.md`, "Who Can Open a File"). Do NOT write to `attached_assets/<subdir>/` at runtime; those writes go to the ephemeral container layer and get wiped on every redeploy. The legacy mistake (everything wrote to `attached_assets/`) is documented for the operators who hit it before this split — see commit `c4b544c5` for the redeploy-wipe symptoms.
 
 ### Storage Providers — where uploads actually live
 

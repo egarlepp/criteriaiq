@@ -6,7 +6,8 @@ import type { Server } from "node:http";
 import express from "express";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { requireLowercaseApiPrefix } from "../api-path-case";
-import { createDynamicRateLimiter } from "../rate-limiter";
+import { rateLimit } from "express-rate-limit";
+import { dynamicRateLimitOptions } from "../rate-limiter";
 
 let server: Server;
 let base: string;
@@ -14,9 +15,12 @@ let base: string;
 // Same order as registerRoutes: the prefix check, then the global limiter.
 beforeEach(async () => {
   const app = express();
-  const limiter = createDynamicRateLimiter({ getSettings: () => ({ enabled: true, max: 1, windowMs: 60_000 }) });
+  const limiter = rateLimit(dynamicRateLimitOptions({
+    getSettings: () => ({ enabled: true, max: 1, windowMs: 60_000 }),
+    appliesTo: (req) => req.path.startsWith("/api/"),
+  }));
   app.use(requireLowercaseApiPrefix);
-  app.use((req, res, next) => (req.path.startsWith("/api/") ? limiter(req, res, next) : next()));
+  app.use(limiter);
   app.get("/api/ping", (_req, res) => { res.json({ ok: true }); });
   app.get("/apiary", (_req, res) => { res.json({ ok: true }); });
   await new Promise<void>((resolve) => { server = app.listen(0, "127.0.0.1", () => resolve()); });
@@ -49,7 +53,7 @@ describe("requireLowercaseApiPrefix", () => {
     const routes = readFileSync(path.resolve(import.meta.dirname, "../../routes.ts"), "utf8");
     const at = (call: string) => routes.indexOf(call);
     expect(at("app.use(requireLowercaseApiPrefix)")).toBeGreaterThan(-1);
-    for (const later of ["app.use(apiKeyAuth)", "return apiGlobalRateLimiter(", "app.use(requireCsrfTokenMiddleware)", "await setupSimpleAuth(app)"]) {
+    for (const later of ["app.use(apiKeyAuth)", "app.use(apiGlobalRateLimiter)", "app.use(requireCsrfTokenMiddleware)", "await setupSimpleAuth(app)"]) {
       expect(at(later), later).toBeGreaterThan(at("app.use(requireLowercaseApiPrefix)"));
     }
   });
