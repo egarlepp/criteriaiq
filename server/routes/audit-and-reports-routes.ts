@@ -33,6 +33,7 @@ import {
 import { isAuthenticated } from "../auth/simpleAuth";
 import { requireSectionView } from "../lib/section-permissions";
 import { requireInternalUser } from "../lib/internal-access";
+import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import { hasProjectAccess } from "../lib/project-access";
 import { resolveSchedulePermissions } from "../lib/schedule-permissions";
 import { REPORT_SCHEDULE_ACTION_TYPE, reportCalendarQuerySchema } from "@shared/report-schedule-calendar";
@@ -426,7 +427,7 @@ export async function registerAuditAndReportsRoutes(
   };
 
   // Preview endpoint — validates CSV and returns per-row status without writing to DB
-  app.post("/api/success-criteria/import/preview", isAuthenticated, upload.single('csvFile'), async (req: any, res) => {
+  app.post("/api/success-criteria/import/preview", isAuthenticated, upload.single('csvFile'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       if (req.session.user.role !== 'Admin') {
         return res.status(403).json({ message: "Only administrators can import Success Criteria data" });
@@ -653,7 +654,7 @@ export async function registerAuditAndReportsRoutes(
   });
 
   // CSV Import endpoint for Success Criteria (Category-based format)
-  app.post("/api/success-criteria/import", isAuthenticated, upload.single('csvFile'), async (req: any, res) => {
+  app.post("/api/success-criteria/import", isAuthenticated, upload.single('csvFile'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       // Check if user is ADMIN
       if (req.session.user.role !== 'Admin') {

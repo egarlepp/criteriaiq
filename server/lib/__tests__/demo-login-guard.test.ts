@@ -162,6 +162,29 @@ describe("decideDemoLoginRequest", () => {
     expect(blocked(decide("GET", "/api/project-messages", { query: { projectIds: Array.from({ length: 501 }, (_, i) => i + 1).join(",") } }))).toBe(true);
   });
 
+  it("reads a list the way the route does, however it is written", () => {
+    const three = [{ table: "customers", id: 3 }];
+    for (const accountIds of ['["\\u0033"]', '["3"]', ["[3]"], [["3"]], '[30e-1]', "3"]) {
+      expect(checks(decide("POST", "/api/documents", { body: { accountIds } })), JSON.stringify(accountIds)).toEqual(three);
+    }
+    for (const accountIds of ['["30e-1"]', '["3x"]', "3x", ["3x"]]) {
+      expect(blocked(decide("POST", "/api/documents", { body: { accountIds } })), JSON.stringify(accountIds)).toBe(true);
+    }
+    for (const accountIds of ["null", "[]", "", null]) {
+      expect(checks(decide("POST", "/api/documents", { body: { accountIds } }))).toEqual([]);
+    }
+  });
+
+  it("checks a support request or competitor named in a form", () => {
+    expect(checks(decide("POST", "/api/support-requests/upload", { body: { supportRequestId: "5" } }))).toEqual([
+      { table: "support_requests", id: 5, via: { column: "customer_id", table: "customers" } },
+    ]);
+    expect(checks(decide("PUT", "/api/documents/9", { body: { competitorId: "4" } }))).toEqual([
+      { table: "documents", id: 9 },
+      { table: "competitors", id: 4 },
+    ]);
+  });
+
   it("checks routes that name the project or solution further along", () => {
     for (const path of ["/api/customer-access/7", "/api/risk/predictions/7", "/api/project-outcomes/check-required/7"]) {
       expect(checks(decide("GET", path)), path).toEqual([{ table: "projects", id: 7 }]);

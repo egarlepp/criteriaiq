@@ -42,6 +42,7 @@ import {
   getUserAccessibleCustomers,
 } from "../lib/customer-access";
 import { requireInternalUser } from "../lib/internal-access";
+import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import { buildSupportPath, normalizeFilename, discardQuarantinedUpload } from "../lib/upload-config";
 import { processUpload } from "../lib/upload-processor";
 
@@ -98,7 +99,7 @@ export function registerSupportRequestsRoutes(
   });
 
   // POST /api/support-requests — create + attachment upload + email internal team
-  app.post('/api/support-requests', isAuthenticated, supportUpload.single('attachment'), async (req: any, res) => {
+  app.post('/api/support-requests', isAuthenticated, supportUpload.single('attachment'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
@@ -532,6 +533,11 @@ export function registerSupportRequestsRoutes(
         if (!req.file) {
           return res.status(400).json({ message: "No file uploaded" });
         }
+
+        // Demo logins: the form's ids must name demo data (it answers if not).
+        let admitted = false;
+        await demoLoginUploadGuard(req, res, () => { admitted = true; });
+        if (!admitted) return;
 
         // Resolve customerId from linked support request or from request body directly
         const supportRequestId = req.body.supportRequestId;

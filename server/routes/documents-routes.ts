@@ -34,6 +34,7 @@ import { isAuthenticated } from "../auth/simpleAuth";
 import { normalizeFilename, buildDocumentPath } from "../lib/upload-config";
 import { processUpload } from "../lib/upload-processor";
 import { requireInternalUser } from "../lib/internal-access";
+import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import {
   getLibraryViewer,
   canViewLibraryItem,
@@ -78,7 +79,7 @@ export function registerDocumentsRoutes(
 
   // Duplicate route kept for compatibility — handled by the primary route above (Express matches first)
   // Updated to use quarantine pipeline for consistency
-  app.post("/api/documents/legacy", isAuthenticated, requireInternalUser, upload.single('file'), async (req: any, res) => {
+  app.post("/api/documents/legacy", isAuthenticated, requireInternalUser, upload.single('file'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: 'No file uploaded' });
@@ -122,7 +123,7 @@ export function registerDocumentsRoutes(
     }
   });
 
-  app.put("/api/documents/:id", isAuthenticated, requireInternalUser, upload.single('file'), async (req: any, res) => {
+  app.put("/api/documents/:id", isAuthenticated, requireInternalUser, upload.single('file'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const id = parseInt(req.params.id as string);
 
