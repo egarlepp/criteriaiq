@@ -2,7 +2,7 @@
 
 This document explains how to set up automatic versioning for self-hosted deployments (Hostinger VPS / Dokploy / Coolify / generic Docker).
 
-## Recent Updates (v0.12.0) <!-- @managed-version: written by ./update-version.sh from version.json -->
+## Recent Updates (v0.13.0) <!-- @managed-version: written by ./update-version.sh from version.json -->
 
 **Multi-DB Management, Secret Lifecycle & Cleanup Schedulers (v0.7.20)**
 

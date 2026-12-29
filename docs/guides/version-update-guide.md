@@ -1,7 +1,7 @@
 # CriteriaIQ Version Update Guide
 
 > **Last Updated:** April 30, 2026  
-> **Current Version:** v0.12.0 <!-- @managed-version: written by ./update-version.sh from version.json -->
+> **Current Version:** v0.13.0 <!-- @managed-version: written by ./update-version.sh from version.json -->
 
 This document describes the complete version update process for CriteriaIQ, including all files that need to be updated, the order of updates, and the content format for each file.
 
@@ -342,6 +342,7 @@ No features are currently staged for the next release.
 
 | Version | Date | Main Features |
 |---------|------|---------------|
+| v0.13.0 | 2026-12-29 | Open Source Release (MIT + Commons Clause), Demo Logins, Personal Access Links & Website Reviewers, Read-Only Admin for Visitors, Per-User Import Passwords, Denser Pages, Solutions & Evaluation Request APIs, Code-Scanning & Upload Hardening |
 | v0.12.0 | 2026-11-17 | Value Journey, Customer Workspace (project page + Account Portal) with Messages & Calendar, Resource Content, CRM-Linked Accounts & Contact Import, Teams from SSO/CRM, Evaluation Requests Page, MAP Drawer & Reports Redesign, Full Demo Mode, Major Dependency Upgrades |
 | v0.11.0 | 2026-10-30 | Teams, Working-Day Scheduling, One Admin Page, Backup & Restore, Personal Notifications & Digest, Outcome Capture on Close, ImpactIQ & VectorIQ Links |
 | v0.10.0 | 2026-10-26 | CRM Choice (Salesforce / HubSpot / None) & HubSpot Integration, Working Salesforce Sync Queue & Sync Issues, Configuration › Scheduler, Terminology, Role-Based Guide, MFA for Every User & Session Revocation, Outside-User & Role Access Fixes |

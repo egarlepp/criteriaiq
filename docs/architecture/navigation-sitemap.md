@@ -1,7 +1,7 @@
 # CriteriaIQ Navigation Sitemap
 
 > **Last Updated:** October 28, 2026  
-> **Version:** v0.12.0 <!-- @managed-version: written by ./update-version.sh from version.json -->  
+> **Version:** v0.13.0 <!-- @managed-version: written by ./update-version.sh from version.json -->  
 > **Maintainer:** Update this document when navigation structure changes or during version updates.
 
 ## Overview

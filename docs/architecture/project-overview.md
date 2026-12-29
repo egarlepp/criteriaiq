@@ -47,7 +47,7 @@ CriteriaIQ - Technical Validation Workspace is a comprehensive web application d
 
 ### 📍 Status
 
-**Current Stage:** Live (v0.12.0) - Enterprise Environment <!-- @managed-version: written by ./update-version.sh from version.json -->
+**Current Stage:** Live (v0.13.0) - Enterprise Environment <!-- @managed-version: written by ./update-version.sh from version.json -->
 **Last Updated:** 06/04/2026
 **Next Review Date:** 07/04/2026
 
@@ -66,7 +66,7 @@ CriteriaIQ - Technical Validation Workspace is a comprehensive web application d
 | Phase 7: Enterprise Migration | ✅ Completed | Migration from personal to Enterprise Azure environment |
 | Current: Maintenance & Enhancement | 🔄 In Progress | Performance optimization, UI/UX improvements, feature refinements |
 
-### 🎖️ Recent Achievements (v0.12.0) <!-- @managed-version: written by ./update-version.sh from version.json -->
+### 🎖️ Recent Achievements (v0.13.0) <!-- @managed-version: written by ./update-version.sh from version.json -->
 
 **Microsoft Graph Email, Documentation Overhaul & Observability (v0.7.50)**
 
