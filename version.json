@@ -1,8 +1,16 @@
 {
-  "version": "v0.13.0",
+  "version": "v0.13.1",
   "release": "v0.13.0",
-  "buildDate": "2026-12-29T20:09:10Z",
-  "gitCommit": "6dd2cd5",
+  "buildDate": "2026-12-29T20:40:54Z",
+  "gitCommit": "9779725",
   "environment": "production",
-  "updates": []
+  "updates": [
+    {
+      "version": "v0.13.1",
+      "date": "2026-12-29",
+      "pr": 44,
+      "title": "Security: check demo login uploads",
+      "category": "security"
+    }
+  ]
 }
