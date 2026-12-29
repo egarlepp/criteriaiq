@@ -20,19 +20,19 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/design-document.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/navigation-sitemap.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/project-overview.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/workflow-diagram.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/account-user-management.md": {
@@ -68,7 +68,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/email-triggers-reference.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/encryption-key-rotation.md": {
@@ -172,7 +172,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/api-reference.md": {
-    "updated": "2026-12-22T17:33:55Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/azure-sso-setup.md": {
@@ -184,7 +184,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/deployment.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/dokploy-traefik-timeouts.md": {
@@ -252,7 +252,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/version-update-guide.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-29T20:09:43Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/websocket-stability-guide.md": {
