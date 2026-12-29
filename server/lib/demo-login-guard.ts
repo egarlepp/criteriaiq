@@ -147,6 +147,7 @@ const WRITE_EXCEPTIONS: readonly RegExp[] = [
   /\/send-test$/,
   /^\/api\/tags\/system(\/|$)/,
   /\/analyze-risk$/,
+  /\/outcome-ai-draft$/,
   /^\/api\/email-automation\/schedules\/[^/]+\/trigger/,
 ];
 

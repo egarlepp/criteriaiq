@@ -31,6 +31,24 @@ const storageMock = vi.hoisted(() => ({
   getOutcomeConfig: vi.fn(async () => ({ id: 1, enabled: true, logicMode: "always", closureCounter: 0 })),
   upsertOutcomeConfig: vi.fn(async (data: Record<string, unknown>) => data),
   getOutcomeRequest: vi.fn(async () => null),
+  listOutcomeReasonCodes: vi.fn(async (type: string) =>
+    [
+      { code: "Technical Fit", outcomeType: "won", isActive: true },
+      { code: "Pricing", outcomeType: "won", isActive: true },
+      { code: "Relationship", outcomeType: "won", isActive: false },
+      { code: "Technical Gap", outcomeType: "lost", isActive: true },
+    ].filter((c) => c.outcomeType === type),
+  ),
+  getProjectCompetitorNames: vi.fn(async () => [{ id: 31, name: "Rival" }]),
+  filterProjectGapIds: vi.fn(async (_p: number, ids: number[]) => ids.filter((id) => id === 21)),
+  filterProjectCriteriaIds: vi.fn(async (_p: number, ids: number[]) => ids.filter((id) => id === 11)),
+  getOutcomeSnapshotInput: vi.fn(async () => ({
+    project: { status: "Closed", customerStatus: null, salesStage: "Closed Won", opportunityAcvValue: "", startDate: null, endDate: null, completedDate: null },
+    criteria: [],
+    tasks: [],
+    gaps: [],
+    competitors: [],
+  })),
 }));
 
 vi.mock("../../storage", () => ({ storage: storageMock }));
@@ -44,6 +62,7 @@ vi.mock("../../services/outcome-requests", async (importOriginal) => ({
   markOutcomeCaptured: vi.fn(async () => undefined),
   reopenOutcomeRequest: vi.fn(async () => undefined),
 }));
+vi.mock("../../ai/ai-service", () => ({ aiService: { isConfigured: vi.fn(async () => false), chat: vi.fn() } }));
 vi.mock("../../webhooks/webhook-service", () => ({ webhookService: { deliverToSubscribers: vi.fn().mockResolvedValue([]) } }));
 
 const { registerPcosRoutes } = await import("../pcos-routes");
@@ -136,6 +155,36 @@ describe("outcome routes", () => {
     expect((await send("POST", "/api/project-outcomes", { ...VALID, primaryReasonCode: "Technical Gap" })).status).toBe(400);
     state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Pricing" };
     expect((await send("POST", "/api/project-outcomes", VALID)).status).toBe(409);
+  });
+
+  it("check other reasons, competitors, gaps and criteria against the project", async () => {
+    state.user = { id: "a", role: "Admin", email: "a@example.com" };
+    const post = (extra: Record<string, unknown>) => send("POST", "/api/project-outcomes", { ...VALID, ...extra });
+    expect((await post({ secondaryReasonCodes: ["Pricing"] })).status).toBe(201);
+    expect((await post({ secondaryReasonCodes: ["Technical Fit"] })).status).toBe(400);
+    expect((await post({ secondaryReasonCodes: ["Relationship"] })).status).toBe(400);
+    expect((await post({ secondaryReasonCodes: ["A", "B", "C", "D"] })).status).toBe(400);
+    expect((await post({ competitorIds: [31] })).status).toBe(201);
+    expect((await post({ competitorIds: [99] })).status).toBe(400);
+    expect((await post({ winningCompetitorId: 99 })).status).toBe(400);
+    expect((await post({ linkedGapIds: [21, 22] })).status).toBe(400);
+    expect((await post({ linkedCriteriaIds: [12] })).status).toBe(400);
+  });
+
+  it("save the close snapshot on a new outcome", async () => {
+    state.user = { id: "a", role: "Admin", email: "a@example.com" };
+    expect((await send("POST", "/api/project-outcomes", VALID)).status).toBe(201);
+    expect(storageMock.createProjectOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({ closeSnapshot: expect.objectContaining({ salesStage: "Closed Won" }) }),
+    );
+  });
+
+  it("keep a reason that was switched off on the outcome that already has it", async () => {
+    state.user = { id: "a", role: "Admin", email: "a@example.com" };
+    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Relationship", secondaryReasonCodes: null };
+    expect((await send("PATCH", "/api/project-outcomes/1", { primaryReasonCode: "Relationship" })).status).toBe(200);
+    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Pricing", secondaryReasonCodes: null };
+    expect((await send("PATCH", "/api/project-outcomes/1", { primaryReasonCode: "Relationship" })).status).toBe(400);
   });
 
   it("never move an outcome to another project on update", async () => {

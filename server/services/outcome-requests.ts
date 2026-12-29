@@ -25,6 +25,7 @@
 //     escalateAfterDays is set, tells the engineers' managers and the
 //     owning team's manager and subteam leaders.
 import { storage } from "../storage";
+import { buildOutcomeSnapshot, parseAcv } from "../lib/outcome-snapshot";
 import { isExternalRole } from "../lib/internal-access";
 import { onAutomationEvent } from "./automation-events";
 import { scheduleJob, type JobOutcome } from "./jobs/scheduler";
@@ -119,11 +120,7 @@ export function detectClosure(
 }
 
 /** "$1,250,000.00" → 1250000. Anything unreadable counts as 0. */
-export function parseAcv(value: string | null | undefined): number {
-  if (!value) return 0;
-  const n = parseFloat(value.replace(/[^0-9.\-]/g, ""));
-  return Number.isFinite(n) ? n : 0;
-}
+export { parseAcv } from "../lib/outcome-snapshot";
 
 export interface RequirementDecision {
   required: boolean;
@@ -306,6 +303,14 @@ export async function syncOutcomeRequest(
         capturedAt: outcome.createdAt ?? new Date(),
         reason: "Outcome already recorded",
       });
+    }
+
+    // The project as it stood at close, for the outcome form and analytics.
+    try {
+      const input = await storage.getOutcomeSnapshotInput(projectId);
+      if (input) await storage.updateOutcomeRequest(projectId, { snapshot: buildOutcomeSnapshot(input) });
+    } catch (err) {
+      console.error("[outcome-requests] Could not take the close snapshot for project %s:", projectId, err);
     }
 
     const closureNumber = await storage.incrementOutcomeClosureCounter();

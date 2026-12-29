@@ -95,6 +95,8 @@ describe("decideDemoLoginRequest", () => {
     expect(blocked(decide("POST", "/api/customers/3/crm-refresh"))).toBe(true);
     expect(blocked(decide("POST", "/api/email-templates/2/send-test"))).toBe(true);
     expect(blocked(decide("POST", "/api/projects/4/analyze-risk"))).toBe(true);
+    expect(blocked(decide("POST", "/api/projects/4/outcome-ai-draft"))).toBe(true);
+    expect(blocked(decide("POST", "/api/outcome-reason-codes"))).toBe(true);
     expect(blocked(decide("POST", "/api/tags/system/reset-defaults"))).toBe(true);
   });
 

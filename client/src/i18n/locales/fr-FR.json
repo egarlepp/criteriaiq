@@ -8863,34 +8863,15 @@
       "primaryReasonPlaceholder": "Sélectionnez le motif principal de ce résultat",
       "technicalFit": "Adéquation technique",
       "technicalFitHelp": "Dans quelle mesure la solution répondait-elle aux exigences du client ?",
-      "fit": {
-        "poor": "Adéquation faible",
-        "partial": "Adéquation partielle",
-        "good": "Bonne adéquation",
-        "excellent": "Excellente adéquation"
-      },
       "tcc": "Choisie techniquement (TCC) ?",
       "tccYes": "Oui, la solution a été choisie techniquement",
       "tccHelp": "La solution a-t-elle été retenue comme gagnante technique ?",
       "politicalAlignment": "Alignement politique",
       "politicalAlignmentHelp": "Niveau d'adhésion des parties prenantes et de parrainage de la direction",
-      "alignment": {
-        "none": "Aucune adhésion",
-        "limited": "Adhésion limitée",
-        "good": "Bonne adhésion",
-        "champion": "Sponsor solide"
-      },
       "pain": {
         "label": "Niveau d'urgence du client",
-        "help": "À quel point le client devait-il résoudre ce problème de façon urgente ?",
-        "low": "Urgence faible",
-        "moderate": "Urgence modérée",
-        "critical": "Urgence critique"
+        "help": "À quel point le client devait-il résoudre ce problème de façon urgente ?"
       },
-      "linkGaps": "Lier les écarts en cause",
-      "linkGapsHelp": "Cliquez pour lier des écarts, double-cliquez pour marquer le motif principal",
-      "competitors": "Concurrents (séparés par des virgules)",
-      "competitorsPlaceholder": "p. ex. Concurrent A, Concurrent B",
       "executiveSummary": "Synthèse",
       "executiveSummaryPlaceholder": "Résumez brièvement le résultat et les principaux enseignements...",
       "cancel": "Annuler",
@@ -9040,6 +9021,132 @@
       "missingTitle": "Alerte de résultats manquants",
       "missingDescription": "Des projets clôturés n'ont pas d'intelligence des résultats.",
       "viewDetails": "Voir les détails"
+    },
+    "form": {
+      "snapshot": {
+        "title": "À la clôture",
+        "help": "Rempli par CriteriaIQ à partir du projet lors de sa clôture.",
+        "criteria": "Critères atteints",
+        "gaps": "Écarts ouverts",
+        "mapTasks": "Tâches du MAP terminées",
+        "days": "Jours de validation",
+        "dealAmount": "Montant de l'opportunité",
+        "salesStage": "Étape de vente",
+        "ofTotal": "{{done}} sur {{total}}",
+        "failed": "{{count}} en échec",
+        "critical": "{{count}} bloquants",
+        "planned": "{{count}} prévus",
+        "none": "—"
+      },
+      "influence": {
+        "label": "La validation a-t-elle décidé de cette affaire ?",
+        "decided": "Oui, elle l'a décidée",
+        "contributed": "Elle y a contribué",
+        "no_effect": "Aucun effet",
+        "unknown": "Je ne sais pas"
+      },
+      "secondary": {
+        "label": "Autres raisons",
+        "help": "Choisissez-en jusqu'à {{count}}."
+      },
+      "competitors": {
+        "label": "Concurrents dans l'affaire",
+        "labelLost": "Concurrents dans l'affaire",
+        "none": "Aucun concurrent n'est associé à ce projet. Ajoutez-les dans l'onglet Concurrents du projet.",
+        "winner": "Qui a remporté l'affaire ?",
+        "noWinner": "Aucun concurrent (pas de décision ou développement interne)"
+      },
+      "gaps": {
+        "label": "Écarts qui ont coûté l'affaire",
+        "help": "Choisissez les écarts qui ont compté. Mettez une étoile sur le plus important.",
+        "markPrimary": "Marquer comme écart principal"
+      },
+      "criteria": {
+        "label": "Critères qui ont coûté l'affaire",
+        "help": "Les critères en échec sont affichés en premier.",
+        "showAll": "Afficher les {{count}} critères"
+      },
+      "scores": {
+        "scoreHelp": "Les notes sont vides au départ. Laissez-en une vide si vous ne savez pas.",
+        "fit": {
+          "1": "Mauvaise adéquation",
+          "2": "Adéquation faible",
+          "3": "Adéquation partielle",
+          "4": "Bonne adéquation",
+          "5": "Excellente adéquation"
+        },
+        "alignment": {
+          "1": "Aucune adhésion",
+          "2": "Adhésion limitée",
+          "3": "Adhésion partielle",
+          "4": "Bonne adhésion",
+          "5": "Champion solide"
+        },
+        "pain": {
+          "1": "Douleur faible",
+          "2": "Douleur modérée",
+          "3": "Douleur notable",
+          "4": "Douleur forte",
+          "5": "Douleur critique"
+        }
+      },
+      "ai": {
+        "tag": "Suggéré par l'IA",
+        "why": "Pourquoi :",
+        "noEvidence": "L'IA n'a rien trouvé à ce sujet dans les notes.",
+        "bannerTitle": "Laissez l'IA rédiger le pourquoi",
+        "bannerHelp": "Elle lit les notes, messages, critères, écarts et concurrents de ce projet et remplit ce qu'elle trouve. Vous vérifiez chaque réponse avant d'enregistrer.",
+        "bannerDrafted_one": "L'IA a rempli {{count}} champ",
+        "bannerDrafted_other": "L'IA a rempli {{count}} champs",
+        "bannerDraftedHelp": "Vérifiez chacun : gardez-le, modifiez-le ou effacez-le. Un nouveau brouillon ne remplit que les champs que vous n'avez pas modifiés.",
+        "draft": "Rédiger avec l'IA",
+        "draftAgain": "Rédiger à nouveau",
+        "drafting": "Rédaction...",
+        "clear": "Effacer les réponses de l'IA",
+        "errorTitle": "Brouillon de l'IA",
+        "errors": {
+          "notConfigured": "Aucun fournisseur d'IA n'est configuré. Un administrateur peut en ajouter un dans Intégrations.",
+          "rateLimited": "Trop de brouillons en peu de temps. Réessayez dans quelques minutes.",
+          "failed": "Le brouillon de l'IA n'a pas fonctionné. Remplissez le formulaire vous-même ou réessayez."
+        },
+        "sources": {
+          "project": "Notes du projet",
+          "engineer": "Notes de l'ingénieur",
+          "management": "Notes de la direction",
+          "situation": "Situation actuelle",
+          "feedback": "Retours",
+          "problem": "Problème métier",
+          "objective": "Objectif du client",
+          "salesStage": "Étape de vente",
+          "message": "Message"
+        }
+      }
+    },
+    "reasonCodes": {
+      "title": "Raisons du résultat",
+      "description": "Les raisons proposées dans le formulaire de résultat, pour chaque type de résultat.",
+      "types": {
+        "won": "Gagnée",
+        "lost": "Perdue",
+        "cancelled": "Annulée"
+      },
+      "builtIn": "Intégrée",
+      "rename": "Renommer",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "active": "Proposée dans le formulaire",
+      "turnOff": "Ne plus proposer cette raison",
+      "turnOn": "Proposer à nouveau cette raison",
+      "add": "Ajouter une raison",
+      "addPlaceholder": "Nouvelle raison, par exemple Revue de sécurité",
+      "help": "Une raison désactivée reste sur les résultats qui l'utilisent déjà. Les raisons que vous ajoutez s'affichent telles que vous les saisissez, dans toutes les langues.",
+      "addedTitle": "Raison ajoutée",
+      "addedDescription": "Elle est désormais proposée dans le formulaire de résultat.",
+      "errorTitle": "Raisons du résultat",
+      "exists": "Cette raison existe déjà pour ce type de résultat.",
+      "saveFailed": "La modification n'a pas pu être enregistrée. Réessayez."
     }
   },
   "admin": {

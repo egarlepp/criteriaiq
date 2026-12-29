@@ -748,9 +748,17 @@ export function planRiskAssessment(stage: DemoStage, criteriaNames: readonly str
 
 // ── Outcomes ────────────────────────────────────────────────────────────────
 
+/** A primary reason and one other reason from the list, never the same one. */
+function reasonsFrom(codes: string[]): { primaryReasonCode: string; secondaryReasonCodes: string[] } {
+  const [primary, secondary] = faker.helpers.shuffle([...codes]);
+  return { primaryReasonCode: primary, secondaryReasonCodes: [secondary] };
+}
+
 export function planOutcome(stage: DemoStage, status = ""): {
   outcomeType: "won" | "lost" | "cancelled";
   primaryReasonCode: string;
+  secondaryReasonCodes: string[];
+  validationInfluence: "decided" | "contributed" | "no_effect";
   technicalFitScore: number;
   politicalAlignmentScore: number;
   painRating: number;
@@ -760,7 +768,8 @@ export function planOutcome(stage: DemoStage, status = ""): {
   if (stage === "won") {
     return {
       outcomeType: "won",
-      primaryReasonCode: faker.helpers.arrayElement(["Technical Fit", "Business Need", "Competitive Displacement", "Relationship"]),
+      ...reasonsFrom(["Technical Fit", "Business Need", "Competitive Displacement", "Relationship"]),
+      validationInfluence: faker.helpers.arrayElement(["decided", "contributed"] as const),
       technicalFitScore: faker.number.int({ min: 75, max: 98 }),
       politicalAlignmentScore: faker.number.int({ min: 65, max: 95 }),
       painRating: faker.number.int({ min: 6, max: 10 }),
@@ -771,7 +780,8 @@ export function planOutcome(stage: DemoStage, status = ""): {
   if (stage === "lost" && status.toLowerCase().includes("cancel")) {
     return {
       outcomeType: "cancelled",
-      primaryReasonCode: faker.helpers.arrayElement(["Budget Cut", "Project Deprioritized", "Stakeholder Change", "Vendor Consolidation"]),
+      ...reasonsFrom(["Budget Cut", "Project Deprioritized", "Stakeholder Change", "Vendor Consolidation"]),
+      validationInfluence: "no_effect" as const,
       technicalFitScore: faker.number.int({ min: 50, max: 80 }),
       politicalAlignmentScore: faker.number.int({ min: 15, max: 45 }),
       painRating: faker.number.int({ min: 3, max: 6 }),
@@ -782,7 +792,8 @@ export function planOutcome(stage: DemoStage, status = ""): {
   if (stage === "lost") {
     return {
       outcomeType: "lost",
-      primaryReasonCode: faker.helpers.arrayElement(["Technical Gap", "Pricing", "Competitive Loss", "No Decision", "Budget Constraints"]),
+      ...reasonsFrom(["Technical Gap", "Pricing", "Competitive Loss", "No Decision", "Budget Constraints"]),
+      validationInfluence: faker.helpers.arrayElement(["decided", "contributed", "no_effect"] as const),
       technicalFitScore: faker.number.int({ min: 35, max: 70 }),
       politicalAlignmentScore: faker.number.int({ min: 20, max: 60 }),
       painRating: faker.number.int({ min: 3, max: 7 }),

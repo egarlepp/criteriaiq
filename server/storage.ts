@@ -296,6 +296,7 @@ import { MfaStorageMixin } from "./storage/mfa";
 import { IndustriesStorageMixin } from "./storage/industries";
 import { ValidationCriteriaTemplatesStorageMixin } from "./storage/validation-criteria-templates";
 import { PcosStorageMixin } from "./storage/pcos";
+import { OutcomeFormStorageMixin } from "./storage/outcome-form";
 import { ProjectResourcesStorageMixin } from "./storage/project-resources";
 import { DashboardStorageMixin } from "./storage/dashboard";
 import { SecurityStorageMixin } from "./storage/security";
@@ -468,6 +469,7 @@ export interface DatabaseStorage extends
   IndustriesStorageMixin,
   ValidationCriteriaTemplatesStorageMixin,
   PcosStorageMixin,
+  OutcomeFormStorageMixin,
   ProjectResourcesStorageMixin,
   DashboardStorageMixin,
   SecurityStorageMixin,
@@ -517,6 +519,7 @@ applyMixins(DatabaseStorage, [
   IndustriesStorageMixin,
   ValidationCriteriaTemplatesStorageMixin,
   PcosStorageMixin,
+  OutcomeFormStorageMixin,
   ProjectResourcesStorageMixin,
   DashboardStorageMixin,
   SecurityStorageMixin,

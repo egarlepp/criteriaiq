@@ -2091,6 +2091,22 @@
     "uniqueConstraints": [],
     "primaryKeys": []
   },
+  "outcome_reason_codes": {
+    "columns": {
+      "code": "varchar(100) NOT NULL",
+      "created_at": "timestamp DEFAULT",
+      "id": "serial NOT NULL DEFAULT PK",
+      "is_active": "boolean NOT NULL DEFAULT",
+      "label": "varchar(100)",
+      "outcome_type": "varchar(20) NOT NULL",
+      "sort_order": "integer NOT NULL DEFAULT",
+      "updated_at": "timestamp DEFAULT"
+    },
+    "uniqueConstraints": [
+      "outcome_reason_codes_type_code_unique(outcome_type,code)"
+    ],
+    "primaryKeys": []
+  },
   "outcome_requests": {
     "columns": {
       "captured_at": "timestamp",
@@ -2103,6 +2119,7 @@
       "reason": "text",
       "reminded_at": "timestamp",
       "required": "boolean NOT NULL DEFAULT",
+      "snapshot": "jsonb",
       "source": "varchar(20) NOT NULL DEFAULT",
       "status": "varchar(20) NOT NULL DEFAULT",
       "updated_at": "timestamp DEFAULT"
@@ -2445,12 +2462,15 @@
   },
   "project_outcomes": {
     "columns": {
-      "competitors": "text[]",
+      "ai_assist": "jsonb",
+      "close_snapshot": "jsonb",
+      "competitor_ids": "integer[]",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "executive_summary": "text",
       "external_system_id": "varchar(100)",
       "id": "serial NOT NULL DEFAULT PK",
+      "linked_criteria_ids": "integer[]",
       "linked_gap_ids": "integer[]",
       "outcome_type": "varchar(20) NOT NULL",
       "pain_rating": "integer",
@@ -2458,9 +2478,12 @@
       "primary_gap_id": "integer",
       "primary_reason_code": "varchar(100) NOT NULL",
       "project_id": "integer NOT NULL",
+      "secondary_reason_codes": "text[]",
       "tcc_approved": "boolean DEFAULT",
       "technical_fit_score": "integer",
-      "updated_at": "timestamp DEFAULT"
+      "updated_at": "timestamp DEFAULT",
+      "validation_influence": "varchar(20)",
+      "winning_competitor_id": "integer"
     },
     "uniqueConstraints": [
       "unique_project_outcome(project_id)"

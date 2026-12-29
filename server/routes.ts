@@ -64,6 +64,7 @@ import { registerEmailConfigurationRoutes } from "./routes/email-configuration-r
 import { registerValueJourneyRoutes } from "./routes/value-journey-routes";
 import { registerAssumptionsDependenciesRoutes } from "./routes/assumptions-dependencies-routes";
 import { registerPcosRoutes } from "./routes/pcos-routes";
+import { registerOutcomeFormRoutes } from "./routes/outcome-form-routes";
 import { registerSystemHealthRoutes } from "./routes/system-health-routes";
 import { registerBackupRoutes } from "./routes/backup-routes";
 import { registerPageViewsRoutes } from "./routes/page-views-routes";
@@ -679,6 +680,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Intelligence handlers covering outcome stats, project outcome
   // record CRUD, admin outcome-config, closure-eligibility check.
   registerPcosRoutes(app);
+  registerOutcomeFormRoutes(app);
 
   // 5jj. System Health (Phase 8 extraction #18) — operational
   // dashboards used by ops and the pre-deploy audit panel.

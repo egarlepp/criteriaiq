@@ -23,6 +23,13 @@ import { customers, documents } from "./customers";
 import { emailRules, emailTemplates } from "./email";
 import { industries } from "./config";
 import { products } from "./products";
+import {
+  aiAssistSchema,
+  MAX_SECONDARY_REASONS,
+  ValidationInfluenceEnum,
+  type AiAssist,
+  type OutcomeSnapshot,
+} from "../outcome-form";
 
 export const userBoardPreferences = pgTable(
   "user_board_preferences",
@@ -1106,8 +1113,20 @@ export const projectOutcomes = pgTable(
       length: 100,
     }).notNull(),
     executiveSummary: text("executive_summary"),
-    competitors: text("competitors").array(),
+    // "Did the validation decide this deal?" (shared/outcome-form.ts).
+    validationInfluence: varchar("validation_influence", { length: 20 }),
+    secondaryReasonCodes: text("secondary_reason_codes").array(),
+    // Competitors on the project that were in the deal, and the one that won
+    // it (lost deals). Soft references to competitors.id.
+    competitorIds: integer("competitor_ids").array(),
+    winningCompetitorId: integer("winning_competitor_id"),
     linkedGapIds: integer("linked_gap_ids").array(),
+    // Failed success criteria that cost the deal (success_criteria.id).
+    linkedCriteriaIds: integer("linked_criteria_ids").array(),
+    // The project at close, taken by the server (OutcomeSnapshot).
+    closeSnapshot: jsonb("close_snapshot").$type<OutcomeSnapshot>(),
+    // Which fields the AI drafted and whether the person kept them (AiAssist).
+    aiAssist: jsonb("ai_assist").$type<AiAssist>(),
     primaryGapId: integer("primary_gap_id").references(() => projectGaps.id, {
       onDelete: "set null",
     }),
@@ -1200,6 +1219,8 @@ export const outcomeRequests = pgTable(
     capturedAt: timestamp("captured_at"),
     remindedAt: timestamp("reminded_at"),
     escalatedAt: timestamp("escalated_at"),
+    // The project when the close was detected (OutcomeSnapshot).
+    snapshot: jsonb("snapshot").$type<OutcomeSnapshot>(),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },
@@ -1226,6 +1247,40 @@ export const projectCrmCloseState = pgTable("project_crm_close_state", {
 });
 
 export type ProjectCrmCloseState = typeof projectCrmCloseState.$inferSelect;
+
+/**
+ * Reason codes offered on the outcome form, per outcome type, managed at
+ * Configuration › Outcome Intelligence. code is what outcomes store and the
+ * Reason Codes view groups by. Built-in codes have no label (the form
+ * translates them); codes an admin adds carry the label they typed.
+ */
+export const outcomeReasonCodes = pgTable(
+  "outcome_reason_codes",
+  {
+    id: serial("id").primaryKey(),
+    outcomeType: varchar("outcome_type", { length: 20 }).notNull(),
+    code: varchar("code", { length: 100 }).notNull(),
+    label: varchar("label", { length: 100 }),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => [unique("outcome_reason_codes_type_code_unique").on(table.outcomeType, table.code)],
+);
+
+export type OutcomeReasonCode = typeof outcomeReasonCodes.$inferSelect;
+
+export const createOutcomeReasonCodeSchema = z.object({
+  outcomeType: z.enum(["won", "lost", "cancelled"]),
+  label: z.string().trim().min(1).max(100),
+});
+
+export const updateOutcomeReasonCodeSchema = z.object({
+  label: z.string().trim().min(1).max(100).optional(),
+  isActive: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).max(1000).optional(),
+});
 
 export type OutcomeRequest = typeof outcomeRequests.$inferSelect;
 export type InsertOutcomeRequest = typeof outcomeRequests.$inferInsert;
@@ -1254,8 +1309,13 @@ export const insertProjectOutcomeSchema = z.object({
     })
     .min(1, "Primary reason is required"),
   executiveSummary: z.string().optional().nullable(),
-  competitors: z.array(z.string()).optional().nullable(),
+  validationInfluence: ValidationInfluenceEnum.optional().nullable(),
+  secondaryReasonCodes: z.array(z.string().min(1).max(100)).max(MAX_SECONDARY_REASONS).optional().nullable(),
+  competitorIds: z.array(z.number().int().positive()).max(50).optional().nullable(),
+  winningCompetitorId: z.number().int().positive().optional().nullable(),
   linkedGapIds: z.array(z.number()).optional().nullable(),
+  linkedCriteriaIds: z.array(z.number().int().positive()).max(200).optional().nullable(),
+  aiAssist: aiAssistSchema.optional().nullable(),
   primaryGapId: z.number().optional().nullable(),
   externalSystemId: z.string().optional().nullable(),
 });
