@@ -6,6 +6,7 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
+import { rateLimit } from "express-rate-limit";
 import fs from "node:fs";
 import multer from "multer";
 import path from "node:path";
@@ -16,6 +17,7 @@ const state = vi.hoisted(() => ({ demoLogin: "admin" as string | null, isDemo: f
 vi.mock("../../db", () => ({ db: { execute: async () => ({ rows: [{ is_demo: state.isDemo }] }) } }));
 
 import { decideDemoLoginRequest, demoLoginGuard, demoLoginUploadGuard } from "../demo-login-guard";
+import { dynamicRateLimitOptions } from "../rate-limiter";
 import { ensureQuarantineDir, QUARANTINE_DIR } from "../upload-config";
 
 const PREFIX = `demo-upload-test-${process.pid}-`;
@@ -33,6 +35,8 @@ beforeAll(async () => {
     storage: multer.diskStorage({ destination: QUARANTINE_DIR, filename: (_req, _file, cb) => cb(null, `${PREFIX}${n++}`) }),
   });
   const app = express();
+  // Same order as the app: the global limiter, the session, the guard.
+  app.use(rateLimit(dynamicRateLimitOptions({ getSettings: () => ({ enabled: true, max: 100, windowMs: 60_000 }) })));
   app.use((req, _res, next) => {
     (req as unknown as { session: unknown }).session = { user: { id: "someone", demoLogin: state.demoLogin } };
     next();
