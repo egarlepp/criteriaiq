@@ -8929,34 +8929,15 @@
       "primaryReasonPlaceholder": "Select the primary reason for this outcome",
       "technicalFit": "Technical Fit",
       "technicalFitHelp": "How well did the solution match customer requirements?",
-      "fit": {
-        "poor": "Poor Fit",
-        "partial": "Partial Fit",
-        "good": "Good Fit",
-        "excellent": "Excellent Fit"
-      },
       "tcc": "Technically Chosen (TCCd)?",
       "tccYes": "Yes, solution was technically chosen",
       "tccHelp": "Was the solution selected as the technical winner?",
       "politicalAlignment": "Political Alignment",
       "politicalAlignmentHelp": "Level of stakeholder buy-in and executive sponsorship",
-      "alignment": {
-        "none": "No Buy-in",
-        "limited": "Limited Buy-in",
-        "good": "Good Buy-in",
-        "champion": "Strong Champion"
-      },
       "pain": {
         "label": "Customer Pain Level",
-        "help": "How urgent was the customer's need to solve this problem?",
-        "low": "Low Pain",
-        "moderate": "Moderate Pain",
-        "critical": "Critical Pain"
+        "help": "How urgent was the customer's need to solve this problem?"
       },
-      "linkGaps": "Link Contributing Gaps",
-      "linkGapsHelp": "Click to link gaps, double-click to mark as primary reason",
-      "competitors": "Competitors (comma-separated)",
-      "competitorsPlaceholder": "e.g., Competitor A, Competitor B",
       "executiveSummary": "Executive Summary",
       "executiveSummaryPlaceholder": "Provide a brief summary of the outcome and key learnings...",
       "cancel": "Cancel",
@@ -9106,6 +9087,132 @@
       "missingTitle": "Missing Outcomes Alert",
       "missingDescription": "Closed projects are missing outcome intelligence.",
       "viewDetails": "View Details"
+    },
+    "form": {
+      "snapshot": {
+        "title": "At close",
+        "help": "Filled in by CriteriaIQ from the project when it closed.",
+        "criteria": "Criteria met",
+        "gaps": "Open gaps",
+        "mapTasks": "MAP tasks done",
+        "days": "Days in validation",
+        "dealAmount": "Deal amount",
+        "salesStage": "Sales stage",
+        "ofTotal": "{{done}} of {{total}}",
+        "failed": "{{count}} failed",
+        "critical": "{{count}} blocking",
+        "planned": "{{count}} planned",
+        "none": "—"
+      },
+      "influence": {
+        "label": "Did the validation decide this deal?",
+        "decided": "Yes, it decided it",
+        "contributed": "It contributed",
+        "no_effect": "No effect",
+        "unknown": "Don't know"
+      },
+      "secondary": {
+        "label": "Other reasons",
+        "help": "Pick up to {{count}}."
+      },
+      "competitors": {
+        "label": "Competitors in the deal",
+        "labelLost": "Competitors in the deal",
+        "none": "No competitors are on this project. Add them on the project's Competitors tab.",
+        "winner": "Who won the deal?",
+        "noWinner": "No competitor (no decision, or built in-house)"
+      },
+      "gaps": {
+        "label": "Gaps that cost the deal",
+        "help": "Pick the gaps that mattered. Star the one that mattered most.",
+        "markPrimary": "Mark as the main gap"
+      },
+      "criteria": {
+        "label": "Criteria that cost the deal",
+        "help": "Failed criteria are shown first.",
+        "showAll": "Show all {{count}} criteria"
+      },
+      "scores": {
+        "scoreHelp": "Scores start blank. Leave one blank if you don't know.",
+        "fit": {
+          "1": "Poor fit",
+          "2": "Weak fit",
+          "3": "Partial fit",
+          "4": "Good fit",
+          "5": "Excellent fit"
+        },
+        "alignment": {
+          "1": "No buy-in",
+          "2": "Limited buy-in",
+          "3": "Some buy-in",
+          "4": "Good buy-in",
+          "5": "Strong champion"
+        },
+        "pain": {
+          "1": "Low pain",
+          "2": "Some pain",
+          "3": "Moderate pain",
+          "4": "High pain",
+          "5": "Critical pain"
+        }
+      },
+      "ai": {
+        "tag": "AI suggested",
+        "why": "Why:",
+        "noEvidence": "The AI found nothing in the notes for this.",
+        "bannerTitle": "Let AI draft the why",
+        "bannerHelp": "It reads this project's notes, messages, criteria, gaps and competitors, and fills in what it finds. You review every answer before saving.",
+        "bannerDrafted_one": "AI filled in {{count}} field",
+        "bannerDrafted_other": "AI filled in {{count}} fields",
+        "bannerDraftedHelp": "Check each one: keep it, change it or clear it. Drafting again only fills fields you haven't changed.",
+        "draft": "Draft with AI",
+        "draftAgain": "Draft again",
+        "drafting": "Drafting...",
+        "clear": "Clear AI answers",
+        "errorTitle": "AI draft",
+        "errors": {
+          "notConfigured": "No AI provider is set up. An admin can add one under Integrations.",
+          "rateLimited": "Too many drafts in a short time. Try again in a few minutes.",
+          "failed": "The AI draft didn't work. Fill in the form yourself or try again."
+        },
+        "sources": {
+          "project": "Project notes",
+          "engineer": "Engineer notes",
+          "management": "Management notes",
+          "situation": "Current situation",
+          "feedback": "Feedback",
+          "problem": "Business problem",
+          "objective": "Customer objective",
+          "salesStage": "Sales stage",
+          "message": "Message"
+        }
+      }
+    },
+    "reasonCodes": {
+      "title": "Outcome reasons",
+      "description": "The reasons people pick from on the outcome form, for each type of outcome.",
+      "types": {
+        "won": "Won",
+        "lost": "Lost",
+        "cancelled": "Cancelled"
+      },
+      "builtIn": "Built in",
+      "rename": "Rename",
+      "save": "Save",
+      "cancel": "Cancel",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "active": "Offered on the form",
+      "turnOff": "Stop offering this reason",
+      "turnOn": "Offer this reason again",
+      "add": "Add reason",
+      "addPlaceholder": "New reason, for example Security review",
+      "help": "A reason that is turned off stays on outcomes that already use it. Reasons you add are shown as you type them, in every language.",
+      "addedTitle": "Reason added",
+      "addedDescription": "It's now offered on the outcome form.",
+      "errorTitle": "Outcome reasons",
+      "exists": "That reason already exists for this outcome type.",
+      "saveFailed": "The change couldn't be saved. Try again."
     }
   },
   "admin": {

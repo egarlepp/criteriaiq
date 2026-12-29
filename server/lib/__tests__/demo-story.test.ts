@@ -163,6 +163,15 @@ describe("planOutcome", () => {
     expect(planOutcome("mid")).toBeNull();
   });
 
+  it("gives each outcome another reason that isn't the primary one, and how much the validation counted", () => {
+    for (const stage of ["won", "lost"] as const) {
+      const o = planOutcome(stage)!;
+      expect(o.secondaryReasonCodes).toHaveLength(1);
+      expect(o.secondaryReasonCodes).not.toContain(o.primaryReasonCode);
+      expect(["decided", "contributed", "no_effect"]).toContain(o.validationInfluence);
+    }
+  });
+
   it("records a cancelled outcome for a cancelled project", () => {
     const o = planOutcome("lost", "Cancelled");
     expect(o?.outcomeType).toBe("cancelled");

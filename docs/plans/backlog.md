@@ -44,6 +44,7 @@ work, give it its own plan in this folder.
 | Item | Notes |
 |---|---|
 | Competitor coaching on project details | AI support and coaching on the project page using Competitor Intelligence, with CRM context. |
+| Outcome Intelligence analytics on form v2 data | Trends over time, Competitors (win rate and who beats us), Gap Impact (deal value lost per gap), Criteria vs Outcome and capture compliance, read from `closeSnapshot`, `competitorIds`, `secondaryReasonCodes` and `validationInfluence`. Count AI-drafted answers only once a person kept or changed them (`aiAssist`). Show custom reason names on the dashboard, which still prints the stored code. Not in the snapshot yet: SE effort from ImpactIQ and the project's journey stage. |
 
 ## Identity and security
 

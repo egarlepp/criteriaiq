@@ -27,13 +27,9 @@ import { isAuthenticated } from "../auth/simpleAuth";
 import { requireInternalUser } from "../lib/internal-access";
 import { requireAdmin, userCanViewSection } from "../lib/section-permissions";
 import { hasProjectAccess, hasProjectEditAccess } from "../lib/project-access";
-import {
-  insertProjectOutcomeSchema,
-  updateOutcomeConfigSchema,
-  WonReasonCodeEnum,
-  LostReasonCodeEnum,
-  CancelledReasonCodeEnum,
-} from "@shared/schema";
+import { insertProjectOutcomeSchema, updateOutcomeConfigSchema } from "@shared/schema";
+import type { InsertProjectOutcome } from "@shared/schema";
+import { snapshotForOutcome } from "../services/outcome-form";
 import {
   decideRequirement,
   enforcementOf,
@@ -45,12 +41,6 @@ import {
 } from "../services/outcome-requests";
 
 const OUTCOME_SECTION = "project.outcome-intelligence";
-
-const REASON_CODES: Record<OutcomeType, readonly string[]> = {
-  won: WonReasonCodeEnum.options,
-  lost: LostReasonCodeEnum.options,
-  cancelled: CancelledReasonCodeEnum.options,
-};
 
 /** Body for PATCH: every field optional, and the project can't be moved. */
 const updateProjectOutcomeSchema = insertProjectOutcomeSchema.omit({ projectId: true }).partial();
@@ -86,9 +76,49 @@ function canProjectEdit(req: Request, projectId: number): Promise<boolean> {
   return hasProjectEditAccess(user.id, user.role, user.email, projectId);
 }
 
-function reasonCodeError(outcomeType: OutcomeType, code: string | undefined): string | null {
-  if (code === undefined) return null;
-  return REASON_CODES[outcomeType].includes(code) ? null : `"${code}" is not a ${outcomeType} reason`;
+type OutcomeBody = Partial<InsertProjectOutcome> & { outcomeType?: string };
+
+/**
+ * Checks what the form sends against the project and the reason codes
+ * admins manage. A code that has since been switched off is still accepted
+ * when the outcome already carries it. Returns an English error, or null.
+ */
+async function outcomeBodyError(
+  projectId: number,
+  outcomeType: OutcomeType,
+  body: OutcomeBody,
+  existing?: { primaryReasonCode: string; secondaryReasonCodes: string[] | null } | null,
+): Promise<string | null> {
+  const codes = await storage.listOutcomeReasonCodes(outcomeType);
+  const kept = new Set([existing?.primaryReasonCode, ...(existing?.secondaryReasonCodes ?? [])].filter(Boolean));
+  const allowed = new Set(codes.filter((c) => c.isActive || kept.has(c.code)).map((c) => c.code));
+  const checkCodes = [body.primaryReasonCode, ...(body.secondaryReasonCodes ?? [])].filter(
+    (c): c is string => typeof c === "string",
+  );
+  for (const code of checkCodes) {
+    if (!allowed.has(code)) return `"${code}" is not a ${outcomeType} reason`;
+  }
+  if (body.primaryReasonCode && body.secondaryReasonCodes?.includes(body.primaryReasonCode)) {
+    return "The primary reason can't also be another reason";
+  }
+
+  const competitorIds = [...(body.competitorIds ?? []), ...(body.winningCompetitorId ? [body.winningCompetitorId] : [])];
+  if (competitorIds.length > 0) {
+    const onProject = new Set((await storage.getProjectCompetitorNames(projectId)).map((c) => c.id));
+    if (competitorIds.some((id) => !onProject.has(id))) return "Competitors must be on the project";
+  }
+  const gapIds = [...(body.linkedGapIds ?? []), ...(body.primaryGapId ? [body.primaryGapId] : [])];
+  if (gapIds.length > 0 && (await storage.filterProjectGapIds(projectId, gapIds)).length !== new Set(gapIds).size) {
+    return "Gaps must be on the project";
+  }
+  const criteriaIds = body.linkedCriteriaIds ?? [];
+  if (
+    criteriaIds.length > 0 &&
+    (await storage.filterProjectCriteriaIds(projectId, criteriaIds)).length !== new Set(criteriaIds).size
+  ) {
+    return "Criteria must be on the project";
+  }
+  return null;
 }
 
 export function registerPcosRoutes(app: Express) {
@@ -160,17 +190,17 @@ export function registerPcosRoutes(app: Express) {
         return res.status(400).json({ message: "Invalid outcome", errors: parsed.error.issues });
       }
       const data = parsed.data;
-      const reasonError = reasonCodeError(data.outcomeType, data.primaryReasonCode);
-      if (reasonError) return res.status(400).json({ message: reasonError });
-
       if (!(await canProjectEdit(req, data.projectId))) {
         return res.status(403).json({ message: "You do not have permission to edit this project" });
       }
+      const bodyError = await outcomeBodyError(data.projectId, data.outcomeType, data);
+      if (bodyError) return res.status(400).json({ message: bodyError });
       if (await storage.getProjectOutcome(data.projectId)) {
         return res.status(409).json({ message: "This project already has an outcome" });
       }
 
-      const outcome = await storage.createProjectOutcome({ ...data, createdBy: sessionUser(req).id });
+      const closeSnapshot = await snapshotForOutcome(data.projectId);
+      const outcome = await storage.createProjectOutcome({ ...data, closeSnapshot, createdBy: sessionUser(req).id });
       await markOutcomeCaptured(data.projectId, data.outcomeType);
       res.status(201).json(outcome);
     } catch (error) {
@@ -196,9 +226,16 @@ export function registerPcosRoutes(app: Express) {
         return res.status(400).json({ message: "Invalid outcome", errors: parsed.error.issues });
       }
       const outcomeType = (parsed.data.outcomeType ?? existing.outcomeType) as OutcomeType;
-      const reasonCode = parsed.data.primaryReasonCode ?? (parsed.data.outcomeType ? existing.primaryReasonCode : undefined);
-      const reasonError = reasonCodeError(outcomeType, reasonCode);
-      if (reasonError) return res.status(400).json({ message: reasonError });
+      // A changed type re-checks the codes the outcome keeps against the new type.
+      const typeChanged = parsed.data.outcomeType !== undefined && parsed.data.outcomeType !== existing.outcomeType;
+      const check = {
+        ...parsed.data,
+        primaryReasonCode: parsed.data.primaryReasonCode ?? (typeChanged ? existing.primaryReasonCode : undefined),
+        secondaryReasonCodes:
+          parsed.data.secondaryReasonCodes ?? (typeChanged ? existing.secondaryReasonCodes : undefined),
+      };
+      const bodyError = await outcomeBodyError(existing.projectId, outcomeType, check, typeChanged ? null : existing);
+      if (bodyError) return res.status(400).json({ message: bodyError });
 
       res.json(await storage.updateProjectOutcome(id, parsed.data));
     } catch (error) {

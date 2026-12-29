@@ -149,6 +149,8 @@ client/src/components/outcomes/ProjectOutcomeDialog.tsx
 client/src/components/outcomes/ProjectOutcomePrompt.tsx
 client/src/components/scheduler/SchedulerRunsTable.tsx
 client/src/components/configuration/OutcomeConfigurationManager.tsx
+client/src/components/configuration/OutcomeReasonCodesCard.tsx
+client/src/components/outcomes/OutcomeFormParts.tsx
 client/src/components/configuration/FiscalConfigurationSection.tsx
 client/src/components/configuration/HolidayCalendarsSection.tsx
 client/src/components/configuration/holiday-calendar-dates.tsx

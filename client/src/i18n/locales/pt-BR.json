@@ -8965,34 +8965,15 @@
       "primaryReasonPlaceholder": "Selecione o motivo principal deste resultado",
       "technicalFit": "Aderência técnica",
       "technicalFitHelp": "Quanto a solução atendeu aos requisitos do cliente?",
-      "fit": {
-        "poor": "Aderência fraca",
-        "partial": "Aderência parcial",
-        "good": "Boa aderência",
-        "excellent": "Aderência excelente"
-      },
       "tcc": "Escolhida tecnicamente (TCC)?",
       "tccYes": "Sim, a solução foi escolhida tecnicamente",
       "tccHelp": "A solução foi selecionada como vencedora técnica?",
       "politicalAlignment": "Alinhamento político",
       "politicalAlignmentHelp": "Nível de apoio das partes interessadas e patrocínio executivo",
-      "alignment": {
-        "none": "Sem apoio",
-        "limited": "Apoio limitado",
-        "good": "Bom apoio",
-        "champion": "Patrocinador forte"
-      },
       "pain": {
         "label": "Nível de urgência do cliente",
-        "help": "Com que urgência o cliente precisava resolver este problema?",
-        "low": "Urgência baixa",
-        "moderate": "Urgência moderada",
-        "critical": "Urgência crítica"
+        "help": "Com que urgência o cliente precisava resolver este problema?"
       },
-      "linkGaps": "Vincular lacunas que contribuíram",
-      "linkGapsHelp": "Clique para vincular lacunas; clique duas vezes para marcar o motivo principal",
-      "competitors": "Concorrentes (separados por vírgulas)",
-      "competitorsPlaceholder": "ex.: Concorrente A, Concorrente B",
       "executiveSummary": "Resumo executivo",
       "executiveSummaryPlaceholder": "Resuma brevemente o resultado e as principais lições...",
       "cancel": "Cancelar",
@@ -9142,6 +9123,132 @@
       "missingTitle": "Alerta de resultados faltantes",
       "missingDescription": "Há projetos encerrados sem inteligência de resultados.",
       "viewDetails": "Ver detalhes"
+    },
+    "form": {
+      "snapshot": {
+        "title": "No encerramento",
+        "help": "Preenchido pelo CriteriaIQ a partir do projeto quando ele foi encerrado.",
+        "criteria": "Critérios atendidos",
+        "gaps": "Lacunas abertas",
+        "mapTasks": "Tarefas do MAP concluídas",
+        "days": "Dias em validação",
+        "dealAmount": "Valor da oportunidade",
+        "salesStage": "Etapa de vendas",
+        "ofTotal": "{{done}} de {{total}}",
+        "failed": "{{count}} reprovados",
+        "critical": "{{count}} bloqueadoras",
+        "planned": "{{count}} previstos",
+        "none": "—"
+      },
+      "influence": {
+        "label": "A validação decidiu esta oportunidade?",
+        "decided": "Sim, ela decidiu",
+        "contributed": "Ela contribuiu",
+        "no_effect": "Sem efeito",
+        "unknown": "Não sei"
+      },
+      "secondary": {
+        "label": "Outros motivos",
+        "help": "Escolha até {{count}}."
+      },
+      "competitors": {
+        "label": "Concorrentes na oportunidade",
+        "labelLost": "Concorrentes na oportunidade",
+        "none": "Este projeto não tem concorrentes. Adicione-os na aba Concorrentes do projeto.",
+        "winner": "Quem ganhou a oportunidade?",
+        "noWinner": "Nenhum concorrente (sem decisão ou desenvolvimento interno)"
+      },
+      "gaps": {
+        "label": "Lacunas que custaram a oportunidade",
+        "help": "Escolha as lacunas que importaram. Marque com estrela a mais importante.",
+        "markPrimary": "Marcar como lacuna principal"
+      },
+      "criteria": {
+        "label": "Critérios que custaram a oportunidade",
+        "help": "Os critérios reprovados aparecem primeiro.",
+        "showAll": "Mostrar todos os {{count}} critérios"
+      },
+      "scores": {
+        "scoreHelp": "As notas começam em branco. Deixe uma em branco se não souber.",
+        "fit": {
+          "1": "Aderência ruim",
+          "2": "Aderência fraca",
+          "3": "Aderência parcial",
+          "4": "Boa aderência",
+          "5": "Aderência excelente"
+        },
+        "alignment": {
+          "1": "Sem apoio",
+          "2": "Apoio limitado",
+          "3": "Algum apoio",
+          "4": "Bom apoio",
+          "5": "Defensor forte"
+        },
+        "pain": {
+          "1": "Dor baixa",
+          "2": "Alguma dor",
+          "3": "Dor moderada",
+          "4": "Dor alta",
+          "5": "Dor crítica"
+        }
+      },
+      "ai": {
+        "tag": "Sugerido pela IA",
+        "why": "Por quê:",
+        "noEvidence": "A IA não encontrou nada nas notas sobre isso.",
+        "bannerTitle": "Deixe a IA redigir o porquê",
+        "bannerHelp": "Ela lê as notas, mensagens, critérios, lacunas e concorrentes deste projeto e preenche o que encontra. Você revisa cada resposta antes de salvar.",
+        "bannerDrafted_one": "A IA preencheu {{count}} campo",
+        "bannerDrafted_other": "A IA preencheu {{count}} campos",
+        "bannerDraftedHelp": "Confira cada um: mantenha, altere ou apague. Redigir de novo só preenche os campos que você não alterou.",
+        "draft": "Redigir com IA",
+        "draftAgain": "Redigir novamente",
+        "drafting": "Redigindo...",
+        "clear": "Limpar respostas da IA",
+        "errorTitle": "Rascunho da IA",
+        "errors": {
+          "notConfigured": "Nenhum provedor de IA está configurado. Um administrador pode adicionar um em Integrações.",
+          "rateLimited": "Rascunhos demais em pouco tempo. Tente novamente em alguns minutos.",
+          "failed": "O rascunho da IA não funcionou. Preencha o formulário você mesmo ou tente novamente."
+        },
+        "sources": {
+          "project": "Notas do projeto",
+          "engineer": "Notas do engenheiro",
+          "management": "Notas da gestão",
+          "situation": "Situação atual",
+          "feedback": "Feedback",
+          "problem": "Problema de negócio",
+          "objective": "Objetivo do cliente",
+          "salesStage": "Etapa de vendas",
+          "message": "Mensagem"
+        }
+      }
+    },
+    "reasonCodes": {
+      "title": "Motivos do resultado",
+      "description": "Os motivos escolhidos no formulário de resultado, para cada tipo de resultado.",
+      "types": {
+        "won": "Ganha",
+        "lost": "Perdida",
+        "cancelled": "Cancelada"
+      },
+      "builtIn": "Padrão",
+      "rename": "Renomear",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "active": "Disponível no formulário",
+      "turnOff": "Deixar de oferecer este motivo",
+      "turnOn": "Oferecer este motivo novamente",
+      "add": "Adicionar motivo",
+      "addPlaceholder": "Novo motivo, por exemplo Revisão de segurança",
+      "help": "Um motivo desativado continua nos resultados que já o usam. Os motivos que você adiciona aparecem como você os digita, em todos os idiomas.",
+      "addedTitle": "Motivo adicionado",
+      "addedDescription": "Agora ele está disponível no formulário de resultado.",
+      "errorTitle": "Motivos do resultado",
+      "exists": "Esse motivo já existe para este tipo de resultado.",
+      "saveFailed": "Não foi possível salvar a alteração. Tente novamente."
     }
   },
   "admin": {

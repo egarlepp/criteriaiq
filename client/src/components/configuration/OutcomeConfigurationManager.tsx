@@ -35,6 +35,7 @@ import {
   ListChecks,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { OutcomeReasonCodesCard } from "./OutcomeReasonCodesCard";
 
 interface OutcomeConfigurationManagerProps {
   user: { role?: string | null } | null;
@@ -447,6 +448,8 @@ export function OutcomeConfigurationManager({ user }: OutcomeConfigurationManage
           </div>
         </CardContent>
       </Card>
+
+      <OutcomeReasonCodesCard />
 
       {missingOutcomes.length > 0 && (
         <Card className="border-amber-200 dark:border-amber-800 bg-[#fffae8] dark:bg-amber-900/80">

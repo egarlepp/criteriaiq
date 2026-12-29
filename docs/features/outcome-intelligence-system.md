@@ -34,13 +34,32 @@ Stores individual project outcome records with technical intelligence metrics.
 | `painRating` | integer | 1-10 scale measuring customer pain level |
 | `primaryReasonCode` | varchar(100) | Main categorized reason for outcome |
 | `executiveSummary` | text | Rich text summary of the outcome |
-| `competitors` | text[] | Array of competitor names involved |
-| `linkedGapIds` | integer[] | Foreign keys to project_gaps that contributed to outcome |
-| `primaryGapId` | integer | The main gap that influenced the outcome |
+| `validationInfluence` | varchar(20) | Did the validation decide the deal: `decided`, `contributed`, `no_effect`, `unknown` |
+| `secondaryReasonCodes` | text[] | Up to 3 other reason codes, never the primary one |
+| `competitorIds` | integer[] | Competitors in the deal (ids from `competitors`, on the project) |
+| `winningCompetitorId` | integer | The competitor that won (lost deals) |
+| `linkedGapIds` | integer[] | Gaps that cost the deal (lost deals) |
+| `primaryGapId` | integer | The gap that mattered most |
+| `linkedCriteriaIds` | integer[] | Success criteria that cost the deal (lost deals) |
+| `closeSnapshot` | jsonb | The project at close (`OutcomeSnapshot`, `shared/outcome-form.ts`): criteria met/failed, open and blocking gaps, MAP tasks, days in validation vs planned, deal amount, sales stage, competitors |
+| `aiAssist` | jsonb | Which fields an AI draft filled in, and of those which the person kept or changed |
 | `externalSystemId` | varchar(100) | For Salesforce sync integration |
 | `createdBy` | varchar | User who recorded the outcome |
 | `createdAt` | timestamp | Record creation timestamp |
 | `updatedAt` | timestamp | Last update timestamp |
+
+#### outcome_reason_codes Table
+The reasons offered on the form, per outcome type. Admins add, rename, switch off and reorder them (Outcome settings › Outcome reasons).
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `outcomeType` | varchar(20) | `won`, `lost` or `cancelled` |
+| `code` | varchar(100) | Stored on outcomes; unique per type |
+| `label` | varchar(100) | Null for a built-in code (the app translates its name); the admin's name for one they added |
+| `sortOrder` | integer | Order on the form |
+| `isActive` | boolean | Off means no longer offered; outcomes that carry it keep it, and it stays valid on their edits |
+
+The built-in codes (the lists under ProjectOutcomeDialog below) are added the first time the table is read for a type that has no rows.
 
 #### outcome_config Table
 Controls when outcome reports are required based on configurable business rules.
@@ -119,19 +138,18 @@ The system supports six configurable logic modes for determining when outcome ca
 #### ProjectOutcomeDialog
 **Location:** `client/src/components/outcomes/ProjectOutcomeDialog.tsx`
 
-A modal dialog for capturing or editing project outcomes. Features:
-- Outcome type selection (Won, Lost, Cancelled)
-- Technical Fit Score slider (1-100) with descriptive labels
-- TCC Approved checkbox
-- Political Alignment Score slider (1-100)
-- Pain Rating slider (1-10)
-- Primary Reason Code dropdown (context-aware based on outcome type)
-- Executive Summary rich text field
-- Competitors multi-entry field
-- Gap linkage for Lost outcomes (links to Gap Analysis system)
-- Primary Gap selector
+A modal dialog for capturing or editing project outcomes (`outcomes.form.*`, `outcomes.dialog.*`; parts in `OutcomeFormParts.tsx`, data shapes in `outcome-form-data.ts`). It reads `GET /api/projects/:id/outcome-form` and shows:
+- **At close**: the project snapshot, filled in by the app (the outcome's saved `closeSnapshot`, else the one taken when the close was detected, else one taken now)
+- **Did the validation decide this deal?** Decided / Contributed / No effect / Don't know
+- **Primary reason** and up to 3 **other reasons**, from the active reason codes for the type
+- **Competitors in the deal**, picked from the project's competitors; for a lost deal, **who won**
+- Lost deals: **gaps** and **criteria that cost the deal** (failed criteria first), and a starred main gap
+- **Scores** as 1 to 5 buttons that start blank. Saved on the scales the Quadrant Analysis reads: fit and alignment step × 20 (1-100), pain step × 2 (1-10)
+- TCC Approved, Executive Summary
 
-**Reason Codes by Outcome Type:**
+**Draft with AI** (shown when an AI provider is set up): one call to `POST /api/projects/:id/outcome-ai-draft`. The server reads the project's notes (project, engineer, management, situation, feedback, problem, objective), the sales stage, the last 40 messages, criteria, gaps and competitors; fences them as data the model must not follow; and keeps an answer only when it cites at least one of those sources and uses a value the form offers (`server/lib/outcome-ai-draft.ts`). Each filled field shows an "AI suggested" tag and a **Why:** line naming the records it read; a field with nothing to go on says so and stays blank. The AI never fills the scores. Changing a field removes its tag; **Draft again** only fills fields that are blank or still the AI's answer; **Clear AI answers** empties the ones still tagged. Nothing is stored until the person saves, and then only `aiAssist` (drafted / kept / edited fields, provider, model). Demo logins can't use it (`WRITE_EXCEPTIONS` in `server/lib/demo-login-guard.ts`); each person gets 20 drafts per 10 minutes.
+
+**Built-in reason codes by outcome type** (admins can add their own):
 
 **Won Reasons:**
 - Technical Fit
@@ -186,6 +204,7 @@ Admin-only configuration panel (translated, `outcomes.config.*`):
 - Per-type rules (Won / Lost / Cancelled: follow rules, always, never)
 - View current closure counter
 - Missing outcomes alert with quick navigation
+- **Outcome reasons** card (`OutcomeReasonCodesCard.tsx`, `outcomes.reasonCodes.*`): per type, add a reason, rename one an admin added, switch one off, move up or down. Built-in reasons can't be renamed
 
 ### Backend Hooks
 
@@ -202,7 +221,7 @@ Admin-only configuration panel (translated, `outcomes.config.*`):
 
 ## API Endpoints
 
-Outcomes hold deal intelligence, so outside users (Customer, Guest, Partner) are refused on every outcome route. Request bodies are validated with `insertProjectOutcomeSchema` / `updateOutcomeConfigSchema`, and the primary reason must belong to the outcome type.
+Outcomes hold deal intelligence, so outside users (Customer, Guest, Partner) are refused on every outcome route. Request bodies are validated with `insertProjectOutcomeSchema` / `updateOutcomeConfigSchema`. The primary and other reasons must be active codes for the outcome type (an inactive one the outcome already carries stays valid), and competitors, gaps and criteria must be on the project. A new outcome gets its `closeSnapshot` from the server, never from the body.
 
 ### Project Outcomes
 
@@ -218,6 +237,16 @@ Outcomes hold deal intelligence, so outside users (Customer, Guest, Partner) are
 | GET | `/api/project-outcomes/check-required/:projectId` | project access | Whether the outcome is required, from the stored decision |
 | GET | `/api/projects/:id/outcome-request` | project access | `{ request, hasOutcome, canRecord, enforcement }` for the project page prompt |
 
+### Outcome Form
+
+| Method | Endpoint | Who | Description |
+|--------|----------|-----|-------------|
+| GET | `/api/projects/:id/outcome-form` | project access | `{ snapshot, competitors, criteria, gaps, reasonCodes, aiAvailable }` |
+| POST | `/api/projects/:id/outcome-ai-draft` | project edit access, 20 per 10 min | Body `{ outcomeType, language }`. Returns `{ values, suggestions, sources, noEvidence, model, provider }`; 409 `ai_not_configured` with no provider. Stores nothing |
+| GET | `/api/outcome-reason-codes` | internal users | Every reason code, all types |
+| POST | `/api/outcome-reason-codes` | Admin | `{ outcomeType, label }`; 409 `reason_code_exists` |
+| PATCH | `/api/outcome-reason-codes/:id` | Admin | `{ label?, isActive?, sortOrder? }`; built-in codes can't be renamed |
+
 ### Outcome Configuration
 
 | Method | Endpoint | Description |
@@ -232,6 +261,8 @@ Outcomes hold deal intelligence, so outside users (Customer, Guest, Partner) are
 - `fromDate` / `toDate` - creation date range
 
 ## Scoring System
+
+The form shows each score as 1 to 5 and saves it on the scale below (`scoreToStep` / `stepToScore`, `shared/outcome-form.ts`). A score left blank is saved as empty.
 
 ### Technical Fit Score (1-100)
 
@@ -292,15 +323,13 @@ The FlightDeck welcome modal includes a **hygiene_alerts** widget that displays 
    - The Missing Outcomes table
 
 3. Complete the outcome form:
-   - Select outcome type (Won/Lost/Cancelled)
-   - Adjust the Technical Fit Score slider
-   - Mark TCC Approved if applicable
-   - Adjust Political Alignment Score
-   - Set Pain Rating
-   - Select Primary Reason Code
-   - Add Executive Summary
-   - List Competitors (for lost deals)
-   - Link related Gaps (for lost deals)
+   - Optionally click **Draft with AI**, then check each suggestion and its Why line
+   - Say whether the validation decided the deal
+   - Pick the primary reason and up to 3 others
+   - Pick the competitors in the deal, and who won a lost deal
+   - For lost deals, pick the gaps and criteria that cost it, and star the main gap
+   - Score fit, alignment and pain from 1 to 5, or leave them blank
+   - Mark TCC Approved if applicable and add an Executive Summary
 
 4. Submit to save the outcome intelligence
 
@@ -353,4 +382,6 @@ The Outcome Intelligence System uses the **BrainCircuit** icon throughout the in
 - Primary gap reference is set to null if the gap is deleted
 - Outside users (Customer, Guest, Partner) can't read or write outcomes
 - Configuration changes require Admin role
-- Reason codes are stored in English; the dialog translates their labels (`outcomes.reasons.*`)
+- Built-in reason codes are stored in English and translated on screen (`outcomes.reasons.*`, `reasonCodeName()`); codes an admin adds show as typed
+- The close snapshot is taken by `syncOutcomeRequest` when it first opens a request for the closure (`server/services/outcome-requests.ts`); a failure there never stops the request
+- Demo Mode outcomes carry an influence answer and one other reason; their snapshot is taken live when the form opens

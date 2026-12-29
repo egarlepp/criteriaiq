@@ -8863,34 +8863,15 @@
       "primaryReasonPlaceholder": "Hauptgrund für dieses Ergebnis auswählen",
       "technicalFit": "Technische Eignung",
       "technicalFitHelp": "Wie gut hat die Lösung die Anforderungen des Kunden erfüllt?",
-      "fit": {
-        "poor": "Schwache Eignung",
-        "partial": "Teilweise Eignung",
-        "good": "Gute Eignung",
-        "excellent": "Hervorragende Eignung"
-      },
       "tcc": "Technisch ausgewählt (TCC)?",
       "tccYes": "Ja, die Lösung wurde technisch ausgewählt",
       "tccHelp": "Wurde die Lösung als technischer Gewinner ausgewählt?",
       "politicalAlignment": "Politische Unterstützung",
       "politicalAlignmentHelp": "Grad der Zustimmung der Stakeholder und der Unterstützung durch die Geschäftsleitung",
-      "alignment": {
-        "none": "Keine Zustimmung",
-        "limited": "Begrenzte Zustimmung",
-        "good": "Gute Zustimmung",
-        "champion": "Starker Fürsprecher"
-      },
       "pain": {
         "label": "Problemdruck des Kunden",
-        "help": "Wie dringend musste der Kunde dieses Problem lösen?",
-        "low": "Geringer Druck",
-        "moderate": "Mittlerer Druck",
-        "critical": "Kritischer Druck"
+        "help": "Wie dringend musste der Kunde dieses Problem lösen?"
       },
-      "linkGaps": "Beitragende Lücken verknüpfen",
-      "linkGapsHelp": "Klicken, um Lücken zu verknüpfen; Doppelklick markiert den Hauptgrund",
-      "competitors": "Wettbewerber (durch Kommas getrennt)",
-      "competitorsPlaceholder": "z. B. Wettbewerber A, Wettbewerber B",
       "executiveSummary": "Zusammenfassung für die Geschäftsleitung",
       "executiveSummaryPlaceholder": "Fassen Sie das Ergebnis und die wichtigsten Erkenntnisse kurz zusammen...",
       "cancel": "Abbrechen",
@@ -9040,6 +9021,132 @@
       "missingTitle": "Hinweis auf fehlende Ergebnisse",
       "missingDescription": "Bei abgeschlossenen Projekten fehlt die Ergebnis-Intelligenz.",
       "viewDetails": "Details anzeigen"
+    },
+    "form": {
+      "snapshot": {
+        "title": "Beim Abschluss",
+        "help": "Von CriteriaIQ beim Abschluss aus dem Projekt übernommen.",
+        "criteria": "Erfüllte Kriterien",
+        "gaps": "Offene Lücken",
+        "mapTasks": "Erledigte MAP-Aufgaben",
+        "days": "Tage in der Validierung",
+        "dealAmount": "Auftragswert",
+        "salesStage": "Vertriebsphase",
+        "ofTotal": "{{done}} von {{total}}",
+        "failed": "{{count}} nicht erfüllt",
+        "critical": "{{count}} blockierend",
+        "planned": "{{count}} geplant",
+        "none": "—"
+      },
+      "influence": {
+        "label": "Hat die Validierung diesen Deal entschieden?",
+        "decided": "Ja, sie hat ihn entschieden",
+        "contributed": "Sie hat beigetragen",
+        "no_effect": "Kein Einfluss",
+        "unknown": "Weiß nicht"
+      },
+      "secondary": {
+        "label": "Weitere Gründe",
+        "help": "Bis zu {{count}} auswählen."
+      },
+      "competitors": {
+        "label": "Wettbewerber im Deal",
+        "labelLost": "Wettbewerber im Deal",
+        "none": "Für dieses Projekt sind keine Wettbewerber erfasst. Fügen Sie sie auf der Registerkarte „Wettbewerber“ des Projekts hinzu.",
+        "winner": "Wer hat den Deal gewonnen?",
+        "noWinner": "Kein Wettbewerber (keine Entscheidung oder Eigenentwicklung)"
+      },
+      "gaps": {
+        "label": "Lücken, die den Deal gekostet haben",
+        "help": "Wählen Sie die entscheidenden Lücken. Markieren Sie die wichtigste mit einem Stern.",
+        "markPrimary": "Als wichtigste Lücke markieren"
+      },
+      "criteria": {
+        "label": "Kriterien, die den Deal gekostet haben",
+        "help": "Nicht erfüllte Kriterien werden zuerst angezeigt.",
+        "showAll": "Alle {{count}} Kriterien anzeigen"
+      },
+      "scores": {
+        "scoreHelp": "Bewertungen sind anfangs leer. Lassen Sie eine leer, wenn Sie es nicht wissen.",
+        "fit": {
+          "1": "Schlechte Eignung",
+          "2": "Schwache Eignung",
+          "3": "Teilweise Eignung",
+          "4": "Gute Eignung",
+          "5": "Hervorragende Eignung"
+        },
+        "alignment": {
+          "1": "Keine Unterstützung",
+          "2": "Geringe Unterstützung",
+          "3": "Gewisse Unterstützung",
+          "4": "Gute Unterstützung",
+          "5": "Starker Fürsprecher"
+        },
+        "pain": {
+          "1": "Geringer Leidensdruck",
+          "2": "Etwas Leidensdruck",
+          "3": "Mittlerer Leidensdruck",
+          "4": "Hoher Leidensdruck",
+          "5": "Kritischer Leidensdruck"
+        }
+      },
+      "ai": {
+        "tag": "KI-Vorschlag",
+        "why": "Warum:",
+        "noEvidence": "Die KI hat in den Notizen nichts dazu gefunden.",
+        "bannerTitle": "Begründung von der KI entwerfen lassen",
+        "bannerHelp": "Sie liest Notizen, Nachrichten, Kriterien, Lücken und Wettbewerber dieses Projekts und füllt aus, was sie findet. Sie prüfen jede Antwort vor dem Speichern.",
+        "bannerDrafted_one": "Die KI hat {{count}} Feld ausgefüllt",
+        "bannerDrafted_other": "Die KI hat {{count}} Felder ausgefüllt",
+        "bannerDraftedHelp": "Prüfen Sie jedes: behalten, ändern oder leeren. Ein neuer Entwurf füllt nur Felder, die Sie nicht geändert haben.",
+        "draft": "Mit KI entwerfen",
+        "draftAgain": "Erneut entwerfen",
+        "drafting": "Wird entworfen...",
+        "clear": "KI-Antworten löschen",
+        "errorTitle": "KI-Entwurf",
+        "errors": {
+          "notConfigured": "Es ist kein KI-Anbieter eingerichtet. Ein Administrator kann unter „Integrationen“ einen hinzufügen.",
+          "rateLimited": "Zu viele Entwürfe in kurzer Zeit. Versuchen Sie es in ein paar Minuten erneut.",
+          "failed": "Der KI-Entwurf hat nicht funktioniert. Füllen Sie das Formular selbst aus oder versuchen Sie es erneut."
+        },
+        "sources": {
+          "project": "Projektnotizen",
+          "engineer": "Notizen des Engineers",
+          "management": "Management-Notizen",
+          "situation": "Aktuelle Situation",
+          "feedback": "Feedback",
+          "problem": "Geschäftsproblem",
+          "objective": "Kundenziel",
+          "salesStage": "Vertriebsphase",
+          "message": "Nachricht"
+        }
+      }
+    },
+    "reasonCodes": {
+      "title": "Ergebnisgründe",
+      "description": "Die Gründe, aus denen im Ergebnisformular gewählt wird, je Ergebnistyp.",
+      "types": {
+        "won": "Gewonnen",
+        "lost": "Verloren",
+        "cancelled": "Abgebrochen"
+      },
+      "builtIn": "Integriert",
+      "rename": "Umbenennen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "active": "Im Formular angeboten",
+      "turnOff": "Diesen Grund nicht mehr anbieten",
+      "turnOn": "Diesen Grund wieder anbieten",
+      "add": "Grund hinzufügen",
+      "addPlaceholder": "Neuer Grund, z. B. Sicherheitsprüfung",
+      "help": "Ein deaktivierter Grund bleibt bei Ergebnissen erhalten, die ihn bereits verwenden. Hinzugefügte Gründe werden in jeder Sprache so angezeigt, wie Sie sie eingeben.",
+      "addedTitle": "Grund hinzugefügt",
+      "addedDescription": "Er wird jetzt im Ergebnisformular angeboten.",
+      "errorTitle": "Ergebnisgründe",
+      "exists": "Dieser Grund existiert für diesen Ergebnistyp bereits.",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut."
     }
   },
   "admin": {

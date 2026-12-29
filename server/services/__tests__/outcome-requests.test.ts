@@ -33,6 +33,21 @@ const storage = {
     rows.delete(id);
   }),
   getProjectCrmCloseState: vi.fn(async () => crmState),
+  getOutcomeSnapshotInput: vi.fn(async () => ({
+    project: {
+      status: "Closed",
+      customerStatus: null,
+      salesStage: "Closed Won",
+      opportunityAcvValue: "$250,000",
+      startDate: null,
+      endDate: null,
+      completedDate: null,
+    },
+    criteria: [{ status: "complete", count: 3 }],
+    tasks: [],
+    gaps: [],
+    competitors: [],
+  })),
   getUser: vi.fn(async (id: string) => users.get(id) ?? null),
   createUserNotifications: vi.fn(async (list: Array<Record<string, unknown>>) => {
     notified.push(...list);
@@ -180,6 +195,20 @@ describe("syncOutcomeRequest", () => {
     const row = await syncOutcomeRequest(1);
     expect(row).toMatchObject({ outcomeType: "won", required: true, status: "open" });
     expect(counter).toBe(1);
+  });
+
+  it("saves the project as it stood at close on the new request", async () => {
+    project = { ...project, salesStage: "Closed Won" };
+    await syncOutcomeRequest(1);
+    expect(rows.get(1)?.snapshot).toMatchObject({ salesStage: "Closed Won", dealAmount: 250000, criteria: { met: 3 } });
+  });
+
+  it("still opens the request when the snapshot can't be read", async () => {
+    project = { ...project, salesStage: "Closed Won" };
+    storage.getOutcomeSnapshotInput.mockRejectedValueOnce(new Error("db down"));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await syncOutcomeRequest(1)).toMatchObject({ outcomeType: "won" });
+    spy.mockRestore();
   });
 
   it("counts each closure once, however often the project is saved", async () => {
