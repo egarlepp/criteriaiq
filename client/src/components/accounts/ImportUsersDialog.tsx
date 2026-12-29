@@ -643,14 +643,14 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
                 </span>
               </Label>
               <Select
-                value={selectedAccessCodeId?.toString() ?? ""}
-                onValueChange={(v) => setSelectedAccessCodeId(v ? Number(v) : null)}
+                value={selectedAccessCodeId?.toString() ?? "none"}
+                onValueChange={(v) => setSelectedAccessCodeId(v === "none" ? null : Number(v))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder={t("accounts.importUsers.accessCodePlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">{t("accounts.importUsers.accessCodePlaceholder")}</SelectItem>
+                  <SelectItem value="none">{t("accounts.importUsers.accessCodePlaceholder")}</SelectItem>
                   {accessCodesData
                     .filter((c: any) => c.isActive)
                     .map((c: any) => {
@@ -686,14 +686,14 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
                   {t("accounts.importUsers.emailTemplateLabel")}
                 </Label>
                 <Select
-                  value={selectedEmailTemplateId?.toString() ?? ""}
-                  onValueChange={(v) => setSelectedEmailTemplateId(v ? Number(v) : null)}
+                  value={selectedEmailTemplateId?.toString() ?? "none"}
+                  onValueChange={(v) => setSelectedEmailTemplateId(v === "none" ? null : Number(v))}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder={t("accounts.importUsers.emailTemplatePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">{t("accounts.importUsers.emailTemplatePlaceholder")}</SelectItem>
+                    <SelectItem value="none">{t("accounts.importUsers.emailTemplatePlaceholder")}</SelectItem>
                     {emailTemplatesData.map((tmpl: any) => (
                       <SelectItem key={tmpl.id} value={tmpl.id.toString()}>
                         {tmpl.name}
