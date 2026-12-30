@@ -40,6 +40,7 @@ import { hasProjectEditAccess } from "../lib/project-access";
 import { requireProjectAccess } from "../lib/project-route-access";
 import { isExternalRole, requireInternalUser } from "../lib/internal-access";
 import { projectForViewer, projectsForViewer } from "../lib/external-fields";
+import { endDateBadgePicker } from "../lib/end-date-badge";
 import { isCurrentRequestDemo } from "../lib/demo-mode";
 import { trackProjectChanges } from "../auditHelper";
 import { getBroadcaster } from "../services/websocket-broadcaster";
@@ -128,18 +129,21 @@ export function registerProjectsRoutes(app: Express) {
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
       const { status, customerName, search, limit = '50', offset = '0' } = req.query;
+      const isExternal = isExternalRole(userRole);
 
       // CRM lookup filters (crmOpportunityId, crmAccountId, evaluationId).
       // Salesforce ids match in 15- or 18-character form. Results go
       // through the same access rules below as an unfiltered list.
-      const crmFilters = parseProjectCrmFilters(req.query);
+      // Outside users can't filter by internal fields: which projects match
+      // would tell them the value.
+      const crmFilters = parseProjectCrmFilters(isExternal ? {} : req.query);
       if (!crmFilters.ok) {
         return res.status(400).json({ message: crmFilters.message });
       }
 
       // Add pagination to prevent loading too much data at once
       const paginationOptions = {
-        status: status as string,
+        status: isExternal ? undefined : (status as string),
         customerName: customerName as string,
         search: search as string,
         limit: parseInt(limit as string),
@@ -163,7 +167,7 @@ export function registerProjectsRoutes(app: Express) {
         'ETag': `"projects-${userId}-${Date.now()}"`
       });
 
-      res.json(projectsForViewer(userRole, projects));
+      res.json(projectsForViewer(userRole, projects, isExternal ? await endDateBadgePicker(userId) : undefined));
     } catch (error: any) {
       console.error("Error fetching Projects:", error);
       res.status(500).json({ message: "Failed to fetch Projects" });
@@ -171,8 +175,7 @@ export function registerProjectsRoutes(app: Express) {
   });
 
   // Kanban Board endpoints
-  // Staff only: the board lists every project with deal fields, and its raw
-  // snake_case rows slip past projectsForViewer's field stripping.
+  // Staff only: the board lists every project with deal fields.
   app.get('/api/projects/kanban', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
@@ -418,7 +421,7 @@ export function registerProjectsRoutes(app: Express) {
         };
       });
 
-      res.json(projectsForViewer(userRole, kanbanProjects));
+      res.json(kanbanProjects);
     } catch (error: any) {
       console.error("Error fetching Kanban projects:", error);
       res.status(500).json({ message: "Failed to fetch Kanban projects" });
@@ -579,7 +582,8 @@ export function registerProjectsRoutes(app: Express) {
       // Add audit count to response (matches projects list endpoint)
       const auditCount = await storage.getProjectAuditCount(projectId);
 
-      res.json(projectForViewer(userRole, { ...project, auditCount: String(auditCount) }));
+      const badgeFor = isExternalRole(userRole) ? await endDateBadgePicker(userId) : undefined;
+      res.json(projectForViewer(userRole, { ...project, auditCount: String(auditCount) }, badgeFor));
     } catch (error: any) {
       console.error("Error fetching Project:", error);
       res.status(500).json({ message: "Failed to fetch Project" });
@@ -1105,7 +1109,8 @@ export function registerProjectsRoutes(app: Express) {
         .then(({ salesforceSyncService }) => salesforceSyncService.queueOutboundSyncIfLinked('project', String(projectId), userId))
         .catch((sfError) => console.error('Failed to queue Salesforce sync:', sfError));
 
-      res.json(projectForViewer(req.session.user.role, updatedProject));
+      const badgeFor = isExternalRole(userRole) ? await endDateBadgePicker(userId) : undefined;
+      res.json(projectForViewer(userRole, updatedProject, badgeFor));
     } catch (error: any) {
       console.error("Error updating Project:", error);
       res.status(500).json({ message: "Failed to update Project" });

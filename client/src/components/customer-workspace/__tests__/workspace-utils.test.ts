@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeJourney } from "@shared/value-journey";
-import { isClosedProjectStatus, journeyPillInfo, teamContacts, wholePercent } from "../workspace-utils";
+import { isClosedProjectStatus, isProjectClosed } from "@shared/project-status";
+import { journeyPillInfo, teamContacts, wholePercent } from "../workspace-utils";
 
 describe("isClosedProjectStatus", () => {
   it("treats finished, won, lost and cancelled projects as closed", () => {
@@ -12,6 +13,17 @@ describe("isClosedProjectStatus", () => {
     expect(isClosedProjectStatus("in_progress")).toBe(false);
     expect(isClosedProjectStatus("planning")).toBe(false);
     expect(isClosedProjectStatus(null)).toBe(false);
+  });
+});
+
+describe("isProjectClosed", () => {
+  it("uses the server's isClosed when there is no status", () => {
+    expect(isProjectClosed({ isClosed: true })).toBe(true);
+    expect(isProjectClosed({ isClosed: false })).toBe(false);
+  });
+  it("falls back to the status for staff", () => {
+    expect(isProjectClosed({ status: "Closed Won" })).toBe(true);
+    expect(isProjectClosed({ status: "In Progress" })).toBe(false);
   });
 });
 

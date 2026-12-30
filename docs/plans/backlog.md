@@ -51,7 +51,8 @@ work, give it its own plan in this folder.
 |---|---|
 | SSO v2 for outside users | Customer-tenant SAML 2.0 / per-organization IdPs for Customer, Partner and Guest, plus SCIM provisioning. v1 (Okta and Entra ID OIDC for internal users) is live. |
 | Access codes set allowed login methods | Let an access code pre-set Okta only / Okta + password / password only for invitees. |
-| Strip Internal Project Status from project payloads for outside users | The Account Portal and project page hide it in the UI only; `status` still reaches Customer, Partner and Guest browsers. Filter it (and hidden deliverable tabs) server-side. |
+| Filter hidden deliverable tabs server-side | Tabs a project doesn't share are hidden in the UI; the server should apply the same sharing rule. |
+| Send support request emails | The new-request and status-change emails in `support-requests-routes.ts` look people up with `storage.getUserById`, which the storage layer doesn't have, so no email goes out. Decide who should get them, then use `storage.getUser`. |
 
 ## Integrations
 

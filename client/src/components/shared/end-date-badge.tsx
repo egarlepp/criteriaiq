@@ -12,13 +12,20 @@ interface EndDateBadgeProps {
   projectStatus?: string;
   className?: string;
   targetField?: string;
+  /**
+   * The badge the server picked (`project.endDateBadge`), or null for none.
+   * Outside users get it because a flag can depend on the Internal Project
+   * Status, which they don't receive. Leave it out to work the badge out here.
+   */
+  serverBadge?: Pick<EndDateFlag, 'badgeText' | 'badgeColor'> & { icon?: string | null } | null;
 }
 
-export function EndDateBadge({ endDate, projectStatus, className, targetField = 'project.endDate' }: EndDateBadgeProps) {
+export function EndDateBadge({ endDate, projectStatus, className, targetField = 'project.endDate', serverBadge }: EndDateBadgeProps) {
   const { user } = useAuth();
   const { data: flags = [] } = useQuery<EndDateFlag[]>({
     queryKey: ['/api/end-date-flags/active'],
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    enabled: serverBadge === undefined,
   });
   const calendar = useDefaultWorkingCalendar();
 
@@ -26,7 +33,10 @@ export function EndDateBadge({ endDate, projectStatus, className, targetField = 
 
   // Use user's timezone or default to America/New_York
   const userTimezone = user?.timezone || 'America/New_York';
-  const flag = getEndDateFlag(endDate, flags, userTimezone, projectStatus, targetField, calendar);
+  const flag =
+    serverBadge !== undefined
+      ? serverBadge
+      : getEndDateFlag(endDate, flags, userTimezone, projectStatus, targetField, calendar);
 
   if (!flag) return null;
 

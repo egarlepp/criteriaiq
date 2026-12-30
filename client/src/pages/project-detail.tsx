@@ -1055,7 +1055,7 @@ export default function ProjectDetail() {
           }
           title={project.name || project.customerName || t('projectView.hero.untitled', { id: project.id })}
           titleAdornment={
-            <EndDateBadge endDate={project?.endDate || null} projectStatus={project?.status} targetField="project.endDate" />
+            <EndDateBadge endDate={project?.endDate || null} projectStatus={project?.status} targetField="project.endDate" serverBadge={project?.endDateBadge} />
           }
           solutions={solutionBadges}
           status={

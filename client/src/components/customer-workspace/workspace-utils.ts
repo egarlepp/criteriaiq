@@ -6,16 +6,6 @@ import type { ComputedJourneyStage } from "@shared/value-journey";
 /** Element id of the to-do list; the sidebar's "My to-dos" links to it. */
 export const WORKSPACE_TODOS_ANCHOR = "workspace-todos";
 
-/**
- * A project that is finished, won, lost or cancelled. Same words as the
- * Account Portal's "Active projects" filter, since project statuses are
- * admin-defined text.
- */
-export function isClosedProjectStatus(status: string | null | undefined): boolean {
-  const s = (status ?? "").toLowerCase();
-  return ["closed", "won", "lost", "complete", "done", "cancel"].some((word) => s.includes(word));
-}
-
 export interface WorkspacePerson {
   firstName?: string | null;
   lastName?: string | null;

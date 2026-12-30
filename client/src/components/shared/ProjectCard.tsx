@@ -13,6 +13,7 @@ import { DynamicIcon } from "@/components/ui/dynamic-icon";
 import { JourneyStageTrack } from "@/components/value-journey/JourneyStageTrack";
 import { getTagInfo } from "@/lib/tagUtils";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { criteriaProgress } from "@/components/project-detail/project-overview-utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -71,8 +72,9 @@ export interface ProjectCardProps {
   accessLabel?: string;
   /** Extra className on the outer wrapper */
   className?: string;
-  /** False for Customer, Partner and Guest viewers: the ring tooltip shows
-   *  progress instead of the Internal Project Status name. */
+  /** False for Customer, Partner and Guest viewers, who don't receive the
+   *  Internal Project Status: the ring shows the share of success criteria
+   *  met, in the account status color. */
   showInternalStatus?: boolean;
   /** Resolver that maps a solution name to its uploaded graphic filename and
    *  its icon name; the graphic wins. Optional — when omitted the card renders
@@ -157,8 +159,9 @@ export function ProjectCard({
   const [flipped, setFlipped] = useState(false);
 
   // ── Progress ring ────────────────────────────────────────────────────────
-  const pct = statusToProgress(project.status, project.progress);
-  const ringColor = statusConfig?.color ?? "#6366F1";
+  const criteria = criteriaProgress(project.successCriteria);
+  const pct = showInternalStatus ? statusToProgress(project.status, project.progress) : criteria.percent;
+  const ringColor = (showInternalStatus ? statusConfig?.color : customerStatusConfig?.color) ?? "#6366F1";
   const ringLighter = hexToLighter(ringColor);
   const gradientStyle = `linear-gradient(to right, ${ringColor}, ${ringLighter})`;
 
@@ -281,7 +284,9 @@ export function ProjectCard({
                     </>
                   ) : (
                     <p className="text-xs font-semibold">
-                      {pct}% {t("projectCard.progress")}
+                      {criteria.total > 0
+                        ? t("projectCard.criteriaRing", { met: criteria.met, total: criteria.total, percent: criteria.percent })
+                        : t("projectCard.noCriteria")}
                     </p>
                   )}
                 </TooltipContent>

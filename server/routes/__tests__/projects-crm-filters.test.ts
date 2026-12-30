@@ -73,6 +73,9 @@ const state = vi.hoisted(() => ({
 // Applies the filters the way the SQL in storage/core.ts getProjects does.
 const storageMock = vi.hoisted(() => ({
   getProjects: vi.fn(),
+  getActiveEndDateFlags: vi.fn(async () => []),
+  getUser: vi.fn(async () => undefined),
+  getHolidayDatesForUsers: vi.fn(async () => new Map()),
   getPoc: vi.fn(),
   updatePoc: vi.fn(async (id: number, u: Record<string, unknown>) => ({ id, solutionName: "x", ...u })),
   createActivityLog: vi.fn(async () => undefined),
@@ -185,13 +188,27 @@ describe("GET /api/projects CRM filters", () => {
   });
 
   it("applies the same access rules as the unfiltered list for restricted roles", async () => {
-    state.user = { id: "customer-1", role: "Customer", email: "c@example.com" };
     // Only project 1 is assigned to this user; 2 and 3 share the Account.
+    state.user = { id: "customer-1", role: "Sales", email: "c@example.com" };
     expect(ids((await list(`?crmAccountId=${ACCOUNT_15}`)).body)).toEqual([1]);
     expect(ids((await list("")).body)).toEqual([1]);
 
     state.user = { id: "nobody", role: "Partner", email: "p@example.com" };
     expect((await list(`?crmOpportunityId=${OPP_18}`)).body).toEqual([]);
+  });
+
+  it.each(["Customer", "Guest", "Partner"])("ignores internal filters from a %s", async (role) => {
+    state.user = { id: "customer-1", role, email: "c@example.com" };
+    // The answer is the same whether or not the guess is right.
+    for (const q of ["?status=Closed%20Lost", `?crmOpportunityId=${OPP_18}`, "?crmOpportunityId=006A0000009zzzz", `?evaluationId=${EVAL_15}`]) {
+      storageMock.getProjects.mockClear();
+      const { body } = await list(q);
+      expect(ids(body)).toEqual([1]);
+      expect(body[0]).not.toHaveProperty("crmOpportunityId");
+      const filters = storageMock.getProjects.mock.calls[0][1];
+      expect(filters.status).toBeUndefined();
+      expect(filters.crmOpportunityIds).toBeUndefined();
+    }
   });
 
   it("needs only the projects:read scope for an API key, like the list today", () => {

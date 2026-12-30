@@ -13,13 +13,16 @@ import { buildProjectRoadmapRow } from "./roadmap-rows";
 import { WorkspaceTodoList } from "./WorkspaceAside";
 import { WorkspaceCalendarCard, type CalendarEvent } from "./WorkspaceCalendarCard";
 import { useProjectJourneys } from "@/components/value-journey/use-value-journey";
-import { isClosedProjectStatus, wholePercent } from "./workspace-utils";
+import { isProjectClosed } from "@shared/project-status";
+import { wholePercent } from "./workspace-utils";
 
 export interface PortalProject {
   id: number;
   name?: string | null;
   customerName?: string | null;
+  /** Staff only; outside users get isClosed instead. */
   status?: string | null;
+  isClosed?: boolean;
   customerStatus?: string | null;
   startDate?: string | null;
   endDate?: string | null;
@@ -80,7 +83,7 @@ export function PortalWorkspaceHome({
   children,
 }: PortalWorkspaceHomeProps) {
   const { t } = useTranslation();
-  const liveProjects = useMemo(() => projects.filter((project) => !isClosedProjectStatus(project.status)), [projects]);
+  const liveProjects = useMemo(() => projects.filter((project) => !isProjectClosed(project)), [projects]);
   const overdue = actions.filter((action) => action.daysOverdue > 0).length;
   const projectLabel = useCallback(
     (project: PortalProject) => project.name || project.customerName || t("projectView.hero.untitled", { id: project.id }),

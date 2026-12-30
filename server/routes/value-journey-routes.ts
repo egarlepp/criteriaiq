@@ -11,7 +11,7 @@
 //          staff with project edit access; recipients must be the project's customer users
 //   POST   /api/projects/:projectId/criteria-agreement/agree
 //          an outside user (Customer, Partner, Guest) who can open the project
-//   GET    /api/projects/:projectId/handoff-team       anyone who can open the project
+//   GET    /api/projects/:projectId/handoff-team       staff who can open the project
 //   PUT    /api/projects/:projectId/handoff-team       staff with project edit access
 //   PUT    /api/map/tasks/:taskId/criteria             staff with edit access to the task's project
 import type { Express, Response } from "express";
@@ -244,7 +244,7 @@ export function registerValueJourneyRoutes(app: Express) {
 
   // --- Handoff team ---------------------------------------------------------
 
-  app.get("/api/projects/:projectId/handoff-team", isAuthenticated, async (req, res) => {
+  app.get("/api/projects/:projectId/handoff-team", isAuthenticated, requireInternalUser, async (req, res) => {
     const projectId = idParam.safeParse(req.params.projectId);
     if (!projectId.success) return res.status(400).json({ message: "Invalid project ID" });
     const user = sessionUser(req);

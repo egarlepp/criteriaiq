@@ -3,6 +3,7 @@
  */
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
+import { isExternalRole } from '../lib/internal-access';
 
 export interface MapUpdateEvent {
   type: 'map_update';
@@ -75,11 +76,16 @@ export class WebSocketBroadcaster {
 
     let broadcastCount = 0;
 
+    // A project-level change can carry the internal status, risk or ranking.
+    // Outside users still get the message, so their page refreshes, but not
+    // what changed.
+    const externalMessage: MapUpdateEvent = message.targetType === 'map_project' ? { ...message, data: {} } : message;
+
     // Broadcast only to authenticated clients with access to the project
     this.wss.clients.forEach((client: AuthenticatedWebSocket) => {
       if (client.readyState === 1 && this.hasProjectAccess(client, event.projectId)) {
         try {
-          client.send(JSON.stringify(message));
+          client.send(JSON.stringify(isExternalRole(client.userRole) ? externalMessage : message));
           broadcastCount++;
         } catch (error) {
           console.error('Error broadcasting WebSocket message:', error);
@@ -270,7 +276,8 @@ export class WebSocketBroadcaster {
   }
 
   /**
-   * Broadcast email automation updates to all authenticated clients
+   * Broadcast email automation updates to signed-in staff (outside users
+   * can't open the automation pages)
    */
   broadcastEmailAutomationUpdate(event: Omit<EmailAutomationUpdateEvent, 'timestamp'>): void {
     const message: EmailAutomationUpdateEvent = {
@@ -278,7 +285,7 @@ export class WebSocketBroadcaster {
       timestamp: new Date().toISOString()
     };
 
-    console.log(`Broadcasting email automation update to all authenticated clients:`, {
+    console.log(`Broadcasting email automation update to signed-in staff:`, {
       type: message.type,
       action: message.action,
       targetType: message.targetType,
@@ -287,9 +294,9 @@ export class WebSocketBroadcaster {
 
     let broadcastCount = 0;
 
-    // Broadcast to all authenticated clients
+    // Staff only
     this.wss.clients.forEach((client: AuthenticatedWebSocket) => {
-      if (client.readyState === 1 && client.userId) {
+      if (client.readyState === 1 && client.userId && !isExternalRole(client.userRole)) {
         try {
           client.send(JSON.stringify(message));
           broadcastCount++;

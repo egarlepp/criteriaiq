@@ -5,13 +5,14 @@ import { BookOpen, Home, ListTodo, MonitorCloud, type LucideIcon } from "lucide-
 import { cn } from "@/lib/utils";
 import type { CustomerActionRow } from "@/lib/customer-actions";
 import { CUSTOMER_ACTIONS_MAX_PROJECTS } from "@shared/customer-actions";
-import { isClosedProjectStatus, WORKSPACE_TODOS_ANCHOR } from "./workspace-utils";
+import { isProjectClosed } from "@shared/project-status";
+import { WORKSPACE_TODOS_ANCHOR } from "./workspace-utils";
 
 interface NavProject {
   id: number;
   name?: string | null;
   customerName?: string | null;
-  status?: string | null;
+  isClosed?: boolean;
 }
 
 interface CustomerWorkspaceNavProps {
@@ -63,7 +64,7 @@ export function CustomerWorkspaceNav({ isCollapsed, pathname, search, onNavClick
     return counts;
   }, [actions]);
 
-  const liveProjects = projects.filter((project) => !isClosedProjectStatus(project.status)).slice(0, MAX_LISTED_PROJECTS);
+  const liveProjects = projects.filter((project) => !isProjectClosed(project)).slice(0, MAX_LISTED_PROJECTS);
   const tab = new URLSearchParams(search).get("tab");
   const onPortal = pathname === "/account";
 
