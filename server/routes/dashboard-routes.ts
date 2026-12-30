@@ -1,10 +1,10 @@
-// Layout of the built-in Home and Support dashboards
+// Layout of the built-in Home dashboard
 // (client/src/components/dashboard/dashboard-renderer.tsx).
 //
 //   GET /api/dashboard-layout    signed in; ?page=<key>&role=<role> → that page's layout
 //
-// Read-only on purpose: the layouts are shared by every user and seeded on
-// boot from server/lib/default-protected-dashboards.ts, so changing one is a
+// Read-only on purpose: the layout is shared by every user and seeded on
+// boot from server/lib/default-protected-dashboards.ts, so changing it is a
 // code change.
 import type { Express } from "express";
 import { db } from "../db";

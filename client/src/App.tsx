@@ -103,7 +103,6 @@ const GettingStarted = lazy(() => import("@/pages/getting-started"));
 const AIRisk = lazy(() => import("@/components/ai-assessments/AIRiskManagement"));
 const ErrorTest = lazy(() => import("@/components/errors/ErrorTest"));
 const Templates = lazy(() => import("@/pages/templates"));
-const SupportFeatures = lazy(() => import("@/components/support/SupportFeatures"));
 const OutcomesDashboard = lazy(() => import("@/components/outcomes/OutcomesDashboard"));
 
 function Router() {
@@ -233,7 +232,6 @@ function Router() {
               <Route path="/outcomes-dashboard"><OutcomesDashboard /></Route>
               <Route path="/getting-started"><GettingStarted /></Route>
               <Route path="/about"><About /></Route>
-              <Route path="/support-features"><SupportFeatures /></Route>
               <Route path="/error-test"><ErrorTest /></Route>
               <Route path="/profile"><ProfileRedirect /></Route>
               <Route><NotFound /></Route>

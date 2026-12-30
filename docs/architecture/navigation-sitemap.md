@@ -247,7 +247,6 @@ The report library and the scheduled-send calendar are one page
 | `/tags` | `Tags` | Tag management |
 | `/edit-template` | `EditTemplate` | Template editor |
 | `/outcomes-dashboard` | `OutcomesDashboard` | Outcomes dashboard |
-| `/support-features` | `SupportFeatures` | Support features page |
 | `/error-test` | `ErrorTest` | Error boundary testing |
 | `/reset-password` | `ResetPassword` | Password reset (unauthenticated) |
 | `/setup` | `Setup` | First-boot database setup wizard (unauthenticated; only active when no DB is configured) |

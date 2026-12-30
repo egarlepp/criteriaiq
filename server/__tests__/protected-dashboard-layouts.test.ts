@@ -328,11 +328,7 @@ describe("seedProtectedDashboardLayouts()", () => {
       expect(row!.layoutConfig).toBe(seed.layoutConfig);
     }
 
-    // Sanity check: the new pages from Task #562 are all represented.
-    const pageKeys = store.rows.map((r) => r.pageKey);
-    expect(pageKeys).toEqual(
-      expect.arrayContaining(["overview", "account_portal", "project_validation", "support"]),
-    );
+    expect(store.rows.map((r) => r.pageKey)).toEqual(["overview"]);
   });
 
   it("is idempotent — a second call does not duplicate or mutate any seeded row", async () => {
@@ -431,7 +427,7 @@ describe("GET /api/dashboard-layout", () => {
   });
 });
 
-// The Home and Support layouts are shared by every user, so nothing may write
+// The Home layout is shared by every user, so nothing may write
 // them over HTTP; a layout change is a code change.
 describe("dashboard layouts have no write routes", () => {
   const writes: Array<[string, string]> = [
