@@ -1,6 +1,5 @@
 /**
- * Server-side payload for the built-in "Analytics - Dashboard Builder"
- * Overview dashboard that `seedProtectedDashboardLayouts` writes into
+ * Server-side payload for the built-in Overview dashboard that `seedProtectedDashboardLayouts` writes into
  * `dashboard_layouts` on first install (Task #555).
  *
  * The shape mirrors the client-side `DashboardSystemConfig` consumed
@@ -23,7 +22,7 @@
  * `widget-<timestamp>` ids) so the seeded layout is reproducible
  * across environments and easy to identify in support tickets.
  */
-export const DEFAULT_OVERVIEW_LAYOUT_NAME = "Analytics - Dashboard Builder";
+export const DEFAULT_OVERVIEW_LAYOUT_NAME = "Overview";
 export const DEFAULT_OVERVIEW_PAGE_KEY = "overview";
 export const DEFAULT_OVERVIEW_ROLE = "All";
 

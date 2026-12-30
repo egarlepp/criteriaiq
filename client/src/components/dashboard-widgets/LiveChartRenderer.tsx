@@ -52,20 +52,7 @@ const getTitleFontWeightClass = (weight?: string) => {
   }
 };
 
-// --- 1. MOCK DATA FOR BUILDER PREVIEW ---
-// (Prevents blank charts when designing layouts)
-const MOCK_PROJECTS_PREVIEW = Array.from({ length: 20 }).map((_, i) => ({
-  id: i,
-  status: i % 5 === 0 ? 'closed_won' : i % 3 === 0 ? 'active' : 'scoping',
-  risk: i % 4 === 0 ? 'high' : 'low',
-  opportunityAcvValue: (i + 1) * 10000,
-  createdAt: new Date(new Date().setMonth(new Date().getMonth() - (i % 6))).toISOString(),
-  endDate: new Date(new Date().setMonth(new Date().getMonth() + (i % 3))).toISOString(),
-  customerName: `Mock Customer ${i}`,
-  solutionName: i % 2 === 0 ? "PAM" : "IGA"
-}));
-
-// --- 2. THE REGISTRY (Maps DB Type -> Component) ---
+// --- 1. THE REGISTRY (Maps DB Type -> Component) ---
 const SMART_WIDGET_REGISTRY: Record<string, React.ComponentType<any>> = {
   // Standard KPI
   "kpi_strip": KPIStrip,
@@ -103,7 +90,7 @@ export const LiveChartRenderer: React.FC<LiveChartRendererProps> = ({
   const activeColor = widget.settings?.colorScheme?.[0] || chartTheme.getColor("primary");
   const COLORS = chartTheme.defaultPalette;
 
-  // --- 3. TRAFFIC CONTROLLER ---
+  // --- 2. TRAFFIC CONTROLLER ---
 
   // Resolve the component from the registry
   let SmartComponent = SMART_WIDGET_REGISTRY[widget.type];
@@ -113,7 +100,7 @@ export const LiveChartRenderer: React.FC<LiveChartRendererProps> = ({
     SmartComponent = MAPKPI;
   }
 
-  // --- 4. RENDER SMART WIDGET ---
+  // --- 3. RENDER SMART WIDGET ---
   if (SmartComponent) {
     // [CRITICAL FIX]: Handle both direct Arrays AND Context Objects
     let rawProjects: any[] = [];
@@ -126,10 +113,6 @@ export const LiveChartRenderer: React.FC<LiveChartRendererProps> = ({
     else if (data && Array.isArray(data.projects)) {
         rawProjects = data.projects; 
     } 
-    // Case C: Builder Mode (Data is null/undefined) -> Use Mock Data
-    else if (!data || (data && !data.projects)) {
-        rawProjects = MOCK_PROJECTS_PREVIEW;
-    }
 
     return (
       <div className="h-full w-full overflow-hidden">
@@ -142,7 +125,7 @@ export const LiveChartRenderer: React.FC<LiveChartRendererProps> = ({
     );
   }
 
-  // --- 5. RENDER STANDARD CHART (Fallback) ---
+  // --- 4. RENDER STANDARD CHART (Fallback) ---
 
   const { data: queryData, isLoading, isError } = useQuery({
     queryKey: ["analytics", widget.id, widget.dataSource],

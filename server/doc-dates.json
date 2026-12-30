@@ -4,7 +4,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/demo-mode.md": {
-    "updated": "2026-12-29T20:15:18Z",
+    "updated": "2026-12-30T18:01:56Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/reviewer-access.md": {
@@ -12,7 +12,7 @@
     "posted": "2026-12-22T00:30:06Z"
   },
   "docs/architecture/application-startup-routing.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-30T19:31:15Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/database-connection-architecture.md": {
@@ -20,19 +20,19 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/design-document.md": {
-    "updated": "2026-12-29T20:09:43Z",
+    "updated": "2026-12-30T18:01:56Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/navigation-sitemap.md": {
-    "updated": "2026-12-29T20:09:43Z",
+    "updated": "2026-12-30T19:31:15Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/project-overview.md": {
-    "updated": "2026-12-29T20:09:43Z",
+    "updated": "2026-12-30T18:01:56Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/workflow-diagram.md": {
-    "updated": "2026-12-29T20:09:43Z",
+    "updated": "2026-12-30T18:01:56Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/account-user-management.md": {
@@ -56,7 +56,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/color-picker-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-30T18:01:56Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/database-connection-manager.md": {
@@ -119,9 +119,9 @@
     "updated": "2026-12-29T21:32:51Z",
     "posted": "2026-11-18T16:38:56Z"
   },
-  "docs/features/report-builder.md": {
-    "updated": "2026-11-18T16:38:56Z",
-    "posted": "2026-11-18T16:38:56Z"
+  "docs/features/report-fields.md": {
+    "updated": "2026-12-30T18:01:56Z",
+    "posted": "2026-12-30T18:01:56Z"
   },
   "docs/features/salesforce-system.md": {
     "updated": "2026-11-18T16:38:56Z",
@@ -172,7 +172,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/api-reference.md": {
-    "updated": "2026-12-29T20:09:43Z",
+    "updated": "2026-12-30T18:01:56Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/azure-sso-setup.md": {

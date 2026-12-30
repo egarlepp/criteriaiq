@@ -54,11 +54,8 @@ function formatScalarValue(value: string, fieldType?: string): string {
 /**
  * Read-only or chip-editable summary of a list of report filters.
  *
- * Used everywhere a filter row is shown outside the Report Builder's
- * "Custom Filters" editor — the inline preview tab and the schedule
- * report dialog today, plus any future filter UI that wants the same
- * chip presentation. `in` / `not_in` filter values are rendered with
- * the same `FilterChipsInput` component the editor uses, so a long
+ * Used by the schedule report dialog. `in` / `not_in` filter values are rendered with
+ * the `FilterChipsInput` component, so a long
  * list of values is scannable instead of being shown as a single
  * comma-joined blob of text.
  */

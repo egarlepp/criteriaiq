@@ -5,8 +5,8 @@
 //   1. `seedProtectedDashboardLayouts()` — fresh-install INSERT path,
 //      existing-row stamp-only path, and legacy-name normalization.
 //   2. GET /api/dashboard-layout — role row first, then the All row.
-//   3. The archived builders' write routes (layout, metrics, schema
-//      context, legacy config) stay unregistered.
+//   3. No route registers a write under /api/dashboard-layout or
+//      /api/dashboard/layouts.
 //
 // The dashboard routes module imports `./db`, `./auth/simpleAuth`,
 // and `@shared/schema`. We stub `./db` with an in-memory table that
@@ -17,6 +17,8 @@
 // the assertions round-trip cleanly.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import express, { type Express } from "express";
 import type { Server } from "http";
 
@@ -223,8 +225,6 @@ vi.mock("@shared/schema", async () => {
   });
   return {
     dashboardLayouts,
-    dashboardConfigs: stubTable("dashboardConfigs"),
-    dashboardMetrics: stubTable("dashboardMetrics"),
     projects: stubTable("projects"),
     customers: stubTable("customers"),
     users: stubTable("users"),
@@ -328,11 +328,7 @@ describe("seedProtectedDashboardLayouts()", () => {
       expect(row!.layoutConfig).toBe(seed.layoutConfig);
     }
 
-    // Sanity check: the new pages from Task #562 are all represented.
-    const pageKeys = store.rows.map((r) => r.pageKey);
-    expect(pageKeys).toEqual(
-      expect.arrayContaining(["overview", "account_portal", "project_validation", "support"]),
-    );
+    expect(store.rows.map((r) => r.pageKey)).toEqual(["overview"]);
   });
 
   it("is idempotent — a second call does not duplicate or mutate any seeded row", async () => {
@@ -431,22 +427,15 @@ describe("GET /api/dashboard-layout", () => {
   });
 });
 
-// Dashboard Builder and Metric Builder were archived. Their write routes only
-// checked that someone was signed in, so any user could rewrite or delete the
-// Home dashboard; they must stay gone.
-describe("removed dashboard write routes", () => {
-  const removed: Array<[string, string]> = [
+// The Home layout is shared by every user, so nothing may write
+// them over HTTP; a layout change is a code change.
+describe("dashboard layouts have no write routes", () => {
+  const writes: Array<[string, string]> = [
     ["POST", "/api/dashboard-layout"],
     ["DELETE", "/api/dashboard-layout/1"],
-    ["POST", "/api/dashboard-metrics"],
-    ["PUT", "/api/dashboard-metrics/1"],
-    ["DELETE", "/api/dashboard-metrics/1"],
-    ["GET", "/api/schema-context?mode=raw"],
-    ["GET", "/api/dashboard-config"],
-    ["POST", "/api/dashboard-config"],
   ];
 
-  it.each(removed)("%s %s is not registered", async (method, url) => {
+  it.each(writes)("%s %s is not registered", async (method, url) => {
     const row = seedRow({ pageKey: "overview", role: "All", isProtected: true, layoutConfig: { layouts: [], widgets: {} } });
     const res = await fetch(`${baseUrl}${url}`, {
       method,
@@ -455,5 +444,17 @@ describe("removed dashboard write routes", () => {
     });
     expect(res.status).toBe(404);
     expect(store.rows.find((r) => r.id === row.id)?.layoutConfig).toEqual({ layouts: [], widgets: {} });
+  });
+
+  it("no route file registers a layout write", () => {
+    const dir = path.resolve(__dirname, "../routes");
+    const offenders = readdirSync(dir)
+      .filter((f) => f.endsWith(".ts"))
+      .filter((f) =>
+        /app\.(post|put|patch|delete)\(\s*['"`]\/api\/dashboard(-layout|\/layouts|-config|-metrics)/.test(
+          readFileSync(path.join(dir, f), "utf8"),
+        ),
+      );
+    expect(offenders).toEqual([]);
   });
 });

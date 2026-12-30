@@ -91,8 +91,8 @@ The platform follows the **5A Framework** (Attach → Assess → Affect → Alig
 - Rich email template system with design editor
 
 ### Analytics & Reporting
-- KPI Dashboard with customizable widgets and metric snapshots
-- Custom Report Builder and Dashboard Builder with drag-and-drop layout
+- KPI Dashboard with metric snapshots
+- Built-in and saved reports with scheduled email delivery
 - Leading indicator tracking: time to kickoff, time to first proven use case, gap counts, TCC probability
 
 ### CRM Integration (Salesforce or HubSpot)

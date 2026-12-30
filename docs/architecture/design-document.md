@@ -236,8 +236,7 @@ Dashboard (Home)
 │   └── Project Details
 ├── Analytics
 │   ├── KPI Dashboard
-│   ├── Custom Reports
-│   └── Report Builder
+│   └── Reports
 ├── Artifacts (Templates)
 │   ├── Template Library
 │   ├── Create Template

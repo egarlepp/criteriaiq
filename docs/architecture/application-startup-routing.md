@@ -181,7 +181,6 @@ When the user is authenticated with no blocking conditions, the app renders a si
 | `/account-portal` | `CustomerDashboard` | Alias for `/account` |
 | `/reports` | `Reports` | Reports: library with the scheduled-send calendar |
 | `/analytics` | — | Redirects to `/reports` (`?tab=calendar` → `/reports?view=calendar`) |
-| `/report-builder` | — | Redirects to `/reports` (Report Builder archived) |
 | `/tags` | `Tags` | Tag management |
 | `/admin` | `Admin` | Every Admin page, `?tab=<page>` (`client/src/pages/admin.tsx`) |
 | `/config` | — | Redirects to `/admin` (`AdminRedirects`) |
@@ -191,7 +190,6 @@ When the user is authenticated with no blocking conditions, the app renders a si
 | `/outcomes-dashboard` | `OutcomesDashboard` | No `PageLayout` wrapper |
 | `/getting-started` | `GettingStarted` | Onboarding guide |
 | `/about` | `About` | App info & UI library |
-| `/support-features` | `SupportFeatures` | No `PageLayout` wrapper |
 | `/error-test` | `ErrorTest` | Error boundary testing |
 | *(fallback)* | `NotFound` | 404 page |
 
@@ -207,7 +205,7 @@ Three routes use wrapper components instead of rendering pages directly. These w
 
 ### Routes without `PageLayout`
 
-`OutcomesDashboard` and `SupportFeatures` render without the standard sidebar+header layout. This allows them to present full-screen or embedded experiences.
+`OutcomesDashboard` renders without the standard sidebar+header layout. This allows it to present a full-screen or embedded experience.
 
 ---
 

@@ -167,7 +167,6 @@ Wired list methods (in the Phase 7 storage mixins under `server/storage/`):
 - `getProducts`, `getActiveProductsWithCriteria` (`products.ts`)
 - `getEmailTemplates` (`email.ts`)
 - `getCustomReports` (`custom-reports.ts`)
-- `getDashboardLayouts` (`dashboard.ts`)
 - `getMapTemplates`, `getMapTemplatesWithStats` (`map.ts`)
 - `getActivityLogsByPoc` (`criteria.ts`)
 

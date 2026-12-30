@@ -61,8 +61,8 @@ describe("pageCatalog", () => {
 // /error-test is a dev page; /profile only redirects to /?profile=<tab> (Profile Settings opens over the
     // current page), so it is never a page view of its own.
     // /config, /communications and /archive-management only redirect to /admin;
-    // /analytics (old Reports URL) and /report-builder (archived) only redirect to /reports.
-    const notPages = new Set(["/error-test", "/profile", "/config", "/communications", "/archive-management", "/analytics", "/report-builder"]);
+    // /analytics (old Reports URL) only redirects to /reports.
+    const notPages = new Set(["/error-test", "/profile", "/config", "/communications", "/archive-management", "/analytics"]);
     const routes = [...app.matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1]).filter((r) => !notPages.has(r));
     for (const route of routes) {
       const sample = route.replace(/:[a-zA-Z]+/g, "1");

@@ -20,9 +20,9 @@
  * 
  * 3. SUPPORT & FEATURES:
  *    - sendNewSupportRequestNotification() - New support request alerts
- *      Used in: routes.ts (POST /api/support-features)
+ *      Used in: routes.ts (POST /api/support-requests)
  *    - sendSupportRequestUpdateNotification() - Support request status changes
- *      Used in: routes.ts (PATCH /api/support-features/:id)
+ *      Used in: routes.ts (PATCH /api/support-requests/:id)
  * 
  * 4. MAP NOTIFICATIONS:
  *    Only through Workflow Automation rules: emitMapItemUpdated() and the
@@ -919,6 +919,9 @@ export async function sendWelcomeEmail(
   return result.success;
 }
 
+/** Admin screen that lists every support request; internal roles only. */
+const SUPPORT_REQUESTS_PATH = "/admin?tab=support-requests";
+
 // Send notification email for new support request submission
 export async function sendNewSupportRequestNotification(
   requestDetails: {
@@ -934,7 +937,7 @@ export async function sendNewSupportRequestNotification(
   },
   recipientEmail: string
 ): Promise<boolean> {
-  const supportUrl = `${getPublicAppUrl()}/support-features`;
+  const supportUrl = `${getPublicAppUrl()}${SUPPORT_REQUESTS_PATH}`;
   const priorityColors: Record<string, string> = {
     'low': '#28a745',
     'medium': '#fd7e14', 
@@ -1065,9 +1068,11 @@ export async function sendSupportRequestUpdateNotification(
     updatedByName: string;
     updateNote?: string;
   },
-  recipientEmail: string
+  recipientEmail: string,
+  /** False for outside users, who have no screen to open the request on. */
+  canOpenRequest: boolean,
 ): Promise<boolean> {
-  const supportUrl = `${getPublicAppUrl()}/support-features`;
+  const supportUrl = `${getPublicAppUrl()}${SUPPORT_REQUESTS_PATH}`;
   const statusColors: Record<string, string> = {
     'open': '#17a2b8',
     'in_progress': '#fd7e14',
@@ -1110,7 +1115,7 @@ export async function sendSupportRequestUpdateNotification(
             ${requestDetails.projectName ? `<p style="margin: 5px 0;"><strong>Project:</strong> ${requestDetails.projectName}</p>` : ''}
           </div>
           
-          <p style="margin: 0 0 15px 0;">You can view the full details and any updates by clicking the link below:</p>
+          ${canOpenRequest ? `<p style="margin: 0 0 15px 0;">You can view the full details and any updates by clicking the link below:</p>
           
           <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;">
             <tr>
@@ -1137,7 +1142,7 @@ export async function sendSupportRequestUpdateNotification(
                 <!--<![endif]-->
               </td>
             </tr>
-          </table>
+          </table>` : ""}
           
           <p style="font-size: 12px; color: #666; margin-top: 20px;">
             This is an automated notification from the CriteriaIQ Support & Features system.
@@ -1168,8 +1173,8 @@ ${requestDetails.assignedToName ? `Assigned to: ${requestDetails.assignedToName}
 ${requestDetails.customerName ? `Customer: ${requestDetails.customerName}
 ` : ''}${requestDetails.projectName ? `Project: ${requestDetails.projectName}
 ` : ''}
-View full details at: ${supportUrl}
-
+${canOpenRequest ? `View full details at: ${supportUrl}
+` : ""}
 CriteriaIQ Technical Validation
 Data Security that Starts with Identity™`;
 

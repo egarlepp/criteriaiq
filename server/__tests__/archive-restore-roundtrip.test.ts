@@ -82,9 +82,7 @@ import {
   userAccounts,
   customReports,
   userReportFavorites,
-  reportExecutions,
   dashboardLayouts,
-  dashboardConfigs,
   webhooks,
   salesforceOauthConfig,
   salesforceFieldMappings,
@@ -182,9 +180,6 @@ async function cleanupTestData(): Promise<void> {
   // half-completed runs don't leak into the next. Children before
   // parents to satisfy FK ordering.
   await db
-    .delete(reportExecutions)
-    .where(sql`${reportExecutions.executedBy} LIKE ${TEST_MARKER + "-%"}`);
-  await db
     .delete(userReportFavorites)
     .where(sql`${userReportFavorites.userId} LIKE ${TEST_MARKER + "-%"}`);
   await db
@@ -202,9 +197,6 @@ async function cleanupTestData(): Promise<void> {
   await db
     .delete(dashboardLayouts)
     .where(sql`${dashboardLayouts.name} LIKE ${TEST_MARKER + "-%"}`);
-  await db
-    .delete(dashboardConfigs)
-    .where(sql`${dashboardConfigs.userId} LIKE ${TEST_MARKER + "-%"}`);
   await db
     .delete(webhooks)
     .where(sql`${webhooks.name} LIKE ${TEST_MARKER + "-%"}`);
@@ -1282,19 +1274,11 @@ describe.skipIf(!process.env.DATABASE_URL)(
             reportId: report!.id,
             reportType: "custom",
           });
-          await db.insert(reportExecutions).values({
-            reportId: report!.id,
-            executedBy: userId,
-          });
           await db.insert(dashboardLayouts).values({
             name: `${TEST_MARKER}-layout`,
             layoutConfig: {},
             userId,
             createdBy: userId,
-          });
-          await db.insert(dashboardConfigs).values({
-            userId,
-            config: {},
           });
           await db.insert(userBoardPreferences).values({
             userId,

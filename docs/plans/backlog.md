@@ -23,8 +23,7 @@ work, give it its own plan in this folder.
 
 | Item | Notes |
 |---|---|
-| Remove unused pages | Once Admin › Monitoring & Audit › Page Usage has 4 to 6 weeks of counts, remove pages nobody opens. The Insights builders (Report, Dashboard, Metric) are already archived in `archive/analytics-builders/`. See [`../features/page-usage.md`](../features/page-usage.md). |
-| Retire Analytics builder leftovers | Report Builder storage methods (`createCustomReport`, `updateCustomReport`, `previewReport`, `getReportSourceMetadata`, `getReportExecutions`) have no callers; `dashboard_metrics`, `dashboard_configs` and `widget_configs` have no writers; role rows for `analytics.report-builder`/`dashboard-builder`/`metric-builder` and `analytics.calendar` (the Calendar tab, now part of Reports) are unused. Remove them along with their tables and role rows. |
+| Remove unused pages | Once Admin › Monitoring & Audit › Page Usage has 4 to 6 weeks of counts, remove pages nobody opens. See [`../features/page-usage.md`](../features/page-usage.md). |
 | ProjectIQ coach marker on Manage Projects | The table's coach icon (left of the competitors icon) renders only when a project has `hasCoaching: true`. Nothing sets it yet because ProjectIQ Coach is still "Coming soon". When Coach stores coaching, have `GET /api/projects` send `hasCoaching` and the icon appears. See [`../features/manage-projects.md`](../features/manage-projects.md). |
 | Error state cards | One reusable inline card for failed fetches, empty results, no permission, offline and not found. Extends `ErrorBoundary`, does not replace it. |
 | In-component loading skeletons | Table/Card/Form/List/Chart skeleton variants, then replace about 51 spinner or "Loading..." states. Page-level `PageSkeleton` is done. |

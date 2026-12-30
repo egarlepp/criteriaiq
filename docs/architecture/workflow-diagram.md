@@ -302,8 +302,7 @@ graph TB
     D --> D4[Customer Portal]
 
     E --> E1[KPI Dashboard]
-    E --> E2[Custom Reports]
-    E --> E3[Report Builder]
+    E --> E2[Reports]
 
     F --> F1[Template Library]
     F --> F2[Create Template]
@@ -548,7 +547,7 @@ graph TB
 flowchart LR
     A[Analytics Dashboard] --> B[Real-time KPIs]
     A --> C[Historical Reports]
-    A --> D[Custom Report Builder]
+    A --> D[Saved Reports]
 
     B --> B1[Active Projects]
     B --> B2[Completion Rate]
@@ -559,21 +558,13 @@ flowchart LR
     C --> C2[Quarterly Reviews]
     C --> C3[Annual Reports]
 
-    D --> D1[Select Fields]
-    D1 --> D2[Apply Filters]
-    D2 --> D3[Choose Grouping]
-    D3 --> D4[Generate Preview]
-    D4 --> D5{Satisfied?}
-    D5 -->|No| D1
-    D5 -->|Yes| D6[Save Report]
-    D6 --> D7[Schedule/Export]
-
-    D7 --> E1[PDF Export]
-    D7 --> E2[Email Schedule]
-    D7 --> E3[Dashboard Widget]
+    D --> D1[Run]
+    D1 --> D2[Download CSV]
+    D --> D3[Schedule]
+    D3 --> D4[Email Delivery]
 
     style A fill:#f3e5f5
-    style D6 fill:#e8f5e8
+    style D4 fill:#e8f5e8
 ```
 
 ---

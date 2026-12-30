@@ -1,15 +1,12 @@
 export type FilterChipsFieldType = "string" | "number" | "date" | string;
 
 /**
- * Normalises whatever the Report Builder is currently storing in a
- * `filter.value` cell into the chip list the UI renders.
+ * Normalises a saved report's `filter.value` into the chip list the UI renders.
  *
- * The Report Builder now sends a real `string[]` to the server for
- * `in` / `not_in` filters, but saved reports written before that change
- * still hold a comma-separated string in the JSONB column. To keep
- * those loading cleanly we accept both shapes here:
+ * `in` / `not_in` filters hold a real `string[]`, but a comma-separated
+ * string is accepted too:
  *   - arrays are trimmed and emptied of blank entries
- *   - strings are split on commas (the legacy format)
+ *   - strings are split on commas
  *   - anything else falls back to an empty list
  *
  * Empty fragments are dropped because the server's `coerceListValue`

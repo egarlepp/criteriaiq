@@ -156,11 +156,11 @@ export default function AboutPage() {
           endpoint: "/api/docs/ai-assessment-system",
         },
         {
-          id: "report_builder",
-          name: "Report Builder",
+          id: "report_fields",
+          name: "Report Fields & Filters",
           icon: BarChart3,
-          description: "Custom report authoring: the server-driven field registry, color-coded source groups, the dynamic JOIN executor, per-source filter examples, and the recipe for adding a new reportable source.",
-          endpoint: "/api/docs/report-builder",
+          description: "Report field catalog: the server-driven field registry, the dynamic JOIN executor, filter operators, and the recipe for adding a new reportable source.",
+          endpoint: "/api/docs/report-fields",
         },
         {
           id: "navigation_sitemap",

@@ -3,19 +3,15 @@
 //
 // Two related concerns under one mixin:
 //
-//   Custom Reports operations    (CRUD on user-authored saved reports —
-//                                 list/get/create/update/delete + the
-//                                 specific getCustomReportById path that
-//                                 also enforces demo isolation)
+//   Custom Reports operations    (list, run and delete saved reports)
 //   User report favorites        (per-user star/favorite toggle on
 //                                 reports — separate junction table)
 //
-// Behavior preserved verbatim. Demo isolation gating present on every
-// read path (plus inserts via applyDemoFlag) so demo sessions can't
-// see or modify production-tenant reports.
+// Demo isolation gating is on the list and query paths, so demo sessions
+// can't see production-tenant data.
 import { db } from "../db";
-import { eq, and, or, desc, lt, type SQL } from "drizzle-orm";
-import { applyDemoFilter, applyDemoFlag } from "../lib/demo-storage";
+import { eq, and, desc, type SQL } from "drizzle-orm";
+import { applyDemoFilter } from "../lib/demo-storage";
 import { projectCustomerJoin } from "./_project-customer";
 import {
   buildAvailableReportFields,
@@ -23,7 +19,6 @@ import {
   buildReportFilterConditions,
   formatFilterSkipWarning,
   getDynamicJoinRegistrations,
-  getReportSourceMetadata,
   projectReportRow,
 } from "../lib/report-fields";
 import {
@@ -32,13 +27,8 @@ import {
   customers,
   customReports,
   userReportFavorites,
-  reportExecutions,
 } from "@shared/schema";
-import type {
-  CustomReport,
-  InsertCustomReport,
-  ReportExecution,
-} from "@shared/schema";
+import type { CustomReport } from "@shared/schema";
 
 // Single legacy virtual field — left in place for reports that still
 // reference the pre-relations `primaryEngineer` joined-name shorthand.
@@ -101,47 +91,10 @@ export class CustomReportsStorageMixin {
       .where(and(...whereConditions));
   }
 
-  async createCustomReport(report: InsertCustomReport): Promise<CustomReport> {
-    // Task #723 — auto-tag inserts from a demo session.
-    const _newReportInserted = await db
-        .insert(customReports)
-        .values(applyDemoFlag(report) as typeof customReports.$inferInsert)
-        .returning();
-      const [newReport] = _newReportInserted as Array<typeof customReports.$inferSelect>;
-    return newReport;
-  }
-
-  async updateCustomReport(reportId: number, updates: Partial<InsertCustomReport>, userId: string): Promise<CustomReport> {
-    // First check if the report exists
-    const [existingReport] = await db.select().from(customReports).where(eq(customReports.id, reportId));
-    if (!existingReport) {
-      throw new Error('Report not found');
-    }
-
-    // Check if user has permission (either owner or admin)
-    if (existingReport.createdBy !== userId) {
-      // For now, allow any authenticated user to update - you can add role-based checks here
-      console.log(`User ${userId} updating report ${reportId} originally created by ${existingReport.createdBy}`);
-    }
-
-    const [updatedReport] = await db
-      .update(customReports)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(customReports.id, reportId))
-      .returning();
-
-    if (!updatedReport) {
-      throw new Error('Failed to update report');
-    }
-    return updatedReport;
-  }
-
   async deleteCustomReport(reportId: number, userId: string): Promise<void> {
-    const result = await db
+    await db
       .delete(customReports)
       .where(and(eq(customReports.id, reportId), eq(customReports.createdBy, userId)));
-    // Also delete related executions
-    await db.delete(reportExecutions).where(eq(reportExecutions.reportId, reportId));
   }
 
   async executeCustomReport(reportId: number, userId: string): Promise<any> {
@@ -216,9 +169,8 @@ export class CustomReportsStorageMixin {
       }
     }
 
-    // Apply the saved filters using the same registry-driven helper as
-    // previewReport, so a saved "EMEA only" report runs as "EMEA only"
-    // instead of returning every row. The helper accepts `unknown` and
+    // Apply the saved filters with the registry-driven helper, so a saved
+    // "EMEA only" report runs as "EMEA only". The helper accepts `unknown` and
     // validates each entry, so the JSONB column can be passed through as-is.
     const warnedExecutorSkips = new Set<string>();
     const whereConditions = buildReportFilterConditions(filters, {
@@ -263,117 +215,5 @@ export class CustomReportsStorageMixin {
       );
       return buildAvailableReportFields();
     }
-  }
-
-  /**
-   * Per-source metadata for the Report Builder UI — used by the
-   * Filters tab to render the "click to add" example chips grouped by
-   * source, and by the Fields tab to surface the one-to-many fan-out
-   * warning on each affected group header.
-   */
-  async getReportSourceMetadata(): Promise<ReturnType<typeof getReportSourceMetadata>> {
-    return getReportSourceMetadata();
-  }
-
-  async previewReport(config: any, userId: string): Promise<any> {
-    try {
-      // Build basic query for preview. Always join customers so reports that
-      // pick Customers fields receive their actual values. See the matching
-      // executeCustomReport comment for why `query` is widened to `any`.
-      let query: any = db.select().from(projects)
-        .leftJoin(users, eq(projects.primaryEngineerId, users.id))
-        .leftJoin(customers, projectCustomerJoin).$dynamic();
-
-      // Inject dynamic leftJoins for any additional source referenced by
-      // the selected fields or filters — same logic as executeCustomReport.
-      const dynamicJoins = getDynamicJoinRegistrations(
-        Array.isArray(config?.selectedFields) ? (config.selectedFields as string[]) : [],
-        Array.isArray(config?.filters) ? (config.filters as { field?: string }[]) : [],
-      );
-      for (const reg of dynamicJoins) {
-        if (reg.joinFromProjects) {
-          query = query.leftJoin(reg.table as any, reg.joinFromProjects.on);
-        }
-      }
-
-      // Apply basic filters if any. Filter fields are resolved through the
-      // same registry-driven helper that `executeCustomReport` uses, so a
-      // saved report runs against the same `where` clause as its preview.
-      // The helper supports the full operator set (equals, not_equals,
-      // contains, greater_than, less_than, in, not_in) via the singular
-      // `buildReportFilterCondition` it delegates to. Dedup skip warnings so
-      // a stale report doesn't log the same (field, operator, reason) once
-      // per filter row.
-      const warnedPreviewSkips = new Set<string>();
-      const whereConditions = buildReportFilterConditions(config?.filters, {
-        onSkip: (filter, reason) => {
-          const key = `${filter.field}|${filter.operator}|${reason}`;
-          if (warnedPreviewSkips.has(key)) return;
-          warnedPreviewSkips.add(key);
-          console.warn(formatFilterSkipWarning('previewReport', filter, reason));
-        },
-        onError: (_filter, error) => {
-          console.warn('Filter application error:', error);
-        },
-      });
-      if (whereConditions.length > 0) {
-        query = query.where(and(...whereConditions));
-      }
-
-      // Execute query and limit results for preview
-      const results = (await query.limit(50)) as Array<Record<string, any>>;
-
-      // Filter results to only include selected fields if specified
-      let filteredResults: any = results;
-      if (config.selectedFields && config.selectedFields.length > 0) {
-        // Dedup unknown-field warnings across rows of a single preview run.
-        const warnedUnknownFields = new Set<string>();
-        filteredResults = results.map((row: Record<string, any>) =>
-          projectReportRow(row, config.selectedFields as string[], {
-            onUnknownField: (field) => {
-              if (warnedUnknownFields.has(field)) return;
-              warnedUnknownFields.add(field);
-              console.warn(
-                `[reports] previewReport requested unknown field "${field}" - emitting null. Update server/lib/report-fields.ts to register it.`,
-              );
-            },
-            virtualFields: legacyVirtualReportFields,
-          }),
-        );
-      }
-
-      return {
-        data: filteredResults,
-        metadata: {
-          reportName: 'Preview',
-          executedAt: new Date(),
-          recordCount: filteredResults.length,
-          outputType: 'table'
-        }
-      };
-    } catch (error) {
-      console.error('Error in previewReport:', error);
-      throw error;
-    }
-  }
-
-  async getReportExecutions(reportId: number): Promise<ReportExecution[]> {
-    return await db.select().from(reportExecutions)
-      .where(eq(reportExecutions.reportId, reportId))
-      .orderBy(desc(reportExecutions.executionTime))
-      .limit(50);
-  }
-
-  async getCustomReport(reportId: number, userId: string): Promise<CustomReport | null> {
-    // Task #723 — gate by demo context.
-    const [report] = await db.select()
-      .from(customReports)
-      .where(and(
-        eq(customReports.id, reportId),
-        eq(customReports.createdBy, userId),
-        applyDemoFilter(customReports),
-      ));
-
-    return report || null;
   }
 }

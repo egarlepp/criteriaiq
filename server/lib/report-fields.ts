@@ -24,29 +24,6 @@ export interface ReportField {
   example?: string | null;
 }
 
-/**
- * A canned filter the Report Builder UI surfaces under each source on
- * the Filters tab. Each source declares its own examples in the
- * registry so adding new sources (or reorganising the catalog of
- * preset filters) doesn't require touching the React component.
- *
- * `value` is the literal filter value sent to the API. For dates use
- * `valueResolver: 'today' | 'startOfYear' | 'thirtyDaysAgo'` so the
- * UI can compute the right "now"-relative value at click time.
- */
-export interface ReportFilterExample {
-  label: string;
-  field: string;
-  operator: string;
-  value?: string;
-  /**
-   * Names a server-known function for computing the value at click
-   * time. Defined values: 'today', 'startOfYear', 'thirtyDaysAgo'.
-   * Mutually exclusive with `value` — `value` wins when both are set.
-   */
-  valueResolver?: "today" | "startOfYear" | "thirtyDaysAgo";
-}
-
 export interface ReportFieldDefinition extends ReportField {
   /**
    * The key under which the source row appears on a Drizzle joined result row
@@ -90,12 +67,6 @@ interface ReportTableRegistration {
   include: IncludeEntry[];
   overrides?: Record<string, FieldOverride>;
   /**
-   * Per-source filter examples surfaced as "click to add" chips on
-   * the Filters tab. The chip's accent color comes from the matching
-   * frontend `groupAccent(source)` palette.
-   */
-  filterExamples?: ReportFilterExample[];
-  /**
    * How this source joins from the base `projects` row. Omitting it
    * marks the source as either the base (Projects) or as joinable via
    * a hardcoded path (Customers, which joins by accountName). New
@@ -103,14 +74,6 @@ interface ReportTableRegistration {
    * dynamically.
    */
   joinFromProjects?: { on: SQL };
-  /**
-   * Set to `true` when this source has many rows per parent project
-   * (e.g. one project may have many criteria, tasks, gaps). A report
-   * that selects any field from a one-to-many source returns one row
-   * per child — parent columns repeat. The UI surfaces this on the
-   * field-group header so users know to expect fan-out.
-   */
-  oneToMany?: boolean;
 }
 
 const REPORT_TABLES: ReportTableRegistration[] = [
@@ -151,14 +114,6 @@ const REPORT_TABLES: ReportTableRegistration[] = [
       "customerObjective",
       "mapTemplateName",
       "enableGapAnalysis",
-    ],
-    filterExamples: [
-      { label: "Active Projects Only", field: "status", operator: "equals", value: "In Progress" },
-      { label: "In-Quarter Priority", field: "ranking", operator: "equals", value: "In Quarter" },
-      { label: "Projects Starting This Year", field: "startDate", operator: "greater_than", valueResolver: "startOfYear" },
-      { label: "High Risk Projects", field: "risk", operator: "equals", value: "Red" },
-      { label: "CloudLAB Environment", field: "environment", operator: "equals", value: "CloudLAB" },
-      { label: "Recently Updated", field: "updatedAt", operator: "greater_than", valueResolver: "thirtyDaysAgo" },
     ],
     overrides: {
       id: {
@@ -289,11 +244,6 @@ const REPORT_TABLES: ReportTableRegistration[] = [
       "isActive",
       "isPartner",
     ],
-    filterExamples: [
-      { label: "Active Customers Only", field: "isActive", operator: "equals", value: "true" },
-      { label: "Partner Accounts", field: "isPartner", operator: "equals", value: "true" },
-      { label: "North America Region", field: "region", operator: "equals", value: "North America" },
-    ],
     overrides: {
       accountName: {
         label: "Customer Account Name",
@@ -325,21 +275,17 @@ const REPORT_TABLES: ReportTableRegistration[] = [
   // Validation Criteria is the first one-to-many source registered. Adding
   // a Validation Criteria field to a report causes row-per-criterion
   // fan-out: a project with 5 criteria appears 5 times with its parent
-  // columns repeated. The UI surfaces this in the field-group header.
+  // columns repeated.
   //
   // Pattern to add the next source (MAP Tasks, Gaps, Products, …):
   //   1. Import the table from @shared/schema.
   //   2. Append a registration here with `joinFromProjects` set.
   //   3. Use the `{ column, alias }` include shape for any column whose
   //      bare name would collide with an already-registered field key.
-  //   4. Pick a non-overlapping accent in
-  //      `archive/analytics-builders/client/src/components/analytics/report-builder-utils.ts` (archived)
-  //      (six colors already pre-populated for the planned sources).
   {
     source: "Validation Criteria",
     tableKey: "success_criteria",
     table: successCriteria,
-    oneToMany: true,
     joinFromProjects: { on: eq(successCriteria.projectId, projects.id) },
     include: [
       "id",
@@ -353,10 +299,6 @@ const REPORT_TABLES: ReportTableRegistration[] = [
       { column: "isActive", alias: "criterionIsActive" },
       "createdAt",
       "updatedAt",
-    ],
-    filterExamples: [
-      { label: "Pending Criteria", field: "criterionStatus", operator: "equals", value: "pending" },
-      { label: "Active Criteria Only", field: "criterionIsActive", operator: "equals", value: "true" },
     ],
     overrides: {
       id: {
@@ -545,37 +487,8 @@ export function getDynamicJoinRegistrations(
 }
 
 /**
- * Per-source metadata for the Report Builder UI: the canonical source
- * label, whether it's one-to-many (so the UI can surface fan-out),
- * and the configured filter-example chips.
- *
- * Surfaces only sources that contributed at least one field to the
- * registry — useful to keep the API from advertising an empty source.
- */
-export interface ReportSourceMetadata {
-  source: string;
-  tableKey: string;
-  oneToMany: boolean;
-  filterExamples: ReportFilterExample[];
-}
-
-export function getReportSourceMetadata(): ReportSourceMetadata[] {
-  const seen = new Set<string>();
-  for (const def of REPORT_FIELD_REGISTRY.values()) {
-    seen.add(def.tableKey);
-  }
-  return REPORT_TABLES.filter((reg) => seen.has(reg.tableKey)).map((reg) => ({
-    source: reg.source,
-    tableKey: reg.tableKey,
-    oneToMany: reg.oneToMany === true,
-    filterExamples: reg.filterExamples ?? [],
-  }));
-}
-
-/**
  * Returns the Drizzle Column for a registered report field, or undefined if
- * the field isn't in the registry. This lets callers (e.g. the preview-report
- * filter builder) resolve a registered field name to the actual joined column
+ * the field isn't in the registry. This lets callers resolve a registered field name to the actual joined column
  * without having to hardcode each table.
  */
 export function getReportFieldColumn(field: string): Column | undefined {
@@ -651,10 +564,7 @@ function coerceScalarValue(
 /**
  * Coerces a raw `in` / `not_in` filter value into a typed list.
  *
- * The Report Builder sends a real array on the wire, and migration
- * `migrations/026_normalize_custom_report_list_filters.sql` has rewritten
- * every previously stored comma-joined string in `custom_reports.filters`
- * into the same shape. Callers (currently only `buildReportFilterCondition`)
+ * Saved filters hold a real array. Callers (currently only `buildReportFilterCondition`)
  * are expected to reject any non-array `rawValue` before getting here, so
  * this helper only handles arrays. Each entry is run through
  * `coerceScalarValue` so the returned list is typed to the field; the
@@ -673,12 +583,12 @@ function coerceListValue(
 }
 
 /**
- * Build a Drizzle WHERE condition for a single Report Builder filter row.
+ * Build a Drizzle WHERE condition for a single report filter row.
  *
- * The Report Builder UI offers `equals`, `contains`, `not_equals`,
+ * Report filters use `equals`, `contains`, `not_equals`,
  * `greater_than`, `less_than`, `in`, and `not_in` against any registered
  * field. This helper resolves the field through the registry, coerces the
- * raw string value coming from the UI to the field's type, enforces
+ * raw string value to the field's type, enforces
  * operator/type compatibility (e.g. `contains` only on strings,
  * `greater_than` only on numbers/dates), and returns either the resulting
  * condition or a skip decision with a human-readable reason that callers
@@ -1071,9 +981,9 @@ function isReportFilter(value: unknown): value is ReportFilter {
 }
 
 /**
- * Standard warning text used when a saved or previewed report references a
- * filter the executor decides to skip. Centralised so the preview and
- * executor paths emit the same wording (only the leading `context` differs).
+ * Standard warning text used when a saved report references a
+ * filter the executor decides to skip. Centralised so every
+ * caller emits the same wording (only the leading `context` differs).
  */
 export function formatFilterSkipWarning(
   context: string,
@@ -1084,11 +994,9 @@ export function formatFilterSkipWarning(
 }
 
 /**
- * Translate a list of saved/preview report filters into Drizzle SQL conditions
- * by delegating each entry to `buildReportFilterCondition`. Both
- * `previewReport` and `executeCustomReport` share this so a saved report runs
- * against the same `where` clause that its preview did, and both paths
- * automatically inherit any new operators added to the singular helper.
+ * Translate a list of saved report filters into Drizzle SQL conditions
+ * by delegating each entry to `buildReportFilterCondition`, so new
+ * operators added there apply everywhere.
  *
  * Filters come from JSONB columns and untyped request bodies, so the input is
  * accepted as `unknown` and validated per-entry. Malformed entries are

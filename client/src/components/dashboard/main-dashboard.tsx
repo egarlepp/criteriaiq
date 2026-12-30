@@ -1,5 +1,4 @@
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
-import { useDashboardRuntime, type SavedMetric } from "@/hooks/useMetricEngine";
 import { useDashboardFilters } from "@/contexts/dashboard-context";
 import { useFiscalConfig } from "@/hooks/use-fiscal-config";
 import { useEffect, useState, useMemo, useCallback } from "react";
@@ -134,11 +133,6 @@ export default function MainDashboard() {
       setFilters((prev) => ({ ...prev, fiscalQuarter: value, fiscalStatus: 'completed' }));
     }
   }, [setFilters]);
-
-  const { data: savedMetrics = [] } = useQuery<SavedMetric[]>({
-      queryKey: ["/api/dashboard-metrics"],
-      enabled: isAuthenticated
-  });
 
   const { data: customerStatusConfigs = [] } = useQuery<CustomerStatusConfig[]>({
     queryKey: ["/api/customer-status-configs"],
@@ -306,8 +300,6 @@ export default function MainDashboard() {
       </div>
     );
 
-  const dynamicResults = useDashboardRuntime(filteredProjects, savedMetrics ?? []);
-
   const dashboardDataContext = useMemo(() => {
     const total = filteredProjects.length;
     const active = filteredProjects.filter(p => !['closed won', 'closed lost', 'cancelled'].includes(p.status?.toLowerCase() || '')).length;
@@ -335,7 +327,6 @@ export default function MainDashboard() {
 
     return {
         projects: filteredProjects, 
-        dynamicData: dynamicResults,
       kpiItems: [
         { label: t("dashboard.kpi.activeProjects"), value: active, change: 0, trend: "neutral", icon: Activity },
         { label: t("dashboard.kpi.avgAgeDays"), value: avgAgeDays, change: 0, trend: "neutral", icon: Clock },
@@ -348,7 +339,7 @@ export default function MainDashboard() {
         metrics: { avgAge: avgAgeDays, avgCycle: avgCycleDays }
       }
     };
-  }, [filteredProjects, dynamicResults]);
+  }, [filteredProjects]);
 
   return (
     <TooltipProvider delayDuration={2000}>

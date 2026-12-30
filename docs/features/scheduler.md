@@ -235,7 +235,7 @@ The routes enforce this on the server (`server/lib/schedule-permissions.ts`):
   | Action type | Owning page (section) |
   |---|---|
   | `email_digest` | Workflow Automation (`config.workflow-automation`) |
-  | `metric_snapshot` | none (Scheduler only; Metric Builder was archived) |
+  | `metric_snapshot` | none (Scheduler only) |
   | `salesforce_sync` | Integrations (`config.salesforce-configuration`) |
   | `report_generation` | Reports (`analytics.main`); shown on the Reports page calendar ([scheduled-reports-calendar.md](scheduled-reports-calendar.md)) |
   | `webhook_retry` | Webhooks (`config.email-configuration`) |

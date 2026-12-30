@@ -215,11 +215,11 @@ export default function ScheduleReportDialog({
     enabled: open
   });
 
-  // Pull the same field metadata the Report Builder uses so we can show
+  // Pull the report field catalog so we can show
   // human-readable labels (and infer field types for the chip view) for
   // each filter row in the saved-report summary below.
   const { data: availableFields } = useQuery<Record<string, ReportField[]>>({
-    queryKey: ['/api/report-builder/fields'],
+    queryKey: ['/api/report-fields'],
     enabled: open,
     staleTime: 10 * 60 * 1000,
   });

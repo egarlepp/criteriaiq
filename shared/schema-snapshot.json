@@ -947,19 +947,6 @@
     "uniqueConstraints": [],
     "primaryKeys": []
   },
-  "dashboard_configs": {
-    "columns": {
-      "config": "jsonb NOT NULL",
-      "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
-      "is_active": "boolean DEFAULT",
-      "role": "text DEFAULT",
-      "updated_at": "timestamp DEFAULT",
-      "user_id": "varchar"
-    },
-    "uniqueConstraints": [],
-    "primaryKeys": []
-  },
   "dashboard_layouts": {
     "columns": {
       "created_at": "timestamp DEFAULT",
@@ -976,21 +963,6 @@
       "role": "varchar(50) NOT NULL DEFAULT",
       "updated_at": "timestamp DEFAULT",
       "user_id": "varchar"
-    },
-    "uniqueConstraints": [],
-    "primaryKeys": []
-  },
-  "dashboard_metrics": {
-    "columns": {
-      "category": "text",
-      "config": "jsonb NOT NULL",
-      "created_at": "timestamp DEFAULT",
-      "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
-      "is_system": "boolean DEFAULT",
-      "name": "text NOT NULL",
-      "type": "text NOT NULL",
-      "updated_at": "timestamp DEFAULT"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -2641,19 +2613,6 @@
     "uniqueConstraints": [],
     "primaryKeys": []
   },
-  "report_executions": {
-    "columns": {
-      "error_message": "text",
-      "executed_by": "varchar NOT NULL",
-      "execution_status": "varchar(20) DEFAULT",
-      "execution_time": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
-      "record_count": "integer",
-      "report_id": "integer NOT NULL"
-    },
-    "uniqueConstraints": [],
-    "primaryKeys": []
-  },
   "risk_alerts": {
     "columns": {
       "acknowledged": "boolean DEFAULT",
@@ -3570,21 +3529,6 @@
       "timeout_ms": "integer DEFAULT",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar"
-    },
-    "uniqueConstraints": [],
-    "primaryKeys": []
-  },
-  "widget_configs": {
-    "columns": {
-      "config": "jsonb",
-      "created_at": "timestamp DEFAULT",
-      "grid_position": "jsonb",
-      "id": "serial NOT NULL DEFAULT PK",
-      "layout_id": "integer",
-      "title": "varchar(255)",
-      "updated_at": "timestamp DEFAULT",
-      "widget_id": "varchar(100) NOT NULL",
-      "widget_type": "varchar(100) NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []

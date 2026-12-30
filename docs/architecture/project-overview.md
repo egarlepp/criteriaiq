@@ -61,7 +61,7 @@ CriteriaIQ - Technical Validation Workspace is a comprehensive web application d
 | Phase 2: Email Integration | ✅ Completed | Email template system, automated notifications, PDF attachments |  
 | Phase 3: AI Risk Analysis | ✅ Completed | OpenAI-powered risk prediction, configurable criteria, visual indicators |
 | Phase 4: Documentation System | ✅ Completed | Technical documentation with Markdown rendering, syntax highlighting |
-| Phase 5: Analytics & Reporting | ✅ Completed | Custom report builder, KPI dashboard, data filtering |
+| Phase 5: Analytics & Reporting | ✅ Completed | Built-in and saved reports, KPI dashboard, data filtering |
 | Phase 6: User Management | ✅ Completed | Role-based access control, permissions system, user approvals |
 | Phase 7: Enterprise Migration | ✅ Completed | Migration from personal to Enterprise Azure environment |
 | Current: Maintenance & Enhancement | 🔄 In Progress | Performance optimization, UI/UX improvements, feature refinements |
@@ -149,7 +149,7 @@ CriteriaIQ - Technical Validation Workspace is a comprehensive web application d
 - **Backend:** Node.js with Express.js and PostgreSQL database
 - **Authentication:** Custom session-based authentication with role-based access control
 - **Real-time Features:** WebSocket integration for live updates and collaboration
-- **Reporting:** Advanced report builder with PDF export and scheduling capabilities
+- **Reporting:** Built-in and saved reports with CSV download and scheduled email delivery
 
 **Key Features Delivered:**
 - Project lifecycle management with status tracking

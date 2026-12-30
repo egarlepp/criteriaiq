@@ -20,7 +20,6 @@ export const UNLISTED_PAGES: Record<string, string> = {
   "/tags": "page-tags",
   "/ai-risk": "page-ai-risk",
   "/outcomes-dashboard": "page-outcomes-dashboard",
-  "/support-features": "page-support-features",
 };
 
 /** Pages under a dynamic path, matched in order. */

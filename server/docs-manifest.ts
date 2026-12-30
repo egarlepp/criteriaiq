@@ -202,9 +202,9 @@ export const docsManifest: DocsManifestEntry[] = [
 
   // ── Features ───────────────────────────────────────────────────────
   {
-    source: "docs/features/report-builder.md",
-    apiRoutes: ["/api/docs/report-builder"],
-    htmlRoutes: [{ path: "/docs/report-builder", title: "Report Builder" }],
+    source: "docs/features/report-fields.md",
+    apiRoutes: ["/api/docs/report-fields"],
+    htmlRoutes: [{ path: "/docs/report-fields", title: "Report Fields & Filters" }],
   },
   {
     source: "docs/features/system-health-dashboard.md",

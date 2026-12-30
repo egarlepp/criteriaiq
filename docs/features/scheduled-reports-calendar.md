@@ -5,7 +5,7 @@ can run, with the scheduled-send calendar built in. It replaced the
 Analytics section's Library and Calendar tabs (and, before that, a mock
 calendar of three hard-coded reports). Old URLs redirect:
 `/analytics?tab=calendar` opens the calendar view, any other `/analytics`
-URL and `/report-builder` open the library.
+URL opens the library.
 
 ## Page layout
 
@@ -42,9 +42,7 @@ and [`client/src/components/reports/`](../../client/src/components/reports/):
 `POST /api/custom-reports/:id/execute` (first 100 rows). Login Audit opens
 its own full page.
 
-One permission covers the whole page: Reports (`analytics.main`). The old
-Calendar page key (`analytics.calendar`) was retired with the Calendar tab;
-its role rows are ignored.
+One permission covers the whole page: Reports (`analytics.main`).
 
 ## Run a built-in report in the app
 
@@ -119,7 +117,7 @@ When a scheduled report runs (on its cron or with **Run now**), the
    and nothing is sent. Schedules saved before the creator was recorded
    still run.
 2. **Report.** A custom report runs its saved definition (fields and
-   filters, made with the now-archived Report Builder); a deleted one fails the run. The six built-in
+   filters); a deleted one fails the run. The six built-in
    reports are fixed definitions in
    [`shared/system-reports.ts`](../../shared/system-reports.ts), which
    Schedule Report also lists from:

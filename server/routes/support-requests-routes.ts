@@ -50,6 +50,10 @@ const uploadsDir = path.join(process.cwd(), "attached_assets");
 
 const INTERNAL_ROLES = ["Admin", "Engineer", "ProServ", "Support"] as const;
 
+function isInternalRole(role: string | null | undefined): boolean {
+  return INTERNAL_ROLES.some((r) => r === role);
+}
+
 /**
  * Filter response fields based on user role. Internal roles see all
  * fields; external roles get the response with `internalNotes` stripped.
@@ -385,13 +389,13 @@ export function registerSupportRequestsRoutes(
 
             // Send notification to the original submitter
             if (submitterUser.email && submitterUser.receiveEmails !== false) {
-              sendSupportRequestUpdateNotification(updateNotificationDetails, submitterUser.email)
+              sendSupportRequestUpdateNotification(updateNotificationDetails, submitterUser.email, isInternalRole(submitterUser.role))
                 .catch((error: any) => console.error(`Failed to send update notification to ${submitterUser.email}:`, error));
             }
 
             // If assigned to someone, also notify the assignee (if different from submitter)
             if (assignedUser && assignedUser.id !== submitterUser.id && assignedUser.email && assignedUser.receiveEmails !== false) {
-              sendSupportRequestUpdateNotification(updateNotificationDetails, assignedUser.email)
+              sendSupportRequestUpdateNotification(updateNotificationDetails, assignedUser.email, isInternalRole(assignedUser.role))
                 .catch(error => console.error(`Failed to send assignment notification to ${assignedUser.email}:`, error));
             }
           }

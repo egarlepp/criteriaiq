@@ -6,7 +6,7 @@
  *    approved staff user. The report runs on their behalf; a schedule whose
  *    creator left or became an outside user stops sending. Schedules saved
  *    before the creator was recorded still run.
- * 2. The report is built: a custom report from its saved Report Builder
+ * 2. The report is built: a custom report from its saved
  *    definition, a built-in one from shared/system-reports.ts, both through
  *    the same runReportQuery as Run Report, narrowed to the schedule's date
  *    window. The MAP Progress report adds task counts per project.
