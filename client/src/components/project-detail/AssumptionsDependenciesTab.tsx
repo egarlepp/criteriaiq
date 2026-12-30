@@ -100,6 +100,8 @@ export interface DependencyRecord {
   projectId?: number | null;
   owner?: string | null;
   dueDate?: string | null;
+  /** Outside users only: the due-date badge, picked by the server. */
+  dueDateBadge?: { badgeText: string; badgeColor: string; icon: string | null } | null;
   status?: "open" | "in_review" | "blocking" | "resolved" | "fail" | "blocked" | "inconclusive" | null;
   successCriteriaId?: number | null;
   successCriteriaIds?: number[] | null;
@@ -539,7 +541,7 @@ export function DependencyCard({
         <span className="flex-1 text-center flex items-center justify-center gap-1.5 flex-wrap">
           <span><span className="font-medium text-foreground">Due:</span>{" "}{item.dueDate ? formatDateForDisplay(item.dueDate) : "—"}</span>
           {item.dueDate && (
-            <EndDateBadge endDate={item.dueDate} targetField="dependency.dueDate" projectStatus={projectStatus} />
+            <EndDateBadge endDate={item.dueDate} targetField="dependency.dueDate" projectStatus={projectStatus} serverBadge={item.dueDateBadge} />
           )}
         </span>
         <span className="shrink-0">{statusBadge(item.status)}</span>

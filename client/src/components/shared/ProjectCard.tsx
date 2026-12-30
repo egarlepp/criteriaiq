@@ -77,6 +77,8 @@ export interface ProjectCardProps {
    *  met, in the account status color. Without successCriteria (the tab isn't
    *  shared with them) there is no ring. */
   showInternalStatus?: boolean;
+  /** False for outside users whose MAP isn't shared: the stages come from it. */
+  showJourneyStages?: boolean;
   /** Resolver that maps a solution name to its uploaded graphic filename and
    *  its icon name; the graphic wins. Optional — when omitted the card renders
    *  solution names without pictures. Caller owns the products query so this
@@ -155,6 +157,7 @@ export function ProjectCard({
   className,
   getSolutionMark,
   showInternalStatus = true,
+  showJourneyStages = true,
 }: ProjectCardProps) {
   const { t } = useTranslation();
   const [flipped, setFlipped] = useState(false);
@@ -406,10 +409,14 @@ export function ProjectCard({
                 stopPropagation keeps a button click from flipping the card. */}
             <div className="mt-auto flex items-end gap-3">
               <div className="flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1.5">
-                  {t("projectCard.journeyStages")}
-                </p>
-                <JourneyStageTrack projectId={project.id} variant="icons" />
+                {showJourneyStages && (
+                  <>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1.5">
+                      {t("projectCard.journeyStages")}
+                    </p>
+                    <JourneyStageTrack projectId={project.id} variant="icons" />
+                  </>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button

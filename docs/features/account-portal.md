@@ -147,6 +147,7 @@ A tab staff have not shared (see [project-page.md](project-page.md), "Sharing
 tabs with outside users") is left out here too, instead of showing zero:
 
 - without Success Criteria, the project card has no progress ring;
+- without the MAP, the card has no journey stages;
 - the Criteria met tile is gone when no active project shares its criteria;
 - the Waiting on you and Next deadline tiles and the to-do list are gone when
   no active project shares its MAP.

@@ -241,7 +241,8 @@ for reading and for changing it:
 | Gap Analysis | The project's gaps |
 
 While Assumptions & Dependencies is shared, outside users can read it whatever
-their role's section permission; notes and validation checks stay with staff.
+their role's section permission; notes and validation checks stay with staff, and the
+server picks each due-date badge (`dueDateBadge`).
 Staff still need the section permission, and everyone needs access to the
 project. Of the activity log, outside users get only entries about the MAP.
 

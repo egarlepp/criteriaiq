@@ -25,6 +25,7 @@ import { isExternalRole, requireInternalUser } from "../lib/internal-access";
 import { canOpenProject } from "../lib/project-route-access";
 import { canSeeProjectTab, TAB_NOT_SHARED_MESSAGE } from "../lib/project-tab-access";
 import { assumptionForViewer } from "../lib/external-fields";
+import { endDateBadgePicker, type EndDateBadge } from "../lib/end-date-badge";
 import { db } from "../db";
 import { applyDemoFilter, applyDemoFlag } from "../lib/demo-storage";
 import {
@@ -58,6 +59,17 @@ async function projectListRefusal(req: any, projectId: number, section: string):
     return (await canSeeProjectTab(role, projectId, "assumptions-dependencies")) ? null : { status: 403, message: TAB_NOT_SHARED_MESSAGE };
   }
   return (await userCanViewSection(req, section)) ? null : { status: 403, message: "You do not have permission to view this section" };
+}
+
+/**
+ * The due-date badge for outside users, as a field to add to a dependency. The
+ * badge can depend on the Internal Project Status, which they don't receive;
+ * staff pages work it out themselves.
+ */
+async function dueDateBadges(req: any, projectId: number): Promise<(dueDate: Date | string | null) => { dueDateBadge?: EndDateBadge | null }> {
+  if (!isExternalRole(req.session.user?.role)) return () => ({});
+  const [project, badgeFor] = await Promise.all([storage.getProjectById(projectId), endDateBadgePicker(req.session.user.id)]);
+  return (dueDate) => ({ dueDateBadge: badgeFor(dueDate, project?.status, "dependency.dueDate") });
 }
 
 export function registerAssumptionsDependenciesRoutes(app: Express) {
@@ -999,7 +1011,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(and(...conditions))
         .orderBy(desc(projectDependencies.createdAt));
 
+      const dueDateBadge = await dueDateBadges(req, Number(projectId));
       res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
+        ...dueDateBadge(r.projectDependency.dueDate),
         ...r.projectDependency,
         projectSolutionIds: r.projectDependency.solutionIds ?? [],
         libraryItem: { ...r.dependency, category: r.category },
@@ -1217,7 +1231,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(and(...conditions))
         .orderBy(desc(projectDependencies.createdAt));
 
+      const dueDateBadge = await dueDateBadges(req, projectId);
       res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
+        ...dueDateBadge(r.projectDependency.dueDate),
         ...r.projectDependency,
         projectSolutionIds: r.projectDependency.solutionIds ?? [],
         libraryItem: { ...r.dependency, category: r.category },

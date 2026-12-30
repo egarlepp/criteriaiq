@@ -181,6 +181,7 @@ import {
 import RequestsActionButton from "@/components/requests/RequestsActionButton";
 import { MapDrawer } from "@/components/project-form/MapDrawer";
 import { mapAccessLevel } from "@/lib/project-access-level";
+import { tabSharedWithOutsideUsers, type DeliverablesVisibility } from "@shared/deliverables-visibility";
 import {
   SearchFiltersSection,
   FilterLabel,
@@ -244,6 +245,7 @@ interface ProjectData {
   }>;
   customerObjective?: string;
   policyConsiderations?: string;
+  deliverablesVisibility?: DeliverablesVisibility | null;
 }
 
 // --- NEW HELPER FUNCTIONS FOR DARK MODE ---
@@ -376,6 +378,7 @@ function LiveProjectCard({
       eyebrow="name"
       getSolutionMark={(name) => { const info = getProductInfo(name); return { graphic: info.icon, icon: info.iconName }; }}
       showInternalStatus={showInternalStatus}
+      showJourneyStages={showInternalStatus || tabSharedWithOutsideUsers(project.deliverablesVisibility, "map")}
     />
   );
 }

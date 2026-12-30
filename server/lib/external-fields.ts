@@ -146,6 +146,8 @@ export const EXTERNAL_ASSUMPTION_FIELDS = [
   "status",
   "owner",
   "dueDate",
+  // Worked out here: a badge can depend on the Internal Project Status.
+  "dueDateBadge",
   "successCriteriaId",
   "successCriteriaIds",
   "showOnSuccessCriteria",

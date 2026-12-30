@@ -54,6 +54,13 @@ describe("ProjectCard ring", () => {
     expect(host.textContent).not.toContain("%");
   });
 
+  it("drops the journey stages heading when the stages aren't shown", () => {
+    ring({});
+    expect(host.textContent).toContain("projectCard.journeyStages");
+    ring({ showJourneyStages: false });
+    expect(host.textContent).not.toContain("projectCard.journeyStages");
+  });
+
   it("keeps the status-based progress for staff", () => {
     const label = ring({ project: { id: 1, status: "In Progress", successCriteria }, statusConfig: { name: "In Progress", color: "#2563eb" } });
     expect(label.textContent).toBe("40%");
