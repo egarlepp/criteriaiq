@@ -28,13 +28,15 @@ import { z } from "zod";
 import { storage } from "../storage";
 import { emailTemplates, insertEmailTemplateSchema } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { requireInternalUser } from "../lib/internal-access";
+import { requireSectionView } from "../lib/section-permissions";
 import { sendEmail, wrapEmailContent } from "../email/email";
 import { getPublicAppUrl } from "../lib/app-config";
 import { stripScriptTags } from "../lib/strip-script-tags";
 
 export function registerEmailTemplatesRoutes(app: Express) {
   // Email Template preview with design merge
-  app.post("/api/email-templates/preview", isAuthenticated, async (req: any, res) => {
+  app.post("/api/email-templates/preview", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { designId, emailContent } = req.body;
 
@@ -91,7 +93,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
     }
   });
   
-  app.get("/api/email-templates", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-templates", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       console.log('API: Fetching email templates...');
       const { category } = req.query;
@@ -131,7 +133,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
     }
   });
 
-  app.get("/api/email-templates/:id", isAuthenticated, async (req, res) => {
+  app.get("/api/email-templates/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const template = await storage.getEmailTemplate(parseInt(req.params.id as string));
       if (!template) {
@@ -144,7 +146,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
     }
   });
 
-  app.get("/api/email-templates/key/:templateKey", isAuthenticated, async (req, res) => {
+  app.get("/api/email-templates/key/:templateKey", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const template = await storage.getEmailTemplateByKey(req.params.templateKey as string);
       if (!template) {
@@ -243,7 +245,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
   });
 
   // Get preview of email template with header and sample data
-  app.get("/api/email-templates/:id/preview", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-templates/:id/preview", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const templateId = parseInt(req.params.id as string);
 
@@ -331,7 +333,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
   });
 
   // Send test email using template
-  app.post("/api/email-templates/:id/send-test", isAuthenticated, async (req: any, res) => {
+  app.post("/api/email-templates/:id/send-test", isAuthenticated, requireInternalUser, requireSectionView("communications.email-templates"), async (req: any, res) => {
     try {
       const templateId = parseInt(req.params.id as string);
       const { emailAddress } = req.body;

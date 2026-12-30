@@ -36,6 +36,8 @@ interface GapAnalysisTabProps {
   customerId: number | null;
   solutions: string[];
   availableProducts: { id: number; name: string; solutionIcon?: string | null }[];
+  /** Customer, Partner and Guest users read the list but can't change it. */
+  readOnly?: boolean;
 }
 
 function getCriticalityColor(criticality: string) {
@@ -71,6 +73,7 @@ export function GapAnalysisTab({
   customerId,
   solutions,
   availableProducts,
+  readOnly = false,
 }: GapAnalysisTabProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -158,13 +161,13 @@ export function GapAnalysisTab({
           <TableHead>{t('common.status')}</TableHead>
           {showProject && <TableHead>{t('projects.gapAnalysis.project')}</TableHead>}
           <TableHead>{t('projects.gapAnalysis.reportedBy')}</TableHead>
-          <TableHead className="w-[80px]">{t('common.actions')}</TableHead>
+          {!readOnly && <TableHead className="w-[80px]">{t('common.actions')}</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
         {gaps.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={showProject ? 9 : 8} className="text-center py-8 text-muted-foreground">
+            <TableCell colSpan={(showProject ? 9 : 8) - (readOnly ? 1 : 0)} className="text-center py-8 text-muted-foreground">
               No gaps recorded
             </TableCell>
           </TableRow>
@@ -202,7 +205,7 @@ export function GapAnalysisTab({
               </TableCell>
               {showProject && <TableCell>{(gap as any).projectName || "N/A"}</TableCell>}
               <TableCell>{gap.reportedByName || "Unknown"}</TableCell>
-              <TableCell>
+              {!readOnly && <TableCell>
                 <ResponsiveTableActionsMenu
                   actions={[
                     {
@@ -241,7 +244,7 @@ export function GapAnalysisTab({
                       : []),
                   ]}
                 />
-              </TableCell>
+              </TableCell>}
             </TableRow>
           ))
         )}
@@ -271,7 +274,7 @@ export function GapAnalysisTab({
               Solution limitations identified during this project
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          {!readOnly && <div className="flex items-center gap-2">
             <Button onClick={() => setIsAddDrawerOpen(true)}>
               <LinkIcon className="h-4 w-4 mr-2" />
               Add Solution Gap
@@ -280,7 +283,7 @@ export function GapAnalysisTab({
               <AlignVerticalSpaceAround className="h-4 w-4 mr-2" />
               Log Solution Gap
             </Button>
-          </div>
+          </div>}
         </CardHeader>
         <CardContent className="relative z-10">{renderGapTable(projectGaps, false, true)}</CardContent>
       </Card>

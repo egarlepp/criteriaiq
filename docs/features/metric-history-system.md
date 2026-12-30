@@ -111,6 +111,8 @@ Reusable visualization component:
 
 ## API Endpoints
 
+Staff only: Customer, Partner and Guest users get 403. Capturing a snapshot needs the Admin role.
+
 ### Get Metric History
 ```
 GET /api/metrics/history/:key?limit=6

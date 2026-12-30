@@ -243,6 +243,14 @@ export function registerCustomersRoutes(app: Express) {
         return res.status(404).json({ message: "Customer not found" });
       }
 
+      const viewer = req.session.user;
+      if (!viewer?.role || isExternalRole(viewer.role)) {
+        const accessible = await getExternalUserAccountIds(viewer.id, viewer.email);
+        if (!accessible.includes(customerId)) {
+          return res.status(404).json({ message: "Customer not found" });
+        }
+      }
+
       // Get the contact users from the customer
       const contactUsers = customer.contactUsers as Array<{userId: string; stakeholderTypes: string[]}> || [];
       
@@ -744,7 +752,7 @@ export function registerCustomersRoutes(app: Express) {
   // CUSTOMER COMPETITORS ROUTES
   // =============================================================================
 
-  app.get("/api/customers/:id/competitors", isAuthenticated, async (req: any, res) => {
+  app.get("/api/customers/:id/competitors", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const customerId = parseInt(req.params.id as string);
       if (isNaN(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
@@ -802,7 +810,7 @@ export function registerCustomersRoutes(app: Express) {
   // This unifies with Configuration → User Management → Login Management (shared
   // table), and is the allowlist the signup flow validates code-based users against.
 
-  app.get("/api/customers/:id/approved-domains", isAuthenticated, async (req: any, res) => {
+  app.get("/api/customers/:id/approved-domains", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const customerId = parseInt(req.params.id as string);
       if (isNaN(customerId)) return res.status(400).json({ message: "Invalid customer ID" });

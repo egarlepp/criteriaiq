@@ -56,6 +56,7 @@ import {
   projects,
 } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { requireInternalUser } from "../lib/internal-access";
 import { requireSectionEdit } from "../lib/section-permissions";
 import {
   SCHEDULE_ACTION_TYPES,
@@ -174,7 +175,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   });
 
   // GET /api/email-automation/triggers - List all available email triggers with usage statistics
-  app.get("/api/email-automation/triggers", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-automation/triggers", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       // Get all triggers
       const triggers = await storage.db
@@ -263,7 +264,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   });
 
   // GET /api/email-automation/rules - List all automation rules with optional filters
-  app.get("/api/email-automation/rules", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-automation/rules", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { enabled } = req.query;
 
@@ -287,7 +288,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   });
 
   // GET /api/email-automation/rules/:id - Get single rule with conditions and actions
-  app.get("/api/email-automation/rules/:id", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-automation/rules/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const ruleId = parseInt(req.params.id as string);
 
@@ -639,7 +640,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   });
 
   // GET /api/email-automation/stats - Get KPI statistics for Overview tab
-  app.get("/api/email-automation/stats", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-automation/stats", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       // Get active/disabled rules count
       const allRules = await storage.db
@@ -729,7 +730,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   });
 
   // GET /api/email-automation/execution-feed - Get execution audit logs with pagination
-  app.get("/api/email-automation/execution-feed", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-automation/execution-feed", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const limit = parseInt(req.query.limit as string) || 50;
       const offset = parseInt(req.query.offset as string) || 0;
@@ -1160,7 +1161,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   });
 
   // GET /api/email-automation/action-types - Get available action types for scheduler
-  app.get("/api/email-automation/action-types", isAuthenticated, async (req: any, res) => {
+  app.get("/api/email-automation/action-types", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { ACTION_TYPES } = await import('../services/scheduled-action-service');
       res.json({ actionTypes: ACTION_TYPES });

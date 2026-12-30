@@ -110,6 +110,9 @@ the open count; jumps to the to-do list), their active projects (a dot shows
 red for overdue to-dos, orange for open ones, green for none), Resources and
 Lab environments.
 
+The portal is their home page: the main dashboard (`/`) and Create Project send
+Customer, Partner and Guest users here (`client/src/components/layout/staff-page.tsx`).
+
 ## What outside users see
 
 Customer, Partner and Guest users never see Internal Project Status:

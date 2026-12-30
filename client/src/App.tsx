@@ -24,6 +24,7 @@ import { FlightDeckModal } from "@/components/flight-deck/FlightDeckModal";
 import { ForcePasswordChangeCard } from "@/components/accounts/ForcePasswordChangeCard";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { AdminRedirects } from "@/components/layout/admin-redirects";
+import { StaffPage } from "@/components/layout/staff-page";
 import { DashboardProvider } from "@/contexts/dashboard-context";
 import { PersonaProvider } from "@/contexts/PersonaContext";
 import { Plus, Settings, Users, Target, CheckCircle, FolderOpen, BarChart3, Home, Brain, Activity, Mail, TrendingUp, Archive, ArrowLeft } from "lucide-react";
@@ -206,9 +207,9 @@ function Router() {
           <Suspense fallback={<PageSkeleton />}>
             <Switch>
               <Route path="/artifacts"><Artifacts /></Route>
-              <Route path="/"><Overview /></Route>
-              <Route path="/create"><CreateProject /></Route>
-              <Route path="/create-project"><CreateProject /></Route>
+              <Route path="/"><StaffPage><Overview /></StaffPage></Route>
+              <Route path="/create"><StaffPage><CreateProject /></StaffPage></Route>
+              <Route path="/create-project"><StaffPage><CreateProject /></StaffPage></Route>
               <Route path="/edit-project/:id">{(params) => <EditProject params={params} />}</Route>
               <Route path="/templates"><Templates /></Route>
               <Route path="/edit-template"><EditTemplate /></Route>

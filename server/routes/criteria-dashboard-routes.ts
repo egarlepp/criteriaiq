@@ -26,7 +26,8 @@ import {
 import { isAuthenticated } from "../auth/simpleAuth";
 import { requireInternalUser } from "../lib/internal-access";
 import { hasProjectAccess, hasProjectEditAccess } from "../lib/project-access";
-import { userCanEditSection } from "../lib/section-permissions";
+import { requireAdmin, userCanEditSection } from "../lib/section-permissions";
+import { requireProjectAccess } from "../lib/project-route-access";
 import { getUserAccessibleCustomers } from "../lib/customer-access";
 import { emitCriterionUpdated } from "../services/automation-events";
 import { criterionPlacementSchema } from "@shared/value-journey";
@@ -292,7 +293,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   });
 
   // Dashboard stats
-  app.get('/api/dashboard/stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/dashboard/stats', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
       const stats = await storage.getDashboardStats(userId);
@@ -304,7 +305,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   });
 
   // MAP dashboard stats
-  app.get('/api/dashboard/map-stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/dashboard/map-stats', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
       const mapStats = await storage.getMapDashboardStats(userId);
@@ -320,7 +321,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   // registerSupportRequestsRoutes).
 
   // Activity logs
-  app.get('/api/projects/:id/activity', isAuthenticated, async (req: any, res) => {
+  app.get('/api/projects/:id/activity', isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const activities = await storage.getActivityLogsByPoc(projectId);
@@ -490,7 +491,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   // ============ METRIC SNAPSHOTS API ENDPOINTS ============
   
   // Get history for a single metric
-  app.get('/api/metrics/history/:key', isAuthenticated, async (req: any, res) => {
+  app.get('/api/metrics/history/:key', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { key } = req.params;
       const limit = parseInt(req.query.limit as string) || 6;
@@ -506,7 +507,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   });
 
   // Get history for multiple metrics
-  app.post('/api/metrics/history/batch', isAuthenticated, async (req: any, res) => {
+  app.post('/api/metrics/history/batch', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { keys, limit = 6 } = req.body;
       
@@ -524,8 +525,8 @@ export function registerCriteriaDashboardRoutes(app: Express) {
     }
   });
 
-  // Capture snapshot for all metrics (admin only - can be called by scheduler)
-  app.post('/api/metrics/snapshot', isAuthenticated, async (req: any, res) => {
+  // Capture snapshot for all metrics (Admin only; the scheduler calls the service directly)
+  app.post('/api/metrics/snapshot', isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
       const { metricSnapshotService } = await import('../services/metric-snapshot-service');
       const results = await metricSnapshotService.captureAllMetrics();
@@ -542,7 +543,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   });
 
   // Get all metric definitions
-  app.get('/api/metrics/definitions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/metrics/definitions', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { metricSnapshotService } = await import('../services/metric-snapshot-service');
       const definitions = metricSnapshotService.getAllMetricDefinitions().map(d => ({
@@ -561,7 +562,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   });
 
   // Calculate current value for a single metric (without saving)
-  app.get('/api/metrics/current/:key', isAuthenticated, async (req: any, res) => {
+  app.get('/api/metrics/current/:key', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { key } = req.params;
       

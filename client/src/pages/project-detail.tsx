@@ -1865,6 +1865,7 @@ export default function ProjectDetail() {
                 customerId={project?.customerId ?? null}
                 solutions={Array.isArray(project?.solutionName) ? project.solutionName : (project?.solutionName ? [project.solutionName] : [])}
                 availableProducts={(products as any[])?.map((p: any) => ({ id: p.id, name: p.name, solutionIcon: p?.solutionIcon, solutionIconName: p?.solutionIconName ?? null })) || []}
+                readOnly={isExternalRole}
               />
             </TabsContent>
 

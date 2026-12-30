@@ -89,12 +89,12 @@ All API requests require an authenticated session. Sessions are managed via HTTP
 | GET | `/api/projects` | List projects (with pagination) | Yes |
 | GET | `/api/projects/kanban` | Get Kanban board data | Yes |
 | GET | `/api/projects/:id` | Get project details | Yes |
-| POST | `/api/projects` | Create new project | Yes |
+| POST | `/api/projects` | Create new project | Yes (Staff) |
 | PUT | `/api/projects/:id` | Update project | Yes |
 | DELETE | `/api/projects/:id` | Archive project | Yes |
 | PATCH | `/api/projects/:id/status` | Update project status | Yes |
-| GET | `/api/projects/:id/audit` | Get project audit log | Yes |
-| GET | `/api/projects/:id/audit/count` | Get audit log count | Yes |
+| GET | `/api/projects/:id/audit` | Get project audit log | Yes (Staff) |
+| GET | `/api/projects/:id/audit/count` | Get audit log count | Yes (Staff) |
 | GET | `/api/projects/:id/activity` | Get project activity | Yes |
 | POST | `/api/projects/:id/customer-artifacts` | Upload customer artifact | Yes |
 
@@ -191,11 +191,11 @@ See `docs/features/page-usage.md`.
 #### Tags
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| GET | `/api/tags` | List all tags | Yes |
-| GET | `/api/tags/system` | List system tags | Yes |
-| POST | `/api/tags` | Create tag | Yes (Admin) |
+| GET | `/api/tags` | List all tags | Yes (Staff) |
+| GET | `/api/tags/system` | List system tags | Yes (Staff) |
+| POST | `/api/tags` | Create tag | Yes (Staff) |
 | PUT | `/api/tags/:id` | Update tag | Yes (Admin) |
-| DELETE | `/api/tags/:id` | Delete tag | Yes (Admin) |
+| DELETE | `/api/tags/:id` | Delete tag | Yes (Staff) |
 
 #### Industries
 | Method | Endpoint | Description | Auth |
@@ -352,7 +352,7 @@ Value Mappings define why a validation is being conducted and help choose the ri
 #### Triggers
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| GET | `/api/email-automation/triggers` | List all triggers | Yes |
+| GET | `/api/email-automation/triggers` | List all triggers | Yes (Staff) |
 | GET | `/api/email-automation/triggers/:id` | Get trigger details | Yes |
 | POST | `/api/email-automation/triggers` | Create trigger | Yes (Admin) |
 | PUT | `/api/email-automation/triggers/:id` | Update trigger | Yes (Admin) |
@@ -361,8 +361,8 @@ Value Mappings define why a validation is being conducted and help choose the ri
 #### Rules
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| GET | `/api/email-automation/rules` | List all rules | Yes |
-| GET | `/api/email-automation/rules/:id` | Get rule details | Yes |
+| GET | `/api/email-automation/rules` | List all rules | Yes (Staff) |
+| GET | `/api/email-automation/rules/:id` | Get rule details | Yes (Staff) |
 | POST | `/api/email-automation/rules` | Create rule | Yes |
 | PUT | `/api/email-automation/rules/:id` | Update rule | Yes |
 | DELETE | `/api/email-automation/rules/:id` | Delete rule | Yes |
@@ -392,8 +392,8 @@ Value Mappings define why a validation is being conducted and help choose the ri
 #### Email Templates & Designs
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| GET | `/api/email-templates` | List email templates | Yes |
-| GET | `/api/email-templates/:id` | Get template | Yes |
+| GET | `/api/email-templates` | List email templates | Yes (Staff) |
+| GET | `/api/email-templates/:id` | Get template | Yes (Staff) |
 | POST | `/api/email-templates` | Create template | Yes |
 | PUT | `/api/email-templates/:id` | Update template | Yes |
 | DELETE | `/api/email-templates/:id` | Delete template | Yes |
@@ -628,13 +628,13 @@ Value Mappings define why a validation is being conducted and help choose the ri
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| GET | `/api/gaps` | List all gaps (global catalog) | Yes |
-| POST | `/api/gaps` | Create new gap | Yes |
-| PATCH | `/api/gaps/:id` | Update gap | Yes |
-| DELETE | `/api/gaps/:id` | Delete gap | Yes |
+| GET | `/api/gaps` | List all gaps (global catalog) | Yes (Staff) |
+| POST | `/api/gaps` | Create new gap | Yes (Staff) |
+| PATCH | `/api/gaps/:id` | Update gap | Yes (Staff) |
+| DELETE | `/api/gaps/:id` | Delete gap | Yes (Staff) |
 | GET | `/api/projects/:id/gaps` | Get gaps linked to a project | Yes |
-| GET | `/api/projects/:id/available-gaps` | Get gaps available to link to project | Yes |
-| POST | `/api/projects/:id/link-gaps` | Link gaps to a project | Yes |
+| GET | `/api/projects/:id/available-gaps` | Get gaps available to link to project | Yes (Staff) |
+| POST | `/api/projects/:id/link-gaps` | Link gaps to a project | Yes (Staff) |
 | DELETE | `/api/projects/:projectId/unlink-gap/:linkId` | Unlink gap from project | Yes |
 | PATCH | `/api/projects/:id/toggle-gaps` | Toggle gap tracking for project | Yes |
 

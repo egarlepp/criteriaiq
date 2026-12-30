@@ -14,13 +14,18 @@
 //   POST   /api/projects/:id/link-gaps
 //   DELETE /api/projects/:projectId/unlink-gap/:linkId
 //
-// Mechanical sed extraction.
-import type { Express } from "express";
+// Access: only staff list, log, change, delete or link gaps, and only for
+// projects they can open. Customer, Partner and Guest users read the gaps
+// logged on their own project once its Gap Analysis tab is shared.
+import type { Express, Request } from "express";
 import { eq, and, or, desc, inArray, notInArray } from "drizzle-orm";
 import { storage } from "../storage";
 import { db } from "../db";
 import { projectGaps, projectGapLinks, projects, customers, users, insertGapSchema } from "@shared/schema";
+import { gapsSharedWithOutsideUsers } from "@shared/customer-actions";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { requireInternalUser } from "../lib/internal-access";
+import { canOpenRowProject, isExternalViewer, openableProjectIds, requireProjectAccess } from "../lib/project-route-access";
 import { isCurrentRequestDemo } from "../lib/demo-mode";
 import { applyDemoFilterByCustomer, applyDemoFilterByProject } from "../lib/demo-storage";
 
@@ -34,9 +39,22 @@ function gapsInDemoMode() {
   return and(applyDemoFilterByProject(projectGaps.projectId), applyDemoFilterByCustomer(projectGaps.customerId))!;
 }
 
+/** Keeps the gaps of projects this viewer can open, and gaps with no project. */
+async function gapsForViewer<T extends { gap: { projectId: number | null } }>(req: Request, rows: T[]): Promise<T[]> {
+  const openable = await openableProjectIds(req);
+  if (!openable) return rows;
+  return rows.filter((row) => row.gap.projectId == null || openable.has(row.gap.projectId));
+}
+
+/** The project a stored gap was logged on, or undefined when the gap doesn't exist. */
+async function findGapOwner(gapId: number): Promise<{ projectId: number | null } | undefined> {
+  const [gap] = await db.select({ projectId: projectGaps.projectId }).from(projectGaps).where(eq(projectGaps.id, gapId));
+  return gap;
+}
+
 export function registerGapAnalysisRoutes(app: Express) {
   // GET /api/gaps - List all gaps with optional filters
-  app.get("/api/gaps", isAuthenticated, async (req: any, res) => {
+  app.get("/api/gaps", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { customerId, solution, status, criticality } = req.query;
 
@@ -72,7 +90,7 @@ export function registerGapAnalysisRoutes(app: Express) {
         query = query.where(and(...conditions)) as any;
       }
 
-      const results = await query.orderBy(desc(projectGaps.createdAt));
+      const results = await gapsForViewer(req, await query.orderBy(desc(projectGaps.createdAt)));
 
       const gaps = results.map((r: any) => ({
         ...r.gap,
@@ -91,7 +109,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // GET /api/projects/:id/gaps - Get project gaps and related account gaps
-  app.get("/api/projects/:id/gaps", isAuthenticated, async (req: any, res) => {
+  app.get("/api/projects/:id/gaps", isAuthenticated, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
 
@@ -101,8 +119,11 @@ export function registerGapAnalysisRoutes(app: Express) {
         return res.status(404).json({ message: "Project not found" });
       }
 
-      const customerId = project[0].customerUserId ? undefined : undefined;
-      
+      const external = isExternalViewer(req);
+      if (external && !gapsSharedWithOutsideUsers(project[0].deliverablesVisibility as Parameters<typeof gapsSharedWithOutsideUsers>[0])) {
+        return res.status(403).json({ message: "Gap Analysis is not shared for this project" });
+      }
+
       // Get the customer ID from the project - need to find the customer linked to this project
       // First get the customer associated with this project by customer name matching
       const customerResult = await db
@@ -132,6 +153,12 @@ export function registerGapAnalysisRoutes(app: Express) {
           ? `${r.reportedByName} ${r.reportedByLastName}` 
           : r.reportedByName || 'Unknown',
       }));
+
+      // Linked and related gaps come from other projects, often other
+      // customers', so outside users get only the gaps logged on this one.
+      if (external) {
+        return res.json({ projectGaps: nativeGapsData, relatedAccountGaps: [], customerId: projectCustomerId });
+      }
 
       // Get linked gaps from other projects
       const linkedGapsResult = await db
@@ -188,7 +215,7 @@ export function registerGapAnalysisRoutes(app: Express) {
           )
           .orderBy(desc(projectGaps.createdAt));
 
-        relatedAccountGaps = relatedResult
+        relatedAccountGaps = (await gapsForViewer(req, relatedResult))
           .filter((r: any) => r.gap.projectId !== projectId)
           .map((r: any) => ({
             ...r.gap,
@@ -211,10 +238,14 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // POST /api/gaps - Create a new gap
-  app.post("/api/gaps", isAuthenticated, async (req: any, res) => {
+  app.post("/api/gaps", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const validatedData = insertGapSchema.parse(req.body);
       const userId = req.session.user?.id;
+
+      if (!(await canOpenRowProject(req, validatedData.projectId))) {
+        return res.status(403).json({ message: "Access denied" });
+      }
 
       const [newGap] = await db
         .insert(projectGaps)
@@ -237,10 +268,19 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // PATCH /api/gaps/:id - Update a gap
-  app.patch("/api/gaps/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/gaps/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const gapId = parseInt(req.params.id as string);
       const validatedData = insertGapSchema.partial().parse(req.body);
+
+      const owner = await findGapOwner(gapId);
+      if (!owner) {
+        return res.status(404).json({ message: "Gap not found" });
+      }
+      // Moving a gap needs access to the project it goes to as well.
+      if (!(await canOpenRowProject(req, owner.projectId)) || !(await canOpenRowProject(req, validatedData.projectId))) {
+        return res.status(403).json({ message: "Access denied" });
+      }
 
       // Check if status is changing to a final disposition (Won't Do or Implemented)
       const updateData: any = {
@@ -286,9 +326,17 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // DELETE /api/gaps/:id - Delete a gap
-  app.delete("/api/gaps/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/gaps/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const gapId = parseInt(req.params.id as string);
+
+      const owner = await findGapOwner(gapId);
+      if (!owner) {
+        return res.status(404).json({ message: "Gap not found" });
+      }
+      if (!(await canOpenRowProject(req, owner.projectId))) {
+        return res.status(403).json({ message: "Access denied" });
+      }
 
       const [deletedGap] = await db
         .delete(projectGaps)
@@ -403,7 +451,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // GET /api/projects/:id/available-gaps - Get gaps that can be linked to this project
-  app.get("/api/projects/:id/available-gaps", isAuthenticated, async (req: any, res) => {
+  app.get("/api/projects/:id/available-gaps", isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
 
@@ -463,7 +511,7 @@ export function registerGapAnalysisRoutes(app: Express) {
         )
         .orderBy(desc(projectGaps.createdAt));
 
-      const results = await query;
+      const results = await gapsForViewer(req, await query);
 
       const availableGaps = results.map((r: any) => ({
         ...r.gap,
@@ -481,7 +529,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // POST /api/projects/:id/link-gaps - Link multiple gaps to a project
-  app.post("/api/projects/:id/link-gaps", isAuthenticated, async (req: any, res) => {
+  app.post("/api/projects/:id/link-gaps", isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const { gapIds } = req.body;
@@ -495,6 +543,13 @@ export function registerGapAnalysisRoutes(app: Express) {
       const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
       if (!project) {
         return res.status(404).json({ message: "Project not found" });
+      }
+
+      for (const gapId of gapIds) {
+        const owner = await findGapOwner(Number(gapId));
+        if (owner && !(await canOpenRowProject(req, owner.projectId))) {
+          return res.status(403).json({ message: "Access denied" });
+        }
       }
 
       // Insert links for each gap (ignoring duplicates via unique constraint)
@@ -530,7 +585,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // DELETE /api/projects/:projectId/unlink-gap/:linkId - Unlink a gap from a project by link ID
-  app.delete("/api/projects/:projectId/unlink-gap/:linkId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/projects/:projectId/unlink-gap/:linkId", isAuthenticated, requireInternalUser, requireProjectAccess("projectId"), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       const linkId = parseInt(req.params.linkId as string);

@@ -94,6 +94,15 @@ export const GapResolutionOwnerEnum = z.enum([
 
 ---
 
+## Access
+
+The server checks every request (`server/routes/gap-analysis-routes.ts`, `server/lib/project-route-access.ts`):
+
+- **Staff** list, log, change, delete and link gaps only for projects they can open. Sales, CX and Product need to be assigned to the project; gaps with no project are open to all staff.
+- **Customer, Partner and Guest** users can read the gaps logged on their own project once its Gap Analysis tab is shared. They don't get linked gaps or gaps from the account's other projects, and the tab is read-only for them.
+
+---
+
 ## Component Architecture
 
 ### File Locations

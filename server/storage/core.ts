@@ -133,6 +133,20 @@ export class CoreStorageMixin {
     await db.delete(projects).where(eq(projects.id, id));
   }
 
+  /** The fields that decide who may open each project, for every project. */
+  async getProjectAccessRows() {
+    return db
+      .select({
+        id: projects.id,
+        primaryEngineerId: projects.primaryEngineerId,
+        specialistEngineerId: projects.specialistEngineerId,
+        supportingEngineers: projects.supportingEngineers,
+        customerUsers: projects.customerUsers,
+        additionalAccess: projects.additionalAccess,
+      })
+      .from(projects);
+  }
+
   async getPoc(id: number): Promise<PocWithRelations | undefined> {
     return this.getProjectById(id);
   }

@@ -37,6 +37,7 @@ import { resolveProjectInfrastructureProfile } from "../lib/project-infrastructu
 import { isAuthenticated } from "../auth/simpleAuth";
 import { hasCustomerAccess } from "../lib/customer-access";
 import { hasProjectEditAccess } from "../lib/project-access";
+import { requireProjectAccess } from "../lib/project-route-access";
 import { isExternalRole, requireInternalUser } from "../lib/internal-access";
 import { projectForViewer, projectsForViewer } from "../lib/external-fields";
 import { isCurrentRequestDemo } from "../lib/demo-mode";
@@ -503,7 +504,7 @@ export function registerProjectsRoutes(app: Express) {
     }
   });
 
-  app.post('/api/projects/kanban/audit', isAuthenticated, async (req: any, res) => {
+  app.post('/api/projects/kanban/audit', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { events } = req.body;
 
@@ -585,7 +586,7 @@ export function registerProjectsRoutes(app: Express) {
     }
   });
 
-  app.post('/api/projects', isAuthenticated, async (req: any, res) => {
+  app.post('/api/projects', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
 
@@ -1112,7 +1113,7 @@ export function registerProjectsRoutes(app: Express) {
   });
 
   // Customer artifacts upload endpoint
-  app.post('/api/projects/:id/customer-artifacts', isAuthenticated, async (req: any, res) => {
+  app.post('/api/projects/:id/customer-artifacts', isAuthenticated, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const userId = req.session.user.id;
