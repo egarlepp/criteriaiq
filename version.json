@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.5",
+  "version": "v0.13.6",
   "release": "v0.13.0",
-  "buildDate": "2026-12-30T20:38:28Z",
-  "gitCommit": "fe5f6d5",
+  "buildDate": "2026-12-30T21:11:12Z",
+  "gitCommit": "08e59a5",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.6",
+      "date": "2026-12-30",
+      "pr": 49,
+      "title": "Limit notes in support request status emails to staff",
+      "category": "fix"
+    },
     {
       "version": "v0.13.5",
       "date": "2026-12-30",
