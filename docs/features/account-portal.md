@@ -140,6 +140,14 @@ worked out for them on each project:
   picked by `server/lib/end-date-badge.ts` with the same rules, working days
   and time zone staff badges use.
 
+A tab staff have not shared (see [project-page.md](project-page.md), "Sharing
+tabs with outside users") is left out here too, instead of showing zero:
+
+- without Success Criteria, the project card has no progress ring;
+- the Criteria met tile is gone when no active project shares its criteria;
+- the Waiting on you and Next deadline tiles and the to-do list are gone when
+  no active project shares its MAP.
+
 Partners also get `salesStage`. The `status` and CRM filters on
 `GET /api/projects` are ignored for outside users.
 

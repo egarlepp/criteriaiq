@@ -21,6 +21,10 @@ import { eq, and, or, desc, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { storage } from "../storage";
 import { userCanViewSection, userCanEditSection } from "../lib/section-permissions";
+import { isExternalRole, requireInternalUser } from "../lib/internal-access";
+import { canOpenProject } from "../lib/project-route-access";
+import { canSeeProjectTab, TAB_NOT_SHARED_MESSAGE } from "../lib/project-tab-access";
+import { assumptionForViewer } from "../lib/external-fields";
 import { db } from "../db";
 import { applyDemoFilter, applyDemoFlag } from "../lib/demo-storage";
 import {
@@ -40,6 +44,21 @@ import { isAuthenticated } from "../auth/simpleAuth";
 // them refused every non-Admin.
 const ASSUMPTIONS_SECTION = "project.assumptions";
 const DEPENDENCIES_SECTION = "project.dependencies";
+
+/**
+ * Why this user may not list a project's assumptions or dependencies, or null.
+ * Everyone needs access to the project. Staff also need the section
+ * permission; outside users need the tab to be shared with them.
+ */
+async function projectListRefusal(req: any, projectId: number, section: string): Promise<{ status: number; message: string } | null> {
+  if (!Number.isInteger(projectId) || projectId <= 0) return { status: 400, message: "Invalid project ID" };
+  if (!(await canOpenProject(req, projectId))) return { status: 403, message: "Access denied" };
+  const role = req.session.user?.role;
+  if (isExternalRole(role)) {
+    return (await canSeeProjectTab(role, projectId, "assumptions-dependencies")) ? null : { status: 403, message: TAB_NOT_SHARED_MESSAGE };
+  }
+  return (await userCanViewSection(req, section)) ? null : { status: 403, message: "You do not have permission to view this section" };
+}
 
 export function registerAssumptionsDependenciesRoutes(app: Express) {
   // ── Assumption Categories ─────────────────────────────────────────────────
@@ -443,7 +462,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // ── Project Assumptions (Project Instances) ────────────────────────────────
 
   // GET /api/project-assumptions/all - All project assumption instances (for library usage overview)
-  app.get("/api/project-assumptions/all", isAuthenticated, async (req: any, res) => {
+  app.get("/api/project-assumptions/all", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const canView = await userCanViewSection(req, ASSUMPTIONS_SECTION);
       if (!canView) return res.status(403).json({ message: "You do not have permission to view assumptions" });
@@ -496,11 +515,10 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // Query params: projectId (required int)
   app.get("/api/project-assumptions", isAuthenticated, async (req: any, res) => {
     try {
-      const canView = await userCanViewSection(req, ASSUMPTIONS_SECTION);
-      if (!canView) return res.status(403).json({ message: "You do not have permission to view assumptions" });
-
       const { projectId } = req.query;
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
+      const refusal = await projectListRefusal(req, Number(projectId), ASSUMPTIONS_SECTION);
+      if (refusal) return res.status(refusal.status).json({ message: refusal.message });
 
       const rows = await db
         .select({
@@ -514,7 +532,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(eq(projectAssumptions.projectId, parseInt(projectId as string)))
         .orderBy(desc(projectAssumptions.createdAt));
 
-      res.json(rows.map((r) => ({
+      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
         ...r.projectAssumption,
         projectSolutionIds: r.projectAssumption.solutionIds ?? [],
         libraryItem: { ...r.assumption, category: r.category },
@@ -542,6 +560,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       const { assumptionId, projectId, description, notes, validationCheck, solutionId, solutionIds } = req.body;
       if (!assumptionId) return res.status(400).json({ message: "assumptionId is required" });
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
+      if (!(await canSeeProjectTab(req.session.user?.role, Number(projectId), "assumptions-dependencies"))) {
+        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
+      }
 
       const [lib] = await db.select().from(assumptions).where(eq(assumptions.id, parseInt(assumptionId)));
       if (!lib) return res.status(404).json({ message: "Library assumption not found" });
@@ -580,6 +601,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectAssumptions).where(eq(projectAssumptions.id, id));
       if (!existing) return res.status(404).json({ message: "Project assumption not found" });
+      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
+        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
+      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, ASSUMPTIONS_SECTION);
@@ -625,6 +649,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectAssumptions).where(eq(projectAssumptions.id, id));
       if (!existing) return res.status(404).json({ message: "Project assumption not found" });
+      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
+        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
+      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, ASSUMPTIONS_SECTION);
@@ -645,10 +672,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // GET /api/projects/:id/assumptions - Get assumption instances for a project (compat route)
   app.get("/api/projects/:id/assumptions", isAuthenticated, async (req: any, res) => {
     try {
-      const canView = await userCanViewSection(req, ASSUMPTIONS_SECTION);
-      if (!canView) return res.status(403).json({ message: "You do not have permission to view assumptions" });
-
       const projectId = parseInt(req.params.id as string);
+      const refusal = await projectListRefusal(req, projectId, ASSUMPTIONS_SECTION);
+      if (refusal) return res.status(refusal.status).json({ message: refusal.message });
 
       const rows = await db
         .select({
@@ -662,7 +688,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(eq(projectAssumptions.projectId, projectId))
         .orderBy(desc(projectAssumptions.createdAt));
 
-      res.json(rows.map((r) => ({
+      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
         ...r.projectAssumption,
         libraryItem: { ...r.assumption, category: r.category },
         title: r.assumption.title,
@@ -898,7 +924,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // ── Project Dependencies (Project Instances) ──────────────────────────────
 
   // GET /api/project-dependencies/all - All project dependency instances (for library usage overview)
-  app.get("/api/project-dependencies/all", isAuthenticated, async (req: any, res) => {
+  app.get("/api/project-dependencies/all", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const canView = await userCanViewSection(req, DEPENDENCIES_SECTION);
       if (!canView) return res.status(403).json({ message: "You do not have permission to view dependencies" });
@@ -953,11 +979,10 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // Query params: projectId (required int), status (string)
   app.get("/api/project-dependencies", isAuthenticated, async (req: any, res) => {
     try {
-      const canView = await userCanViewSection(req, DEPENDENCIES_SECTION);
-      if (!canView) return res.status(403).json({ message: "You do not have permission to view dependencies" });
-
       const { projectId, status } = req.query;
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
+      const refusal = await projectListRefusal(req, Number(projectId), DEPENDENCIES_SECTION);
+      if (refusal) return res.status(refusal.status).json({ message: refusal.message });
 
       const conditions: any[] = [eq(projectDependencies.projectId, parseInt(projectId as string))];
       if (status) conditions.push(eq(projectDependencies.status, status as string));
@@ -974,7 +999,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(and(...conditions))
         .orderBy(desc(projectDependencies.createdAt));
 
-      res.json(rows.map((r) => ({
+      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
         ...r.projectDependency,
         projectSolutionIds: r.projectDependency.solutionIds ?? [],
         libraryItem: { ...r.dependency, category: r.category },
@@ -1002,6 +1027,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       const { dependencyId, projectId, status, owner, dueDate, description, notes, validationCheck, solutionId, solutionIds, successCriteriaId, successCriteriaIds, assignedUserIds, assignedCustomerEmails, assignedTeams } = req.body;
       if (!dependencyId) return res.status(400).json({ message: "dependencyId is required" });
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
+      if (!(await canSeeProjectTab(req.session.user?.role, Number(projectId), "assumptions-dependencies"))) {
+        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
+      }
 
       const VALID_STATUSES = ["open", "in_review", "blocking", "resolved", "fail", "blocked", "inconclusive"] as const;
       const resolvedStatus = status || "open";
@@ -1061,6 +1089,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectDependencies).where(eq(projectDependencies.id, id));
       if (!existing) return res.status(404).json({ message: "Project dependency not found" });
+      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
+        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
+      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, DEPENDENCIES_SECTION);
@@ -1144,6 +1175,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectDependencies).where(eq(projectDependencies.id, id));
       if (!existing) return res.status(404).json({ message: "Project dependency not found" });
+      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
+        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
+      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, DEPENDENCIES_SECTION);
@@ -1164,10 +1198,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // GET /api/projects/:id/dependencies - Get dependency instances for a project (compat route)
   app.get("/api/projects/:id/dependencies", isAuthenticated, async (req: any, res) => {
     try {
-      const canView = await userCanViewSection(req, DEPENDENCIES_SECTION);
-      if (!canView) return res.status(403).json({ message: "You do not have permission to view dependencies" });
-
       const projectId = parseInt(req.params.id as string);
+      const refusal = await projectListRefusal(req, projectId, DEPENDENCIES_SECTION);
+      if (refusal) return res.status(refusal.status).json({ message: refusal.message });
       const { status } = req.query;
       const conditions: any[] = [eq(projectDependencies.projectId, projectId)];
       if (status) conditions.push(eq(projectDependencies.status, status as string));
@@ -1184,7 +1217,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(and(...conditions))
         .orderBy(desc(projectDependencies.createdAt));
 
-      res.json(rows.map((r) => ({
+      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
         ...r.projectDependency,
         projectSolutionIds: r.projectDependency.solutionIds ?? [],
         libraryItem: { ...r.dependency, category: r.category },

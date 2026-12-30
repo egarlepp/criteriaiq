@@ -76,10 +76,10 @@ export class WebSocketBroadcaster {
 
     let broadcastCount = 0;
 
-    // A project-level change can carry the internal status, risk or ranking.
-    // Outside users still get the message, so their page refreshes, but not
-    // what changed.
-    const externalMessage: MapUpdateEvent = message.targetType === 'map_project' ? { ...message, data: {} } : message;
+    // The change itself can carry the internal status, or tasks of a MAP that
+    // isn't shared. Outside users still get the message, so their page
+    // refreshes, but not what changed.
+    const externalMessage: MapUpdateEvent = { ...message, data: {} };
 
     // Broadcast only to authenticated clients with access to the project
     this.wss.clients.forEach((client: AuthenticatedWebSocket) => {

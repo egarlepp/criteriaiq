@@ -6,6 +6,7 @@
 // Two values replace the Internal Project Status for outside users:
 // `isClosed` and `endDateBadge` (docs/features/account-portal.md).
 import { isClosedProjectStatus } from "@shared/project-status";
+import { tabSharedWithOutsideUsers, type DeliverablesVisibility, type DeliverableTab } from "@shared/deliverables-visibility";
 import type { EndDateBadgePicker } from "./end-date-badge";
 import { isExternalRole } from "./internal-access";
 
@@ -124,6 +125,38 @@ export const EXTERNAL_CUSTOMER_FIELDS = [
   "isPartner",
 ] as const;
 
+/** Project fields that belong to a tab, left out while the tab isn't shared. */
+export const TAB_PROJECT_FIELDS = {
+  "success-criteria": ["successCriteria"],
+  artifacts: ["customerArtifacts", "uploadedFiles", "projectLinks"],
+} as const satisfies Partial<Record<DeliverableTab, readonly string[]>>;
+
+/** A project's assumption or dependency; its notes and validation check stay with staff. */
+export const EXTERNAL_ASSUMPTION_FIELDS = [
+  "id",
+  "projectId",
+  "assumptionId",
+  "dependencyId",
+  "title",
+  "description",
+  "categoryId",
+  "solutionId",
+  "solutionIds",
+  "projectSolutionIds",
+  "status",
+  "owner",
+  "dueDate",
+  "successCriteriaId",
+  "successCriteriaIds",
+  "showOnSuccessCriteria",
+  "assignedUserIds",
+  "assignedCustomerEmails",
+  "assignedTeams",
+  "isActive",
+] as const;
+
+const EXTERNAL_CATEGORY_FIELDS = ["id", "name", "icon"] as const;
+
 const EXTERNAL_ACCOUNT_CONTACT_FIELDS = ["userId", "userEmail", "stakeholderTypes"] as const;
 
 function seesEverything(role: string | null | undefined): boolean {
@@ -152,6 +185,13 @@ function externalProject(role: string | null | undefined, project: Row, badgeFor
   if ("successCriteria" in project) out.successCriteria = pickNested(project.successCriteria, EXTERNAL_CRITERION_FIELDS);
   if ("customerAccess" in project) out.customerAccess = pickNested(project.customerAccess, EXTERNAL_ACCESS_ROW_FIELDS);
 
+  // Data behind a tab staff have not shared (shared/deliverables-visibility.ts).
+  const visibility = project.deliverablesVisibility as DeliverablesVisibility | null | undefined;
+  for (const [tab, fields] of Object.entries(TAB_PROJECT_FIELDS)) {
+    if (tabSharedWithOutsideUsers(visibility, tab as DeliverableTab)) continue;
+    for (const field of fields) delete out[field];
+  }
+
   const status = project.status as string | null | undefined;
   out.isClosed = isClosedProjectStatus(status);
   out.endDateBadge = badgeFor?.(project.endDate as Date | string | null | undefined, status) ?? null;
@@ -173,6 +213,12 @@ export function customerForViewer(role: string | null | undefined, customer: obj
   const out = pick(row, EXTERNAL_CUSTOMER_FIELDS);
   if ("contactUsers" in row) out.contactUsers = pickNested(row.contactUsers, EXTERNAL_ACCOUNT_CONTACT_FIELDS);
   return out;
+}
+
+export function assumptionForViewer(role: string | null | undefined, item: object): object {
+  if (seesEverything(role)) return item;
+  const row = item as Row;
+  return { ...pick(row, EXTERNAL_ASSUMPTION_FIELDS), category: pickNested(row.category, EXTERNAL_CATEGORY_FIELDS) };
 }
 
 export function personForViewer(role: string | null | undefined, person: object): object {

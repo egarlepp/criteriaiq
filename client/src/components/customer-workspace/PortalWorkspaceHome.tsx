@@ -14,7 +14,9 @@ import { WorkspaceTodoList } from "./WorkspaceAside";
 import { WorkspaceCalendarCard, type CalendarEvent } from "./WorkspaceCalendarCard";
 import { useProjectJourneys } from "@/components/value-journey/use-value-journey";
 import { isProjectClosed } from "@shared/project-status";
+import { cn } from "@/lib/utils";
 import { wholePercent } from "./workspace-utils";
+import { tabSharedWithOutsideUsers, type DeliverablesVisibility, type DeliverableTab } from "@shared/deliverables-visibility";
 
 export interface PortalProject {
   id: number;
@@ -26,7 +28,9 @@ export interface PortalProject {
   customerStatus?: string | null;
   startDate?: string | null;
   endDate?: string | null;
+  /** Absent for outside users when the project's Success Criteria tab isn't shared. */
   successCriteria?: Array<{ status?: string | null; isActive?: boolean | null }> | null;
+  deliverablesVisibility?: DeliverablesVisibility | null;
 }
 
 interface PortalWorkspaceHomeProps {
@@ -118,6 +122,13 @@ export function PortalWorkspaceHome({
     [liveProjects],
   );
 
+  // Outside users get no tile for what no live project shares with them; a
+  // zero would read as "nothing met" or "nothing to do".
+  const sharesTab = (tab: DeliverableTab) =>
+    !isExternalViewer || liveProjects.length === 0 || liveProjects.some((project) => tabSharedWithOutsideUsers(project.deliverablesVisibility, tab));
+  const showPlanTiles = sharesTab("map");
+  const showCriteriaTile = sharesTab("success-criteria");
+
   // The soonest open to-do due today or later.
   const nextDeadline = useMemo(() => {
     let best: { date: Date; action: CustomerActionRow } | null = null;
@@ -178,16 +189,16 @@ export function PortalWorkspaceHome({
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {viewerFirstName ? t("workspace.portal.greetingNamed", { name: viewerFirstName }) : t("workspace.portal.greeting")}
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            {showPlanTiles && <p className="text-sm text-slate-600 dark:text-slate-400">
               {actions.length > 0
                 ? isExternalViewer
                   ? t("workspace.portal.summaryWaiting", { count: actions.length, account: accountName })
                   : t("workspace.portal.summaryWaitingInternal", { count: actions.length, account: accountName })
                 : t("workspace.portal.summaryClear", { account: accountName })}
-            </p>
+            </p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <div className={cn("grid grid-cols-2 gap-4", showPlanTiles && (showCriteriaTile ? "xl:grid-cols-4" : "xl:grid-cols-3"))}>
             <BentoStat
               tone="brand"
               icon={FolderKanban}
@@ -196,7 +207,7 @@ export function PortalWorkspaceHome({
               hint={t("workspace.portal.totalProjects", { count: projects.length })}
               data-testid="portal-tile-active"
             />
-            <BentoStat
+            {showPlanTiles && <BentoStat
               tone="warn"
               icon={ListTodo}
               label={isExternalViewer ? t("workspace.tiles.waitingOnYou") : t("workspace.tiles.waitingOnCustomer")}
@@ -205,8 +216,8 @@ export function PortalWorkspaceHome({
               hint={overdue > 0 ? t("workspace.tiles.overdue", { count: overdue }) : t("workspace.tiles.noneOverdue")}
               hintAlert={overdue > 0}
               data-testid="portal-tile-waiting"
-            />
-            <BentoStat
+            />}
+            {showPlanTiles && <BentoStat
               icon={CalendarClock}
               label={t("workspace.portal.nextDeadline")}
               value={nextDeadline ? formatDateForDisplay(nextDeadline.action.dueDate as string, timezone) : "—"}
@@ -214,15 +225,15 @@ export function PortalWorkspaceHome({
               hint={nextDeadline ? nextDeadline.action.name : t("workspace.portal.nothingDue")}
               valueClassName="text-2xl"
               data-testid="portal-tile-deadline"
-            />
-            <BentoStat
+            />}
+            {showCriteriaTile && <BentoStat
               icon={Target}
               label={t("workspace.tiles.criteriaMet")}
               value={criteriaTotals.total > 0 ? `${wholePercent(criteriaTotals.met, criteriaTotals.total)}%` : "—"}
               progress={criteriaTotals.total > 0 ? wholePercent(criteriaTotals.met, criteriaTotals.total) : null}
               hint={t("workspace.tiles.criteriaHint", { met: criteriaTotals.met, total: criteriaTotals.total })}
               data-testid="portal-tile-criteria"
-            />
+            />}
           </div>
 
           {liveProjects.length > 0 ? (
@@ -244,7 +255,7 @@ export function PortalWorkspaceHome({
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 lg:max-w-[360px]" aria-label={t("workspace.aside.label")}>
-          <WorkspaceTodoList
+          {showPlanTiles && <WorkspaceTodoList
             actions={actions}
             loading={actionsLoading}
             isExternalViewer={isExternalViewer}
@@ -253,7 +264,7 @@ export function PortalWorkspaceHome({
             onOpenProject={onOpenProject}
             timezone={timezone}
             projects={messageProjects}
-          />
+          />}
           {messageProjects.length > 0 ? (
             <PortalMessagesCard
               projects={messageProjects}

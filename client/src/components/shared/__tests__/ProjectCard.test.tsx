@@ -49,6 +49,11 @@ describe("ProjectCard ring", () => {
     expect(ring({ showInternalStatus: false, project: { id: 1, successCriteria: [] } }).textContent).toBe("0%");
   });
 
+  it("shows outside users no ring when the criteria aren't shared with them", () => {
+    expect(ring({ showInternalStatus: false, project: { id: 1 } })).toBeNull();
+    expect(host.textContent).not.toContain("%");
+  });
+
   it("keeps the status-based progress for staff", () => {
     const label = ring({ project: { id: 1, status: "In Progress", successCriteria }, statusConfig: { name: "In Progress", color: "#2563eb" } });
     expect(label.textContent).toBe("40%");

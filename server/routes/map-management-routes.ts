@@ -17,7 +17,8 @@ import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { mapPhases, mapSteps, mapTasks, teams, users } from "@shared/schema";
 import { hasProjectAccess } from "../lib/project-access";
-import { requireInternalUser } from "../lib/internal-access";
+import { isExternalRole, requireInternalUser } from "../lib/internal-access";
+import { canSeeProjectTab } from "../lib/project-tab-access";
 import { isUpcoming, upcomingLimits } from "../services/map-scheduling";
 import { isMapItemComplete, mapItemStatusSchema } from "@shared/map-status";
 
@@ -59,6 +60,13 @@ export function registerMapManagementRoutes(app: Express) {
 
       if (accessibleProjects.length === 0) {
         return res.json([]);
+      }
+
+      // Outside users get only the plans shared with them.
+      if (isExternalRole(userRole)) {
+        const shared = await Promise.all(accessibleProjects.map((p: any) => canSeeProjectTab(userRole, p.id, "map")));
+        accessibleProjects = accessibleProjects.filter((_p: any, i: number) => shared[i]);
+        if (accessibleProjects.length === 0) return res.json([]);
       }
 
       const projectIds = accessibleProjects.map((p: any) => p.id);

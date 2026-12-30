@@ -42,6 +42,7 @@ import { MapDrawer } from "@/components/project-form/MapDrawer";
 import { MapProgressIndicator } from "@/components/map/MapProgressIndicator";
 import { MapActivityTimeline } from "@/components/map/MapActivityTimeline";
 import { useMapAnalytics } from "@/hooks/useMapAnalytics";
+import { isDeliverableTab, tabSharedWithOutsideUsers, type DeliverablesVisibility, type DeliverableTab } from "@shared/deliverables-visibility";
 import { SolutionBadge } from "@/components/ui/solution-badge";
 import { MAP_STATUS_CONFIG, type MapStatus } from "@/types/map";
 import { EndDateBadge } from "@/components/shared/end-date-badge";
@@ -423,6 +424,13 @@ export default function ProjectDetail() {
     staleTime: 0, // Always refetch when component mounts
   });
 
+  // Outside users see only the tabs shared with them; the server refuses the
+  // data of the others, so those queries wait for the project and stay off.
+  const isExternalRole = ['customer', 'partner', 'guest'].includes(user?.role?.toLowerCase() ?? '');
+  const deliverablesVisibility = project?.deliverablesVisibility as DeliverablesVisibility | null | undefined;
+  const isTabVisible = (tab: DeliverableTab): boolean => tabSharedWithOutsideUsers(deliverablesVisibility, tab);
+  const canSeeTab = (tab: DeliverableTab): boolean => !!user && (!isExternalRole || (!!project && isTabVisible(tab)));
+
   // Fetch project MAP data
   const { data: mapData, refetch: refetchMapData } = useQuery({
     queryKey: ["/api/projects", projectId, "map"],
@@ -436,7 +444,7 @@ export default function ProjectDetail() {
       }
       return response.json();
     },
-    enabled: isAuthenticated && projectId !== null,
+    enabled: isAuthenticated && projectId !== null && canSeeTab('map'),
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     staleTime: 0, // Always refetch when component mounts
@@ -457,12 +465,10 @@ export default function ProjectDetail() {
   // Fetch MAP analytics for enhanced progress tracking
   const { data: mapAnalytics, refetch: refetchMapAnalytics } = useMapAnalytics(
     projectId || 0, 
-    isAuthenticated && projectId !== null && !!mapData
+    isAuthenticated && projectId !== null && canSeeTab('map') && !!mapData
   );
 
-  // Deliverables visibility helpers
-  const isExternalRole = ['customer', 'partner', 'guest'].includes(user?.role?.toLowerCase() ?? '');
-  const { data: criteriaAgreement } = useCriteriaAgreement(projectId);
+  const { data: criteriaAgreement } = useCriteriaAgreement(projectId, canSeeTab('success-criteria'));
   // A criterion's priority or the MAP phase that tests it, saved as soon as it changes.
   const criterionPlacementMutation = useMutation({
     mutationFn: ({ id, ...body }: { id: number; priority?: string; mapPhaseId?: number | null }) =>
@@ -473,20 +479,6 @@ export default function ProjectDetail() {
     onError: () => showErrorToast('common.error', 'valueJourney.criteria.saveFailed'),
   });
   const isAdminUser = user?.role?.toLowerCase() === 'admin';
-  const rawDeliverablesVisibility = (project as any)?.deliverablesVisibility as { cardVisible?: boolean; tabs?: Record<string, boolean> } | null | undefined;
-  const delivVisibility = {
-    cardVisible: rawDeliverablesVisibility?.cardVisible ?? true,
-    tabs: {
-      map: rawDeliverablesVisibility?.tabs?.map ?? true,
-      'success-criteria': rawDeliverablesVisibility?.tabs?.['success-criteria'] ?? true,
-      artifacts: rawDeliverablesVisibility?.tabs?.artifacts ?? true,
-      'projectiq-coach': rawDeliverablesVisibility?.tabs?.['projectiq-coach'] ?? false,
-      gaps: rawDeliverablesVisibility?.tabs?.gaps ?? false,
-      'assumptions-dependencies': rawDeliverablesVisibility?.tabs?.['assumptions-dependencies'] ?? true,
-    } as Record<string, boolean>,
-  };
-  const ADMIN_ONLY_TABS = ['projectiq-coach', 'gaps'];
-  const isTabVisible = (key: string): boolean => delivVisibility.cardVisible && (delivVisibility.tabs[key] ?? (ADMIN_ONLY_TABS.includes(key) ? false : true));
 
   // Set the active tab when the project loads, or from the URL param
   useEffect(() => {
@@ -621,7 +613,7 @@ export default function ProjectDetail() {
       if (!res.ok) return [];
       return res.json();
     },
-    enabled: isAuthenticated && projectId !== null,
+    enabled: isAuthenticated && projectId !== null && canSeeTab('assumptions-dependencies'),
     staleTime: 30000,
   });
 
@@ -913,8 +905,10 @@ export default function ProjectDetail() {
   const schedule = scheduleProgress(project.startDate, project.endDate);
   // Customer-side tasks come from the MAP; outside users only see them when
   // the MAP tab is shared with them.
-  const showPlanToViewer = !isExternalRole || isTabVisible('map');
-  const showDeliverableTabs = !isExternalRole || delivVisibility.cardVisible;
+  const showPlanToViewer = canSeeTab('map');
+  const showDeliverableTabs = !isExternalRole || (deliverablesVisibility?.cardVisible ?? true);
+  // A link to a tab that isn't shared (?tab=map) opens the Overview.
+  const shownTab = isDeliverableTab(activeTab) && !canSeeTab(activeTab) ? 'overview' : activeTab;
   const visibleCustomerActions: CustomerActionRow[] = showPlanToViewer ? customerActions : [];
   const internalStatusConfig = Array.isArray(statusConfigs)
     ? (statusConfigs as Array<{ name: string; color?: string | null; icon?: string | null }>).find((config) => {
@@ -1018,7 +1012,7 @@ export default function ProjectDetail() {
     .map((regId: number) => (complianceRegulations as any[])?.find((r: any) => r.id === regId)?.name)
     .filter((name: unknown): name is string => typeof name === 'string' && name.length > 0);
 
-  const heroTab = (value: string, visibilityKey: string, icon: ReactNode, label: string) => {
+  const heroTab = (value: string, visibilityKey: DeliverableTab, icon: ReactNode, label: string) => {
     if (isExternalRole && !isTabVisible(visibilityKey)) return null;
     const hiddenFromOutside = !isExternalRole && !isTabVisible(visibilityKey);
     return (
@@ -1036,7 +1030,7 @@ export default function ProjectDetail() {
 
   return (
     <div className="min-h-screen">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={shownTab} onValueChange={setActiveTab} className="w-full">
       <div className="w-full max-w-none mx-auto pdf-capture-area">
         <ProjectHero
           eyebrow={
@@ -1144,7 +1138,7 @@ export default function ProjectDetail() {
           customerStatusConfigs={Array.isArray(customerStatusConfigs) ? (customerStatusConfigs as CustomerStatusOption[]) : []}
           criteria={criteriaStats}
           criteriaStatuses={
-            !isExternalRole || isTabVisible('success-criteria')
+            canSeeTab('success-criteria')
               ? (Array.isArray(project.successCriteria) ? project.successCriteria : [])
                   .filter((c: { isActive?: boolean | null; status?: string | null }) => c.isActive !== false && (c.status ?? '').toLowerCase() !== 'cancelled')
                   .map((c: { status?: string | null }) => c.status ?? '')
@@ -1214,7 +1208,7 @@ export default function ProjectDetail() {
         {/* Deliverable tabs — hidden from Customer/Partner/Guest when card-level visibility is set to Hide */}
         {showDeliverableTabs && (
           <>
-            {activeTab !== 'overview' && (
+            {shownTab !== 'overview' && (
               <div className="flex justify-end empty:hidden" data-html2canvas-ignore="true">
                 <JourneyStageTrack projectId={project.id} />
               </div>
@@ -1893,6 +1887,8 @@ export default function ProjectDetail() {
                     availableProducts={availableProds}
                     projectProductIds={projectProductIds}
                     projectStatus={project?.status ?? undefined}
+                    isExternalViewer={isExternalRole}
+                    showCriteriaLinks={canSeeTab('success-criteria')}
                     projectSuccessCriteria={
                       Array.isArray(project?.successCriteria)
                         ? (project.successCriteria as Array<{
@@ -1964,7 +1960,7 @@ export default function ProjectDetail() {
           open={visibilityModalOpen}
           onClose={() => setVisibilityModalOpen(false)}
           projectId={project.id}
-          currentVisibility={(project as any).deliverablesVisibility}
+          currentVisibility={deliverablesVisibility}
           isAdmin={isAdminUser}
         />
       )}

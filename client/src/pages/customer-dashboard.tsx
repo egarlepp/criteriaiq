@@ -344,7 +344,7 @@ function LiveProjectCard({
   const criteriaForCard = project.successCriteria?.map((c) => ({
     isActive: c.isActive,
     status: c.status,
-  })) ?? [];
+  }));
 
   return (
     <ProjectCard

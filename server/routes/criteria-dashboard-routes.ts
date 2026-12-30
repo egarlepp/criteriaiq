@@ -24,8 +24,9 @@ import {
   customers,
 } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
-import { requireInternalUser } from "../lib/internal-access";
+import { isExternalRole, requireInternalUser } from "../lib/internal-access";
 import { hasProjectAccess, hasProjectEditAccess } from "../lib/project-access";
+import { hasTabEditAccess, requireSharedTab } from "../lib/project-tab-access";
 import { requireAdmin, userCanEditSection } from "../lib/section-permissions";
 import { requireProjectAccess } from "../lib/project-route-access";
 import { getUserAccessibleCustomers } from "../lib/customer-access";
@@ -67,8 +68,11 @@ const LIBRARY_LINK_SECTIONS: Record<string, string[]> = {
 /** True when the session user may edit the project that owns the criterion. */
 async function canEditProject(req: any, projectId: number): Promise<boolean> {
   const { id, role, email } = req.session.user;
-  return hasProjectEditAccess(id, role, email, projectId);
+  return hasTabEditAccess(id, role, email, projectId, "success-criteria");
 }
+
+/** Activity an outside user may read, while the MAP is shared with them. */
+const MAP_ACTIVITY_TYPES = ["map_phase", "map_step", "map_task"];
 
 export function registerCriteriaDashboardRoutes(app: Express) {
   app.put("/api/success-criteria/link", isAuthenticated, async (req, res) => {
@@ -356,7 +360,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
 
 
   // Get project activities with user information
-  app.get('/api/projects/:projectId/activities', isAuthenticated, async (req, res) => {
+  app.get('/api/projects/:projectId/activities', isAuthenticated, requireSharedTab("map"), async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       const userId = req.session.user.id;
@@ -377,7 +381,12 @@ export function registerCriteriaDashboardRoutes(app: Express) {
       const targetTypes = req.query.targetTypes 
         ? (Array.isArray(req.query.targetTypes) ? req.query.targetTypes : [req.query.targetTypes])
         : undefined;
-      
+      // The rest of a project's log is for staff: it names internal statuses.
+      const visibleTypes = isExternalRole(userRole)
+        ? (targetTypes ?? MAP_ACTIVITY_TYPES).filter((type) => MAP_ACTIVITY_TYPES.includes(String(type)))
+        : targetTypes;
+      if (isExternalRole(userRole) && visibleTypes?.length === 0) return res.json([]);
+
       // Validate and sanitize pagination parameters
       const parsedLimit = req.query.limit ? parseInt(req.query.limit as string, 10) : 100;
       const parsedOffset = req.query.offset ? parseInt(req.query.offset as string, 10) : 0;
@@ -386,7 +395,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
 
       // Get activity logs with user information
       const activities = await storage.getProjectActivities(projectId, {
-        targetTypes: targetTypes as string[] | undefined,
+        targetTypes: visibleTypes as string[] | undefined,
         limit,
         offset
       });

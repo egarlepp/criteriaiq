@@ -29,10 +29,8 @@ import { eq } from "drizzle-orm";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { mapTemplateApplications } from "@shared/schema";
-import {
-  hasProjectAccess,
-  hasProjectEditAccess,
-} from "../lib/project-access";
+import { hasProjectAccess } from "../lib/project-access";
+import { canSeeProjectTab, hasTabEditAccess, requireSharedTab } from "../lib/project-tab-access";
 import { getBroadcaster } from "../services/websocket-broadcaster";
 import { emitMapItemUpdated } from "../services/automation-events";
 import {
@@ -125,7 +123,7 @@ const customerActionsQuerySchema = z.object({
 
 export function registerMapProjectRoutes(app: Express) {
   // Get project-specific MAP
-  app.get('/api/projects/:projectId/map', isAuthenticated, async (req: any, res) => {
+  app.get('/api/projects/:projectId/map', isAuthenticated, requireSharedTab("map"), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       const userId = req.session.user.id;
@@ -176,10 +174,12 @@ export function registerMapProjectRoutes(app: Express) {
 
       // The success criteria tested on the plan and which tasks test them
       // (the drawer's criteria chips and "Proves these criteria").
-      const [criteria, taskCriteria] = await Promise.all([
-        storage.listProjectCriteriaForMap(projectId),
-        storage.listProjectTaskCriteria(projectId),
-      ]);
+      const [criteria, taskCriteria] = (await canSeeProjectTab(userRole, projectId, "success-criteria"))
+        ? await Promise.all([
+            storage.listProjectCriteriaForMap(projectId),
+            storage.listProjectTaskCriteria(projectId),
+          ])
+        : [[], []];
 
       res.json({
         ...mapData,
@@ -241,7 +241,7 @@ export function registerMapProjectRoutes(app: Express) {
   });
 
   // Get project MAP analytics with enhanced progress tracking
-  app.get('/api/projects/:projectId/map/analytics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/projects/:projectId/map/analytics', isAuthenticated, requireSharedTab("map"), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       const userId = req.session.user.id;
@@ -387,7 +387,7 @@ export function registerMapProjectRoutes(app: Express) {
   // MAP dates: plan on each task owner's calendar (true), or on the project
   // owner's for every date (false). Only the project owner (primary
   // engineer) or an Admin may switch it.
-  app.patch('/api/projects/:projectId/map-scheduling', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/projects/:projectId/map-scheduling', isAuthenticated, requireSharedTab("map"), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       if (isNaN(projectId)) return res.status(400).json({ message: "Invalid project ID" });
@@ -437,7 +437,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to this project (required for creating MAP)
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to create MAP" });
       }
@@ -481,7 +481,7 @@ export function registerMapProjectRoutes(app: Express) {
       if (isNaN(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
-      const hasEditAccess = await hasProjectEditAccess(userId, req.session.user.role, req.session.user.email, projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, req.session.user.role, req.session.user.email, projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to create a plan" });
       }
@@ -520,7 +520,7 @@ export function registerMapProjectRoutes(app: Express) {
       if (isNaN(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
-      const hasEditAccess = await hasProjectEditAccess(userId, req.session.user.role, req.session.user.email, projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, req.session.user.role, req.session.user.email, projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to change the plan" });
       }
@@ -586,7 +586,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to this project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to update MAP name" });
       }
@@ -618,7 +618,7 @@ export function registerMapProjectRoutes(app: Express) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const { id: userId, role: userRole, email: userEmail } = req.session.user;
-      if (!(await hasProjectEditAccess(userId, userRole, userEmail, projectId))) {
+      if (!(await hasTabEditAccess(userId, userRole, userEmail, projectId, "map"))) {
         return res.status(403).json({ message: "Access denied - edit permissions required to change MAP roles" });
       }
       const parsed = mapAssignmentRolesSchema.safeParse(req.body);
@@ -663,7 +663,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to the associated project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, phase.projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, phase.projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to modify MAP phase" });
       }
@@ -740,7 +740,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to the associated project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, step.projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, step.projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to modify MAP step" });
       }
@@ -821,7 +821,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to the associated project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, task.projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, task.projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to modify MAP task" });
       }
@@ -919,7 +919,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to the associated project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, phase.projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, phase.projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to delete MAP phase" });
       }
@@ -974,7 +974,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to the associated project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, step.projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, step.projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to delete MAP step" });
       }
@@ -1035,7 +1035,7 @@ export function registerMapProjectRoutes(app: Express) {
       }
 
       // Check if user has EDIT access to the associated project
-      const hasEditAccess = await hasProjectEditAccess(userId, userRole, userEmail, step.projectId);
+      const hasEditAccess = await hasTabEditAccess(userId, userRole, userEmail, step.projectId, "map");
       if (!hasEditAccess) {
         return res.status(403).json({ message: "Access denied - edit permissions required to delete MAP task" });
       }

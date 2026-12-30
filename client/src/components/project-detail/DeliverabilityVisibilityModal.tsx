@@ -5,58 +5,27 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { ListTodo, Info, Waypoints, CircleCheckBig, FolderOpen, Bot, AlignVerticalSpaceAround, ShieldAlert, BookMarked } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
-
-interface TabVisibility {
-  map?: boolean;
-  "success-criteria"?: boolean;
-  artifacts?: boolean;
-  "projectiq-coach"?: boolean;
-  gaps?: boolean;
-  "assumptions-dependencies"?: boolean;
-}
+import { DELIVERABLE_TAB_DEFAULTS, type DeliverablesVisibility, type DeliverableTab } from "@shared/deliverables-visibility";
 
 interface DeliverabilityVisibilityValue {
   cardVisible: boolean;
-  tabs: TabVisibility;
+  tabs: Record<DeliverableTab, boolean>;
 }
 
 interface DeliverabilityVisibilityModalProps {
   open: boolean;
   onClose: () => void;
   projectId: number;
-  currentVisibility: DeliverabilityVisibilityValue | null | undefined;
+  currentVisibility: DeliverablesVisibility | null | undefined;
   isAdmin: boolean;
 }
 
-const DEFAULT_VISIBILITY: DeliverabilityVisibilityValue = {
-  cardVisible: true,
-  tabs: {
-    map: true,
-    "success-criteria": true,
-    artifacts: true,
-    "projectiq-coach": false,
-    gaps: false,
-    "assumptions-dependencies": true,
-  },
-};
-
-function mergeWithDefaults(v: DeliverabilityVisibilityValue | null | undefined): DeliverabilityVisibilityValue {
-  if (!v) return DEFAULT_VISIBILITY;
-  return {
-    cardVisible: v.cardVisible ?? true,
-    tabs: {
-      map: v.tabs?.map ?? true,
-      "success-criteria": v.tabs?.["success-criteria"] ?? true,
-      artifacts: v.tabs?.artifacts ?? true,
-      "projectiq-coach": v.tabs?.["projectiq-coach"] ?? false,
-      gaps: v.tabs?.gaps ?? false,
-      "assumptions-dependencies": v.tabs?.["assumptions-dependencies"] ?? true,
-    },
-  };
+function mergeWithDefaults(v: DeliverablesVisibility | null | undefined): DeliverabilityVisibilityValue {
+  return { cardVisible: v?.cardVisible ?? true, tabs: { ...DELIVERABLE_TAB_DEFAULTS, ...v?.tabs } };
 }
 
 interface TabRow {
-  key: keyof TabVisibility;
+  key: DeliverableTab;
   label: string;
   icon: React.ReactNode;
   adminOnly: boolean;
@@ -87,7 +56,7 @@ export function DeliverabilityVisibilityModal({
     saveMutation.mutate(next);
   }
 
-  function setTabVisible(key: keyof TabVisibility, value: boolean) {
+  function setTabVisible(key: DeliverableTab, value: boolean) {
     const next: DeliverabilityVisibilityValue = {
       ...visibility,
       tabs: { ...visibility.tabs, [key]: value },

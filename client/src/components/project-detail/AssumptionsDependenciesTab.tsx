@@ -144,6 +144,10 @@ interface AssumptionsDependenciesTabProps {
   projectProductIds?: number[];
   projectSuccessCriteria?: SuccessCriterion[];
   projectStatus?: string;
+  /** Customer, Partner and Guest: no notes about what staff show on the criteria tab. */
+  isExternalViewer?: boolean;
+  /** False when the Success Criteria tab isn't shared with the viewer. */
+  showCriteriaLinks?: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -357,6 +361,7 @@ export function DependencyCard({
   onEdit,
   onDelete,
   readOnly = false,
+  showCriteriaLinks = true,
   projectId,
   allUsers = [],
   projectStatus,
@@ -368,6 +373,7 @@ export function DependencyCard({
   onEdit: () => void;
   onDelete: () => void;
   readOnly?: boolean;
+  showCriteriaLinks?: boolean;
   projectId?: number;
   allUsers?: { id: string; role?: string | null }[];
   projectStatus?: string;
@@ -540,7 +546,7 @@ export function DependencyCard({
       </div>
 
       {/* Expand/collapse success criteria */}
-      <div className="border-t">
+      {showCriteriaLinks && <div className="border-t">
         <div className="flex items-center px-3 py-1.5">
           <button
             type="button"
@@ -613,7 +619,7 @@ export function DependencyCard({
             )}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -626,6 +632,8 @@ export function AssumptionsDependenciesTab({
   projectProductIds = [],
   projectSuccessCriteria = [],
   projectStatus,
+  isExternalViewer = false,
+  showCriteriaLinks = true,
 }: AssumptionsDependenciesTabProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -834,6 +842,8 @@ export function AssumptionsDependenciesTab({
                     projectId={projectId}
                     allUsers={allUsers}
                     projectStatus={projectStatus}
+                    readOnly={isExternalViewer && !canEditAssumptions}
+                    showCriteriaLinks={showCriteriaLinks}
                   />
                 ))}
               </div>
