@@ -45,6 +45,7 @@ Run these locally. CI runs the same checks and a PR can't merge until they pass.
 npm run check     # TypeScript type-check
 npm run build     # 15 lint gates + production bundle
 npx vitest run    # unit and route tests
+npm run test:db   # database tests; needs DATABASE_URL (see docs/guides/local-dev-setup.md)
 ```
 
 ## Pull requests

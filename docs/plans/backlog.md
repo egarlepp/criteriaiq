@@ -67,7 +67,6 @@ work, give it its own plan in this folder.
 
 | Item | Notes |
 |---|---|
-| Postgres service container in CI | DB-backed integration suites skip in CI today because there is no `DATABASE_URL`. |
 | Database refactor (deferred) | Drafted in `migrations/db_refactor/` and never run: UUID primary keys, CHECK/NOT NULL/FK constraints, 35+ indexes. Read its `README.md` for risks before starting. The index script is the cheapest piece to take on its own. |
 | `useActionState` for complex forms | React 19 pattern for pending, error and result state on Create/Edit Project, Create User and Evaluation Request. |
 | Drizzle relational queries | Replace sequential queries plus JS merging (project detail, customer with projects, user with roles) with `db.query.*` `with:` calls. |

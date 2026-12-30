@@ -88,6 +88,7 @@ vi.mock("../auth/simpleAuth", () => ({
   getPasswordHistorySize: () => 5,
   isPasswordInHistory: async () => false,
   buildNextPasswordHistory: () => [],
+  signedSessionIdFromCookieHeader: () => null,
 }));
 
 vi.mock("../auth/mfaChallengeRoute", () => ({
@@ -174,6 +175,11 @@ vi.mock("../auth/mfaUtils", () => ({
 // `db` is null and every storage call would NPE; mirror the same skip
 // posture as `archive-restore-roundtrip.test.ts`.
 // ---------------------------------------------------------------------------
+
+// The CSRF middleware on /api/* runs for real, so a mutating request must
+// echo the XSRF-TOKEN cookie in the X-XSRF-TOKEN header.
+const CSRF_TOKEN = "test-csrf-token-0123456789abcdef";
+const CSRF_HEADERS = { Cookie: `XSRF-TOKEN=${CSRF_TOKEN}`, "X-XSRF-TOKEN": CSRF_TOKEN };
 
 const SHOULD_RUN = Boolean(process.env.DATABASE_URL) && dbReady;
 
@@ -336,7 +342,7 @@ describe.skipIf(!SHOULD_RUN)("default email design lifecycle", () => {
   // -------------------------------------------------------------------------
 
   describe("seedDefaultEmailDesign", () => {
-    it("creates 'CriteriaIQ Default' with isSystem=false and isDefault=true on an empty design table", async () => {
+    it("creates 'CriteriaIQ Default' with isSystem=true and isDefault=true on an empty design table", async () => {
       // Arrange: pretend this is a fresh install — wipe every
       // existing design (the suite has already detached
       // email_templates FK refs, so this is safe).
@@ -353,11 +359,9 @@ describe.skipIf(!SHOULD_RUN)("default email design lifecycle", () => {
 
       expect(rows).toHaveLength(1);
       const seeded = rows[0];
-      // The protection contract is "default cannot be deleted", not
-      // "system cannot be deleted" (Task #589). If `is_system` ever
-      // re-flips to true here, the legitimate "promote another design,
-      // delete the demoted default row" admin workflow stops working.
-      expect(seeded.isSystem).toBe(false);
+      // A system design: listed under System Designs, refreshed on every
+      // boot, and never deletable.
+      expect(seeded.isSystem).toBe(true);
       expect(seeded.isDefault).toBe(true);
       expect(seeded.isActive).toBe(true);
       // Sanity — the seed should populate the wrapper HTML and the
@@ -458,59 +462,53 @@ describe.skipIf(!SHOULD_RUN)("default email design lifecycle", () => {
   // -------------------------------------------------------------------------
 
   describe("DELETE /api/email-designs/:id", () => {
-    it("returns 400 when the target is the current default, then 204 once another design has been promoted", async () => {
-      // Reset to a clean baseline: only "CriteriaIQ Default" present
-      // and is_default=true.
-      await wipeDesignsForFreshInstall();
-      await seedDefaultEmailDesign();
-
-      const [defaultRow] = await db!
-        .select()
-        .from(emailDesigns)
-        .where(eq(emailDesigns.name, DEFAULT_DESIGN_NAME));
-      expect(defaultRow.isDefault).toBe(true);
-
-      // First attempt: the default row is not deletable.
-      const blocked = await fetch(`${baseUrl}/api/email-designs/${defaultRow.id}`, {
-        method: "DELETE",
-      });
-      expect(blocked.status).toBe(400);
-      const blockedBody = await blocked.json();
-      expect(blockedBody.message).toMatch(/Set another design as default/i);
-
-      // The row must still be present — the guard didn't run a
-      // partial delete somewhere.
-      const stillThere = await db!
-        .select({ id: emailDesigns.id })
-        .from(emailDesigns)
-        .where(eq(emailDesigns.id, defaultRow.id));
-      expect(stillThere).toHaveLength(1);
-
-      // Promote a second design to default, then re-attempt the
-      // delete. With `is_default = false`, the guard falls through
-      // and the row goes away cleanly with a 204.
-      const otherName = `${TEST_DESIGN_PREFIX}newdefault`;
+    async function insertDesign(suffix: string) {
+      const name = `${TEST_DESIGN_PREFIX}${suffix}`;
       await db!.execute(sql`
         INSERT INTO email_designs (name, description, html_raw, is_active, is_system, is_default, design_variables, created_by, created_at, updated_at)
-        VALUES (${otherName}, 'test', '<html>{{BODY_TEXT_CONTENT}}</html>', true, false, false, '{}'::jsonb, NULL, NOW(), NOW())
+        VALUES (${name}, 'test', '<html>{{BODY_TEXT_CONTENT}}</html>', true, false, false, '{}'::jsonb, NULL, NOW(), NOW())
       `);
-      const [newDefault] = await db!
-        .select()
-        .from(emailDesigns)
-        .where(eq(emailDesigns.name, otherName));
+      const [row] = await db!.select().from(emailDesigns).where(eq(emailDesigns.name, name));
+      return row;
+    }
 
+    const deleteDesign = (id: number) =>
+      fetch(`${baseUrl}/api/email-designs/${id}`, { method: "DELETE", headers: CSRF_HEADERS });
+
+    const exists = async (id: number) =>
+      (await db!.select({ id: emailDesigns.id }).from(emailDesigns).where(eq(emailDesigns.id, id))).length === 1;
+
+    it("refuses to delete the seeded system design, even after another design is promoted", async () => {
+      await wipeDesignsForFreshInstall();
+      await seedDefaultEmailDesign();
+      const [seeded] = await db!.select().from(emailDesigns).where(eq(emailDesigns.name, DEFAULT_DESIGN_NAME));
+
+      const other = await insertDesign("promoted");
+      await storage.setDefaultEmailDesign(other.id);
+
+      const blocked = await deleteDesign(seeded.id);
+      expect(blocked.status).toBe(400);
+      expect((await blocked.json()).message).toMatch(/Cannot delete system email design/i);
+      expect(await exists(seeded.id)).toBe(true);
+    });
+
+    it("returns 400 when the target is the current default, then 204 once another design has been promoted", async () => {
+      await wipeDesignsForFreshInstall();
+      const currentDefault = await insertDesign("olddefault");
+      await storage.setDefaultEmailDesign(currentDefault.id);
+
+      const blocked = await deleteDesign(currentDefault.id);
+      expect(blocked.status).toBe(400);
+      expect((await blocked.json()).message).toMatch(/Set another design as default/i);
+      expect(await exists(currentDefault.id)).toBe(true);
+
+      // With `is_default = false` the guard falls through and the row goes.
+      const newDefault = await insertDesign("newdefault");
       await storage.setDefaultEmailDesign(newDefault.id);
 
-      const ok = await fetch(`${baseUrl}/api/email-designs/${defaultRow.id}`, {
-        method: "DELETE",
-      });
+      const ok = await deleteDesign(currentDefault.id);
       expect(ok.status).toBe(204);
-
-      const gone = await db!
-        .select({ id: emailDesigns.id })
-        .from(emailDesigns)
-        .where(eq(emailDesigns.id, defaultRow.id));
-      expect(gone).toHaveLength(0);
+      expect(await exists(currentDefault.id)).toBe(false);
 
       // The freshly-promoted design is now the lone default and the
       // table once again satisfies the single-default contract.

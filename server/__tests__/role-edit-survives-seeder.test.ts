@@ -83,6 +83,7 @@ vi.mock("../auth/simpleAuth", () => ({
   getPasswordHistorySize: () => 5,
   isPasswordInHistory: async () => false,
   buildNextPasswordHistory: () => [],
+  signedSessionIdFromCookieHeader: () => null,
 }));
 
 vi.mock("../auth/mfaChallengeRoute", () => ({
@@ -174,6 +175,11 @@ vi.mock("../auth/mfaUtils", () => ({
 // posture as `default-email-design-lifecycle.test.ts` for tests that
 // need a live driver.
 // ---------------------------------------------------------------------------
+
+// The CSRF middleware on /api/* runs for real, so a mutating request must
+// echo the XSRF-TOKEN cookie in the X-XSRF-TOKEN header.
+const CSRF_TOKEN = "test-csrf-token-0123456789abcdef";
+const CSRF_HEADERS = { Cookie: `XSRF-TOKEN=${CSRF_TOKEN}`, "X-XSRF-TOKEN": CSRF_TOKEN };
 
 const SHOULD_RUN = Boolean(process.env.DATABASE_URL) && dbReady;
 
@@ -298,7 +304,7 @@ describe.skipIf(!SHOULD_RUN)(
 
         const putRes = await fetch(`${baseUrl}/api/roles/${original.id}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
           body: JSON.stringify({
             name: original.name,
             displayName: adminEditedDisplayName,

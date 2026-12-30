@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.2",
+  "version": "v0.13.3",
   "release": "v0.13.0",
-  "buildDate": "2026-12-29T22:07:56Z",
-  "gitCommit": "06b19c4",
+  "buildDate": "2026-12-30T19:28:55Z",
+  "gitCommit": "7d89cce",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.3",
+      "date": "2026-12-30",
+      "pr": 46,
+      "title": "Run the database tests on every pull request",
+      "category": "improvement"
+    },
     {
       "version": "v0.13.2",
       "date": "2026-12-29",
