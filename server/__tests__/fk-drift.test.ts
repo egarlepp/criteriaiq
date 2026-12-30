@@ -14,9 +14,7 @@
 // in the DB and rejected the archive UPDATE.
 //
 // This test boots the Drizzle schema, introspects the live database
-// via `information_schema.referential_constraints` /
-// `key_column_usage` / `constraint_column_usage`, and diffs the two
-// sets along three axes:
+// via `pg_constraint`, and diffs the two sets along three axes:
 //
 //   1. Declared but not installed:  `.references(...)` is on the
 //      schema but no FOREIGN KEY constraint exists in the DB. Usually
@@ -149,44 +147,33 @@ interface RawInstalledRow extends Record<string, unknown> {
   update_rule: string;
 }
 
+// Reads pg_catalog: the same joins over information_schema views run for
+// minutes on this schema.
 const INSTALLED_FK_QUERY: SQL = sql`
   SELECT
-    tc.constraint_name,
-    tc.table_name,
-    string_agg(kcu.column_name, ',' ORDER BY kcu.ordinal_position)         AS columns,
-    ccu.foreign_table_name,
-    string_agg(ccu.foreign_column_name, ',' ORDER BY kcu.ordinal_position) AS foreign_columns,
-    rc.delete_rule,
-    rc.update_rule
-  FROM information_schema.table_constraints tc
-  JOIN information_schema.key_column_usage kcu
-    ON tc.constraint_name = kcu.constraint_name
-   AND tc.table_schema    = kcu.table_schema
-   AND tc.table_name      = kcu.table_name
-  JOIN information_schema.referential_constraints rc
-    ON rc.constraint_name   = tc.constraint_name
-   AND rc.constraint_schema = tc.table_schema
-  JOIN LATERAL (
-    SELECT
-      ccu_inner.table_name  AS foreign_table_name,
-      ccu_inner.column_name AS foreign_column_name,
-      kcu_inner.ordinal_position
-    FROM information_schema.referential_constraints rc_inner
-    JOIN information_schema.key_column_usage kcu_inner
-      ON kcu_inner.constraint_name = rc_inner.unique_constraint_name
-     AND kcu_inner.table_schema    = rc_inner.unique_constraint_schema
-    JOIN information_schema.constraint_column_usage ccu_inner
-      ON ccu_inner.constraint_name = kcu_inner.constraint_name
-     AND ccu_inner.table_schema    = kcu_inner.table_schema
-     AND ccu_inner.column_name     = kcu_inner.column_name
-    WHERE rc_inner.constraint_name   = tc.constraint_name
-      AND rc_inner.constraint_schema = tc.table_schema
-      AND kcu_inner.ordinal_position = kcu.position_in_unique_constraint
-  ) ccu ON TRUE
-  WHERE tc.constraint_type = 'FOREIGN KEY'
-    AND tc.table_schema    = 'public'
-  GROUP BY tc.constraint_name, tc.table_name, ccu.foreign_table_name, rc.delete_rule, rc.update_rule
-  ORDER BY tc.table_name, tc.constraint_name;
+    con.conname        AS constraint_name,
+    child.relname      AS table_name,
+    parent.relname     AS foreign_table_name,
+    string_agg(child_col.attname, ',' ORDER BY key.position)  AS columns,
+    string_agg(parent_col.attname, ',' ORDER BY key.position) AS foreign_columns,
+    CASE con.confdeltype
+      WHEN 'a' THEN 'NO ACTION' WHEN 'r' THEN 'RESTRICT' WHEN 'c' THEN 'CASCADE'
+      WHEN 'n' THEN 'SET NULL'  WHEN 'd' THEN 'SET DEFAULT'
+    END AS delete_rule,
+    CASE con.confupdtype
+      WHEN 'a' THEN 'NO ACTION' WHEN 'r' THEN 'RESTRICT' WHEN 'c' THEN 'CASCADE'
+      WHEN 'n' THEN 'SET NULL'  WHEN 'd' THEN 'SET DEFAULT'
+    END AS update_rule
+  FROM pg_constraint con
+  JOIN pg_class child  ON child.oid  = con.conrelid
+  JOIN pg_class parent ON parent.oid = con.confrelid
+  JOIN LATERAL unnest(con.conkey, con.confkey) WITH ORDINALITY AS key(child_attnum, parent_attnum, position) ON TRUE
+  JOIN pg_attribute child_col  ON child_col.attrelid  = con.conrelid  AND child_col.attnum  = key.child_attnum
+  JOIN pg_attribute parent_col ON parent_col.attrelid = con.confrelid AND parent_col.attnum = key.parent_attnum
+  WHERE con.contype = 'f'
+    AND con.connamespace = 'public'::regnamespace
+  GROUP BY con.oid, con.conname, child.relname, parent.relname, con.confdeltype, con.confupdtype
+  ORDER BY child.relname, con.conname;
 `;
 
 /**
