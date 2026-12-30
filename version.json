@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.3",
+  "version": "v0.13.4",
   "release": "v0.13.0",
-  "buildDate": "2026-12-30T19:28:55Z",
-  "gitCommit": "7d89cce",
+  "buildDate": "2026-12-30T20:10:48Z",
+  "gitCommit": "9ed529a",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.4",
+      "date": "2026-12-30",
+      "pr": 47,
+      "title": "Remove the old Analytics builder code and its unprotected dashboard routes",
+      "category": "improvement"
+    },
     {
       "version": "v0.13.3",
       "date": "2026-12-30",
