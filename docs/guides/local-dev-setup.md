@@ -169,6 +169,24 @@ The server saves its active connection to `data/db-config.json` as part of boots
 
 ---
 
+## Database tests
+
+`npm run test:db` runs the suites that need a real Postgres. CI runs the same command on every pull request.
+
+```powershell
+$env:DATABASE_URL = "postgresql://criteriaiq:devpassword@localhost:5432/criteriaiq?sslmode=disable"
+npm run test:db
+npm run test:db -- fk-drift    # one suite
+```
+
+- `DATABASE_URL` only says which server to use. The run builds a template database (Drizzle push, every migration, then the core boot seeders and one Admin), gives each test file its own copy, and drops them all at the end. Your dev database isn't touched, but the login needs permission to create databases.
+- Move `data/db-config.json` away while you run them. It outranks `DATABASE_URL`, so the run stops with an error if it is there.
+- To add a suite, gate it with `describe.skipIf(!dbReady)`. The run finds it on its own.
+- A skipped test fails the run, except when you filter by name with `-t`.
+- Don't set `DATABASE_URL` for a plain `npx vitest run`: the same suites would then run against that database directly.
+
+---
+
 ## Resetting to a clean state
 
 ```powershell

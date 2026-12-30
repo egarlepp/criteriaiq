@@ -5,10 +5,8 @@
 #   - `npm run build`  — the 15 lint gates + Vite/esbuild bundle the Dokploy
 #                        deploy runs
 #   - `npx vitest run` — unit + route tests
-#
-# DB-backed integration suites (fk-drift, archive round-trip, demo wipe, …)
-# skip themselves when DATABASE_URL is unset, which it is here. Wiring a
-# Postgres service container for them is a follow-up.
+#   - `npm run test:db` — the suites that need a real Postgres, in their own
+#                        job. They skip themselves in the unit test step.
 name: CI
 
 on:
@@ -64,3 +62,41 @@ jobs:
 
       - name: Unit tests
         run: npx vitest run
+
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Same version as docker-compose.yml. The container lives only for
+        # this job and is reachable only from its runner.
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "1"
+      DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --legacy-peer-deps
+
+      # Builds the schema (push, then every migration), then fails on any
+      # failed or skipped database test.
+      - name: Database tests
+        run: npm run test:db

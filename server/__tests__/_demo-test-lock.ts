@@ -13,12 +13,15 @@
 // suites' `beforeAll → afterAll` windows without touching global
 // vitest config (which would slow every other unrelated test file).
 // The lock file's contents identify the holder so a stuck lock is
-// debuggable. Stale locks older than the test timeout are auto-
+// debuggable. The lock is per database: `npm run test:db` gives each file
+// its own, so those runs never wait on each other. Stale locks older than the test timeout are auto-
 // reclaimed in case a previous run crashed before releasing.
 import { existsSync, openSync, closeSync, writeSync, readFileSync, unlinkSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
-const LOCK_PATH = join("/tmp", "criteriaiq-demo-mode-it.lock");
+const DB_KEY = createHash("sha256").update(process.env.DATABASE_URL ?? "").digest("hex").slice(0, 12);
+const LOCK_PATH = join("/tmp", `criteriaiq-demo-mode-it-${DB_KEY}.lock`);
 const STALE_AFTER_MS = 60_000;
 
 export async function acquireDemoTestLock(holder: string): Promise<void> {

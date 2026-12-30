@@ -194,9 +194,9 @@ async function seedBundledEmailAssets(): Promise<void> {
  *
  * Steps (all idempotent, safe to run on every restart):
  *   1. INSERT "CriteriaIQ Default" if no design with that name exists.
- *      The wrapper is protected from deletion purely by `is_default`
- *      (Task #589) — NOT by `is_system` — so an admin can promote
- *      another design to default and then delete the demoted one.
+ *      It is a system design, so it can't be deleted even after an
+ *      admin promotes another design to default. Any other design is
+ *      protected only while it is the default (Task #589).
  *   2. If no design currently carries `is_default = true`, promote
  *      "CriteriaIQ Default". We never overwrite an admin's explicit
  *      promotion of a different design via `setDefaultEmailDesign`.
