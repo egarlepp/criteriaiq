@@ -33,13 +33,14 @@ import { eq, and } from "drizzle-orm";
 import { storage } from "../storage";
 import { dbConnections } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { requireAdmin } from "../lib/section-permissions";
 import { encryptText } from "../auth/mfaUtils";
 import { maskConnectionUrl } from "../lib/connection-url";
 import { revealDbConnectionHandler } from "../lib/db-connection-reveal";
 
 export function registerDbConnectionsRoutes(app: Express) {
   // GET /api/db-connections — list all connections (masked URLs) + active source info
-  app.get("/api/db-connections", isAuthenticated, async (req: any, res) => {
+  app.get("/api/db-connections", isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
       const { decryptText } = await import('../auth/mfaUtils');
       // Surface the operator's "Database Driver" dropdown choice on
@@ -489,7 +490,7 @@ export function registerDbConnectionsRoutes(app: Express) {
   // Task #739: persists lastTested* to the file too so the next
   // boot's mirror reflects the test results without an extra round
   // trip.
-  app.post("/api/db-connections/:id/test", isAuthenticated, async (req: any, res) => {
+  app.post("/api/db-connections/:id/test", isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
       const id = parseInt(req.params.id as string);
       if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID' });
@@ -753,7 +754,7 @@ export function registerDbConnectionsRoutes(app: Express) {
   );
 
   // POST /api/db-connections/test-url — test an ad-hoc connection URL (not stored)
-  app.post("/api/db-connections/test-url", isAuthenticated, async (req: any, res) => {
+  app.post("/api/db-connections/test-url", isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
       const { connectionUrl } = req.body;
       if (!connectionUrl) return res.status(400).json({ message: 'connectionUrl is required' });

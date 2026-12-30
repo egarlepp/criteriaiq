@@ -24,6 +24,8 @@ import { customers, customerCompetitors } from "../../shared/schema/customers";
 import { products, tags } from "../../shared/schema/products";
 import { eq, ilike, and, or, inArray, sql, desc } from "drizzle-orm";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { requireInternalUser } from "../lib/internal-access";
+import { canOpenProject, requireProjectAccess } from "../lib/project-route-access";
 import { applyDemoFilter, applyDemoFilterByProject, applyDemoFlag } from "../lib/demo-storage";
 import { trimEdgeChar } from "@shared/trim-edge";
 
@@ -31,9 +33,18 @@ function toSlug(name: string): string {
   return trimEdgeChar(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-");
 }
 
+/** The project a project-competitor row belongs to, or undefined when there is no such row. */
+async function projectOfCompetitorRow(id: number): Promise<number | undefined> {
+  const [row] = await db.select({ projectId: projectCompetitors.projectId }).from(projectCompetitors).where(eq(projectCompetitors.id, id));
+  return row?.projectId;
+}
+
+// Competitor Intelligence is internal: every route here refuses Customer,
+// Partner and Guest users, and the per-project routes also need access to
+// the project.
 export function registerCompetitorRoutes(app: Express) {
   // ── Technology Spaces ────────────────────────────────────────
-  app.get("/api/technology-spaces", isAuthenticated, async (req, res) => {
+  app.get("/api/technology-spaces", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const spaces = await db
         .select()
@@ -47,7 +58,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.post("/api/technology-spaces", isAuthenticated, async (req, res) => {
+  app.post("/api/technology-spaces", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const parsed = insertTechnologySpaceSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.issues });
@@ -59,7 +70,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.put("/api/technology-spaces/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/technology-spaces/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
       const [space] = await db
@@ -75,7 +86,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/technology-spaces/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/technology-spaces/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
       await db.delete(technologySpaces).where(eq(technologySpaces.id, id));
@@ -87,7 +98,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Analytics Summary ─────────────────────────────────────────
-  app.get("/api/competitors/analytics/summary", isAuthenticated, async (req, res) => {
+  app.get("/api/competitors/analytics/summary", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const [totalCompetitors] = await db
         .select({ count: sql<number>`cast(count(*) as int)` })
@@ -147,7 +158,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Competitors List ─────────────────────────────────────────
-  app.get("/api/competitors", isAuthenticated, async (req, res) => {
+  app.get("/api/competitors", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const { search, space, solution } = req.query as Record<string, string>;
 
@@ -231,7 +242,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.post("/api/competitors", isAuthenticated, async (req, res) => {
+  app.post("/api/competitors", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const body = { ...req.body, slug: toSlug(req.body.name || ""), createdByUserId: (req.user as any)?.id };
       const parsed = insertCompetitorSchema.safeParse(body);
@@ -253,7 +264,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.get("/api/competitors/:id", isAuthenticated, async (req, res) => {
+  app.get("/api/competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
       const [competitor] = await db.select().from(competitors).where(and(eq(competitors.id, id), applyDemoFilter(competitors)));
@@ -339,7 +350,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.put("/api/competitors/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
       const [competitor] = await db
@@ -363,7 +374,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/competitors/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
       await db.update(competitors).set({ isActive: false, updatedAt: new Date() }).where(eq(competitors.id, id));
@@ -375,7 +386,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Competitor Space Links ────────────────────────────────────
-  app.post("/api/competitors/:id/spaces", isAuthenticated, async (req, res) => {
+  app.post("/api/competitors/:id/spaces", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const [link] = await db
@@ -388,7 +399,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/competitors/:id/spaces/:spaceId", isAuthenticated, async (req, res) => {
+  app.delete("/api/competitors/:id/spaces/:spaceId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const spaceId = parseInt(req.params.spaceId as string);
@@ -402,7 +413,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Competitor Solution Links ─────────────────────────────────
-  app.post("/api/competitors/:id/solutions", isAuthenticated, async (req, res) => {
+  app.post("/api/competitors/:id/solutions", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const [link] = await db
@@ -415,7 +426,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/competitors/:id/solutions/:solutionId", isAuthenticated, async (req, res) => {
+  app.delete("/api/competitors/:id/solutions/:solutionId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const solutionId = parseInt(req.params.solutionId as string);
@@ -429,7 +440,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Competitor Tag Links ──────────────────────────────────────
-  app.post("/api/competitors/:id/tags", isAuthenticated, async (req, res) => {
+  app.post("/api/competitors/:id/tags", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const [link] = await db
@@ -442,7 +453,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/competitors/:id/tags/:tagId", isAuthenticated, async (req, res) => {
+  app.delete("/api/competitors/:id/tags/:tagId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const tagId = parseInt(req.params.tagId as string);
@@ -456,7 +467,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Competitor Documents + Links ─────────────────────────────
-  app.post("/api/competitors/:id/documents", isAuthenticated, async (req, res) => {
+  app.post("/api/competitors/:id/documents", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const [doc] = await db
@@ -469,7 +480,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/competitors/:id/documents/:docId", isAuthenticated, async (req, res) => {
+  app.delete("/api/competitors/:id/documents/:docId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const docId = parseInt(req.params.docId as string);
       await db.delete(competitorDocuments).where(eq(competitorDocuments.id, docId));
@@ -479,7 +490,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.post("/api/competitors/:id/links", isAuthenticated, async (req, res) => {
+  app.post("/api/competitors/:id/links", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const competitorId = parseInt(req.params.id as string);
       const [link] = await db
@@ -492,7 +503,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/competitors/:id/links/:linkId", isAuthenticated, async (req, res) => {
+  app.delete("/api/competitors/:id/links/:linkId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const linkId = parseInt(req.params.linkId as string);
       await db.delete(competitorLinks).where(eq(competitorLinks.id, linkId));
@@ -503,7 +514,7 @@ export function registerCompetitorRoutes(app: Express) {
   });
 
   // ── Project Competitors ──────────────────────────────────────
-  app.get("/api/project-competitors/:projectId", isAuthenticated, async (req, res) => {
+  app.get("/api/project-competitors/:projectId", isAuthenticated, requireInternalUser, requireProjectAccess("projectId"), async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       const rows = await db
@@ -543,10 +554,11 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.post("/api/project-competitors", isAuthenticated, async (req, res) => {
+  app.post("/api/project-competitors", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const parsed = insertProjectCompetitorSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.issues });
+      if (!(await canOpenProject(req, parsed.data.projectId))) return res.status(403).json({ message: "Access denied" });
       const [row] = await db.insert(projectCompetitors).values(parsed.data).returning();
 
       const [comp] = await db.select().from(competitors).where(eq(competitors.id, parsed.data.competitorId));
@@ -568,12 +580,16 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.put("/api/project-competitors/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/project-competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
+      const ownerProjectId = await projectOfCompetitorRow(id);
+      if (ownerProjectId === undefined) return res.status(404).json({ message: "Record not found" });
+      if (!(await canOpenProject(req, ownerProjectId))) return res.status(403).json({ message: "Access denied" });
       const [row] = await db
         .update(projectCompetitors)
-        .set({ ...req.body, updatedAt: new Date() })
+        // The row stays on its project, whatever the body says.
+        .set({ ...req.body, id, projectId: ownerProjectId, updatedAt: new Date() })
         .where(eq(projectCompetitors.id, id))
         .returning();
       if (!row) return res.status(404).json({ message: "Record not found" });
@@ -583,9 +599,12 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.delete("/api/project-competitors/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/project-competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const id = parseInt(req.params.id as string);
+      const ownerProjectId = await projectOfCompetitorRow(id);
+      if (ownerProjectId === undefined) return res.status(404).json({ message: "Record not found" });
+      if (!(await canOpenProject(req, ownerProjectId))) return res.status(403).json({ message: "Access denied" });
       await db.delete(projectCompetitors).where(eq(projectCompetitors.id, id));
       res.json({ message: "Removed" });
     } catch (err) {
@@ -593,7 +612,7 @@ export function registerCompetitorRoutes(app: Express) {
     }
   });
 
-  app.put("/api/project-competitors/sync/:projectId", isAuthenticated, async (req, res) => {
+  app.put("/api/project-competitors/sync/:projectId", isAuthenticated, requireInternalUser, requireProjectAccess("projectId"), async (req, res) => {
     try {
       const projectId = parseInt(req.params.projectId as string);
       if (isNaN(projectId)) return res.status(400).json({ message: "Invalid project ID" });

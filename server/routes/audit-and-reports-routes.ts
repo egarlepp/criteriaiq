@@ -31,10 +31,11 @@ import {
   clientErrorLogs,
 } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
-import { requireSectionView } from "../lib/section-permissions";
+import { requireAdmin, requireSectionView } from "../lib/section-permissions";
 import { requireInternalUser } from "../lib/internal-access";
 import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import { hasProjectAccess } from "../lib/project-access";
+import { requireProjectAccess } from "../lib/project-route-access";
 import { resolveSchedulePermissions } from "../lib/schedule-permissions";
 import { REPORT_SCHEDULE_ACTION_TYPE, reportCalendarQuerySchema } from "@shared/report-schedule-calendar";
 import { getSystemReport } from "@shared/system-reports";
@@ -305,7 +306,7 @@ export async function registerAuditAndReportsRoutes(
 
 
   // Test email endpoint for demonstration
-  app.post("/api/test-email", isAuthenticated, async (req, res) => {
+  app.post("/api/test-email", isAuthenticated, requireAdmin, async (req, res) => {
     try {
       // Send a test email for logging demonstration
       if (!req.body.to) {
@@ -1141,8 +1142,9 @@ export async function registerAuditAndReportsRoutes(
     }
   });
 
-  // Project Audit API endpoints
-  app.get('/api/projects/:id/audit', isAuthenticated, async (req: any, res) => {
+  // Project audit trail: internal status changes and who made them, so staff
+  // only, on projects they can open.
+  app.get('/api/projects/:id/audit', isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 500;
@@ -1156,7 +1158,7 @@ export async function registerAuditAndReportsRoutes(
     }
   });
 
-  app.get('/api/projects/:id/audit/count', isAuthenticated, async (req: any, res) => {
+  app.get('/api/projects/:id/audit/count', isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const count = await storage.getProjectAuditCount(projectId);

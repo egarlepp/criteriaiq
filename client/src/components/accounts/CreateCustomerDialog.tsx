@@ -273,13 +273,13 @@ export default function CreateCustomerDialog({
 
   const { data: techSpaces = [] } = useQuery<any[]>({
     queryKey: ["/api/technology-spaces"],
-    queryFn: () => fetch("/api/technology-spaces").then((r) => r.json()),
+    queryFn: () => apiRequest("GET", "/api/technology-spaces"),
     staleTime: 0,
   });
 
   const { data: allCompetitors = [] } = useQuery<any[]>({
     queryKey: ["/api/competitors"],
-    queryFn: () => fetch("/api/competitors").then((r) => r.json()),
+    queryFn: () => apiRequest("GET", "/api/competitors"),
     staleTime: 0,
   });
 

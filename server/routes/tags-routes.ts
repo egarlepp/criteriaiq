@@ -6,21 +6,22 @@
 // management surface.
 //
 // Endpoints owned by this module:
-//   GET    /api/tags                              (auth)
-//   GET    /api/tags/system                       (auth)
+//   GET    /api/tags                              (staff)
+//   GET    /api/tags/system                       (staff)
 //   PUT    /api/tags/system/:tagName              (auth, Admin only)
 //   POST   /api/tags/system/reset-defaults        (auth, Admin only)
 //   DELETE /api/tags/system/:tagName              (auth, Admin only)
-//   POST   /api/tags                              (auth)
-//   PATCH  /api/tags/:id                          (auth)
-//   DELETE /api/tags/:id                          (auth)
+//   POST   /api/tags                              (staff)
+//   PATCH  /api/tags/:id                          (staff)
+//   DELETE /api/tags/:id                          (staff)
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { requireInternalUser } from "../lib/internal-access";
 
 export function registerTagsRoutes(app: Express) {
-  // GET /api/tags — full tag list (auth)
-  app.get('/api/tags', isAuthenticated, async (req, res) => {
+  // GET /api/tags — full tag list (staff)
+  app.get('/api/tags', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const tags = await storage.getTags();
       res.json(tags);
@@ -30,8 +31,8 @@ export function registerTagsRoutes(app: Express) {
     }
   });
 
-  // GET /api/tags/system — system-managed tags only (auth)
-  app.get('/api/tags/system', isAuthenticated, async (req, res) => {
+  // GET /api/tags/system — system-managed tags only (staff)
+  app.get('/api/tags/system', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const tags = await storage.getAllSystemTags();
       res.json(tags);
@@ -111,8 +112,8 @@ export function registerTagsRoutes(app: Express) {
     }
   });
 
-  // POST /api/tags — create a user tag (auth)
-  app.post('/api/tags', isAuthenticated, async (req: any, res) => {
+  // POST /api/tags — create a user tag (staff)
+  app.post('/api/tags', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
       const tagData = { ...req.body, createdBy: userId };
@@ -124,8 +125,8 @@ export function registerTagsRoutes(app: Express) {
     }
   });
 
-  // PATCH /api/tags/:id — update a user tag (auth)
-  app.patch('/api/tags/:id', isAuthenticated, async (req, res) => {
+  // PATCH /api/tags/:id — update a user tag (staff)
+  app.patch('/api/tags/:id', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const tagId = parseInt(req.params.id as string);
       const updatedTag = await storage.updateTag(tagId, req.body);
@@ -136,8 +137,8 @@ export function registerTagsRoutes(app: Express) {
     }
   });
 
-  // DELETE /api/tags/:id — delete a user tag (auth)
-  app.delete('/api/tags/:id', isAuthenticated, async (req, res) => {
+  // DELETE /api/tags/:id — delete a user tag (staff)
+  app.delete('/api/tags/:id', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const tagId = parseInt(req.params.id as string);
       await storage.deleteTag(tagId);

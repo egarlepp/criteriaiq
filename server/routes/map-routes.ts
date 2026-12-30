@@ -26,6 +26,7 @@ import { isCurrentRequestDemo } from "../lib/demo-mode";
 import { requireInternalUser } from "../lib/internal-access";
 import { requireSectionEdit } from "../lib/section-permissions";
 import { hasProjectAccess, hasProjectEditAccess } from "../lib/project-access";
+import { openableProjectIds } from "../lib/project-route-access";
 
 /**
  * A project's automation config from a request body: the server sets the
@@ -64,7 +65,7 @@ export function registerMapRoutes(app: Express) {
     }
   });
 
-  app.get('/api/map/dashboard-metrics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/map/dashboard-metrics', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const demo = isCurrentRequestDemo();
       const demoFlag = demo ? "TRUE" : "FALSE";
@@ -109,7 +110,7 @@ export function registerMapRoutes(app: Express) {
     }
   });
 
-  app.get('/api/map/dashboard-projects', isAuthenticated, async (req: any, res) => {
+  app.get('/api/map/dashboard-projects', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const demo = isCurrentRequestDemo();
       const demoFlag = demo ? "TRUE" : "FALSE";
@@ -137,7 +138,9 @@ export function registerMapRoutes(app: Express) {
         FROM projects_with_maps
         ORDER BY name ASC
       `);
-      res.json(result.rows.map((row: any) => ({
+      const openable = await openableProjectIds(req);
+      const rows = result.rows.filter((row: any) => !openable || openable.has(Number(row.id)));
+      res.json(rows.map((row: any) => ({
         id: row.id,
         name: row.name,
         status: row.status,
