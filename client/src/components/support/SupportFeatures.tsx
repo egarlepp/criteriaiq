@@ -39,7 +39,6 @@ import { formatDistanceToNow } from "date-fns";
 import { SearchFiltersSection, FilterLabel } from "@/components/ui/search-filters-section";
 import { DashboardRenderer } from "@/components/dashboard/dashboard-renderer";
 import { buildDashboardDataContext } from "@/components/dashboard/main-dashboard-utils";
-import { useDashboardRuntime, type SavedMetric } from "@/hooks/useMetricEngine";
 
 interface SupportRequest {
   id: number;
@@ -126,18 +125,9 @@ export default function SupportFeaturesPage() {
     enabled: canAccessPage,
   });
 
-  const { data: savedMetrics = [] } = useQuery<SavedMetric[]>({
-    queryKey: ["/api/dashboard-metrics"],
-    queryFn: () => apiRequest("GET", "/api/dashboard-metrics"),
-    staleTime: 5 * 60 * 1000,
-    enabled: canAccessPage,
-  });
-
-  const dynamicResults = useDashboardRuntime(dashboardProjects, savedMetrics ?? []);
-
   const supportDashboardContext = useMemo(
-    () => buildDashboardDataContext(dashboardProjects, dynamicResults),
-    [dashboardProjects, dynamicResults],
+    () => buildDashboardDataContext(dashboardProjects),
+    [dashboardProjects],
   );
 
   // Filter and sort data

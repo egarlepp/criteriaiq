@@ -197,7 +197,7 @@ const DEMO_EMAIL_TEMPLATES = [
   },
 ];
 
-// Shared demo reports, using fields the Report Builder offers for projects.
+// Shared demo reports, using project fields from the report field catalog.
 const DEMO_REPORTS = [
   {
     name: "Pipeline by forecast category",

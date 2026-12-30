@@ -31,9 +31,8 @@ export interface FilterChipsInputProps {
   className?: string;
   /**
    * Render the chips without an input area or remove buttons. Used by
-   * read-only summary surfaces (the report preview tab, the schedule
-   * report dialog) to present the same chip layout the editable
-   * Report Builder uses without exposing edit affordances.
+   * read-only summary surfaces (the schedule report dialog) to present
+   * the same chip layout without exposing edit affordances.
    */
   readOnly?: boolean;
   /**
@@ -53,7 +52,7 @@ function chipsEqual(a: string[], b: string[]): boolean {
 }
 
 /**
- * A chip/tag input for the Report Builder's `in` / `not_in` filter rows.
+ * A chip/tag input for a report's `in` / `not_in` filter rows.
  *
  * Emits the committed values as a real `string[]` to the parent so the
  * server receives a proper array on the wire (no more comma-joining,

@@ -283,7 +283,7 @@ shared/                     # Shared between client and server
 │   ├── ai.ts               # Assessment rulesets, risk criteria, risk predictions, risk alerts, AI provider configs, assessment jobs
 │   ├── customers.ts        # Customers, infrastructure profiles, customer access, documents, links, code scripts, customer competitors
 │   ├── config.ts           # Status configs, risk level configs, ranking configs, industries, customer status configs, system settings, table sync configs, storage configuration
-│   ├── dashboard.ts        # Dashboard layouts, widget configs, dashboard configs, dashboard metrics, metric snapshots, custom reports, report executions, user report favorites
+│   ├── dashboard.ts        # Dashboard layouts, metric snapshots, custom reports, user report favorites
 │   ├── map.ts              # MAP phases, steps, tasks, links, templates, template phases/steps/tasks/applications, project_maps, automation config, assignment overrides, journey stages
 │   ├── docs.ts             # Docs repository configs, sidebar structure, content cache, sync schedule
 │   ├── access-control.ts   # Allowed domains, access codes, access code usage, domain audit log, access code audit log, schema_migration_audit
@@ -361,7 +361,7 @@ The database schema is split into **15 domain-based files** within `shared/schem
 | `ai.ts` | AI/ML features, risk assessment, providers | assessmentRulesets, riskCriteria, aiProviderConfigs |
 | `customers.ts` | Customer data, documents, access, code scripts | customers, infrastructureProfiles, documents, customerAccess, customerCompetitors |
 | `config.ts` | System-wide settings, status options | statusConfigs, systemSettings, industries |
-| `dashboard.ts` | Dashboard layouts, metrics, reports | dashboardLayouts, widgetConfigs, customReports, metricSnapshots |
+| `dashboard.ts` | Dashboard layouts, metrics, reports | dashboardLayouts, customReports, metricSnapshots |
 | `map.ts` | Mutual Action Plan structure and value journey stages | mapPhases, mapSteps, mapTasks, mapTemplates, mapAssignmentOverrides, journeyStages |
 | `docs.ts` | Documentation sync from GitHub | docsRepositoryConfigs, docsContentCache, docsSyncSchedule |
 | `access-control.ts` | Domain restrictions, access codes | allowedDomains, accessCodes, schemaMigrationAudit |

@@ -494,17 +494,16 @@ describe("buildReportFilterConditions", () => {
   });
 
   it("formatFilterSkipWarning produces a stable, context-prefixed message", () => {
-    // Both `previewReport` and `executeCustomReport` route every skip through
-    // this formatter, so log scrapers see one canonical wording shape that
+    // Every report run routes its skips through this formatter, so log scrapers see one canonical wording shape that
     // only varies by the leading context.
     expect(
       formatFilterSkipWarning(
-        "previewReport",
+        "scheduled report 7",
         { field: "region", operator: "equals", value: "EMEA" },
         "field is not registered",
       ),
     ).toBe(
-      `[reports] previewReport: skipping filter on "region" (equals) — field is not registered.`,
+      `[reports] scheduled report 7: skipping filter on "region" (equals) — field is not registered.`,
     );
     expect(
       formatFilterSkipWarning(

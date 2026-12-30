@@ -42,7 +42,7 @@ Changing a person to one of those roles in the user dialog clears their teams.
   `owningTeam` on the [project summary API](project-summary-api.md).
 - **Dashboard**: a **Team** filter in the Search & Filters card. It narrows
   the project list the KPI cards and widgets read, like the other filters.
-- **Report Builder**: a **Teams** field group with **Owning Team** and
+- **Report fields**: a **Teams** field group with **Owning Team** and
   **Owning Subteam** (`teamName`, `subteamName` in
   `server/lib/report-fields.ts`). Both work as columns and as filters, for
   example Owning Team equals "EMEA". The team tables are joined only when a

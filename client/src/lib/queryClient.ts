@@ -71,29 +71,6 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-// Centralized recognition of the 409 response the dashboard layout
-// route returns when an admin (or a future flow / dev tool) tries to
-// delete the seeded built-in Overview row (Task #555 / #561). The
-// server pins a stable `code: "DASHBOARD_LAYOUT_PROTECTED"` so the
-// client can render a calm, plain-language explanation instead of the
-// generic "HTTP 409" failure string. Lives next to `apiRequest` so any
-// mutation that flows through this helper picks it up automatically.
-export const DASHBOARD_LAYOUT_PROTECTED_CODE = "DASHBOARD_LAYOUT_PROTECTED";
-const DASHBOARD_LAYOUT_PROTECTED_FALLBACK_MESSAGE =
-  "This is a built-in dashboard and cannot be deleted. You can edit its widgets and sections, but it must remain on the system.";
-
-function isDashboardLayoutProtectedResponse(
-  status: number,
-  errorData: any,
-): boolean {
-  return (
-    status === 409 &&
-    !!errorData &&
-    typeof errorData === "object" &&
-    errorData.code === DASHBOARD_LAYOUT_PROTECTED_CODE
-  );
-}
-
 /**
  * Parse a 2xx response body as JSON, but FIRST verify the response is
  * actually JSON. A 200 carrying an HTML body (the SPA `index.html`
@@ -203,19 +180,6 @@ export async function apiRequest(method: string, url: string, data?: any): Promi
     };
 
     console.error("[ERROR %s]", errorDetails.id, errorDetails);
-
-    // Centralized friendly toast for the seeded built-in Overview
-    // dashboard's protected-row 409 (Task #561). Recognized here so
-    // every current and future caller of `apiRequest` (the dashboard
-    // builder's "Delete Current" menu, future bulk-cleanup flows,
-    // direct dev-tool DELETEs) surfaces the same calm message
-    // instead of a generic "HTTP 409" string.
-    if (isDashboardLayoutProtectedResponse(response.status, errorData)) {
-      const friendly =
-        (typeof errorData.message === "string" && errorData.message) ||
-        DASHBOARD_LAYOUT_PROTECTED_FALLBACK_MESSAGE;
-      showErrorToast("Built-in dashboard", friendly);
-    }
 
     const references = errorData.references as Record<string, string[]> | undefined;
     throw new ApiError(errorMessage, references, response.status, errorData);

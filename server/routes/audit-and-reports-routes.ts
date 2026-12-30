@@ -979,10 +979,8 @@ export async function registerAuditAndReportsRoutes(
   // Custom Reports API Routes
   //
   // Reports read every project (deal fields, owning team) with no account
-  // scoping, so every report route is staff only. Report Builder was archived
-  // (archive/analytics-builders/), so creating, editing, previewing and the
-  // builder's field-source catalog are gone; saved reports can still be run,
-  // scheduled, starred and deleted.
+  // scoping, so every report route is staff only. Saved reports can be
+  // run, scheduled, starred and deleted.
 
   // Get all custom reports for current user
   app.get('/api/custom-reports', isAuthenticated, requireInternalUser, async (req: any, res) => {
@@ -1112,7 +1110,7 @@ export async function registerAuditAndReportsRoutes(
 
   // Report field catalog (server/lib/report-fields.ts). The Schedule Report
   // dialog uses it to label a saved report's filters.
-  app.get('/api/report-builder/fields', isAuthenticated, requireInternalUser, async (req, res) => {
+  app.get('/api/report-fields', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
       const fields = await storage.getAvailableReportFields();
       res.json(fields);

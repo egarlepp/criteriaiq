@@ -120,7 +120,6 @@ const {
   aiProviderConfigs,
   storageConfiguration,
   webhooks,
-  dashboardConfigs,
   dashboardLayouts,
   docsRepositoryConfigs,
   docsSyncSchedule,
@@ -384,13 +383,11 @@ export class ArchiveStorageMixin {
       // auth — userAccounts.createdBy is nullable
       await tx.update(userAccounts).set({ createdBy: null }).where(eq(userAccounts.createdBy, userId));
 
-      // dashboard. customReports.createdBy and reportExecutions.executedBy
-      // are NOT NULL — their FKs were dropped in migration 036 and the
-      // archived user's id stays stamped as a soft reference (resolved
+      // dashboard. customReports.createdBy is NOT NULL — its FK was
+      // dropped in migration 036 and the archived user's id stays stamped as a soft reference (resolved
       // automatically when restoreUser re-INSERTs the user).
       await tx.update(dashboardLayouts).set({ userId: null }).where(eq(dashboardLayouts.userId, userId));
       await tx.update(dashboardLayouts).set({ createdBy: null }).where(eq(dashboardLayouts.createdBy, userId));
-      await tx.update(dashboardConfigs).set({ userId: null }).where(eq(dashboardConfigs.userId, userId));
 
       // misc
       await tx.update(webhooks).set({ createdBy: null }).where(eq(webhooks.createdBy, userId));

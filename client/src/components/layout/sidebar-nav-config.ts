@@ -299,9 +299,8 @@ export const SIDEBAR_NAV: SidebarNavGroup[] = [
     labelKey: "layout.sidebar.groups.insights",
     items: [
       {
-        // One page: the report library with its schedule calendar built in
-        // (Report, Dashboard and Metric Builder were archived to
-        // archive/analytics-builders/). The id is the old Library entry's, so
+        // One page: the report library with its schedule calendar built in.
+        // The id is the old Library entry's, so
         // Page Usage counts carry over; /analytics redirects here.
         id: "reports",
         labelKey: "layout.sidebar.items.reports",

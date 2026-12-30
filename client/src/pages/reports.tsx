@@ -5,8 +5,8 @@
 // Opening the calendar (?view=calendar) folds the table to one line and
 // shows the month full width with report names on each day.
 //
-// Old URLs (/analytics?tab=main|calendar, /report-builder) redirect here
-// from App.tsx. Docs: docs/features/scheduled-reports-calendar.md.
+// The old URL (/analytics?tab=main|calendar) redirects here from
+// App.tsx. Docs: docs/features/scheduled-reports-calendar.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";

@@ -1,20 +1,14 @@
-// Read-only dashboard routes used by the built-in Home, Support and Accounts
-// dashboards (client/src/components/dashboard/dashboard-renderer.tsx).
+// Layout of the built-in Home and Support dashboards
+// (client/src/components/dashboard/dashboard-renderer.tsx).
 //
 //   GET /api/dashboard-layout    signed in; ?page=<key>&role=<role> → that page's layout
-//   GET /api/dashboard-metrics   signed in; custom KPI definitions the dashboards evaluate
 //
-// Dashboard Builder and Metric Builder were archived (archive/analytics-builders/),
-// so the routes that let them write were removed with them:
-// POST/DELETE /api/dashboard-layout, POST/PUT/DELETE /api/dashboard-metrics,
-// GET /api/schema-context and GET/POST /api/dashboard-config. Those routes only
-// checked that someone was signed in, so any user, outside users included,
-// could rewrite or delete the Home dashboard and its KPIs, or read the raw
-// database schema. The built-in layouts are seeded on boot from
-// server/lib/default-protected-dashboards.ts; changing one is now a code change.
+// Read-only on purpose: the layouts are shared by every user and seeded on
+// boot from server/lib/default-protected-dashboards.ts, so changing one is a
+// code change.
 import type { Express } from "express";
 import { db } from "../db";
-import { dashboardLayouts, dashboardMetrics } from "@shared/schema";
+import { dashboardLayouts } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { isAuthenticated } from "../auth/simpleAuth";
 
@@ -35,16 +29,6 @@ export function registerDashboardRoutes(app: Express) {
     } catch (error) {
       console.error("Error fetching dashboard layout:", error);
       res.status(500).json({ message: "Failed to fetch layout" });
-    }
-  });
-
-  app.get("/api/dashboard-metrics", isAuthenticated, async (_req, res) => {
-    try {
-      const metrics = await db.select().from(dashboardMetrics).orderBy(dashboardMetrics.category, dashboardMetrics.name);
-      res.json(metrics);
-    } catch (err) {
-      console.error("Error fetching metrics:", err);
-      res.status(500).json({ message: "Failed to fetch metrics" });
     }
   });
 }

@@ -11,7 +11,6 @@ import { LiveChartRenderer } from "@/components/dashboard-widgets/LiveChartRende
 // --- INTERFACE FOR REAL DATA ---
 export interface DashboardDataContext {
   projects?: any[];
-  dynamicData?: Record<string, any>;
   kpiItems?: any[];
   projectMetrics?: {
     statusData: any[];
@@ -63,14 +62,7 @@ export function DashboardRenderer({ pageKey, className, dataContext, onChartClic
   const getWidgetData = (widget: any) => {
     if (!dataContext) return undefined;
 
-    // A. DYNAMIC PRIORITY: Check if widget is linked to a Dynamic Metric
-    // The builder saves the metric ID into widget.dataSource
-    if (widget.dataSource && dataContext.dynamicData) {
-        const val = dataContext.dynamicData[widget.dataSource];
-        if (val !== undefined) return val;
-    }
-    
-    // B. SMART WIDGETS: All smart widgets need raw projects data
+    // SMART WIDGETS: All smart widgets need raw projects data
     // Return the full dataContext so LiveChartRenderer can access dataContext.projects
     const smartWidgetTypes = [
       'kpi_strip',
@@ -90,7 +82,7 @@ export function DashboardRenderer({ pageKey, className, dataContext, onChartClic
     ];
     
     if (smartWidgetTypes.includes(widget.type)) {
-      return dataContext; // Contains { projects: [...], dynamicData: {...}, ... }
+      return dataContext; // Contains { projects: [...], ... }
     }
     
     return undefined; // Standard charts fetch their own data

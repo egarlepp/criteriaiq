@@ -54,8 +54,6 @@ function ProfileRedirect() {
 // Reports moved from /analytics (Library and Calendar tabs) to /reports, where
 // the calendar is part of the page. Old bookmarks and emailed links still work:
 // /analytics?tab=calendar opens the calendar view, anything else the library.
-// Report Builder was archived (archive/analytics-builders/), so /report-builder
-// opens Reports too.
 function ReportsRedirect() {
   const [, setLocation] = useLocation();
   useEffect(() => {
@@ -224,9 +222,8 @@ function Router() {
               <Route path="/account"><CustomerDashboard /></Route>
               <Route path="/account-portal"><CustomerDashboard /></Route>
               <Route path="/reports"><Reports /></Route>
-              {/* Old Reports URLs and the archived Report Builder; ReportsRedirect sends them to /reports. */}
+              {/* Old Reports URL; ReportsRedirect sends it to /reports. */}
               <Route path="/analytics"><ReportsRedirect /></Route>
-              <Route path="/report-builder"><ReportsRedirect /></Route>
               <Route path="/tags"><Tags /></Route>
               <Route path="/admin"><Admin /></Route>
               <Route path="/config">{null}</Route>

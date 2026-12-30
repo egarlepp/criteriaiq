@@ -26,7 +26,6 @@ import {
   projects,
   customers,
   customerAccess,
-  dashboardMetrics,
   activityLogs,
   successCriteria,
   products,
@@ -36,8 +35,6 @@ import {
 import type {
   User,
   UpsertUser,
-  DashboardMetric,
-  NewDashboardMetric,
   Project,
   InsertProject,
   Poc,
@@ -80,19 +77,6 @@ export class CoreStorageMixin {
       })
       .returning()) as User[];
     return user;
-  }
-
-  // Dashboard Metrics operations
-  async getDashboardMetrics(): Promise<DashboardMetric[]> {
-    return await db.select().from(dashboardMetrics);
-  }
-
-  async createDashboardMetric(metric: NewDashboardMetric): Promise<DashboardMetric> {
-    const [newMetric] = await db
-      .insert(dashboardMetrics)
-      .values(metric)
-      .returning();
-    return newMetric;
   }
 
   // Project operations

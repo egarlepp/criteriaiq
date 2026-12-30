@@ -1,5 +1,5 @@
 // The built-in ("system") reports a user can schedule from Analytics ›
-// Reports › Schedule Report. Each is a fixed Report Builder definition:
+// Reports › Schedule Report. Each is a fixed definition:
 // fields from the report field catalog (server/lib/report-fields.ts) plus
 // optional saved filters, run the same way as a custom report. The MAP
 // Progress report also gets task counts per project (see

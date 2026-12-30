@@ -1,6 +1,5 @@
 // Field and filter shapes shared by the Reports page and the Schedule Report
-// dialog. They came from the Report Builder, which is archived under
-// archive/analytics-builders/ and no longer part of the app.
+// dialog.
 
 export interface ReportField {
   field: string;

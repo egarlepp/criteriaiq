@@ -3063,36 +3063,6 @@ export const Clear2CloseTab = () => {
                         scheduled activities
                       </span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-gray-400 mt-0.5 shrink-0">•</span>
-                      <span>
-                        <span className="font-medium text-gray-700 dark:text-gray-300">
-                          Report Builder
-                        </span>{" "}
-                        — Custom report creator with field selection, filters,
-                        and live preview (General, Fields, Filters, Preview)
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-gray-400 mt-0.5 shrink-0">•</span>
-                      <span>
-                        <span className="font-medium text-gray-700 dark:text-gray-300">
-                          Dashboard Builder
-                        </span>{" "}
-                        — Drag-and-drop dashboard composer for custom KPI
-                        layouts
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-gray-400 mt-0.5 shrink-0">•</span>
-                      <span>
-                        <span className="font-medium text-gray-700 dark:text-gray-300">
-                          Metric Builder
-                        </span>{" "}
-                        — Define custom calculated metrics for use across
-                        dashboards and reports
-                      </span>
-                    </li>
                   </ul>
                 </div>
               </CollapsibleNavItem>

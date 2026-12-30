@@ -216,22 +216,6 @@ const brandColors = ["#1E40AF", "#3B82F6", "#60A5FA", "#93C5FD"];
 </form>
 ```
 
-### Dashboard Builder Integration
-
-The ColorPicker is used in the Admin Dashboard Builder for widget customization:
-
-```tsx
-<ColorPicker
-  value={selectedWidget?.iconColor || "#3B82F6"}
-  onChange={(color) => {
-    if (selectedWidget) {
-      updateWidget(selectedWidget.id, { iconColor: color });
-    }
-  }}
-  label="Icon Color"
-/>
-```
-
 ---
 
 ## Styling
@@ -344,7 +328,6 @@ client/src/components/ui/
 ## Related Components
 
 - **LucideIconPicker** - Icon selection with color support
-- **Admin Dashboard Builder** - Uses ColorPicker for widget customization
 - **Popover** - Base UI primitive used for the picker popover
 - **Input** - Used for hex input field
 

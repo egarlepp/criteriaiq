@@ -19,9 +19,6 @@
  *   2. Append a `PROTECTED_DASHBOARD_SEEDS` entry pointing at those
  *      constants. The seeder iterates the array, so no further
  *      wiring is required.
- *   3. Make sure the page key is registered in
- *      `client/src/config/app-pages.ts` so admins can select it in
- *      the Dashboard Builder and see the "Built-in" badge surface.
  */
 import {
   DEFAULT_OVERVIEW_LAYOUT_NAME,
@@ -36,7 +33,7 @@ import {
 // alongside the standard KPI strip so the page boots with meaningful
 // content for CSMs and account leads.
 // ---------------------------------------------------------------------------
-export const DEFAULT_ACCOUNT_PORTAL_LAYOUT_NAME = "Account Portal - Dashboard Builder";
+export const DEFAULT_ACCOUNT_PORTAL_LAYOUT_NAME = "Account Portal";
 export const DEFAULT_ACCOUNT_PORTAL_PAGE_KEY = "account_portal";
 export const DEFAULT_ACCOUNT_PORTAL_ROLE = "All";
 
@@ -109,9 +106,9 @@ export const DEFAULT_ACCOUNT_PORTAL_LAYOUT_CONFIG = {
 // status distribution, project metrics donut, project schedules, and
 // fiscal trends so engineers/PMs see project health at a glance.
 // We seed the `project_validation` page key (the canonical Projects
-// landing in `client/src/config/app-pages.ts`).
+// landing).
 // ---------------------------------------------------------------------------
-export const DEFAULT_PROJECTS_LAYOUT_NAME = "Projects - Dashboard Builder";
+export const DEFAULT_PROJECTS_LAYOUT_NAME = "Projects";
 export const DEFAULT_PROJECTS_PAGE_KEY = "project_validation";
 export const DEFAULT_PROJECTS_ROLE = "All";
 
@@ -217,7 +214,7 @@ export const DEFAULT_PROJECTS_LAYOUT_CONFIG = {
 // standard KPI strip so support managers see ticket health without
 // configuring anything on a fresh install.
 // ---------------------------------------------------------------------------
-export const DEFAULT_SUPPORT_LAYOUT_NAME = "Support - Dashboard Builder";
+export const DEFAULT_SUPPORT_LAYOUT_NAME = "Support";
 export const DEFAULT_SUPPORT_PAGE_KEY = "support";
 export const DEFAULT_SUPPORT_ROLE = "All";
 

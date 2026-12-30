@@ -1,9 +1,8 @@
 // @vitest-environment node
 //
 // Reports read every project (deal fields, owning team) with no account
-// scoping, so every report route must be staff only. Report Builder was
-// archived (archive/analytics-builders/), and the routes only it called were
-// removed; this test keeps them from coming back without a guard.
+// scoping, so every report route must be staff only. The exact list below
+// makes a new report route fail here until its guard has been considered.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -23,7 +22,7 @@ function registrations(): Array<{ method: string; route: string; line: string }>
   return out;
 }
 
-const REPORT_ROUTE = /^\/api\/(custom-reports|built-in-reports|user-report-favorites|report-builder|report-schedules)/;
+const REPORT_ROUTE = /^\/api\/(custom-reports|built-in-reports|user-report-favorites|report-fields|report-schedules)/;
 
 describe("report routes", () => {
   const reportRoutes = registrations().filter((r) => REPORT_ROUTE.test(r.route));
@@ -34,7 +33,7 @@ describe("report routes", () => {
       "DELETE /api/user-report-favorites",
       "GET /api/built-in-reports/:reportId/results",
       "GET /api/custom-reports",
-      "GET /api/report-builder/fields",
+      "GET /api/report-fields",
       "GET /api/report-schedules",
       "GET /api/user-report-favorites",
       "POST /api/custom-reports/:reportId/execute",

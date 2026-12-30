@@ -212,7 +212,7 @@ describe("decideDemoLoginRequest", () => {
   });
 
   it("only puts known table names into SQL", () => {
-    for (const path of ["/api/projects/1", "/api/gaps/1", "/api/map/steps/1", "/api/dashboard/layouts/1"]) {
+    for (const path of ["/api/projects/1", "/api/gaps/1", "/api/map/steps/1"]) {
       const d = decide("DELETE", path);
       for (const c of checks(d) ?? []) expect(DEMO_GUARD_TABLES.has(c.table)).toBe(true);
     }

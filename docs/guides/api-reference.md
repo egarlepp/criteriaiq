@@ -422,12 +422,9 @@ Value Mappings define why a validation is being conducted and help choose the ri
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
 | GET | `/api/custom-reports` | List custom reports | Yes |
-| GET | `/api/custom-reports/:reportId` | Get report details | Yes |
-| POST | `/api/custom-reports` | Create report | Yes |
-| PUT | `/api/custom-reports/:reportId` | Update report | Yes |
 | DELETE | `/api/custom-reports/:reportId` | Delete report | Yes |
-| GET | `/api/custom-reports/:reportId/execute` | Execute report | Yes |
-| GET | `/api/report-builder/fields` | Get available fields | Yes |
+| POST | `/api/custom-reports/:reportId/execute` | Execute report | Yes |
+| GET | `/api/report-fields` | Get available fields | Yes |
 | GET | `/api/report-schedules?from=&to=` | Scheduled reports with runs and upcoming occurrences for a day range (Reports page calendar) | Yes (staff + Reports or Scheduler view) |
 | GET | `/api/built-in-reports/:reportId/results` | Run a built-in report (up to 1,000 rows) for Reports › Run | Yes (staff + Reports view) |
 

@@ -52,10 +52,7 @@ export function getNormalizedStatusValue(
  * dashboards seeded for `account_portal`, `project_validation`, and
  * `support` populate the same way they do on the Overview page.
  */
-export function buildDashboardDataContext(
-  projects: any[],
-  dynamicData: Record<string, any> = {},
-): DashboardDataContext {
+export function buildDashboardDataContext(projects: any[]): DashboardDataContext {
   const safeProjects = Array.isArray(projects) ? projects : [];
   const total = safeProjects.length;
   const active = safeProjects.filter(
@@ -98,7 +95,6 @@ export function buildDashboardDataContext(
 
   return {
     projects: safeProjects,
-    dynamicData,
     kpiItems: [
       {
         label: "Active Projects",

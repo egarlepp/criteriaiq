@@ -133,7 +133,6 @@ const WRITABLE: readonly string[] = [
   "/api/gaps",
   "/api/infrastructure-profiles",
   "/api/custom-reports",
-  "/api/dashboard/layouts",
 ];
 
 /**
@@ -191,7 +190,6 @@ const ID_ROUTES: readonly IdRoute[] = [
   { prefix: "/api/email-automation/schedules", table: "email_schedules" },
   { prefix: "/api/customer-access", table: "projects" },
   { prefix: "/api/risk/predictions", table: "projects" },
-  { prefix: "/api/dashboard/layouts", table: "dashboard_layouts" },
   { prefix: "/api/map/templates", table: "map_templates" },
   { prefix: "/api/map/tasks", table: "map_tasks" },
   { prefix: "/api/map/steps", table: "map_steps" },

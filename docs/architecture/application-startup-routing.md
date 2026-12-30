@@ -181,7 +181,6 @@ When the user is authenticated with no blocking conditions, the app renders a si
 | `/account-portal` | `CustomerDashboard` | Alias for `/account` |
 | `/reports` | `Reports` | Reports: library with the scheduled-send calendar |
 | `/analytics` | — | Redirects to `/reports` (`?tab=calendar` → `/reports?view=calendar`) |
-| `/report-builder` | — | Redirects to `/reports` (Report Builder archived) |
 | `/tags` | `Tags` | Tag management |
 | `/admin` | `Admin` | Every Admin page, `?tab=<page>` (`client/src/pages/admin.tsx`) |
 | `/config` | — | Redirects to `/admin` (`AdminRedirects`) |
