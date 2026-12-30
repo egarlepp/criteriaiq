@@ -384,18 +384,23 @@ export function registerSupportRequestsRoutes(
               newStatus: updates.status,
               assignedToName: assignedUser ? `${assignedUser.firstName} ${assignedUser.lastName}` : undefined,
               updatedByName: `${updaterUser.firstName} ${updaterUser.lastName}`,
-              updateNote: updates.internalNotes
             };
+            // The note is the request's internal notes, so only the roles that
+            // may read those in the app get it by email.
+            const detailsFor = (role: string | null | undefined) =>
+              isInternalRole(role)
+                ? { ...updateNotificationDetails, updateNote: updates.internalNotes }
+                : updateNotificationDetails;
 
             // Send notification to the original submitter
             if (submitterUser.email && submitterUser.receiveEmails !== false) {
-              sendSupportRequestUpdateNotification(updateNotificationDetails, submitterUser.email, isInternalRole(submitterUser.role))
+              sendSupportRequestUpdateNotification(detailsFor(submitterUser.role), submitterUser.email, isInternalRole(submitterUser.role))
                 .catch((error: any) => console.error(`Failed to send update notification to ${submitterUser.email}:`, error));
             }
 
             // If assigned to someone, also notify the assignee (if different from submitter)
             if (assignedUser && assignedUser.id !== submitterUser.id && assignedUser.email && assignedUser.receiveEmails !== false) {
-              sendSupportRequestUpdateNotification(updateNotificationDetails, assignedUser.email, isInternalRole(assignedUser.role))
+              sendSupportRequestUpdateNotification(detailsFor(assignedUser.role), assignedUser.email, isInternalRole(assignedUser.role))
                 .catch(error => console.error(`Failed to send assignment notification to ${assignedUser.email}:`, error));
             }
           }
