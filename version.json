@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.7",
+  "version": "v0.13.8",
   "release": "v0.13.0",
-  "buildDate": "2026-12-30T22:19:10Z",
-  "gitCommit": "d1a940c",
+  "buildDate": "2026-12-30T23:19:14Z",
+  "gitCommit": "d407ff5",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.8",
+      "date": "2026-12-30",
+      "pr": 51,
+      "title": "Project tab sharing applies everywhere, and customers can open a shared MAP from their portal",
+      "category": "improvement"
+    },
     {
       "version": "v0.13.7",
       "date": "2026-12-30",
