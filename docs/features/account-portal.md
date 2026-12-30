@@ -95,7 +95,9 @@ segmented control under the header, and `?tab=` opens one directly
 - **CloudLABs**: unchanged.
 
 "Active" leaves out projects whose status contains closed, won, lost,
-complete, done or cancel (`isClosedProjectStatus`).
+complete, done or cancel (`isProjectClosed` in `shared/project-status.ts`).
+Outside users don't receive the status, so for them the server sends the answer
+as `isClosed`.
 
 The to-dos come from `GET /api/customer-actions?projectIds=…` (up to 100
 projects). It skips projects the user can't open, and for Customer, Partner
@@ -120,15 +122,26 @@ Customer, Partner and Guest users never see Internal Project Status:
 - The Project Metrics widget leaves out the Internal Project Status chart
   (`showInternalStatus={false}`) and drops "Internal" from its title.
 - The validation projects table has no Internal Project Status column.
-- The progress ring tooltip on a project card shows progress, not the
-  internal status name.
+- The progress ring on a project card shows the share of success criteria met,
+  in the account status color. Staff see progress by Internal Project Status.
 - The MAP button tooltip leaves out the status name.
 
 The same rule applies on the project page (`/project/:id`): the Internal
 Project Status field is hidden from outside users.
 
-These checks are in the UI only; the project payload still carries
-`status`. Filtering it server-side is a backlog item.
+The server sends outside users only the fields on the approved lists in
+`server/lib/external-fields.ts`, for projects, accounts and people. A new
+column stays with staff until it is added to a list there and to the exact
+field lists in `server/lib/__tests__/external-fields.test.ts`. Two values are
+worked out for them on each project:
+
+- `isClosed`: whether the project counts as closed.
+- `endDateBadge`: the end-date badge to show (text, color, icon) or `null`,
+  picked by `server/lib/end-date-badge.ts` with the same rules, working days
+  and time zone staff badges use.
+
+Partners also get `salesStage`. The `status` and CRM filters on
+`GET /api/projects` are ignored for outside users.
 
 ## Customer portal link
 

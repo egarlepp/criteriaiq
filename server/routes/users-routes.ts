@@ -51,6 +51,7 @@ import { EXTERNAL_ROLES, isExternalRole, isInternalAccount } from "../lib/intern
 import { parseRequestedAccountId, resolveAccountAssignment } from "../lib/user-account-assignment";
 import { revokeUserAccess, type RevocationReason } from "../auth/session-revocation";
 import { isDemoUserEmail } from "../lib/demo-story";
+import { personForViewer } from "../lib/external-fields";
 
 import {
   insertUserSchema,
@@ -229,10 +230,11 @@ export function registerUsersRoutes(app: Express) {
       // A demo login (Demo Mode) sees only demo people and the demo logins,
       // so every people picker it opens stays inside the demo.
       if (actor?.demoLogin) {
-        return res.json(enrichedUsers.filter(isDemoPerson));
+        return res.json(enrichedUsers.filter(isDemoPerson).map((person) => personForViewer(actor.role, person)));
       }
       if (EXTERNAL_ROLES.has(actor?.role) && !(await canReadUserDirectory(req))) {
-        return res.json(await scopeUsersForExternalViewer(actor.id, enrichedUsers));
+        const visible = await scopeUsersForExternalViewer(actor.id, enrichedUsers);
+        return res.json(visible.map((person) => personForViewer(actor.role, person)));
       }
 
       res.json(enrichedUsers);

@@ -110,6 +110,8 @@ All API requests require an authenticated session. Sessions are managed via HTTP
 
 Filters combine with AND. A malformed id returns `400`. Filtered results use the same access rules and API key scope (`projects:read`) as the unfiltered list, and the response is the same array of projects (empty when nothing matches).
 
+Customer, Partner and Guest users receive only the approved project fields plus `isClosed` and `endDateBadge`; the `status`, `crmOpportunityId`, `crmAccountId` and `evaluationId` filters are ignored for them. See [account-portal.md](../features/account-portal.md#what-outside-users-see).
+
 **CRM record id fields on a project** (returned by `GET /api/projects` and `GET /api/projects/:id`; writable on `POST /api/projects`, `PUT`/`PATCH /api/projects/:id`):
 
 | Field | Type | Notes |

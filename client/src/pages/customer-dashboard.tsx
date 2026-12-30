@@ -195,7 +195,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { AccountPortalHero } from "@/components/accounts/AccountPortalHero";
 import { HERO_TAB_CLASS, HERO_TABS_LIST_CLASS } from "@/components/project-detail/ProjectHero";
 import { PortalWorkspaceHome } from "@/components/customer-workspace/PortalWorkspaceHome";
-import { isClosedProjectStatus } from "@/components/customer-workspace/workspace-utils";
+import { isProjectClosed } from "@shared/project-status";
 import type { CustomerActionRow } from "@/lib/customer-actions";
 import { CUSTOMER_ACTIONS_MAX_PROJECTS } from "@shared/customer-actions";
 
@@ -205,7 +205,10 @@ interface ProjectData {
   customerName: string;
   businessProblem: string;
   solutionName: string;
-  status: string;
+  /** Internal Project Status; outside users get isClosed and endDateBadge instead. */
+  status?: string;
+  isClosed?: boolean;
+  endDateBadge?: { badgeText: string; badgeColor: string; icon: string | null } | null;
   customerStatus?: string;
   startDate: string;
   endDate: string;
@@ -1065,14 +1068,8 @@ export default function CustomerDashboard() {
       } else if (daysDiff > 0 && daysDiff <= 7) {
         dueThisWeek++;
       } else if (daysDiff < 0) {
-        // Exclude closed/cancelled projects from overdue count
-        const status = project.status?.toLowerCase();
-        const isClosedOrCancelled = [
-          "closed won",
-          "closed lost",
-          "cancelled",
-        ].includes(status || "");
-        if (!isClosedOrCancelled) {
+        // Closed projects are never overdue
+        if (!isProjectClosed(project)) {
           overdue++;
         }
       }
@@ -1083,18 +1080,7 @@ export default function CustomerDashboard() {
   const heroKpis = useMemo(() => {
     const totalProjects = customerProjects.length;
 
-    const activeProjects = customerProjects.filter((p) => {
-      const status = (p.status || "").toLowerCase();
-      // treat "closed", "won/lost", "completed/done", "cancelled" as not-active
-      const isClosed =
-        status.includes("closed") ||
-        status.includes("won") ||
-        status.includes("lost") ||
-        status.includes("complete") ||
-        status.includes("done") ||
-        status.includes("cancel");
-      return !isClosed;
-    }).length;
+    const activeProjects = customerProjects.filter((p) => !isProjectClosed(p)).length;
 
     const uniqueSolutions = (() => {
       const set = new Set<string>();
@@ -1226,9 +1212,10 @@ export default function CustomerDashboard() {
         customers.find((c) => c.id === customerId)?.accountName,
     );
 
-    // Check if customer has any projects with "In Progress" status
+    // Outside users don't receive the status, so any open project counts.
     const hasInProgressProjects = customerProjects.some(
       (project) =>
+        (isExternalViewer && !isProjectClosed(project)) ||
         project.status?.toLowerCase() === "in progress" ||
         project.status?.toLowerCase() === "active",
     );
@@ -1595,7 +1582,7 @@ export default function CustomerDashboard() {
                 <div>
               {/* Customer workspace home: tiles, roadmap, project cards, to-dos and calendar */}
               {accountOverviewTab === "overview" && (() => {
-                const liveProjects = customerProjects.filter((p) => !isClosedProjectStatus(p.status));
+                const liveProjects = customerProjects.filter((p) => !isProjectClosed(p));
                 const acctSalesRep = users.find((u: any) => u.id === selectedCustomer.accountRepresentativeId) ?? null;
                 return (
                   <PortalWorkspaceHome
@@ -2698,20 +2685,12 @@ export default function CustomerDashboard() {
                                   endDate={project.endDate}
                                   projectStatus={project.status}
                                   targetField="project.endDate"
+                                  serverBadge={project.endDateBadge}
                                 />
                               </div>
                               {(() => {
-                                // Check if project has a closed status first
-                                const isClosedStatus =
-                                  project.status &&
-                                  [
-                                    "closed lost",
-                                    "closed won",
-                                    "cancelled",
-                                  ].includes(project.status.toLowerCase());
-
                                 if (
-                                  isClosedStatus &&
+                                  isProjectClosed(project) &&
                                   project.startDate &&
                                   project.endDate
                                 ) {

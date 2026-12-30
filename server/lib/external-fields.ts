@@ -1,63 +1,180 @@
-// Fields outside users (Customer, Guest, Partner) never receive, even on a
-// project or account they can open: deal value and stage, CRM record links,
-// internal notes and the AI risk analysis. Applied to the response, so a
-// field hidden in the UI can't still be read straight from the API.
+// What outside users (Customer, Guest, Partner) receive of a project, an
+// account or a person. These are approved lists: a field that isn't named
+// here is left out of the response, so a new column stays internal until
+// someone adds it. Staff get the row unchanged.
+//
+// Two values replace the Internal Project Status for outside users:
+// `isClosed` and `endDateBadge` (docs/features/account-portal.md).
+import { isClosedProjectStatus } from "@shared/project-status";
+import type { EndDateBadgePicker } from "./end-date-badge";
 import { isExternalRole } from "./internal-access";
 
-export const INTERNAL_PROJECT_FIELDS = [
-  "opportunityAcvValue",
-  "salesforceEvaluationLink",
-  "crmProvider",
-  "crmOpportunityId",
-  "crmAccountId",
-  "salesStage",
-  "forecastCategory",
-  "mgmtNotes",
-  "engineerNotes",
-  "riskScore",
-  "riskPredictionData",
-  "lastRiskAnalysis",
-  "ranking",
-  // Teams are internal (docs/features/teams.md).
-  "teamId",
-  "subteamId",
-  // Competitors named on the deal, and which staff member set each status.
-  "competitorNames",
-  "statusChange",
-  "customerStatusChange",
+type Row = Record<string, unknown>;
+
+/** People on a project, and the user list (GET /api/users). */
+export const EXTERNAL_PERSON_FIELDS = [
+  "id",
+  "firstName",
+  "lastName",
+  "email",
+  "title",
+  "role",
+  "department",
+  "stakeholderTypes",
+  "profileImageUrl",
+  // The people pickers list only active, approved users.
+  "isActive",
+  "isApproved",
+  // Access entries (customerUsers, additionalAccess).
+  "userId",
+  "userEmail",
+  "permission",
 ] as const;
 
-// The CRM link and its exception (migration 121) are internal too.
-export const INTERNAL_CUSTOMER_FIELDS = [
-  "salesforceAccountUrl",
-  "crmProvider",
-  "crmAccountId",
-  "crmSyncedAt",
-  "crmManagedFields",
-  "crmLinkedBy",
-  "crmRecordMissingAt",
-  "crmLinkExceptionReason",
-  "crmLinkExceptionBy",
-  "crmLinkExceptionAt",
+export const EXTERNAL_CRITERION_FIELDS = [
+  "id",
+  "projectId",
+  "productName",
+  "criterion",
+  "expectedOutcome",
+  "actionItem",
+  "status",
+  "isActive",
+  "lineNumber",
+  "componentName",
+  "valueMappingName",
+  "priority",
+  "mapPhaseId",
+  "solutionIcon",
+  "solutionIconName",
 ] as const;
 
-function omitFields<T extends object>(row: T, fields: readonly string[]): T {
-  const copy: Record<string, unknown> = { ...(row as Record<string, unknown>) };
-  for (const field of fields) delete copy[field];
-  return copy as T;
+export const EXTERNAL_ACCESS_ROW_FIELDS = ["id", "projectId", "userId", "userEmail", "permission"] as const;
+
+/** Project fields sent as they are. */
+export const EXTERNAL_PROJECT_FIELDS = [
+  "id",
+  "name",
+  "customerName",
+  "customerId",
+  "businessProblem",
+  "customerObjective",
+  "solutionName",
+  "solutionDescription",
+  "solutionIcon",
+  "products",
+  "policyConsiderations",
+  "complianceRegulations",
+  "notes",
+  "industry",
+  "environment",
+  "type",
+  "tags",
+  "customerStatus",
+  "startDate",
+  "endDate",
+  "updatedAt",
+  "customerLogo",
+  "customerLogoLive",
+  "customerArtifacts",
+  "uploadedFiles",
+  "projectLinks",
+  "deliverablesVisibility",
+  "scheduleByTaskOwner",
+  // Who works on it (ids; the people themselves are below).
+  "primaryEngineerId",
+  "specialistEngineerId",
+  "supportingEngineers",
+  "accountRepresentativeId",
+  "opportunityEngineerId",
+  // The approver named in the project header.
+  "tccFirstName",
+  "tccLastName",
+  "tccCommitteeApproval",
+] as const;
+
+/** Project fields that hold a person or a list of people. */
+export const EXTERNAL_PROJECT_PEOPLE_FIELDS = [
+  "primarySe",
+  "specialistSe",
+  "accountRepresentative",
+  "opportunityEngineer",
+  "supportingSalesEngineers",
+  "additionalSupportingTeam",
+  "customerUsers",
+  "additionalAccess",
+] as const;
+
+/** Partners also see where the deal stands; Customers and Guests don't. */
+export const PARTNER_PROJECT_FIELDS = ["salesStage"] as const;
+
+export const EXTERNAL_CUSTOMER_FIELDS = [
+  "id",
+  "accountName",
+  "abbreviation",
+  "industryId",
+  "region",
+  "productInterests",
+  "website",
+  "logoUrl",
+  "logoSize",
+  "accountRepresentativeId",
+  "accountEngineerId",
+  "isActive",
+  "isPartner",
+] as const;
+
+const EXTERNAL_ACCOUNT_CONTACT_FIELDS = ["userId", "userEmail", "stakeholderTypes"] as const;
+
+function seesEverything(role: string | null | undefined): boolean {
+  return !!role && !isExternalRole(role);
 }
 
-export function projectForViewer<T extends object>(role: string | null | undefined, project: T): T {
-  if (role && !isExternalRole(role)) return project;
-  return omitFields(project, INTERNAL_PROJECT_FIELDS);
+function pick(row: Row, fields: readonly string[]): Row {
+  const out: Row = {};
+  for (const field of fields) if (field in row) out[field] = row[field];
+  return out;
 }
 
-export function projectsForViewer<T extends object>(role: string | null | undefined, projects: T[]): T[] {
-  if (role && !isExternalRole(role)) return projects;
-  return projects.map((project) => omitFields(project, INTERNAL_PROJECT_FIELDS));
+/** Applies a field list to one object or to each object of a list; ids and nulls pass. */
+function pickNested(value: unknown, fields: readonly string[]): unknown {
+  if (Array.isArray(value)) return value.map((entry) => pickNested(entry, fields));
+  if (value !== null && typeof value === "object") return pick(value as Row, fields);
+  return value;
 }
 
-export function customerForViewer<T extends object>(role: string | null | undefined, customer: T): T {
-  if (role && !isExternalRole(role)) return customer;
-  return omitFields(customer, INTERNAL_CUSTOMER_FIELDS);
+function externalProject(role: string | null | undefined, project: Row, badgeFor?: EndDateBadgePicker): Row {
+  const out = pick(project, EXTERNAL_PROJECT_FIELDS);
+  if (role === "Partner") Object.assign(out, pick(project, PARTNER_PROJECT_FIELDS));
+  for (const field of EXTERNAL_PROJECT_PEOPLE_FIELDS) {
+    if (field in project) out[field] = pickNested(project[field], EXTERNAL_PERSON_FIELDS);
+  }
+  if ("successCriteria" in project) out.successCriteria = pickNested(project.successCriteria, EXTERNAL_CRITERION_FIELDS);
+  if ("customerAccess" in project) out.customerAccess = pickNested(project.customerAccess, EXTERNAL_ACCESS_ROW_FIELDS);
+
+  const status = project.status as string | null | undefined;
+  out.isClosed = isClosedProjectStatus(status);
+  out.endDateBadge = badgeFor?.(project.endDate as Date | string | null | undefined, status) ?? null;
+  return out;
+}
+
+/** `badgeFor` comes from endDateBadgePicker(); only outside users need it. */
+export function projectForViewer(role: string | null | undefined, project: object, badgeFor?: EndDateBadgePicker): object {
+  return seesEverything(role) ? project : externalProject(role, project as Row, badgeFor);
+}
+
+export function projectsForViewer(role: string | null | undefined, projects: object[], badgeFor?: EndDateBadgePicker): object[] {
+  return seesEverything(role) ? projects : projects.map((project) => externalProject(role, project as Row, badgeFor));
+}
+
+export function customerForViewer(role: string | null | undefined, customer: object): object {
+  if (seesEverything(role)) return customer;
+  const row = customer as Row;
+  const out = pick(row, EXTERNAL_CUSTOMER_FIELDS);
+  if ("contactUsers" in row) out.contactUsers = pickNested(row.contactUsers, EXTERNAL_ACCOUNT_CONTACT_FIELDS);
+  return out;
+}
+
+export function personForViewer(role: string | null | undefined, person: object): object {
+  return seesEverything(role) ? person : pick(person as Row, EXTERNAL_PERSON_FIELDS);
 }
