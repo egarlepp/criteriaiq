@@ -16,8 +16,9 @@
 // Behavior preserved verbatim. Cross-mixin calls reach into
 // AuditRiskStorageMixin.getProjectAuditCount via the prototype chain.
 import { db } from "../db";
-import { eq, and, or, desc, count, sql, inArray, ilike, lt } from "drizzle-orm";
+import { eq, and, or, desc, count, sql, inArray, ilike, isNotNull, lt } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { tabSharedWithOutsideUsers, type DeliverablesVisibility } from "@shared/deliverables-visibility";
 import { applyDemoFilter, applyDemoFlag } from "../lib/demo-storage";
 import { freshLogoUrl } from "../lib/customer-logo";
 import { projectCustomerJoin, withResolvedCustomerId } from "./_project-customer";
@@ -145,6 +146,17 @@ export class CoreStorageMixin {
         additionalAccess: projects.additionalAccess,
       })
       .from(projects);
+  }
+
+  /** Projects whose Artifacts tab is not shared with outside users. */
+  async getProjectIdsWithHiddenArtifacts(): Promise<number[]> {
+    const rows = await db
+      .select({ id: projects.id, visibility: projects.deliverablesVisibility })
+      .from(projects)
+      .where(isNotNull(projects.deliverablesVisibility));
+    return rows
+      .filter((row) => !tabSharedWithOutsideUsers(row.visibility as DeliverablesVisibility | null, "artifacts"))
+      .map((row) => row.id);
   }
 
   async getPoc(id: number): Promise<PocWithRelations | undefined> {

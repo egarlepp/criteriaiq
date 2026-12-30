@@ -21,6 +21,8 @@ import { isAuthenticated } from "../auth/simpleAuth";
 import { requireInternalUser, isExternalRole } from "../lib/internal-access";
 import { requireSectionEdit } from "../lib/section-permissions";
 import { hasProjectAccess, hasProjectEditAccess } from "../lib/project-access";
+import { journeyForOutsideUser, requireSharedTab } from "../lib/project-tab-access";
+import type { DeliverablesVisibility } from "@shared/deliverables-visibility";
 import { customerUserIds, notifyProjectPeople, notifyProjectRecipients, type NotificationProject } from "../services/notifications";
 import { ValueJourneyError } from "../storage/value-journey";
 import {
@@ -134,7 +136,10 @@ export function registerValueJourneyRoutes(app: Express) {
       if (!(await hasProjectAccess(user.id, user.role, user.email, projectId.data))) {
         return res.status(403).json({ message: "Access denied - insufficient project permissions" });
       }
-      res.json(await storage.getProjectJourney(projectId.data));
+      const journey = await storage.getProjectJourney(projectId.data);
+      if (!isExternalRole(user.role)) return res.json(journey);
+      const project = await storage.getProjectById(projectId.data);
+      res.json(journeyForOutsideUser(journey, project?.deliverablesVisibility as DeliverablesVisibility | null | undefined));
     } catch (error) {
       fail(res, error, "Failed to load the value journey");
     }
@@ -142,7 +147,7 @@ export function registerValueJourneyRoutes(app: Express) {
 
   // --- Criteria agreement ---------------------------------------------------
 
-  app.get("/api/projects/:projectId/criteria-agreement", isAuthenticated, async (req, res) => {
+  app.get("/api/projects/:projectId/criteria-agreement", isAuthenticated, requireSharedTab("success-criteria"), async (req, res) => {
     const projectId = idParam.safeParse(req.params.projectId);
     if (!projectId.success) return res.status(400).json({ message: "Invalid project ID" });
     const user = sessionUser(req);
@@ -205,7 +210,7 @@ export function registerValueJourneyRoutes(app: Express) {
     },
   );
 
-  app.post("/api/projects/:projectId/criteria-agreement/agree", isAuthenticated, async (req, res) => {
+  app.post("/api/projects/:projectId/criteria-agreement/agree", isAuthenticated, requireSharedTab("success-criteria"), async (req, res) => {
     const projectId = idParam.safeParse(req.params.projectId);
     if (!projectId.success) return res.status(400).json({ message: "Invalid project ID" });
     const body = criteriaAgreementAgreeSchema.safeParse(req.body);

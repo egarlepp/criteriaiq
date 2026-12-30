@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCompleteCustomerAction, compareCustomerActions, customerActionsFromMap, isCustomerAction, mapSharedWithOutsideUsers, type CustomerActionTaskInput } from "../customer-actions";
+import { canCompleteCustomerAction, compareCustomerActions, customerActionsFromMap, isCustomerAction, type CustomerActionTaskInput } from "../customer-actions";
 
 const task = (over: Partial<CustomerActionTaskInput>): CustomerActionTaskInput => ({
   id: 1,
@@ -73,19 +73,6 @@ describe("compareCustomerActions", () => {
       { name: "d", dueDate: "2026-10-20", daysOverdue: 16 },
     ];
     expect([...rows].sort(compareCustomerActions).map((r) => r.name)).toEqual(["d", "c", "a", "b"]);
-  });
-});
-
-describe("mapSharedWithOutsideUsers", () => {
-  it("is shared by default", () => {
-    expect(mapSharedWithOutsideUsers(null)).toBe(true);
-    expect(mapSharedWithOutsideUsers({})).toBe(true);
-  });
-
-  it("is hidden when the deliverables area or the MAP tab is hidden", () => {
-    expect(mapSharedWithOutsideUsers({ cardVisible: false })).toBe(false);
-    expect(mapSharedWithOutsideUsers({ cardVisible: true, tabs: { map: false } })).toBe(false);
-    expect(mapSharedWithOutsideUsers({ cardVisible: true, tabs: { map: true } })).toBe(true);
   });
 });
 

@@ -29,9 +29,10 @@ describe("WebSocketBroadcaster", () => {
     for (const c of outside) expect(received(c)[0]).toMatchObject({ projectId: 1, data: {} });
   });
 
-  it("still sends outside users MAP task changes", () => {
+  it("tells outside users a MAP task changed, but not how", () => {
     broadcaster.broadcastTaskUpdate("updated", { id: 5, projectId: 1, name: "Install", status: "complete" }, "u1");
-    for (const c of outside) expect(received(c)[0].data.task).toMatchObject({ id: 5, status: "complete" });
+    for (const c of outside) expect(received(c)[0]).toMatchObject({ projectId: 1, targetId: 5, data: {} });
+    expect(received(engineer)[0].data.task).toMatchObject({ id: 5, status: "complete" });
   });
 
   it("sends email automation updates to staff only", () => {

@@ -107,27 +107,6 @@ export function compareCustomerActions(
 /** Most projects one account-wide request may ask about. */
 export const CUSTOMER_ACTIONS_MAX_PROJECTS = 100;
 
-/**
- * Whether outside users (Customer, Partner, Guest) may see a project's MAP
- * tasks: the deliverables area and its MAP tab are both shared. Internal
- * users always may. Mirrors the project page's deliverables visibility.
- */
-export function mapSharedWithOutsideUsers(
-  visibility: { cardVisible?: boolean; tabs?: Record<string, boolean> } | null | undefined,
-): boolean {
-  return (visibility?.cardVisible ?? true) && (visibility?.tabs?.map ?? true);
-}
-
-/**
- * Whether outside users may see a project's Gap Analysis tab. Unlike the MAP
- * it is off until someone shares it.
- */
-export function gapsSharedWithOutsideUsers(
-  visibility: { cardVisible?: boolean; tabs?: Record<string, boolean> } | null | undefined,
-): boolean {
-  return (visibility?.cardVisible ?? true) && (visibility?.tabs?.gaps ?? false);
-}
-
 /** Whether a MAP task belongs to the customer side, whatever its status. */
 export function isCustomerOwnedTask(task: Pick<CustomerActionTaskInput, "teamOwned" | "assignedToCustomerUserId">): boolean {
   return !!task.assignedToCustomerUserId || hasCustomerTeam(task.teamOwned);

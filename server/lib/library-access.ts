@@ -4,6 +4,7 @@
 // another account, a competitor, or an internal-only type (nor someone
 // else's rich-text pictures and support attachments), and may only
 // delete documents they uploaded themselves.
+import { storage } from "../storage";
 import { isExternalRole } from "./internal-access";
 import { getExternalUserAccountIds } from "./customer-access";
 
@@ -20,6 +21,8 @@ export interface LibraryItem {
   accountIds?: number[] | null;
   customerId?: number | null;
   competitorId?: number | null;
+  /** The project a document was uploaded to, when there is one. */
+  projectId?: number | null;
   documentType?: string | null;
   linkType?: string | null;
   /** Documents only: the file's storage key and who uploaded it. */
@@ -37,6 +40,8 @@ export interface LibraryViewer {
   external: boolean;
   /** Accounts an external viewer belongs to. Empty for internal viewers. */
   accountIds: ReadonlySet<number>;
+  /** Projects whose Artifacts tab is not shared. Empty for internal viewers. */
+  hiddenArtifactProjectIds: ReadonlySet<number>;
 }
 
 interface SessionRequest {
@@ -47,9 +52,10 @@ export async function getLibraryViewer(req: SessionRequest): Promise<LibraryView
   const user = req.session?.user;
   const userId = user?.id ?? "";
   const external = !user?.role || isExternalRole(user.role);
-  if (!external) return { userId, external, accountIds: new Set() };
+  if (!external) return { userId, external, accountIds: new Set(), hiddenArtifactProjectIds: new Set() };
   const accountIds = userId ? await getExternalUserAccountIds(userId, user?.email) : [];
-  return { userId, external, accountIds: new Set(accountIds) };
+  const hiddenArtifactProjectIds = new Set(await storage.getProjectIdsWithHiddenArtifacts());
+  return { userId, external, accountIds: new Set(accountIds), hiddenArtifactProjectIds };
 }
 
 export function canViewLibraryItem(viewer: LibraryViewer, item: LibraryItem): boolean {
@@ -58,6 +64,7 @@ export function canViewLibraryItem(viewer: LibraryViewer, item: LibraryItem): bo
   if (UPLOADER_ONLY_PREFIXES.some((prefix) => item.gcsPath?.startsWith(prefix))) {
     return item.uploadedByUserId === viewer.userId;
   }
+  if (item.projectId != null && viewer.hiddenArtifactProjectIds.has(item.projectId)) return false;
   if (item.competitorId != null) return false;
   if (item.documentType && INTERNAL_ONLY_LIBRARY_TYPES.has(item.documentType)) return false;
   if (item.linkType && INTERNAL_ONLY_LIBRARY_TYPES.has(item.linkType)) return false;

@@ -38,6 +38,7 @@ import { isAuthenticated } from "../auth/simpleAuth";
 import { hasCustomerAccess } from "../lib/customer-access";
 import { hasProjectEditAccess } from "../lib/project-access";
 import { requireProjectAccess } from "../lib/project-route-access";
+import { requireSharedTab } from "../lib/project-tab-access";
 import { isExternalRole, requireInternalUser } from "../lib/internal-access";
 import { projectForViewer, projectsForViewer } from "../lib/external-fields";
 import { endDateBadgePicker } from "../lib/end-date-badge";
@@ -1118,7 +1119,7 @@ export function registerProjectsRoutes(app: Express) {
   });
 
   // Customer artifacts upload endpoint
-  app.post('/api/projects/:id/customer-artifacts', isAuthenticated, requireProjectAccess(), async (req: any, res) => {
+  app.post('/api/projects/:id/customer-artifacts', isAuthenticated, requireProjectAccess(), requireSharedTab("artifacts", "id"), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const userId = req.session.user.id;

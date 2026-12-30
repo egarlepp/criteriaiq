@@ -1,10 +1,10 @@
 // Which projects' customer to-dos a user may see and tick off. Shared by the
 // MAP routes (GET .../customer-actions) and the customer workspace routes
 // (marking a to-do done).
-import { storage } from "../storage";
 import { hasProjectEditAccess } from "./project-access";
 import { isExternalRole } from "./internal-access";
-import { canCompleteCustomerAction, mapSharedWithOutsideUsers, type CustomerAction } from "@shared/customer-actions";
+import { canSeeProjectTab } from "./project-tab-access";
+import { canCompleteCustomerAction, type CustomerAction } from "@shared/customer-actions";
 
 /**
  * Customer, Partner and Guest users see a project's customer tasks only when
@@ -18,10 +18,7 @@ export async function projectsWithVisibleCustomerActions(
   if (!isExternalRole(userRole)) return projectIds;
   const visible: number[] = [];
   for (const projectId of projectIds) {
-    const project = await storage.getProjectById(projectId);
-    const visibility = (project as { deliverablesVisibility?: { cardVisible?: boolean; tabs?: Record<string, boolean> } | null } | undefined)
-      ?.deliverablesVisibility;
-    if (project && mapSharedWithOutsideUsers(visibility)) visible.push(projectId);
+    if (await canSeeProjectTab(userRole, projectId, "map")) visible.push(projectId);
   }
   return visible;
 }

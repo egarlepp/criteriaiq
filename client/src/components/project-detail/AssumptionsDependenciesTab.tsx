@@ -100,6 +100,8 @@ export interface DependencyRecord {
   projectId?: number | null;
   owner?: string | null;
   dueDate?: string | null;
+  /** Outside users only: the due-date badge, picked by the server. */
+  dueDateBadge?: { badgeText: string; badgeColor: string; icon: string | null } | null;
   status?: "open" | "in_review" | "blocking" | "resolved" | "fail" | "blocked" | "inconclusive" | null;
   successCriteriaId?: number | null;
   successCriteriaIds?: number[] | null;
@@ -144,6 +146,10 @@ interface AssumptionsDependenciesTabProps {
   projectProductIds?: number[];
   projectSuccessCriteria?: SuccessCriterion[];
   projectStatus?: string;
+  /** Customer, Partner and Guest: no notes about what staff show on the criteria tab. */
+  isExternalViewer?: boolean;
+  /** False when the Success Criteria tab isn't shared with the viewer. */
+  showCriteriaLinks?: boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -357,6 +363,7 @@ export function DependencyCard({
   onEdit,
   onDelete,
   readOnly = false,
+  showCriteriaLinks = true,
   projectId,
   allUsers = [],
   projectStatus,
@@ -368,6 +375,7 @@ export function DependencyCard({
   onEdit: () => void;
   onDelete: () => void;
   readOnly?: boolean;
+  showCriteriaLinks?: boolean;
   projectId?: number;
   allUsers?: { id: string; role?: string | null }[];
   projectStatus?: string;
@@ -533,14 +541,14 @@ export function DependencyCard({
         <span className="flex-1 text-center flex items-center justify-center gap-1.5 flex-wrap">
           <span><span className="font-medium text-foreground">Due:</span>{" "}{item.dueDate ? formatDateForDisplay(item.dueDate) : "—"}</span>
           {item.dueDate && (
-            <EndDateBadge endDate={item.dueDate} targetField="dependency.dueDate" projectStatus={projectStatus} />
+            <EndDateBadge endDate={item.dueDate} targetField="dependency.dueDate" projectStatus={projectStatus} serverBadge={item.dueDateBadge} />
           )}
         </span>
         <span className="shrink-0">{statusBadge(item.status)}</span>
       </div>
 
       {/* Expand/collapse success criteria */}
-      <div className="border-t">
+      {showCriteriaLinks && <div className="border-t">
         <div className="flex items-center px-3 py-1.5">
           <button
             type="button"
@@ -613,7 +621,7 @@ export function DependencyCard({
             )}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -626,6 +634,8 @@ export function AssumptionsDependenciesTab({
   projectProductIds = [],
   projectSuccessCriteria = [],
   projectStatus,
+  isExternalViewer = false,
+  showCriteriaLinks = true,
 }: AssumptionsDependenciesTabProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -834,6 +844,8 @@ export function AssumptionsDependenciesTab({
                     projectId={projectId}
                     allUsers={allUsers}
                     projectStatus={projectStatus}
+                    readOnly={isExternalViewer && !canEditAssumptions}
+                    showCriteriaLinks={showCriteriaLinks}
                   />
                 ))}
               </div>

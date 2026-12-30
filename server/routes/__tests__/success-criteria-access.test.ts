@@ -9,8 +9,9 @@ import express from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
-const state = vi.hoisted(() => ({ canEdit: true }));
+const state = vi.hoisted(() => ({ canEdit: true, criteriaShared: true }));
 const storageMock = vi.hoisted(() => ({
+  getProjectById: vi.fn(async (id: number) => ({ id, deliverablesVisibility: { tabs: { "success-criteria": state.criteriaShared } } })),
   getSuccessCriterionById: vi.fn(async (id: number) =>
     id === 1 ? { id: 1, projectId: 10, status: "in_progress", criterion: "Latency" } : undefined,
   ),
@@ -62,6 +63,7 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 beforeEach(() => {
   state.canEdit = true;
+  state.criteriaShared = true;
   vi.clearAllMocks();
 });
 
@@ -92,6 +94,16 @@ describe("success criteria write access", () => {
     const res = await send("POST", "/api/success-criteria", { projectId: 10, criterion: "Latency" });
     expect(res.status).toBe(403);
     expect(storageMock.createSuccessCriteria).not.toHaveBeenCalled();
+  });
+
+  it("refuses an outside user with edit access while the tab isn't shared", async () => {
+    state.criteriaShared = false;
+    expect((await send("PATCH", "/api/success-criteria/1", { status: "complete" })).status).toBe(403);
+    expect((await send("POST", "/api/success-criteria", { projectId: 10, criterion: "Latency" })).status).toBe(403);
+    expect((await send("DELETE", "/api/success-criteria/1")).status).toBe(403);
+    expect(storageMock.updateSuccessCriteria).not.toHaveBeenCalled();
+    expect(storageMock.createSuccessCriteria).not.toHaveBeenCalled();
+    expect(storageMock.deleteSuccessCriteria).not.toHaveBeenCalled();
   });
 
   it("returns 404 for an unknown criterion", async () => {

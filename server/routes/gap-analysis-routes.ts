@@ -22,7 +22,8 @@ import { eq, and, or, desc, inArray, notInArray } from "drizzle-orm";
 import { storage } from "../storage";
 import { db } from "../db";
 import { projectGaps, projectGapLinks, projects, customers, users, insertGapSchema } from "@shared/schema";
-import { gapsSharedWithOutsideUsers } from "@shared/customer-actions";
+import { DELIVERABLE_TAB_DEFAULTS } from "@shared/deliverables-visibility";
+import { requireSharedTab } from "../lib/project-tab-access";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { requireInternalUser } from "../lib/internal-access";
 import { canOpenRowProject, isExternalViewer, openableProjectIds, requireProjectAccess } from "../lib/project-route-access";
@@ -109,7 +110,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   });
 
   // GET /api/projects/:id/gaps - Get project gaps and related account gaps
-  app.get("/api/projects/:id/gaps", isAuthenticated, requireProjectAccess(), async (req: any, res) => {
+  app.get("/api/projects/:id/gaps", isAuthenticated, requireProjectAccess(), requireSharedTab("gaps", "id"), async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
 
@@ -120,10 +121,6 @@ export function registerGapAnalysisRoutes(app: Express) {
       }
 
       const external = isExternalViewer(req);
-      if (external && !gapsSharedWithOutsideUsers(project[0].deliverablesVisibility as Parameters<typeof gapsSharedWithOutsideUsers>[0])) {
-        return res.status(403).json({ message: "Gap Analysis is not shared for this project" });
-      }
-
       // Get the customer ID from the project - need to find the customer linked to this project
       // First get the customer associated with this project by customer name matching
       const customerResult = await db
@@ -392,18 +389,6 @@ export function registerGapAnalysisRoutes(app: Express) {
     }
   });
 
-  // Canonical default tab keys for deliverables visibility.
-  // Any project whose stored visibility is null or missing keys will be merged with these defaults on the frontend.
-  // On the backend, we merge these defaults when persisting so that new keys are never silently absent.
-  const DELIVERABLES_VISIBILITY_TAB_DEFAULTS: Record<string, boolean> = {
-    "map": true,
-    "success-criteria": true,
-    "assumptions-dependencies": true,
-    "artifacts": true,
-    "gaps": false,
-    "projectiq-coach": false,
-  };
-
   // PATCH /api/projects/:id/deliverables-visibility - Set deliverables visibility per role
   app.patch("/api/projects/:id/deliverables-visibility", isAuthenticated, async (req: any, res) => {
     try {
@@ -432,7 +417,7 @@ export function registerGapAnalysisRoutes(app: Express) {
       // Merge with canonical defaults so all known tab keys are always present in the stored value.
       // This ensures that newly introduced tabs (like assumptions-dependencies) have a correct
       // stored default for existing projects the first time visibility is explicitly saved.
-      const mergedTabs = { ...DELIVERABLES_VISIBILITY_TAB_DEFAULTS, ...tabs };
+      const mergedTabs = { ...DELIVERABLE_TAB_DEFAULTS, ...tabs };
 
       const [updatedProject] = await db
         .update(projects)

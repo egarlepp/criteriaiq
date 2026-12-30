@@ -74,8 +74,11 @@ export interface ProjectCardProps {
   className?: string;
   /** False for Customer, Partner and Guest viewers, who don't receive the
    *  Internal Project Status: the ring shows the share of success criteria
-   *  met, in the account status color. */
+   *  met, in the account status color. Without successCriteria (the tab isn't
+   *  shared with them) there is no ring. */
   showInternalStatus?: boolean;
+  /** False for outside users whose MAP isn't shared: the stages come from it. */
+  showJourneyStages?: boolean;
   /** Resolver that maps a solution name to its uploaded graphic filename and
    *  its icon name; the graphic wins. Optional — when omitted the card renders
    *  solution names without pictures. Caller owns the products query so this
@@ -154,6 +157,7 @@ export function ProjectCard({
   className,
   getSolutionMark,
   showInternalStatus = true,
+  showJourneyStages = true,
 }: ProjectCardProps) {
   const { t } = useTranslation();
   const [flipped, setFlipped] = useState(false);
@@ -161,6 +165,7 @@ export function ProjectCard({
   // ── Progress ring ────────────────────────────────────────────────────────
   const criteria = criteriaProgress(project.successCriteria);
   const pct = showInternalStatus ? statusToProgress(project.status, project.progress) : criteria.percent;
+  const showRing = showInternalStatus || Array.isArray(project.successCriteria);
   const ringColor = (showInternalStatus ? statusConfig?.color : customerStatusConfig?.color) ?? "#6366F1";
   const ringLighter = hexToLighter(ringColor);
   const gradientStyle = `linear-gradient(to right, ${ringColor}, ${ringLighter})`;
@@ -236,7 +241,7 @@ export function ProjectCard({
                 under the ring; the ring's own click target stops propagation
                 so it never triggers the card flip. Internal status shows on
                 hover via the existing tooltip. */}
-            <TooltipProvider delayDuration={150}>
+            {showRing && <TooltipProvider delayDuration={150}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div
@@ -291,7 +296,7 @@ export function ProjectCard({
                   )}
                 </TooltipContent>
               </Tooltip>
-            </TooltipProvider>
+            </TooltipProvider>}
 
             {/* Status + date row — surfaced at the very top of the card body
                 so the operational signal (where this project stands and how
@@ -299,7 +304,7 @@ export function ProjectCard({
                 identity. Only rendered when at least one of the two is set.
                 pr-16 reserves a clear lane for the absolute-positioned ring. */}
             {(customerStatusName && customerStatusConfig) || daysLabel ? (
-              <div className="flex items-center gap-2 mb-3 flex-wrap pr-16">
+              <div className={cn("flex items-center gap-2 mb-3 flex-wrap", showRing && "pr-16")}>
                 {customerStatusName && customerStatusConfig && (
                   <StatusBadge
                     config={customerStatusConfig}
@@ -330,7 +335,7 @@ export function ProjectCard({
             {/* Header: account (or project) name / solution name. The progress ring is
                 rendered above (absolute top-right), so this block carries
                 pr-16 to keep long names from running under it. */}
-            <div className="mb-4 pr-16">
+            <div className={cn("mb-4", showRing && "pr-16")}>
               {eyebrow === "name" && project.name ? (
                 <p
                   className="text-[11px] font-semibold text-primary uppercase tracking-wide mb-1 truncate"
@@ -404,10 +409,14 @@ export function ProjectCard({
                 stopPropagation keeps a button click from flipping the card. */}
             <div className="mt-auto flex items-end gap-3">
               <div className="flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1.5">
-                  {t("projectCard.journeyStages")}
-                </p>
-                <JourneyStageTrack projectId={project.id} variant="icons" />
+                {showJourneyStages && (
+                  <>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-1.5">
+                      {t("projectCard.journeyStages")}
+                    </p>
+                    <JourneyStageTrack projectId={project.id} variant="icons" />
+                  </>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button

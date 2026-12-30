@@ -23,6 +23,7 @@ vi.mock("../../storage", () => ({
       { id: 8, contactUsers: [{ userId: "buyer-8" }] },
     ],
     getUserAccounts: async () => [],
+    getProjectIdsWithHiddenArtifacts: async () => [],
     getUser: async () => undefined,
     // A partner who was given one project of account 7.
     getAccessibleCustomerIds: async (userId: string) => (userId === "partner" ? [7] : []),

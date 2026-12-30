@@ -23,6 +23,7 @@ const state = vi.hoisted(() => ({
   rows: [] as unknown[][],
   writes: [] as string[],
   accountIds: [10] as number[],
+  tabs: {} as Record<string, boolean>,
 }));
 
 const { dbMock, storageMock } = vi.hoisted(() => {
@@ -50,6 +51,7 @@ const { dbMock, storageMock } = vi.hoisted(() => {
     getProjectAccessRows: async () =>
       [1, 2].map((id) => ({ id, additionalAccess: state.openable.includes(id) ? [{ userId: state.user.id, permission: "View" }] : [] })),
     getCustomer: async (id: number) => ({ id, contactUsers: [], approvedEmailDomains: [] }),
+    getProjectById: async (id: number) => ({ id, deliverablesVisibility: { cardVisible: true, tabs: state.tabs } }),
     getPoc: async (id: number) => ({ id, customerArtifacts: [] }),
     getUserPermissions: async () => [],
     updatePoc: async () => { state.writes.push("updatePoc"); },
@@ -150,6 +152,7 @@ beforeEach(() => {
   as("Customer");
   state.openable = [1];
   state.rows = [];
+  state.tabs = {};
   state.writes = [];
   state.accountIds = [10];
 });
@@ -284,28 +287,35 @@ describe("routes that name a project", () => {
     const file = { fileName: "a.txt", fileType: "text/plain", fileData: "x" };
     expect((await send("POST /api/projects/2/customer-artifacts", file)).status).toBe(403);
     expect(state.writes).toEqual([]);
+    state.tabs = { artifacts: false };
+    expect((await send("POST /api/projects/1/customer-artifacts", file)).status).toBe(403);
+    expect(state.writes).toEqual([]);
+    state.tabs = {};
     expect((await send("POST /api/projects/1/customer-artifacts", file)).status).toBe(200);
     expect(state.writes).toEqual(["updatePoc"]);
   });
 });
 
 describe("GET /api/projects/:id/gaps", () => {
-  const project = (gaps?: boolean) => [{ id: 1, customerName: "Acme", solutionName: "S", deliverablesVisibility: { cardVisible: true, tabs: gaps === undefined ? {} : { gaps } } }];
+  const project = [{ id: 1, customerName: "Acme", solutionName: "S" }];
 
   it("refuses an outside user until the tab is shared", async () => {
-    for (const shared of [undefined, false]) {
-      state.rows = [project(shared)];
+    for (const tabs of [{}, { gaps: false }]) {
+      state.tabs = tabs;
+      state.rows = [project];
       expect((await send("GET /api/projects/1/gaps")).status).toBe(403);
     }
   });
 
   it("refuses an outside user on another project, shared or not", async () => {
-    state.rows = [project(true)];
+    state.tabs = { gaps: true };
+    state.rows = [project];
     expect((await send("GET /api/projects/2/gaps")).status).toBe(403);
   });
 
   it("gives an outside user only the gaps logged on the project", async () => {
-    state.rows = [project(true), [{ id: 10 }], [{ gap: { id: 5, projectId: 1 } }], [{ gap: { id: 6, projectId: 2 }, linkId: 1 }]];
+    state.tabs = { gaps: true };
+    state.rows = [project, [{ id: 10 }], [{ gap: { id: 5, projectId: 1 } }], [{ gap: { id: 6, projectId: 2 }, linkId: 1 }]];
     const body = await (await send("GET /api/projects/1/gaps")).json();
     expect(body.projectGaps.map((g: { id: number }) => g.id)).toEqual([5]);
     expect(body.relatedAccountGaps).toEqual([]);
@@ -313,7 +323,7 @@ describe("GET /api/projects/:id/gaps", () => {
 
   it("gives staff linked gaps, and related gaps from projects they can open", async () => {
     const rows = () => [
-      project(false),
+      project,
       [{ id: 10 }],
       [{ gap: { id: 5, projectId: 1 } }],
       [{ gap: { id: 6, projectId: 2 }, linkId: 1 }],

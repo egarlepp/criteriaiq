@@ -224,7 +224,32 @@ Success Criteria, Assumptions & Dependencies and Artifacts are shared by
 default; Gap Analysis and ProjectIQ Coach are hidden by default and only an
 Admin can share them. Outside users do not see hidden tabs; internal users
 see them with a dashed red outline. When the whole deliverables area is hidden, outside
-users see only the Overview tab.
+users see only the Overview tab. A link to a hidden tab (`?tab=map`) opens the
+Overview.
+
+The rule and each tab's default live in `shared/deliverables-visibility.ts`
+(`tabSharedWithOutsideUsers`), used by the page and the server. The server
+applies it to the data behind each tab (`server/lib/project-tab-access.ts`),
+for reading and for changing it:
+
+| Tab hidden | What outside users no longer get |
+|---|---|
+| Mutual Action Plan | The plan, its analytics, activity and to-dos, and the stages of the value journey |
+| Success Criteria | The project's criteria, their links to MAP tasks, the criteria in the value journey, and the customer agreement |
+| Assumptions & Dependencies | The project's assumptions and dependencies |
+| Artifacts | Customer artifacts, project links, and documents uploaded to the project. Documents of the account without a project stay on the portal's Resources tab |
+| Gap Analysis | The project's gaps |
+
+While Assumptions & Dependencies is shared, outside users can read it whatever
+their role's section permission; notes and validation checks stay with staff, and the
+server picks each due-date badge (`dueDateBadge`).
+Staff still need the section permission, and everyone needs access to the
+project. Of the activity log, outside users get only entries about the MAP.
+
+A new route that returns a tab's data needs `requireSharedTab(tab, param)`, or
+`hasTabEditAccess` for a change. `server/__tests__/shared-tabs-db.test.ts`
+turns each tab off and on and looks for its data in every read route; add the
+route there.
 
 ## Download PDF
 

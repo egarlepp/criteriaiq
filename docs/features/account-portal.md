@@ -124,7 +124,10 @@ Customer, Partner and Guest users never see Internal Project Status:
 - The validation projects table has no Internal Project Status column.
 - The progress ring on a project card shows the share of success criteria met,
   in the account status color. Staff see progress by Internal Project Status.
-- The MAP button tooltip leaves out the status name.
+- The View MAP button (cards and table) shows only while the project's MAP is
+  shared with them (`client/src/lib/project-access-level.ts`). It opens the MAP
+  with their own permission on the project: read-only, or editable with Edit
+  access. Its tooltip leaves out the status name.
 
 The same rule applies on the project page (`/project/:id`): the Internal
 Project Status field is hidden from outside users.
@@ -139,6 +142,15 @@ worked out for them on each project:
 - `endDateBadge`: the end-date badge to show (text, color, icon) or `null`,
   picked by `server/lib/end-date-badge.ts` with the same rules, working days
   and time zone staff badges use.
+
+A tab staff have not shared (see [project-page.md](project-page.md), "Sharing
+tabs with outside users") is left out here too, instead of showing zero:
+
+- without Success Criteria, the project card has no progress ring;
+- without the MAP, the card has no journey stages;
+- the Criteria met tile is gone when no active project shares its criteria;
+- the Waiting on you and Next deadline tiles and the to-do list are gone when
+  no active project shares its MAP.
 
 Partners also get `salesStage`. The `status` and CRM filters on
 `GET /api/projects` are ignored for outside users.

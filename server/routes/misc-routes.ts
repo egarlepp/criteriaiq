@@ -42,7 +42,7 @@ import { processUpload } from "../lib/upload-processor";
 import { uploadFile as gcsUploadFile, generateSignedUrl } from "../lib/cloud-storage";
 import { requireInternalUser } from "../lib/internal-access";
 import { demoLoginUploadGuard } from "../lib/demo-login-guard";
-import { getLibraryViewer, canViewLibraryItem } from "../lib/library-access";
+import { getLibraryViewer, canViewLibraryItem, filterLibraryItems } from "../lib/library-access";
 import { canOpenStoredFile, isPublicStoredFile, storedFileKey } from "../lib/stored-file-access";
 
 export async function registerMiscRoutes(
@@ -893,8 +893,14 @@ export async function registerMiscRoutes(
         return res.status(403).json({ message: "Access denied to this customer" });
       }
 
-      const result = await storage.getDocumentsByCustomer(customerId, limit, offset);
-      res.json(result);
+      const viewer = await getLibraryViewer(req);
+      if (viewer.external) {
+        // Filter before paging, so pages and the total count only what they may see.
+        const all = await storage.getDocumentsByCustomer(customerId, Number.MAX_SAFE_INTEGER, 0);
+        const items = filterLibraryItems(viewer, all.items);
+        return res.json({ items: items.slice(offset, offset + limit), total: items.length });
+      }
+      res.json(await storage.getDocumentsByCustomer(customerId, limit, offset));
 
     } catch (error: any) {
       console.error("Error fetching customer documents:", error);
