@@ -180,6 +180,7 @@ import {
 } from "@/components/shared/contextual-help";
 import RequestsActionButton from "@/components/requests/RequestsActionButton";
 import { MapDrawer } from "@/components/project-form/MapDrawer";
+import { mapAccessLevel } from "@/lib/project-access-level";
 import {
   SearchFiltersSection,
   FilterLabel,
@@ -368,7 +369,6 @@ function LiveProjectCard({
       onViewProject={onViewDetails}
       onViewPlan={accessLevel !== "none" ? (id) => onOpenPlan(id, accessLevel) : undefined}
       planLabel={t("accountPortal.viewMAP")}
-      planDisabled={accessLevel === "none"}
       onOpenMessages={onOpenMessages}
       unreadMessages={unreadMessages}
       onOpenAccess={onOpenAccess}
@@ -1366,59 +1366,7 @@ export default function CustomerDashboard() {
     );
   }
 
-  // Helper function to determine access level for a project
-  const getProjectAccessLevel = (
-    project: any,
-  ): "edit" | "view" | "read" | "none" => {
-    if (!user) return "none";
-
-    const userRole = user.role?.toLowerCase();
-    const restrictedRoles = ["customer", "partner", "guest"];
-
-    // If user is not in restricted roles, give edit access
-    if (!userRole || !restrictedRoles.includes(userRole)) {
-      return "edit";
-    }
-
-    // For restricted roles, check project permissions
-    const userId = user.id;
-    const userEmail = user.email;
-
-    // Check customerUsers array
-    if (project.customerUsers && Array.isArray(project.customerUsers)) {
-      const customerAccess = project.customerUsers.find(
-        (access: any) =>
-          access.userEmail === userEmail || access.userId === userId,
-      );
-      if (customerAccess?.permission) {
-        const permission = customerAccess.permission.toLowerCase();
-        // Return exact permission value
-        if (permission === "edit") return "edit";
-        if (permission === "view") return "view";
-        if (permission === "read") return "read";
-        if (permission === "none") return "none";
-      }
-    }
-
-    // Check additionalAccess array
-    if (project.additionalAccess && Array.isArray(project.additionalAccess)) {
-      const additionalAccessItem = project.additionalAccess.find(
-        (access: any) =>
-          access.userId === userId || access.userEmail === userEmail,
-      );
-      if (additionalAccessItem?.permission) {
-        const permission = additionalAccessItem.permission.toLowerCase();
-        // Return exact permission value
-        if (permission === "edit") return "edit";
-        if (permission === "view") return "view";
-        if (permission === "read") return "read";
-        if (permission === "none") return "none";
-      }
-    }
-
-    // Default to none if no permission found for restricted roles
-    return "none";
-  };
+  const getProjectAccessLevel = (project: any) => mapAccessLevel(project, user);
 
   return (
     <div className="h-full">
@@ -2771,6 +2719,8 @@ export default function CustomerDashboard() {
                                 </TooltipContent>
                               </Tooltip>
                               {(() => {
+                                const accessLevel = getProjectAccessLevel(project);
+                                if (accessLevel === "none") return null;
                                 // Every project's plan is a MAP.
                                 const PlanIcon = Waypoints;
                                 const planLabel = "MAP";
@@ -2825,15 +2775,6 @@ export default function CustomerDashboard() {
                                     <TooltipTrigger asChild>
                                       <button
                                         onClick={() => {
-                                          const accessLevel =
-                                            getProjectAccessLevel(project);
-
-                                          // Block access if permission is 'none'
-                                          if (accessLevel === "none") {
-                                            showErrorToast("Access Denied", `You don't have permission to view the ${planLabel} for this project.`);
-                                            return;
-                                          }
-
                                           setSelectedProjectId(project.id);
                                           setSelectedProjectAccessLevel(
                                             accessLevel,
