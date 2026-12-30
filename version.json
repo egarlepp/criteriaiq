@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.4",
+  "version": "v0.13.5",
   "release": "v0.13.0",
-  "buildDate": "2026-12-30T20:10:48Z",
-  "gitCommit": "9ed529a",
+  "buildDate": "2026-12-30T20:38:28Z",
+  "gitCommit": "fe5f6d5",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.5",
+      "date": "2026-12-30",
+      "pr": 48,
+      "title": "Tighten access checks on project and staff routes",
+      "category": "security"
+    },
     {
       "version": "v0.13.4",
       "date": "2026-12-30",
