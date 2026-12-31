@@ -41,6 +41,7 @@ import {
 } from "../services/outlook-map-due-dates";
 import { datesForNewOwner, isUpcoming, taskOwnerId, upcomingLimits } from "../services/map-scheduling";
 import { isMapItemComplete, mapItemUpdateSchema, mapPhaseUpdateSchema, withCompletionDate } from "@shared/map-status";
+import { mapOverallProgress } from "@shared/map-summary";
 import { MAP_ASSIGNMENT_ROLES, mapAssignmentRolesSchema } from "@shared/map-assignment-roles";
 import { isExternalRole, requireInternalUser } from "../lib/internal-access";
 import { CUSTOMER_ACTIONS_MAX_PROJECTS } from "@shared/customer-actions";
@@ -262,21 +263,11 @@ export function registerMapProjectRoutes(app: Express) {
       // Get MAP data
       const { phases, steps, tasks } = await storage.getProjectMap(projectId);
 
-      // Calculate enhanced analytics with weighted completion
-      const phaseWeight = 0.4; // 40% weight
-      const stepWeight = 0.35; // 35% weight
-      const taskWeight = 0.25; // 25% weight
-
-      const phaseProgress = phases.length > 0 ?
-        phases.filter(p => isMapItemComplete(p.status)).length / phases.length : 0;
-      const stepProgress = steps.length > 0 ?
-        steps.filter(s => isMapItemComplete(s.status)).length / steps.length : 0;
-      const taskProgress = tasks.length > 0 ?
-        tasks.filter(t => isMapItemComplete(t.status)).length / tasks.length : 0;
-
-      const weightedProgress = Math.round(
-        (phaseProgress * phaseWeight + stepProgress * stepWeight + taskProgress * taskWeight) * 100
-      );
+      const completion = {
+        phases: { completed: phases.filter(p => isMapItemComplete(p.status)).length, total: phases.length },
+        steps: { completed: steps.filter(s => isMapItemComplete(s.status)).length, total: steps.length },
+        tasks: { completed: tasks.filter(t => isMapItemComplete(t.status)).length, total: tasks.length }
+      };
 
       // Calculate timeline analytics
       const now = new Date();
@@ -322,15 +313,11 @@ export function registerMapProjectRoutes(app: Express) {
 
       const analytics = {
         projectId,
-        overallProgress: weightedProgress,
+        overallProgress: mapOverallProgress(completion),
         basicProgress: Math.round((phases.filter(p => isMapItemComplete(p.status)).length / Math.max(phases.length, 1)) * 100),
 
         // Completion statistics
-        completion: {
-          phases: { completed: phases.filter(p => isMapItemComplete(p.status)).length, total: phases.length },
-          steps: { completed: steps.filter(s => isMapItemComplete(s.status)).length, total: steps.length },
-          tasks: { completed: tasks.filter(t => isMapItemComplete(t.status)).length, total: tasks.length }
-        },
+        completion,
 
         // Status distributions
         statusDistribution: {
