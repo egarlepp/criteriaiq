@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.16",
+  "version": "v0.13.17",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T20:04:25Z",
-  "gitCommit": "05f5215",
+  "buildDate": "2026-12-31T20:22:27Z",
+  "gitCommit": "e8ca2e1",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.17",
+      "date": "2026-12-31",
+      "pr": 60,
+      "title": "Backlog: remove finished items and correct stale ones",
+      "category": "improvement"
+    },
     {
       "version": "v0.13.16",
       "date": "2026-12-31",

@@ -237,7 +237,7 @@ Every deploy break in this codebase's history has been a lint gate, never a Vite
 3. Verify change won't break lint gates.
 4. After change: Verify dark mode and i18n compliance.
 5. If schema changed: Verify barrel export and migration plan.
-6. Update relevant docs if behavior changed: the feature's doc in `docs/features/` (create one for a new feature), `PROJECT_REFERENCE.md` only when a convention or architecture rule changed, and `docs/plans/backlog.md` for follow-ups you are deferring.
+6. Update relevant docs if behavior changed: the feature's doc in `docs/features/` (create one for a new feature), `PROJECT_REFERENCE.md` only when a convention or architecture rule changed, and `docs/plans/backlog.md`: delete the row of any item this change finishes, and add a row for follow-ups you are deferring.
 7. **Run `npm run build` locally — see "Mandatory pre-push verification" above. Push only if it passes.**
 
 ### Branch hygiene & merge policy
