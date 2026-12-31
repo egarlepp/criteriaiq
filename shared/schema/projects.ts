@@ -136,7 +136,6 @@ export const projects = pgTable("projects", {
     tabs: {
       "map": true,
       "success-criteria": true,
-      "assumptions-dependencies": true,
       "artifacts": true,
       "gaps": false,
       "projectiq-coach": false,

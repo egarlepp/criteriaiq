@@ -131,32 +131,6 @@ export const TAB_PROJECT_FIELDS = {
   artifacts: ["customerArtifacts", "uploadedFiles", "projectLinks"],
 } as const satisfies Partial<Record<DeliverableTab, readonly string[]>>;
 
-/** A project's assumption or dependency; its notes and validation check stay with staff. */
-export const EXTERNAL_ASSUMPTION_FIELDS = [
-  "id",
-  "projectId",
-  "assumptionId",
-  "dependencyId",
-  "title",
-  "description",
-  "categoryId",
-  "solutionId",
-  "solutionIds",
-  "projectSolutionIds",
-  "status",
-  "owner",
-  "dueDate",
-  // Worked out here: a badge can depend on the Internal Project Status.
-  "dueDateBadge",
-  "successCriteriaId",
-  "successCriteriaIds",
-  "showOnSuccessCriteria",
-  "assignedUserIds",
-  "assignedCustomerEmails",
-  "assignedTeams",
-  "isActive",
-] as const;
-
 /** A solution. Who created it, with their email, stays with staff. */
 export const EXTERNAL_PRODUCT_FIELDS = [
   "id",
@@ -244,12 +218,6 @@ export function customerForViewer(role: string | null | undefined, customer: obj
   const out = pick(row, EXTERNAL_CUSTOMER_FIELDS);
   if ("contactUsers" in row) out.contactUsers = pickNested(row.contactUsers, EXTERNAL_ACCOUNT_CONTACT_FIELDS);
   return out;
-}
-
-export function assumptionForViewer(role: string | null | undefined, item: object): object {
-  if (seesEverything(role)) return item;
-  const row = item as Row;
-  return { ...pick(row, EXTERNAL_ASSUMPTION_FIELDS), category: pickNested(row.category, EXTERNAL_CATEGORY_FIELDS) };
 }
 
 export function personForViewer(role: string | null | undefined, person: object): object {

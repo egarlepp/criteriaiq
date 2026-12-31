@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { isMapExternalRole } from "@shared/map-drawer-tabs";
 import { useToast } from "@/hooks/use-toast";
 import { showErrorToast, showSuccessToast, showWarningToast } from "@/lib/toast-helper";
 import { apiRequest } from "@/lib/queryClient";
@@ -210,6 +211,7 @@ function toProjectFormInitialData(
 export default function EditProject({ params }: EditProjectProps) {
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
+  const isStaff = !!user && !isMapExternalRole(user.role);
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -385,7 +387,7 @@ export default function EditProject({ params }: EditProjectProps) {
       if (!res.ok) return [];
       return res.json();
     },
-    enabled: isAuthenticated && !isNaN(projectId),
+    enabled: isStaff && !isNaN(projectId),
   });
   const validationDependencyCount = projectDependencies.filter(d =>
     (d.successCriteriaIds && d.successCriteriaIds.length > 0) || d.successCriteriaId != null
@@ -1384,60 +1386,62 @@ export default function EditProject({ params }: EditProjectProps) {
                   />
                 </GuidedFormSection>
 
-                {/* Section 9: Assumptions & Dependencies */}
-                <GuidedFormSection
-                  id="section-assumptionsDeps"
-                  stepNumber={9}
-                  title="Assumptions & Dependencies"
-                  icon={<ShieldCheck className="h-5 w-5" />}
-                  isOpen={isAssumptionsSectionOpen}
-                  onToggle={() => setIsAssumptionsSectionOpen(!isAssumptionsSectionOpen)}
-                  completedFields={0}
-                  totalRequiredFields={0}
-                  color="forest"
-                  description="The “physics settings” of the Project. They answer: What must be true, available, or permitted for this to be valid?"
-                >
-                  {(() => {
-                    const rawProducts = Array.isArray(products)
-                      ? (products as { id: number; name: string; solutionIcon?: string | null }[])
-                      : [];
-                    const availableProds: DepProduct[] = rawProducts.map((p) => ({
-                      id: p.id,
-                      name: p.name,
-                      solutionIcon: p.solutionIcon ?? null,
-                    }));
-                    const solutionNames: string[] = Array.isArray(project?.solutionName)
-                      ? project.solutionName
-                      : project?.solutionName
-                        ? String(project.solutionName).split(", ")
+                {/* Section 9: Assumptions & Dependencies, for staff only */}
+                {isStaff && (
+                  <GuidedFormSection
+                    id="section-assumptionsDeps"
+                    stepNumber={9}
+                    title="Assumptions & Dependencies"
+                    icon={<ShieldCheck className="h-5 w-5" />}
+                    isOpen={isAssumptionsSectionOpen}
+                    onToggle={() => setIsAssumptionsSectionOpen(!isAssumptionsSectionOpen)}
+                    completedFields={0}
+                    totalRequiredFields={0}
+                    color="forest"
+                    description="The “physics settings” of the Project. They answer: What must be true, available, or permitted for this to be valid?"
+                  >
+                    {(() => {
+                      const rawProducts = Array.isArray(products)
+                        ? (products as { id: number; name: string; solutionIcon?: string | null }[])
                         : [];
-                    const projectProductIds = availableProds
-                      .filter((p) => solutionNames.includes(p.name))
-                      .map((p) => p.id);
-                    const mappedCriteria: DepSuccessCriterion[] = successCriteria
-                      .filter((sc): sc is SuccessCriteria & { id: number } => sc.id !== undefined)
-                      .map((sc) => ({
-                        id: sc.id,
-                        name: sc.criterion ?? "",
-                        productName: sc.productName ?? null,
-                        solutionIcon: null,
-                        lineNumber: sc.lineNumber ?? null,
-                        criterion: sc.criterion ?? null,
-                        componentName: sc.componentName ?? null,
-                        valueMappingName: sc.valueMappingName ?? null,
-                        expectedOutcome: sc.expectedOutcome ?? null,
+                      const availableProds: DepProduct[] = rawProducts.map((p) => ({
+                        id: p.id,
+                        name: p.name,
+                        solutionIcon: p.solutionIcon ?? null,
                       }));
-                    return (
-                      <AssumptionsDependenciesTab
-                        projectId={projectId}
-                        availableProducts={availableProds}
-                        projectProductIds={projectProductIds}
-                        projectStatus={project?.status ?? undefined}
-                        projectSuccessCriteria={mappedCriteria}
-                      />
-                    );
-                  })()}
-                </GuidedFormSection>
+                      const solutionNames: string[] = Array.isArray(project?.solutionName)
+                        ? project.solutionName
+                        : project?.solutionName
+                          ? String(project.solutionName).split(", ")
+                          : [];
+                      const projectProductIds = availableProds
+                        .filter((p) => solutionNames.includes(p.name))
+                        .map((p) => p.id);
+                      const mappedCriteria: DepSuccessCriterion[] = successCriteria
+                        .filter((sc): sc is SuccessCriteria & { id: number } => sc.id !== undefined)
+                        .map((sc) => ({
+                          id: sc.id,
+                          name: sc.criterion ?? "",
+                          productName: sc.productName ?? null,
+                          solutionIcon: null,
+                          lineNumber: sc.lineNumber ?? null,
+                          criterion: sc.criterion ?? null,
+                          componentName: sc.componentName ?? null,
+                          valueMappingName: sc.valueMappingName ?? null,
+                          expectedOutcome: sc.expectedOutcome ?? null,
+                        }));
+                      return (
+                        <AssumptionsDependenciesTab
+                          projectId={projectId}
+                          availableProducts={availableProds}
+                          projectProductIds={projectProductIds}
+                          projectStatus={project?.status ?? undefined}
+                          projectSuccessCriteria={mappedCriteria}
+                        />
+                      );
+                    })()}
+                  </GuidedFormSection>
+                )}
               </div>
             </CardContent>
           </Card>

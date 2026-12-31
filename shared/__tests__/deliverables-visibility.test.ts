@@ -28,6 +28,7 @@ describe("isDeliverableTab", () => {
   it("knows the shareable tabs only", () => {
     expect(isDeliverableTab("map")).toBe(true);
     expect(isDeliverableTab("overview")).toBe(false);
+    expect(isDeliverableTab("assumptions-dependencies")).toBe(false);
     expect(isDeliverableTab("toString")).toBe(false);
   });
 });

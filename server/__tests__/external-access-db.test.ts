@@ -97,7 +97,7 @@ async function account(marker: string, outsiders: string[], staffUserId: string)
       customerUsers: people,
       deliverablesVisibility: {
         cardVisible: true,
-        tabs: { map: true, "success-criteria": true, "assumptions-dependencies": true, artifacts: true, gaps: true },
+        tabs: { map: true, "success-criteria": true, artifacts: true, gaps: true },
       },
     } as unknown as typeof projects.$inferInsert)
     .returning();

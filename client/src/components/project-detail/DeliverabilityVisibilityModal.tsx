@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { ListTodo, Info, Waypoints, CircleCheckBig, FolderOpen, Bot, AlignVerticalSpaceAround, ShieldAlert, BookMarked } from "lucide-react";
+import { ListTodo, Info, Waypoints, CircleCheckBig, FolderOpen, Bot, AlignVerticalSpaceAround, ShieldAlert } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { DELIVERABLE_TAB_DEFAULTS, type DeliverablesVisibility, type DeliverableTab } from "@shared/deliverables-visibility";
 
@@ -78,12 +78,6 @@ export function DeliverabilityVisibilityModal({
       key: "success-criteria",
       label: t('project.deliverables.tabs.successCriteria'),
       icon: <CircleCheckBig className="h-4 w-4 text-blue-500" />,
-      adminOnly: false,
-    },
-    {
-      key: "assumptions-dependencies",
-      label: t('project.deliverables.tabs.assumptionsDependencies'),
-      icon: <BookMarked className="h-4 w-4 text-blue-500" />,
       adminOnly: false,
     },
     {

@@ -14,6 +14,9 @@
 //     list-all / list / link / patch / unlink + per-project compat
 //     route + revenue-at-risk stats
 //
+// Staff only: Customer, Partner and Guest users are refused on every route,
+// whatever Role Management grants them.
+//
 // Mechanical sed extraction — no behavior changes, schema imports
 // preserved.
 import type { Express } from "express";
@@ -21,11 +24,8 @@ import { eq, and, or, desc, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { storage } from "../storage";
 import { userCanViewSection, userCanEditSection } from "../lib/section-permissions";
-import { isExternalRole, requireInternalUser } from "../lib/internal-access";
+import { requireInternalUser } from "../lib/internal-access";
 import { canOpenProject } from "../lib/project-route-access";
-import { canSeeProjectTab, TAB_NOT_SHARED_MESSAGE } from "../lib/project-tab-access";
-import { assumptionForViewer } from "../lib/external-fields";
-import { endDateBadgePicker, type EndDateBadge } from "../lib/end-date-badge";
 import { db } from "../db";
 import { applyDemoFilter, applyDemoFlag } from "../lib/demo-storage";
 import {
@@ -47,36 +47,20 @@ const ASSUMPTIONS_SECTION = "project.assumptions";
 const DEPENDENCIES_SECTION = "project.dependencies";
 
 /**
- * Why this user may not list a project's assumptions or dependencies, or null.
- * Everyone needs access to the project. Staff also need the section
- * permission; outside users need the tab to be shared with them.
+ * Why this staff user may not list a project's assumptions or dependencies, or
+ * null: it takes access to the project and the section permission.
  */
 async function projectListRefusal(req: any, projectId: number, section: string): Promise<{ status: number; message: string } | null> {
   if (!Number.isInteger(projectId) || projectId <= 0) return { status: 400, message: "Invalid project ID" };
   if (!(await canOpenProject(req, projectId))) return { status: 403, message: "Access denied" };
-  const role = req.session.user?.role;
-  if (isExternalRole(role)) {
-    return (await canSeeProjectTab(role, projectId, "assumptions-dependencies")) ? null : { status: 403, message: TAB_NOT_SHARED_MESSAGE };
-  }
   return (await userCanViewSection(req, section)) ? null : { status: 403, message: "You do not have permission to view this section" };
-}
-
-/**
- * The due-date badge for outside users, as a field to add to a dependency. The
- * badge can depend on the Internal Project Status, which they don't receive;
- * staff pages work it out themselves.
- */
-async function dueDateBadges(req: any, projectId: number): Promise<(dueDate: Date | string | null) => { dueDateBadge?: EndDateBadge | null }> {
-  if (!isExternalRole(req.session.user?.role)) return () => ({});
-  const [project, badgeFor] = await Promise.all([storage.getProjectById(projectId), endDateBadgePicker(req.session.user.id)]);
-  return (dueDate) => ({ dueDateBadge: badgeFor(dueDate, project?.status, "dependency.dueDate") });
 }
 
 export function registerAssumptionsDependenciesRoutes(app: Express) {
   // ── Assumption Categories ─────────────────────────────────────────────────
 
   // GET /api/assumption-categories - List all assumption categories
-  app.get("/api/assumption-categories", isAuthenticated, async (req: any, res) => {
+  app.get("/api/assumption-categories", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const includeInactive = req.query.includeInactive === "true";
       const rows = await db
@@ -92,7 +76,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/assumption-categories - Create a new assumption category (admin only)
-  app.post("/api/assumption-categories", isAuthenticated, async (req: any, res) => {
+  app.post("/api/assumption-categories", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -113,7 +97,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // PATCH /api/assumption-categories/:id - Update an assumption category (admin only)
-  app.patch("/api/assumption-categories/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/assumption-categories/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userRole = req.session.user?.role;
       if (userRole !== "Admin") {
@@ -144,7 +128,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // DELETE /api/assumption-categories/:id - Delete an assumption category (admin only)
-  app.delete("/api/assumption-categories/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/assumption-categories/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userRole = req.session.user?.role;
       if (userRole !== "Admin") {
@@ -162,7 +146,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/assumption-categories/reset-defaults - Restore canonical system categories (admin only)
-  app.post("/api/assumption-categories/reset-defaults", isAuthenticated, async (req: any, res) => {
+  app.post("/api/assumption-categories/reset-defaults", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const user = userId ? await storage.getUser(userId) : null;
@@ -185,7 +169,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // ── Dependency Categories ──────────────────────────────────────────────────
 
   // GET /api/dependency-categories - List all dependency categories
-  app.get("/api/dependency-categories", isAuthenticated, async (req: any, res) => {
+  app.get("/api/dependency-categories", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const includeInactive = req.query.includeInactive === "true";
       const rows = await db
@@ -201,7 +185,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/dependency-categories - Create a new dependency category (admin only)
-  app.post("/api/dependency-categories", isAuthenticated, async (req: any, res) => {
+  app.post("/api/dependency-categories", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -222,7 +206,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // PATCH /api/dependency-categories/:id - Update a dependency category (admin only)
-  app.patch("/api/dependency-categories/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/dependency-categories/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userRole = req.session.user?.role;
       if (userRole !== "Admin") {
@@ -253,7 +237,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // DELETE /api/dependency-categories/:id - Delete a dependency category (admin only)
-  app.delete("/api/dependency-categories/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/dependency-categories/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userRole = req.session.user?.role;
       if (userRole !== "Admin") {
@@ -271,7 +255,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/dependency-categories/reset-defaults - Restore canonical system categories (admin only)
-  app.post("/api/dependency-categories/reset-defaults", isAuthenticated, async (req: any, res) => {
+  app.post("/api/dependency-categories/reset-defaults", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const user = userId ? await storage.getUser(userId) : null;
@@ -298,7 +282,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
   // GET /api/assumptions - List library assumptions (all library items, no project scope)
   // Query params: categoryId (int), solutionId (int), isSystem (bool), includeInactive (bool)
-  app.get("/api/assumptions", isAuthenticated, async (req: any, res) => {
+  app.get("/api/assumptions", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const canView = await userCanViewSection(req, ASSUMPTIONS_SECTION);
       if (!canView) return res.status(403).json({ message: "You do not have permission to view assumptions" });
@@ -348,7 +332,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/assumptions - Create a library assumption
-  app.post("/api/assumptions", isAuthenticated, async (req: any, res) => {
+  app.post("/api/assumptions", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -389,7 +373,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // PATCH /api/assumptions/:id - Update a library assumption
-  app.patch("/api/assumptions/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/assumptions/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -440,7 +424,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // DELETE /api/assumptions/:id - Delete a library assumption
-  app.delete("/api/assumptions/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/assumptions/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -525,7 +509,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
   // GET /api/project-assumptions - List project assumption instances
   // Query params: projectId (required int)
-  app.get("/api/project-assumptions", isAuthenticated, async (req: any, res) => {
+  app.get("/api/project-assumptions", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { projectId } = req.query;
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
@@ -544,7 +528,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(eq(projectAssumptions.projectId, parseInt(projectId as string)))
         .orderBy(desc(projectAssumptions.createdAt));
 
-      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
+      res.json(rows.map((r) => ({
         ...r.projectAssumption,
         projectSolutionIds: r.projectAssumption.solutionIds ?? [],
         libraryItem: { ...r.assumption, category: r.category },
@@ -563,7 +547,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/project-assumptions - Link a library assumption to a project
-  app.post("/api/project-assumptions", isAuthenticated, async (req: any, res) => {
+  app.post("/api/project-assumptions", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const canEdit = await userCanEditSection(req, ASSUMPTIONS_SECTION);
@@ -572,9 +556,6 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       const { assumptionId, projectId, description, notes, validationCheck, solutionId, solutionIds } = req.body;
       if (!assumptionId) return res.status(400).json({ message: "assumptionId is required" });
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
-      if (!(await canSeeProjectTab(req.session.user?.role, Number(projectId), "assumptions-dependencies"))) {
-        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
-      }
 
       const [lib] = await db.select().from(assumptions).where(eq(assumptions.id, parseInt(assumptionId)));
       if (!lib) return res.status(404).json({ message: "Library assumption not found" });
@@ -604,7 +585,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // PATCH /api/project-assumptions/:id - Update a project assumption instance
-  app.patch("/api/project-assumptions/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/project-assumptions/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -613,9 +594,6 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectAssumptions).where(eq(projectAssumptions.id, id));
       if (!existing) return res.status(404).json({ message: "Project assumption not found" });
-      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
-        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
-      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, ASSUMPTIONS_SECTION);
@@ -652,7 +630,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // DELETE /api/project-assumptions/:id - Remove a project assumption instance
-  app.delete("/api/project-assumptions/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/project-assumptions/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -661,9 +639,6 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectAssumptions).where(eq(projectAssumptions.id, id));
       if (!existing) return res.status(404).json({ message: "Project assumption not found" });
-      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
-        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
-      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, ASSUMPTIONS_SECTION);
@@ -682,7 +657,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // GET /api/projects/:id/assumptions - Get assumption instances for a project (compat route)
-  app.get("/api/projects/:id/assumptions", isAuthenticated, async (req: any, res) => {
+  app.get("/api/projects/:id/assumptions", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const refusal = await projectListRefusal(req, projectId, ASSUMPTIONS_SECTION);
@@ -700,7 +675,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(eq(projectAssumptions.projectId, projectId))
         .orderBy(desc(projectAssumptions.createdAt));
 
-      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
+      res.json(rows.map((r) => ({
         ...r.projectAssumption,
         libraryItem: { ...r.assumption, category: r.category },
         title: r.assumption.title,
@@ -719,7 +694,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // ── Dependencies Library ──────────────────────────────────────────────────
 
   // GET /api/dependencies/stats - Revenue at risk from projects with blocking project dependencies
-  app.get("/api/dependencies/stats", isAuthenticated, async (req: any, res) => {
+  app.get("/api/dependencies/stats", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const canView = await userCanViewSection(req, DEPENDENCIES_SECTION);
       if (!canView) return res.status(403).json({ message: "You do not have permission to view dependencies" });
@@ -761,7 +736,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
   // GET /api/dependencies - List library dependencies
   // Query params: categoryId (int), solutionId (int), isSystem (bool), includeInactive (bool)
-  app.get("/api/dependencies", isAuthenticated, async (req: any, res) => {
+  app.get("/api/dependencies", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const canView = await userCanViewSection(req, DEPENDENCIES_SECTION);
       if (!canView) return res.status(403).json({ message: "You do not have permission to view dependencies" });
@@ -808,7 +783,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/dependencies - Create a library dependency
-  app.post("/api/dependencies", isAuthenticated, async (req: any, res) => {
+  app.post("/api/dependencies", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -851,7 +826,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // PATCH /api/dependencies/:id - Update a library dependency
-  app.patch("/api/dependencies/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/dependencies/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -902,7 +877,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // DELETE /api/dependencies/:id - Delete a library dependency
-  app.delete("/api/dependencies/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/dependencies/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -989,7 +964,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
   // GET /api/project-dependencies - List project dependency instances
   // Query params: projectId (required int), status (string)
-  app.get("/api/project-dependencies", isAuthenticated, async (req: any, res) => {
+  app.get("/api/project-dependencies", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { projectId, status } = req.query;
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
@@ -1011,9 +986,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(and(...conditions))
         .orderBy(desc(projectDependencies.createdAt));
 
-      const dueDateBadge = await dueDateBadges(req, Number(projectId));
-      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
-        ...dueDateBadge(r.projectDependency.dueDate),
+      res.json(rows.map((r) => ({
         ...r.projectDependency,
         projectSolutionIds: r.projectDependency.solutionIds ?? [],
         libraryItem: { ...r.dependency, category: r.category },
@@ -1032,7 +1005,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // POST /api/project-dependencies - Link a library dependency to a project
-  app.post("/api/project-dependencies", isAuthenticated, async (req: any, res) => {
+  app.post("/api/project-dependencies", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const canEdit = await userCanEditSection(req, DEPENDENCIES_SECTION);
@@ -1041,9 +1014,6 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       const { dependencyId, projectId, status, owner, dueDate, description, notes, validationCheck, solutionId, solutionIds, successCriteriaId, successCriteriaIds, assignedUserIds, assignedCustomerEmails, assignedTeams } = req.body;
       if (!dependencyId) return res.status(400).json({ message: "dependencyId is required" });
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
-      if (!(await canSeeProjectTab(req.session.user?.role, Number(projectId), "assumptions-dependencies"))) {
-        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
-      }
 
       const VALID_STATUSES = ["open", "in_review", "blocking", "resolved", "fail", "blocked", "inconclusive"] as const;
       const resolvedStatus = status || "open";
@@ -1094,7 +1064,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // PATCH /api/project-dependencies/:id - Update a project dependency instance
-  app.patch("/api/project-dependencies/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/project-dependencies/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -1103,9 +1073,6 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectDependencies).where(eq(projectDependencies.id, id));
       if (!existing) return res.status(404).json({ message: "Project dependency not found" });
-      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
-        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
-      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, DEPENDENCIES_SECTION);
@@ -1180,7 +1147,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // DELETE /api/project-dependencies/:id - Remove a project dependency instance
-  app.delete("/api/project-dependencies/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/project-dependencies/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
@@ -1189,9 +1156,6 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
 
       const [existing] = await db.select().from(projectDependencies).where(eq(projectDependencies.id, id));
       if (!existing) return res.status(404).json({ message: "Project dependency not found" });
-      if (!(await canSeeProjectTab(userRole, existing.projectId, "assumptions-dependencies"))) {
-        return res.status(403).json({ message: TAB_NOT_SHARED_MESSAGE });
-      }
 
       if (!isAdmin) {
         const canEdit = await userCanEditSection(req, DEPENDENCIES_SECTION);
@@ -1210,7 +1174,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   });
 
   // GET /api/projects/:id/dependencies - Get dependency instances for a project (compat route)
-  app.get("/api/projects/:id/dependencies", isAuthenticated, async (req: any, res) => {
+  app.get("/api/projects/:id/dependencies", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const projectId = parseInt(req.params.id as string);
       const refusal = await projectListRefusal(req, projectId, DEPENDENCIES_SECTION);
@@ -1231,9 +1195,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .where(and(...conditions))
         .orderBy(desc(projectDependencies.createdAt));
 
-      const dueDateBadge = await dueDateBadges(req, projectId);
-      res.json(rows.map((r) => assumptionForViewer(req.session.user?.role, {
-        ...dueDateBadge(r.projectDependency.dueDate),
+      res.json(rows.map((r) => ({
         ...r.projectDependency,
         projectSolutionIds: r.projectDependency.solutionIds ?? [],
         libraryItem: { ...r.dependency, category: r.category },

@@ -8174,8 +8174,7 @@
         "successCriteria": "Critères de succès",
         "artifacts": "Artefacts",
         "projectIqCoach": "ProjectIQ Coach",
-        "gapAnalysis": "Analyse des écarts",
-        "assumptionsDependencies": "Hypothèses et dépendances"
+        "gapAnalysis": "Analyse des écarts"
       }
     },
     "impactiqEffort": {

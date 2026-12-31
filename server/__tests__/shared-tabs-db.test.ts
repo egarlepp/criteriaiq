@@ -20,7 +20,7 @@ vi.mock("../auth/simpleAuth", async (original) => ({
 
 import { db } from "../db";
 import {
-  activityLogs, assumptions, customers, dependencies, documents, endDateFlags, mapPhases, mapSteps, mapTasks, mapTaskCriteria,
+  activityLogs, assumptions, customers, dependencies, documents, mapPhases, mapSteps, mapTasks, mapTaskCriteria,
   projectAssumptions, projectDependencies, projectGaps, projects, successCriteria, users,
 } from "@shared/schema";
 import type { DeliverableTab } from "@shared/deliverables-visibility";
@@ -28,14 +28,14 @@ import type { DeliverableTab } from "@shared/deliverables-visibility";
 const MARKERS = {
   map: "TABMARK-PLAN",
   "success-criteria": "TABMARK-CRITERION",
-  "assumptions-dependencies": "TABMARK-ASSUMPTION",
   artifacts: "TABMARK-ARTIFACT",
   gaps: "TABMARK-GAP",
 } as const satisfies Partial<Record<DeliverableTab, string>>;
 type TestedTab = keyof typeof MARKERS;
 const TABS = Object.keys(MARKERS) as TestedTab[];
 const STAFF_MARKER = "TABMARK-STAFFONLY";
-const FLAG = "SHARED-TABS-TEST";
+/** Assumptions & Dependencies: staff only, whatever is shared. */
+const ASSUMPTION_MARKER = "TABMARK-ASSUMPTION";
 const INTERNAL_STATUS = "TABMARK-STATUS";
 const ACCOUNT_DOCUMENT = "TABDOC-ACCOUNT";
 const ACCOUNT = "Shared Tabs Test Account";
@@ -67,9 +67,8 @@ async function cleanup(): Promise<void> {
     await db.delete(mapPhases).where(inArray(mapPhases.projectId, projectIds));
     await db.delete(projects).where(inArray(projects.id, projectIds));
   }
-  await db.delete(endDateFlags).where(eq(endDateFlags.name, FLAG));
-  await db.delete(assumptions).where(eq(assumptions.title, MARKERS["assumptions-dependencies"]));
-  await db.delete(dependencies).where(eq(dependencies.title, MARKERS["assumptions-dependencies"]));
+  await db.delete(assumptions).where(eq(assumptions.title, ASSUMPTION_MARKER));
+  await db.delete(dependencies).where(eq(dependencies.title, ASSUMPTION_MARKER));
   await db.delete(customers).where(eq(customers.accountName, ACCOUNT));
   await db.delete(users).where(inArray(users.id, ALL_ROLES.map(userId)));
 }
@@ -164,7 +163,7 @@ describe.skipIf(!process.env.DATABASE_URL)("project tab sharing", () => {
     await db.insert(mapTaskCriteria).values({ projectId, taskId: task.id, criterionId: criterion.id });
     Object.assign(ids, { phase: phase.id, step: step.id, task: task.id, criterion: criterion.id });
 
-    const title = MARKERS["assumptions-dependencies"];
+    const title = ASSUMPTION_MARKER;
     const [libraryAssumption] = await db.insert(assumptions).values({ title, notes: STAFF_MARKER }).returning();
     const [libraryDependency] = await db.insert(dependencies).values({ title, notes: STAFF_MARKER }).returning();
     const [assumption] = await db.insert(projectAssumptions).values({ projectId, assumptionId: libraryAssumption.id, notes: STAFF_MARKER }).returning();
@@ -174,10 +173,6 @@ describe.skipIf(!process.env.DATABASE_URL)("project tab sharing", () => {
       .returning();
     Object.assign(ids, { assumption: assumption.id, dependency: dependency.id, libraryAssumption: libraryAssumption.id, libraryDependency: libraryDependency.id });
 
-    await db.insert(endDateFlags).values({
-      name: FLAG, badgeText: FLAG, badgeColor: "#0f766e", triggerType: "days_before", triggerValue: 5, priority: 1000,
-      targetField: "dependency.dueDate", projectStatuses: [INTERNAL_STATUS],
-    });
     const gap = { impactedSolution: "Tabs", gapType: "feature", description: "d", status: "open", criticality: "low" };
     await db.insert(projectGaps).values({ ...gap, projectId, customerId: customer.id, gapName: MARKERS.gaps } as typeof projectGaps.$inferInsert);
     const file = { mimeType: "text/plain", fileSize: 1, uploadedByUserId: userId("Customer"), customerId: customer.id, documentType: "Other" };
@@ -236,10 +231,8 @@ describe.skipIf(!process.env.DATABASE_URL)("project tab sharing", () => {
       expect(text).not.toContain(INTERNAL_STATUS);
       expect(byRoute.get(`/api/projects/${ids.project}/map`)).toContain(MARKERS["success-criteria"]);
       expect(byRoute.get(`/api/projects/${ids.project}/journey`)).toContain(MARKERS["success-criteria"]);
-      // The due-date badge comes worked out, since it can depend on the internal status.
-      for (const route of [`/api/projects/${ids.project}/dependencies`, `/api/project-dependencies?projectId=${ids.project}`]) {
-        expect(JSON.parse(byRoute.get(route)!)[0].dueDateBadge, route).toEqual({ badgeText: FLAG, badgeColor: "#0f766e", icon: null });
-      }
+      // Shared or not, assumptions and dependencies stay with staff.
+      expect(text).not.toContain(ASSUMPTION_MARKER);
     });
 
     it.each(TABS)("gets nothing of %s anywhere while it is hidden, and the rest stays", async (hidden) => {
@@ -277,17 +270,37 @@ describe.skipIf(!process.env.DATABASE_URL)("project tab sharing", () => {
         ["DELETE", `/api/success-criteria/${ids.criterion}`],
         ["POST", "/api/success-criteria", { projectId: p, criterion: "x" }],
         ["POST", `/api/projects/${p}/criteria-agreement/agree`, {}],
+        ["POST", `/api/projects/${p}/customer-artifacts`, { fileName: "a.txt", fileType: "text/plain", fileData: "x" }],
+      ];
+      for (const [method, path, body] of writes) expect((await send(method, path, body)).status, `${method} ${path}`).toBe(403);
+      const [task] = await db.select().from(mapTasks).where(eq(mapTasks.id, ids.task));
+      expect(task.name).toBe(MARKERS.map);
+    });
+
+    it("is refused on every Assumptions & Dependencies route, even with everything shared", async () => {
+      role = viewer;
+      await share({ ...everyTab(true), "assumptions-dependencies": true } as Record<TestedTab, boolean>);
+      const p = ids.project;
+      const routes: Array<[string, string, unknown?]> = [
+        ["GET", "/api/assumption-categories"],
+        ["GET", "/api/dependency-categories"],
+        ["GET", "/api/assumptions"],
+        ["GET", "/api/dependencies"],
+        ["GET", "/api/dependencies/stats"],
+        ["GET", `/api/projects/${p}/assumptions`],
+        ["GET", `/api/projects/${p}/dependencies`],
+        ["GET", `/api/project-assumptions?projectId=${p}`],
+        ["GET", `/api/project-dependencies?projectId=${p}`],
         ["POST", "/api/project-assumptions", { projectId: p, assumptionId: ids.libraryAssumption }],
         ["PATCH", `/api/project-assumptions/${ids.assumption}`, { description: "x" }],
         ["DELETE", `/api/project-assumptions/${ids.assumption}`],
         ["POST", "/api/project-dependencies", { projectId: p, dependencyId: ids.libraryDependency }],
         ["PATCH", `/api/project-dependencies/${ids.dependency}`, { description: "x" }],
         ["DELETE", `/api/project-dependencies/${ids.dependency}`],
-        ["POST", `/api/projects/${p}/customer-artifacts`, { fileName: "a.txt", fileType: "text/plain", fileData: "x" }],
       ];
-      for (const [method, path, body] of writes) expect((await send(method, path, body)).status, `${method} ${path}`).toBe(403);
-      const [task] = await db.select().from(mapTasks).where(eq(mapTasks.id, ids.task));
-      expect(task.name).toBe(MARKERS.map);
+      for (const [method, path, body] of routes) expect((await send(method, path, body)).status, `${method} ${path}`).toBe(403);
+      expect(await db.select().from(projectAssumptions).where(eq(projectAssumptions.projectId, p))).toHaveLength(1);
+      expect(await db.select().from(projectDependencies).where(eq(projectDependencies.projectId, p))).toHaveLength(1);
     });
   });
 
@@ -298,5 +311,6 @@ describe.skipIf(!process.env.DATABASE_URL)("project tab sharing", () => {
     expect(broken).toEqual([]);
     for (const tab of TABS) expect(text, tab).toContain(MARKERS[tab]);
     expect(text).toContain(STAFF_MARKER);
+    expect(text).toContain(ASSUMPTION_MARKER);
   });
 });

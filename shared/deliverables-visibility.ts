@@ -1,13 +1,13 @@
 // Which project page tabs Customer, Partner and Guest users may see. Staff
 // set this per project ("Share / Hide" on the project page) and always see
 // every tab themselves. The server applies the same rule to the data behind
-// each tab (server/lib/project-tab-access.ts).
+// each tab (server/lib/project-tab-access.ts). Assumptions & Dependencies isn't
+// listed: that tab is for staff only and can't be shared.
 
 /** Each tab, and whether it is shared until someone changes it. */
 export const DELIVERABLE_TAB_DEFAULTS = {
   map: true,
   "success-criteria": true,
-  "assumptions-dependencies": true,
   artifacts: true,
   gaps: false,
   "projectiq-coach": false,

@@ -5664,8 +5664,7 @@
         "successCriteria": "Success Criteria",
         "artifacts": "Artifacts",
         "projectIqCoach": "ProjectIQ Coach",
-        "gapAnalysis": "Gap Analysis",
-        "assumptionsDependencies": "Assumptions & Dependencies"
+        "gapAnalysis": "Gap Analysis"
       }
     },
     "impactiqEffort": {
