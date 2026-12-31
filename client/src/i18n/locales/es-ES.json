@@ -293,8 +293,6 @@
     "projectNotFoundMessage": "El proyecto que buscas no existe o no tienes acceso a él.",
     "accessDenied": "Acceso Denegado",
     "accessDeniedMessage": "No tienes permiso para ver este proyecto.",
-    "downloadPDF": "Descargar PDF",
-    "downloadPDFTooltip": "Descargar detalles del proyecto como PDF",
     "generating": "Generando...",
     "saveUpdatesTooltip": "Guardar todos los cambios pendientes",
     "projectOverview": "Resumen del Proyecto",

@@ -294,8 +294,6 @@
     "projectNotFoundMessage": "Le projet que vous recherchez n'existe pas ou vous n'y avez pas accès.",
     "accessDenied": "Accès Refusé",
     "accessDeniedMessage": "Vous n'avez pas la permission de voir ce projet.",
-    "downloadPDF": "Télécharger PDF",
-    "downloadPDFTooltip": "Télécharger les détails du projet en PDF",
     "generating": "Génération...",
     "saveUpdatesTooltip": "Enregistrer tous les changements en attente",
     "projectOverview": "Aperçu du Projet",

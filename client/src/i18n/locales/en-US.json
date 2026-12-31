@@ -307,8 +307,6 @@
     "projectNotFoundMessage": "The project you're looking for doesn't exist or you don't have access to it.",
     "accessDenied": "Access Denied",
     "accessDeniedMessage": "You don't have permission to view this project.",
-    "downloadPDF": "Download PDF",
-    "downloadPDFTooltip": "Download project details as PDF",
     "generating": "Generating...",
     "saveUpdatesTooltip": "Save all pending changes",
     "projectOverview": "Project Overview",
