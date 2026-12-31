@@ -107,7 +107,7 @@ const readRoutes = () => {
     `/api/project-dependencies?projectId=${p}`,
     "/api/project-assumptions/all",
     "/api/project-dependencies/all",
-    "/api/map/management",
+    "/api/map/projects-summary",
     "/api/documents",
     `/api/customers/${ids.customer}/documents?limit=100`,
   ];

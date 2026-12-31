@@ -524,7 +524,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerMapProjectRoutes(app);
 
   // 5n. MAP management/import/analytics routes (Phase 8 extraction
-  // #9e) — final live MAP slice. /api/map/management aggregated view,
+  // #9e) — final live MAP slice. /api/map/projects-summary,
   // /api/projects/:projectId/map/assignment-analytics, plus the four
   // backward-compat deprecated assignment stubs.
   registerMapManagementRoutes(app);

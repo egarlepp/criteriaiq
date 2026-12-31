@@ -1,7 +1,7 @@
 // MAP management / analytics routes (Phase 8 extraction #9e).
 //
 // Final live MAP slice — two read paths:
-//   GET  /api/map/management                               (aggregated cross-project view)
+//   GET  /api/map/projects-summary                         (MAP Management: one row per plan)
 //   GET  /api/projects/:projectId/map/assignment-analytics (workload distribution)
 //
 // Plus the four backward-compatibility stubs that surfaced when the
@@ -15,12 +15,13 @@ import type { Express } from "express";
 import { sql, inArray } from "drizzle-orm";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
-import { mapPhases, mapSteps, mapTasks, teams, users } from "@shared/schema";
+import { teams, users } from "@shared/schema";
 import { hasProjectAccess } from "../lib/project-access";
-import { isExternalRole, requireInternalUser } from "../lib/internal-access";
-import { canSeeProjectTab } from "../lib/project-tab-access";
+import { requireInternalUser } from "../lib/internal-access";
+import { filterProjectsForViewer } from "../lib/project-list-access";
 import { isUpcoming, upcomingLimits } from "../services/map-scheduling";
 import { isMapItemComplete, mapItemStatusSchema } from "@shared/map-status";
+import { mapOverallProgress, type MapProjectSummary } from "@shared/map-summary";
 
 export function registerMapManagementRoutes(app: Express) {
   // Backward-compat stubs for the retired mapAssignments table.
@@ -40,215 +41,35 @@ export function registerMapManagementRoutes(app: Express) {
     res.json({ assignments: [], deprecated: true, message: "Assignments are now stored in entity columns" });
   });
 
-  // GET MAP Management data - aggregated view across all accessible projects
-  app.get("/api/map/management", isAuthenticated, async (req: any, res) => {
+  // MAP Management: every project with a plan that the viewer may open, with
+  // the plan's counts and progress. Staff only, like the page.
+  app.get("/api/map/projects-summary", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const userId = req.session.user.id;
-      const userRole = req.session.user.role;
-      const userEmail = req.session.user.email;
+      const { id: userId, role, email } = req.session.user;
+      const projects = filterProjectsForViewer(await storage.listProjectsWithMap(), userId, role, email);
+      const counts = await storage.getMapCounts(projects.map((project) => project.id), new Date());
 
-      // Get accessible projects for this user
-      let accessibleProjects = [];
-
-      if (userRole === 'Admin') {
-        // Admins can see all projects
-        accessibleProjects = await storage.getProjects(userId);
-      } else {
-        // Get projects user has access to based on their role and assignments
-        accessibleProjects = await storage.getUserAccessibleProjects(userId);
-      }
-
-      if (accessibleProjects.length === 0) {
-        return res.json([]);
-      }
-
-      // Outside users get only the plans shared with them.
-      if (isExternalRole(userRole)) {
-        const shared = await Promise.all(accessibleProjects.map((p: any) => canSeeProjectTab(userRole, p.id, "map")));
-        accessibleProjects = accessibleProjects.filter((_p: any, i: number) => shared[i]);
-        if (accessibleProjects.length === 0) return res.json([]);
-      }
-
-      const projectIds = accessibleProjects.map((p: any) => p.id);
-      const mapItems: any[] = [];
-
-      // Create project lookup map
-      const projectMap = new Map();
-      accessibleProjects.forEach((p: any) => {
-        projectMap.set(p.id, p);
+      const summaries: MapProjectSummary[] = projects.map((project) => {
+        const mapCounts = counts.get(project.id)!;
+        return {
+          projectId: project.id,
+          mapName: project.mapName,
+          customerName: project.customerName,
+          solutionName: project.solutionName,
+          status: project.status,
+          startDate: project.startDate?.toISOString() ?? null,
+          endDate: project.endDate?.toISOString() ?? null,
+          primaryEngineer: project.primaryEngineerId
+            ? { id: project.primaryEngineerId, firstName: project.primaryEngineerFirstName, lastName: project.primaryEngineerLastName }
+            : null,
+          ...mapCounts,
+          overallProgress: mapOverallProgress(mapCounts),
+        };
       });
-
-      // Get all phases across accessible projects (no joins to avoid Drizzle bug)
-      const phases = await storage.db
-        .select()
-        .from(mapPhases)
-        .where(inArray(mapPhases.projectId, projectIds));
-
-      // Get all steps across accessible projects (no joins)
-      const steps = await storage.db
-        .select()
-        .from(mapSteps)
-        .where(inArray(mapSteps.projectId, projectIds));
-
-      // Get all tasks across accessible projects (no joins)
-      const tasks = await storage.db
-        .select()
-        .from(mapTasks)
-        .where(inArray(mapTasks.projectId, projectIds));
-
-      // Get all unique user IDs that need to be looked up
-      const userIds = new Set<string>();
-      steps.forEach(step => {
-        if (step.assignedToUserId) userIds.add(step.assignedToUserId as string);
-      });
-      tasks.forEach(task => {
-        if (task.assignedToUserId) userIds.add(task.assignedToUserId as string);
-      });
-
-      // Get user data for assignments
-      const userMap = new Map();
-      if (userIds.size > 0) {
-        const usersData = await storage.db
-          .select()
-          .from(users)
-          .where(inArray(users.id, Array.from(userIds)));
-
-        usersData.forEach(user => {
-          userMap.set(user.id, user);
-        });
-      }
-
-      // Create phase lookup map
-      const phaseMap = new Map();
-      phases.forEach(phase => {
-        phaseMap.set(phase.id, phase);
-      });
-
-      // Transform phases to MapItem format
-      phases.forEach(phase => {
-        const project = projectMap.get(phase.projectId);
-        mapItems.push({
-          id: phase.id,
-          projectId: phase.projectId,
-          projectName: project?.name || 'Unknown Project',
-          customerName: project?.customerName || 'Unknown Customer',
-          phaseId: phase.id,
-          phaseName: phase.name,
-          title: phase.name,
-          description: phase.description,
-          status: phase.status || 'not_started',
-          owner: null, // Phases typically don't have direct owners
-          assignedTo: null,
-          dueDate: phase.dueDate,
-          createdAt: phase.createdAt,
-          updatedAt: phase.updatedAt || phase.createdAt,
-          isBlocked: phase.status === 'blocked',
-          isLate: phase.dueDate && new Date(phase.dueDate) < new Date() && !isMapItemComplete(phase.status),
-          type: 'phase',
-          documentsCount: 0, // TODO: Implement document counts
-          linksCount: 0, // TODO: Implement links counts
-          externalEmails: phase.sendExternalEmails || false,
-        });
-      });
-
-      // Create step lookup map for tasks
-      const stepMap = new Map();
-      steps.forEach(step => {
-        stepMap.set(step.id, step);
-      });
-
-      // Transform steps to MapItem format
-      steps.forEach(step => {
-        const project = projectMap.get(step.projectId);
-        const phase = phaseMap.get(step.phaseId);
-        const assignedUser = step.assignedToUserId ? userMap.get(step.assignedToUserId) : null;
-        const assignedName = (assignedUser?.firstName && assignedUser?.lastName)
-          ? `${assignedUser.firstName} ${assignedUser.lastName}`
-          : null;
-
-        mapItems.push({
-          id: step.id,
-          projectId: step.projectId,
-          projectName: project?.name || 'Unknown Project',
-          customerName: project?.customerName || 'Unknown Customer',
-          phaseId: step.phaseId,
-          phaseName: phase?.name || 'Unknown Phase',
-          stepId: step.id,
-          stepName: step.name,
-          title: step.name,
-          description: step.description,
-          status: step.status || 'not_started',
-          owner: assignedName,
-          assignedTo: assignedName,
-          dueDate: step.dueDate,
-          createdAt: step.createdAt,
-          updatedAt: step.updatedAt || step.createdAt,
-          isBlocked: step.status === 'blocked',
-          isLate: step.dueDate && new Date(step.dueDate) < new Date() && !isMapItemComplete(step.status),
-          type: 'step',
-          documentsCount: 0, // TODO: Implement document counts
-          linksCount: 0, // TODO: Implement links counts
-          externalEmails: step.sendExternalEmails || false,
-        });
-      });
-
-      // Transform tasks to MapItem format
-      tasks.forEach(task => {
-        const project = projectMap.get(task.projectId);
-        const step = stepMap.get(task.stepId);
-        const phase = step ? phaseMap.get(step.phaseId) : null;
-        const assignedUser = task.assignedToUserId ? userMap.get(task.assignedToUserId) : null;
-        const assignedName = (assignedUser?.firstName && assignedUser?.lastName)
-          ? `${assignedUser.firstName} ${assignedUser.lastName}`
-          : null;
-
-        mapItems.push({
-          id: task.id,
-          projectId: task.projectId,
-          projectName: project?.name || 'Unknown Project',
-          customerName: project?.customerName || 'Unknown Customer',
-          phaseId: phase?.id,
-          phaseName: phase?.name,
-          stepId: task.stepId,
-          stepName: step?.name || 'Unknown Step',
-          taskId: task.id,
-          taskName: task.name,
-          title: task.name,
-          description: task.description,
-          status: task.status || 'not_started',
-          owner: assignedName,
-          assignedTo: assignedName,
-          dueDate: task.dueDate,
-          createdAt: task.createdAt,
-          updatedAt: task.updatedAt || task.createdAt,
-          isBlocked: task.status === 'blocked',
-          isLate: task.dueDate && new Date(task.dueDate) < new Date() && !isMapItemComplete(task.status),
-          type: 'task',
-          documentsCount: 0, // TODO: Implement document counts
-          linksCount: 0, // TODO: Implement links counts
-          externalEmails: task.sendExternalEmails || false,
-        });
-      });
-
-      // Sort by project name, then by type (phases first, then steps, then tasks), then by order
-      mapItems.sort((a, b) => {
-        if (a.projectName !== b.projectName) {
-          return a.projectName.localeCompare(b.projectName);
-        }
-
-        const typeOrder: any = { phase: 1, step: 2, task: 3 };
-        if (typeOrder[a.type] !== typeOrder[b.type]) {
-          return typeOrder[a.type] - typeOrder[b.type];
-        }
-
-        return a.id - b.id; // Secondary sort by ID for consistent ordering
-      });
-
-      console.log(`MAP Management: Retrieved ${mapItems.length} items across ${accessibleProjects.length} projects for user ${userId}`);
-      res.json(mapItems);
-    } catch (error: any) {
-      console.error("Error fetching MAP management data:", error);
-      res.status(500).json({ message: "Failed to fetch MAP management data" });
+      res.json(summaries);
+    } catch (error) {
+      console.error("Error fetching MAP summaries:", error);
+      res.status(500).json({ message: "Failed to fetch MAP summaries" });
     }
   });
 
