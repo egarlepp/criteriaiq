@@ -1,10 +1,24 @@
 {
-  "version": "v0.13.9",
+  "version": "v0.13.11",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T14:39:26Z",
-  "gitCommit": "ed9c333",
+  "buildDate": "2026-12-31T15:31:30Z",
+  "gitCommit": "8b12dc0",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.11",
+      "date": "2026-12-31",
+      "pr": 54,
+      "title": "fix(map): Action plan changes show up live for everyone who can open the plan",
+      "category": "fix"
+    },
+    {
+      "version": "v0.13.10",
+      "date": "2026-12-31",
+      "pr": 53,
+      "title": "Assumptions & Dependencies is for staff only",
+      "category": "security"
+    },
     {
       "version": "v0.13.9",
       "date": "2026-12-31",
