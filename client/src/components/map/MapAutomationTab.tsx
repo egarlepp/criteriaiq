@@ -32,8 +32,8 @@ import {
 import { cn } from "@/lib/utils";
 
 interface MapAutomationConfig {
-  id: number;
-  projectId: number | null;
+  id: string;
+  projectId: string | null;
   autoCompleteStepsEnabled: boolean;
   autoCompleteStepsThreshold: number;
   autoCompletePhasesEnabled: boolean;

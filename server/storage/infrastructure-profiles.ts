@@ -14,17 +14,17 @@ import { infrastructureProfiles } from "@shared/schema";
 import { resolveCustomerIdByName } from "./_project-customer";
 
 export interface InfrastructureProfileRef {
-  id: number;
-  customerId: number;
+  id: string;
+  customerId: string;
   profileName: string;
   isDefault: boolean;
 }
 
 export interface InfrastructureProfileSummary {
-  customerId: number;
+  customerId: string;
   profileCount: number;
   /** The account's default profile, else its first one by name. */
-  defaultProfileId: number;
+  defaultProfileId: string;
   defaultProfileName: string;
 }
 
@@ -37,11 +37,11 @@ const refColumns = {
 
 export class InfrastructureProfilesStorageMixin {
   /** The one account with this name, or null; lets the project routes check a profile's account. */
-  async resolveCustomerIdByName(name: string | null | undefined): Promise<number | null> {
+  async resolveCustomerIdByName(name: string | null | undefined): Promise<string | null> {
     return resolveCustomerIdByName(name);
   }
 
-  async getInfrastructureProfileRef(id: number): Promise<InfrastructureProfileRef | undefined> {
+  async getInfrastructureProfileRef(id: string): Promise<InfrastructureProfileRef | undefined> {
     const [row] = await db.select(refColumns).from(infrastructureProfiles).where(eq(infrastructureProfiles.id, id)).limit(1);
     return row ? { ...row, isDefault: row.isDefault === true } : undefined;
   }
@@ -50,7 +50,7 @@ export class InfrastructureProfilesStorageMixin {
    * One row per account that has at least one profile. `customerIds`
    * narrows the result (an empty list returns nothing); omit it for all.
    */
-  async getInfrastructureProfileSummaries(customerIds?: number[]): Promise<InfrastructureProfileSummary[]> {
+  async getInfrastructureProfileSummaries(customerIds?: string[]): Promise<InfrastructureProfileSummary[]> {
     if (customerIds && customerIds.length === 0) return [];
     const base = db
       .select({
@@ -64,7 +64,7 @@ export class InfrastructureProfilesStorageMixin {
       asc(infrastructureProfiles.profileName),
       asc(infrastructureProfiles.id),
     );
-    const summaries = new Map<number, InfrastructureProfileSummary>();
+    const summaries = new Map<string, InfrastructureProfileSummary>();
     for (const row of rows) {
       if (summaries.has(row.customerId)) continue;
       summaries.set(row.customerId, {

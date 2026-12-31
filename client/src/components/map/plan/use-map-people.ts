@@ -33,7 +33,7 @@ export interface MapPeople {
   /** Roles this plan shows, in display order. */
   roles: readonly AssignmentRole[];
   /** Teams the signed-in user belongs to. */
-  myTeamIds: readonly number[];
+  myTeamIds: readonly string[];
 }
 
 export interface MapPeopleOptions {
@@ -77,7 +77,7 @@ function pushUnique(list: MapPerson[], person: MapPerson) {
   if (person.id && person.name && !list.some((p) => p.id === person.id)) list.push(person);
 }
 
-export function useMapPeople(projectId: number, enabled: boolean, { isExternal, currentUserId, assignmentRoles }: MapPeopleOptions): MapPeople {
+export function useMapPeople(projectId: string, enabled: boolean, { isExternal, currentUserId, assignmentRoles }: MapPeopleOptions): MapPeople {
   const { data: project } = useQuery<ProjectPeopleRecord>({
     queryKey: ["/api/projects", projectId],
     queryFn: () => apiRequest("GET", `/api/projects/${projectId}`),

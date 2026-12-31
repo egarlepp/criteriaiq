@@ -638,7 +638,7 @@
  */
 export function toEmailTemplateInsertRow(
   seed: SystemEmailTemplateSeed,
-  designId: number | null = null,
+  designId: string | null = null,
 ): EmailTemplateInsertRow {
   return {
     name: seed.name,

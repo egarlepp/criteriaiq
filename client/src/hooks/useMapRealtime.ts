@@ -13,20 +13,20 @@ interface MapUpdateEvent {
   type: 'map_update';
   action: 'created' | 'updated' | 'deleted' | 'status_changed' | 'cascade_complete';
   targetType: 'map_phase' | 'map_step' | 'map_task' | 'map_project';
-  targetId: number;
-  projectId: number;
+  targetId: string;
+  projectId: string;
   userId: string;
   data: any;
   timestamp: string;
 }
 
 interface UseMapRealtimeOptions {
-  projectId?: number | null;
+  projectId?: string | null;
   onUpdate?: (event: MapUpdateEvent) => void;
 }
 
 // Debounce timers map to prevent rapid successive invalidations per project
-const invalidationTimers = new Map<number, NodeJS.Timeout>();
+const invalidationTimers = new Map<string, NodeJS.Timeout>();
 
 // Event deduplication: Track processed events to prevent duplicate handling
 const processedEvents = new Set<string>();
@@ -34,13 +34,13 @@ const eventCleanupTimers = new Map<string, NodeJS.Timeout>();
 
 // Generate unique fingerprint for event deduplication
 // Includes hookProjectId to scope deduplication per hook instance (global vs project-specific)
-function getEventFingerprint(event: MapUpdateEvent, hookProjectId?: number | null): string {
+function getEventFingerprint(event: MapUpdateEvent, hookProjectId?: string | null): string {
   const scope = hookProjectId ?? 'GLOBAL';
   return `${event.type}-${event.action}-${event.targetType}-${event.targetId}-${event.timestamp}-${scope}`;
 }
 
 /** Everything on screen that is worked out from a project's MAP. */
-function invalidateMapQueries(queryClient: QueryClient, projectId: number) {
+function invalidateMapQueries(queryClient: QueryClient, projectId: string) {
   void queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'map'] });
   void queryClient.invalidateQueries({ queryKey: ['project-activities', projectId] });
   void queryClient.invalidateQueries({ queryKey: ['map-analytics', projectId] });
@@ -117,7 +117,7 @@ export function useMapRealtime({ projectId, onUpdate }: UseMapRealtimeOptions = 
 /**
  * Hook specifically for MAP activity timeline real-time updates
  */
-export function useMapActivityRealtime(projectId?: number | null) {
+export function useMapActivityRealtime(projectId?: string | null) {
   const queryClient = useQueryClient();
 
   return useMapRealtime({

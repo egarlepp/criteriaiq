@@ -209,7 +209,7 @@ export function MediaSection() {
   // Orphan scan — DB rows pointing at files that no longer exist on
   // disk. Surfaces as a banner above the overview list whenever count
   // > 0 so the admin can clean up dead "Missing" entries in one click.
-  const orphansQuery = useQuery<{ count: number; orphans: { id: number; slot: string; mode: string; url: string }[] }>({
+  const orphansQuery = useQuery<{ count: number; orphans: { id: string; slot: string; mode: string; url: string }[] }>({
     queryKey: ["/api/branding/orphans"],
     queryFn: async () => {
       const res = await fetch("/api/branding/orphans", { credentials: "include" });

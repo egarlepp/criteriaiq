@@ -239,7 +239,7 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const { accountId, autoApprove } = req.body;
 
       const existingDomain = await storage.getAllowedDomainById(id);
@@ -298,7 +298,7 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const deleted = await storage.deleteAllowedDomain(id, req.session.user.id);
 
       if (!deleted) {
@@ -441,7 +441,7 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const { accountId, description, maxUses, expiresInDays, assignedRole, bypassLimits } = req.body;
       const isBypass = bypassLimits === true;
 
@@ -516,7 +516,7 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const deactivated = await storage.deactivateAccessCode(id, req.session.user.id);
 
       if (!deactivated) {
@@ -538,7 +538,7 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const reactivated = await storage.reactivateAccessCode(id, req.session.user.id);
 
       if (!reactivated) {
@@ -560,9 +560,9 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
 
-      // Get users who registered with this access code using numeric id directly
+      // Get users who registered with this access code
       const users = await storage.getUsersByAccessCodeId(id);
 
       res.json(users);
@@ -580,7 +580,7 @@ export function registerLoginManagementRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const deleted = await storage.deleteAccessCode(id, req.session.user.id);
 
       if (!deleted) {

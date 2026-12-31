@@ -2,6 +2,7 @@
 // data behind each tab. Customer, Partner and Guest users get a tab's data
 // only while the tab is shared; staff are never limited here. These checks
 // come on top of the project access checks in project-access.ts.
+import { isUuid } from "@shared/ids";
 import type { Request, RequestHandler } from "express";
 import { storage } from "../storage";
 import type { ProjectJourney } from "../storage/value-journey";
@@ -14,7 +15,7 @@ import { tabSharedWithOutsideUsers, type DeliverablesVisibility, type Deliverabl
 export const TAB_NOT_SHARED_MESSAGE = "This part of the project is not shared with you";
 
 /** Whether a user in this role may see the tab's data on this project. */
-export async function canSeeProjectTab(role: string | null | undefined, projectId: number, tab: DeliverableTab): Promise<boolean> {
+export async function canSeeProjectTab(role: string | null | undefined, projectId: string, tab: DeliverableTab): Promise<boolean> {
   if (!isExternalRole(role)) return true;
   const project = await storage.getProjectById(projectId);
   return !!project && tabSharedWithOutsideUsers(project.deliverablesVisibility as DeliverablesVisibility | null, tab);
@@ -25,14 +26,14 @@ export async function hasTabEditAccess(
   userId: string,
   role: string | null | undefined,
   email: string | null | undefined,
-  projectId: number,
+  projectId: string,
   tab: DeliverableTab,
 ): Promise<boolean> {
   return (await hasProjectEditAccess(userId, role, email, projectId)) && (await canSeeProjectTab(role, projectId, tab));
 }
 
 /** Whether the signed-in user may open the project and see this tab of it. */
-export async function canOpenProjectTab(req: Request, projectId: number, tab: DeliverableTab): Promise<boolean> {
+export async function canOpenProjectTab(req: Request, projectId: string, tab: DeliverableTab): Promise<boolean> {
   const role = (req as unknown as { session?: { user?: { role?: string | null } } }).session?.user?.role;
   return (await canOpenProject(req, projectId)) && (await canSeeProjectTab(role, projectId, tab));
 }
@@ -47,8 +48,8 @@ export function requireSharedTab(tab: DeliverableTab, param = "projectId"): Requ
     try {
       const role = (req as unknown as { session?: { user?: { role?: string | null } } }).session?.user?.role;
       if (!isExternalRole(role)) return next();
-      const projectId = Number(req.params[param]);
-      if (!Number.isInteger(projectId) || projectId <= 0) {
+      const projectId = req.params[param] as string;
+      if (!isUuid(projectId)) {
         res.status(400).json({ message: "Invalid project ID" });
         return;
       }

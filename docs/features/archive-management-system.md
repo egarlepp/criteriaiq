@@ -92,7 +92,7 @@ Central activity log for all archive operations:
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `entityType` | varchar | 'user', 'project', or 'customer' |
 | `entityId` | varchar | Original ID of archived entity |
 | `entityName` | varchar | Display name for easy reference |

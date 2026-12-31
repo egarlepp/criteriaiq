@@ -18,7 +18,7 @@ export interface CommentRow extends Comment {
 }
 
 export interface CommentTargetRow {
-  projectId: number | null;
+  projectId: string | null;
   name: string | null;
   /** Who works on the item: a MAP task's staff assignees. */
   ownerIds: string[];
@@ -119,7 +119,7 @@ export class CommentsStorageMixin {
   }
 
   /** How many comments the project and each of its items have, deleted ones left out. */
-  async getCommentCounts(projectId: number): Promise<CommentCounts> {
+  async getCommentCounts(projectId: string): Promise<CommentCounts> {
     const rows = await db
       .select({
         gapId: comments.gapId,
@@ -139,17 +139,17 @@ export class CommentsStorageMixin {
     return Object.fromEntries(rows.map((row) => [commentTargetKey(targetOfComment({ ...row, projectId })), Number(row.count)]));
   }
 
-  async getComment(id: number): Promise<Comment | undefined> {
+  async getComment(id: string): Promise<Comment | undefined> {
     const [row] = await db.select().from(comments).where(eq(comments.id, id)).limit(1);
     return row;
   }
 
   async createComment(input: {
-    projectId: number;
+    projectId: string;
     target: CommentTarget;
     authorUserId: string;
     body: string;
-    parentId: number | null;
+    parentId: string | null;
     mentionedUserIds: string[];
   }): Promise<Comment> {
     const { target, ...values } = input;
@@ -161,7 +161,7 @@ export class CommentsStorageMixin {
    * Clears the text and marks the comment deleted, and removes the
    * notifications that quote it. False when already deleted or missing.
    */
-  async deleteComment(id: number): Promise<boolean> {
+  async deleteComment(id: string): Promise<boolean> {
     return await db.transaction(async (tx) => {
       const updated = await tx
         .update(comments)
@@ -173,7 +173,7 @@ export class CommentsStorageMixin {
         .where(
           and(
             inArray(userNotifications.kind, [...COMMENT_NOTIFICATION_KINDS]),
-            sql`${userNotifications.params}->>'commentId' = ${String(id)}`,
+            sql`${userNotifications.params}->>'commentId' = ${id}`,
           ),
         );
       return updated.length > 0;

@@ -36,17 +36,17 @@ import { ResponsiveTableActionsMenu } from "@/components/ui/table-actions-menu";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
 
 interface ArtifactDocument {
-  id: number;
+  id: string;
   givenName: string;
   fileName: string;
   fileSize: number;
   description: string;
   fileType: string;
   documentType: string;
-  solutionIds: number[];
+  solutionIds: string[];
   owner: string;
   ownerId: string;
-  projectId?: number;
+  projectId?: string;
   fileData: string;
   isActive: boolean;
   createdAt: string;
@@ -55,7 +55,7 @@ interface ArtifactDocument {
 }
 
 interface DocumentProjectUsage {
-  id: number;
+  id: string;
   customerName: string;
   solutionName: string;
 }
@@ -132,9 +132,9 @@ function CollapsibleSection({
 
 interface DocumentTableProps {
   items: ArtifactDocument[];
-  products: Array<{ id: number; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>;
+  products: Array<{ id: string; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>;
   onEdit: (doc: ArtifactDocument) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
   onDownload: (doc: ArtifactDocument) => void;
 }
 
@@ -284,7 +284,7 @@ function DocumentsSectionContent({ searchTerm, selectedType, selectedSolution }:
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteConfirmMessage, setDeleteConfirmMessage] = useState("Are you sure you want to delete this document?");
 
   const [myExpanded, setMyExpanded] = useState(true);
@@ -296,13 +296,13 @@ function DocumentsSectionContent({ searchTerm, selectedType, selectedSolution }:
     staleTime: 0,
   });
 
-  const { data: products = [] } = useQuery<Array<{ id: number; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>>({
+  const { data: products = [] } = useQuery<Array<{ id: string; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>>({
     queryKey: ["/api/products"],
     staleTime: 0,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/documents/${id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
@@ -323,7 +323,7 @@ function DocumentsSectionContent({ searchTerm, selectedType, selectedSolution }:
     },
   });
 
-  const checkDocumentUsage = async (documentId: number): Promise<{ isUsed: boolean; projects: DocumentProjectUsage[]; count: number }> => {
+  const checkDocumentUsage = async (documentId: string): Promise<{ isUsed: boolean; projects: DocumentProjectUsage[]; count: number }> => {
     const response = await fetch(`/api/documents/${documentId}/usage`);
     if (!response.ok) throw new Error("Failed to check document usage");
     return response.json();
@@ -334,7 +334,7 @@ function DocumentsSectionContent({ searchTerm, selectedType, selectedSolution }:
     setIsEditDialogOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     try {
       const usage = await checkDocumentUsage(id);
       let confirmMessage = "Are you sure you want to delete this document?";
@@ -382,7 +382,7 @@ function DocumentsSectionContent({ searchTerm, selectedType, selectedSolution }:
       const matchesType = selectedType === "all" || doc.documentType === selectedType;
       const matchesSolution =
         selectedSolution === "all" ||
-        (doc.solutionIds && doc.solutionIds.includes(parseInt(selectedSolution)));
+        (doc.solutionIds && doc.solutionIds.includes(selectedSolution));
       return matchesSearch && matchesType && matchesSolution;
     });
   }, [documents, searchTerm, selectedType, selectedSolution]);

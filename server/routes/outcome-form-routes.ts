@@ -8,6 +8,7 @@
 //
 // Like the outcome routes, outside users (Customer, Guest, Partner) never
 // reach these: the AI draft reads deal notes and internal messages.
+import { isUuid } from "@shared/ids";
 import type { Express, Request } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
@@ -26,9 +27,8 @@ function sessionUser(req: Request): SessionUser {
   return (req as unknown as { session: { user: SessionUser } }).session.user;
 }
 
-function parseId(value: unknown): number | null {
-  const id = typeof value === "string" ? Number(value) : NaN;
-  return Number.isInteger(id) && id > 0 ? id : null;
+function parseId(value: unknown): string | null {
+  return isUuid(value) ? value : null;
 }
 
 const draftBodySchema = z.object({

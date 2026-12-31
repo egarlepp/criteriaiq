@@ -21,7 +21,7 @@ function excerpt(body: string): string {
 /** Never throws. */
 export async function notifyComment(input: {
   comment: Comment;
-  projectId: number;
+  projectId: string;
   target: CommentTarget;
   item: CommentTargetRow;
 }): Promise<void> {
@@ -31,7 +31,7 @@ export async function notifyComment(input: {
     if (!authorId) return;
     const author = await storage.getUser(authorId);
     const params = {
-      commentId: String(comment.id),
+      commentId: comment.id,
       authorName: [author?.firstName, author?.lastName].filter(Boolean).join(" ") || null,
       excerpt: excerpt(comment.body),
       targetType: target.type,

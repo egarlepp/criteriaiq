@@ -26,7 +26,7 @@ export type ContactBlockReason = "noEmail" | "personalDomain" | "internalDomain"
 
 export interface ContactUserFacts {
   id: string;
-  accountId: number | null;
+  accountId: string | null;
   role: string | null;
   crmProvider: string | null;
   crmContactId: string | null;
@@ -36,7 +36,7 @@ export interface ContactEligibilityInput {
   contactId: string;
   email: string | null;
   crmProvider: string;
-  customerId: number;
+  customerId: string;
   approvedDomains: readonly string[];
   /** Whether the email's domain belongs to the internal account. */
   internalDomain: boolean;

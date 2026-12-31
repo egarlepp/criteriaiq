@@ -12,7 +12,7 @@ import { showErrorToast, showSuccessToast } from "@/lib/toast-helper";
 import { QUICK_PLAN_MAX_STEPS, quickPlanStepsFromText } from "@shared/map-plan-items";
 
 interface QuickPlanStartProps {
-  projectId: number;
+  projectId: string;
   canEdit: boolean;
   onUseTemplate: () => void;
 }

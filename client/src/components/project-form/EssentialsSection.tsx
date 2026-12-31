@@ -58,10 +58,10 @@ interface EssentialsSectionProps {
   /** Opens Create Account with this CRM link filled (Account Name in CRM mode). */
   onCreateAccountFromCrm?: (url: string) => void;
   /** Opens this account's dialog with the CRM link filled, so saving links it. */
-  onLinkAccountToCrm?: (customerId: number, url: string) => void;
-  projectId?: number;
+  onLinkAccountToCrm?: (customerId: string, url: string) => void;
+  projectId?: string;
   /** The Infrastructure Discovery profile attached to the project. */
-  infrastructureProfileId?: number | null;
+  infrastructureProfileId?: string | null;
   onInfrastructureProfileChange?: (profile: AttachableInfrastructureProfile | null) => void;
   projectCompetingWith: ConnectedCompetitorItem[];
   setProjectCompetingWith: (items: ConnectedCompetitorItem[] | ((prev: ConnectedCompetitorItem[]) => ConnectedCompetitorItem[])) => void;
@@ -202,7 +202,7 @@ export function EssentialsSection({
   function handleAddCompetingWith() {
     if (!compPickerSpaceId || !compPickerCompetitorId || !compPickerRelationship) return;
     const alreadyAdded = projectCompetingWith.some(
-      (c) => c.competitorId === parseInt(compPickerCompetitorId) && c.spaceId === parseInt(compPickerSpaceId)
+      (c) => c.competitorId === compPickerCompetitorId && c.spaceId === compPickerSpaceId
     );
     if (alreadyAdded) return;
     const space = techSpaces.find((s: any) => s.id.toString() === compPickerSpaceId);
@@ -211,8 +211,8 @@ export function EssentialsSection({
     setProjectCompetingWith((prev: ConnectedCompetitorItem[]) => [
       ...prev,
       {
-        spaceId: parseInt(compPickerSpaceId),
-        competitorId: parseInt(compPickerCompetitorId),
+        spaceId: compPickerSpaceId,
+        competitorId: compPickerCompetitorId,
         spaceName: space.name,
         spaceColor: space.color || "#64748b",
         competitorName: comp.name,
@@ -223,7 +223,7 @@ export function EssentialsSection({
     setCompPickerRelationship("");
   }
 
-  function handleRemoveCompetingWith(competitorId: number, spaceId: number) {
+  function handleRemoveCompetingWith(competitorId: string, spaceId: string) {
     setProjectCompetingWith((prev: ConnectedCompetitorItem[]) => prev.filter((c) => !(c.competitorId === competitorId && c.spaceId === spaceId)));
   }
 
@@ -1102,7 +1102,7 @@ export function EssentialsSection({
       <InfrastructureDiscoveryDrawer
         open={infraDrawerOpen}
         onOpenChange={setInfraDrawerOpen}
-        customerId={selectedCustomer?.id ?? 0}
+        customerId={selectedCustomer?.id ?? ""}
         customerName={selectedCustomer?.accountName ?? ""}
         attachedProfileId={infrastructureProfileId}
         onAttachProfile={onInfrastructureProfileChange}

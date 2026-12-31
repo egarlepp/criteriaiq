@@ -82,8 +82,11 @@ interface StorageDriver {
 const UPLOADS_BASE = path.join(process.cwd(), 'uploads');
 const BUNDLED_BASE = path.join(process.cwd(), 'attached_assets');
 
-function localPath(objectKey: string): string {
-  return path.join(UPLOADS_BASE, objectKey);
+/** The file an object key names. Throws if the key leads out of `base`. */
+function localPath(objectKey: string, base: string = UPLOADS_BASE): string {
+  const resolved = path.resolve(base, objectKey);
+  if (!resolved.startsWith(base + path.sep)) throw new Error('Invalid storage key');
+  return resolved;
 }
 
 function ensureDir(filePath: string): void {
@@ -108,12 +111,12 @@ class LocalDriver implements StorageDriver {
     // back to the bundled path so legacy DB rows that point at files
     // still left in attached_assets/ from an older install get cleaned
     // up if the admin hits Reset. Either-or; never both.
-    const uploadsPath = path.join(UPLOADS_BASE, objectKey);
+    const uploadsPath = localPath(objectKey);
     if (fs.existsSync(uploadsPath)) {
       fs.unlinkSync(uploadsPath);
       return;
     }
-    const bundledPath = path.join(BUNDLED_BASE, objectKey);
+    const bundledPath = localPath(objectKey, BUNDLED_BASE);
     if (fs.existsSync(bundledPath)) fs.unlinkSync(bundledPath);
   }
 
@@ -140,9 +143,9 @@ class LocalDriver implements StorageDriver {
 
   async getFileSize(objectKey: string): Promise<number | null> {
     // Mirror the /api/files lookup order: uploads first, bundled fallback.
-    const uploadsPath = path.join(UPLOADS_BASE, objectKey);
+    const uploadsPath = localPath(objectKey);
     if (fs.existsSync(uploadsPath)) return fs.statSync(uploadsPath).size;
-    const bundledPath = path.join(BUNDLED_BASE, objectKey);
+    const bundledPath = localPath(objectKey, BUNDLED_BASE);
     if (fs.existsSync(bundledPath)) return fs.statSync(bundledPath).size;
     return null;
   }

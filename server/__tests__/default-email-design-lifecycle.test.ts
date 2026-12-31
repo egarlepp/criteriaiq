@@ -237,7 +237,7 @@ async function restoreState(): Promise<void> {
   await db.delete(emailDesigns);
 
   // 2. Re-insert every pre-suite design row using raw SQL so the
-  //    original SERIAL ids are preserved (the `email_templates`
+  //    original ids are preserved (the `email_templates`
   //    rows we're about to re-link reference those ids).
   for (const row of designsSnapshot) {
     await db.execute(sql`
@@ -251,18 +251,7 @@ async function restoreState(): Promise<void> {
     `);
   }
 
-  // 3. Realign the SERIAL sequence so future inserts don't collide
-  //    with the restored ids. `setval(_, max(id))` is a no-op when
-  //    the table is empty.
-  await db.execute(sql`
-    SELECT setval(
-      pg_get_serial_sequence('email_designs', 'id'),
-      COALESCE((SELECT MAX(id) FROM email_designs), 1),
-      (SELECT MAX(id) IS NOT NULL FROM email_designs)
-    )
-  `);
-
-  // 4. Re-link email_templates to whatever design they pointed at
+  // 3. Re-link email_templates to whatever design they pointed at
   //    before the suite started.
   for (const link of templateDesignLinks) {
     await db.execute(sql`

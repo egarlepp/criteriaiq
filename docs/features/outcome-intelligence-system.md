@@ -25,8 +25,8 @@ Stores individual project outcome records with technical intelligence metrics.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
-| `projectId` | integer | Foreign key to projects table (unique constraint - one outcome per project) |
+| `id` | uuid | Primary key |
+| `projectId` | uuid | Foreign key to projects table (unique constraint - one outcome per project) |
 | `outcomeType` | varchar(20) | 'won', 'lost', or 'cancelled' |
 | `technicalFitScore` | integer | 1-100 scale measuring solution-requirements alignment |
 | `tccApproved` | boolean | TCC (Technically Chosen) - was the solution technically selected |
@@ -36,11 +36,11 @@ Stores individual project outcome records with technical intelligence metrics.
 | `executiveSummary` | text | Rich text summary of the outcome |
 | `validationInfluence` | varchar(20) | Did the validation decide the deal: `decided`, `contributed`, `no_effect`, `unknown` |
 | `secondaryReasonCodes` | text[] | Up to 3 other reason codes, never the primary one |
-| `competitorIds` | integer[] | Competitors in the deal (ids from `competitors`, on the project) |
-| `winningCompetitorId` | integer | The competitor that won (lost deals) |
-| `linkedGapIds` | integer[] | Gaps that cost the deal (lost deals) |
-| `primaryGapId` | integer | The gap that mattered most |
-| `linkedCriteriaIds` | integer[] | Success criteria that cost the deal (lost deals) |
+| `competitorIds` | uuid[] | Competitors in the deal (ids from `competitors`, on the project) |
+| `winningCompetitorId` | uuid | The competitor that won (lost deals) |
+| `linkedGapIds` | uuid[] | Gaps that cost the deal (lost deals) |
+| `primaryGapId` | uuid | The gap that mattered most |
+| `linkedCriteriaIds` | uuid[] | Success criteria that cost the deal (lost deals) |
 | `closeSnapshot` | jsonb | The project at close (`OutcomeSnapshot`, `shared/outcome-form.ts`): criteria met/failed, open and blocking gaps, MAP tasks, days in validation vs planned, deal amount, sales stage, competitors |
 | `aiAssist` | jsonb | Which fields an AI draft filled in, and of those which the person kept or changed |
 | `externalSystemId` | varchar(100) | For Salesforce sync integration |
@@ -66,7 +66,7 @@ Controls when outcome reports are required based on configurable business rules.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `enabled` | boolean | Master enable/disable for outcome requirements |
 | `acvThreshold` | decimal | Minimum ACV value to require outcome capture |
 | `frequencyInterval` | integer | Every Nth closure requires outcome (2-5) |
@@ -86,7 +86,7 @@ One row per closed project: the decision, made once when the project closed, on 
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `projectId` | integer | The project (unique, cascade delete) |
+| `projectId` | uuid | The project (unique, cascade delete) |
 | `outcomeType` | varchar(20) | How it closed: `won`, `lost`, `cancelled` |
 | `source` | varchar(20) | `status` (Internal Status), `crm` (CRM flags or Sales Stage), or `preexisting` (closed before this table existed) |
 | `required` | boolean | What the rules decided at closure |

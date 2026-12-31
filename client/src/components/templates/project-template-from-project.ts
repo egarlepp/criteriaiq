@@ -7,7 +7,7 @@ import type { ConnectedCompetitorItem, ProjectFormSubmitData } from "@/component
 import { parseProjectWorkingDays } from "@shared/project-duration";
 
 export interface NamedRef {
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -39,9 +39,9 @@ export interface ProjectTemplatePayload {
   solutionDescription: string;
   customerObjective: string;
   policyConsiderations: string;
-  mapTemplateId: number | null;
+  mapTemplateId: string | null;
   mapTemplateName: string | null;
-  validationCriteriaTemplateId: number | null;
+  validationCriteriaTemplateId: string | null;
   validationCriteriaTemplateName: string | null;
   successCriteria: Array<Record<string, unknown>>;
   typicalCompetitors: ConnectedCompetitorItem[];

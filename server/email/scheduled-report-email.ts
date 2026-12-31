@@ -23,6 +23,7 @@
  * The result's details.delivered tells the Reports calendar the run sent
  * the report ("Sent" rather than the legacy "Completed").
  */
+import { isUuid } from "@shared/ids";
 import { storage } from "../storage";
 import { getPublicAppUrl } from "../lib/app-config";
 import { isExternalRole } from "../lib/internal-access";
@@ -101,8 +102,8 @@ async function loadDefinition(config: Record<string, unknown>): Promise<ReportDe
       includeMapProgress: report.includeMapProgress === true,
     };
   }
-  const id = Number(ref.id);
-  if (!Number.isInteger(id) || id <= 0) return "The schedule does not name a saved report";
+  const id = ref.id;
+  if (!isUuid(id)) return "The schedule does not name a saved report";
   const report = await storage.getCustomReportDefinition(id);
   if (!report || report.isDemo) return "The saved report was deleted";
   const fields = Array.isArray(report.selectedFields)
@@ -114,10 +115,10 @@ async function loadDefinition(config: Record<string, unknown>): Promise<ReportDe
 
 /** Adds MAP task counts to each row of the MAP Progress report (rows need `id`). */
 export async function addMapProgress(rows: Array<Record<string, unknown>>): Promise<void> {
-  const ids = [...new Set(rows.map((r) => r.id).filter((id): id is number => typeof id === "number"))];
+  const ids = [...new Set(rows.map((r) => r.id).filter((id): id is string => typeof id === "string"))];
   const progress = await storage.getMapTaskProgress(ids);
   for (const row of rows) {
-    const p = typeof row.id === "number" ? progress.get(row.id) : undefined;
+    const p = typeof row.id === "string" ? progress.get(row.id) : undefined;
     row.mapTasksDone = p?.done ?? 0;
     row.mapTasksTotal = p?.total ?? 0;
     row.mapPercentComplete = p && p.total > 0 ? Math.round((p.done / p.total) * 100) : null;
@@ -174,7 +175,7 @@ export function buildScheduledReportEmail(input: {
 
 /** Build and email one scheduled report. Never throws. */
 export async function deliverScheduledReport(
-  scheduleId: number | undefined,
+  scheduleId: string | undefined,
   config: Record<string, unknown>,
   now: Date = new Date(),
 ): Promise<ReportDeliveryResult> {
@@ -290,7 +291,7 @@ export async function deliverScheduledReport(
     if (check.skipped.length) parts.push(`skipped ${describeSkipped(check.skipped)}`);
     return { success: true, message: parts.join("; "), details };
   } catch (err) {
-    console.error(`[ScheduledReport] Schedule ${scheduleId ?? "?"} failed:`, err);
+    console.error("[ScheduledReport] Schedule %s failed:", scheduleId ?? "?", err);
     return fail(err instanceof Error ? err.message : "Report delivery failed");
   }
 }

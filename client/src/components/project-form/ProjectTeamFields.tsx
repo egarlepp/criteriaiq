@@ -1,5 +1,6 @@
 // Owning team and subteam pickers on the project form. Teams only organize
 // and filter projects; they never change who can open one.
+import { isUuid } from "@shared/ids";
 import { useMemo } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -15,10 +16,8 @@ import { FormData } from "./types";
 /** Select value for "no team" / "no subteam". */
 export const NO_PROJECT_TEAM = "none";
 
-function toId(value: string | undefined): number | null {
-  if (!value || value === NO_PROJECT_TEAM) return null;
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
+function toId(value: string | undefined): string | null {
+  return isUuid(value) ? value : null;
 }
 
 /**
@@ -30,7 +29,7 @@ export function projectTeamSubmitValues(
   teamValue: string | undefined,
   subteamValue: string | undefined,
   isEdit: boolean,
-): { teamId: number | null | undefined; subteamId: number | null | undefined } {
+): { teamId: string | null | undefined; subteamId: string | null | undefined } {
   if (!isEdit && !teamValue) return { teamId: undefined, subteamId: undefined };
   const teamId = toId(teamValue);
   return { teamId, subteamId: teamId === null ? null : toId(subteamValue) };

@@ -128,7 +128,7 @@ export function registerTagsRoutes(app: Express) {
   // PATCH /api/tags/:id — update a user tag (staff)
   app.patch('/api/tags/:id', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const tagId = parseInt(req.params.id as string);
+      const tagId = req.params.id as string;
       const updatedTag = await storage.updateTag(tagId, req.body);
       res.json(updatedTag);
     } catch (error: any) {
@@ -140,7 +140,7 @@ export function registerTagsRoutes(app: Express) {
   // DELETE /api/tags/:id — delete a user tag (staff)
   app.delete('/api/tags/:id', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const tagId = parseInt(req.params.id as string);
+      const tagId = req.params.id as string;
       await storage.deleteTag(tagId);
       res.status(204).send();
     } catch (error: any) {

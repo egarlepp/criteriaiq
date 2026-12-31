@@ -16,7 +16,7 @@ export interface ProjectMessageRow extends ProjectMessage {
 }
 
 export interface ProjectMessageCounts {
-  projectId: number;
+  projectId: string;
   unread: number;
   lastMessageAt: Date | null;
 }
@@ -35,7 +35,7 @@ const messageColumns = {
 
 export class ProjectMessagesStorageMixin {
   /** The newest `limit` messages of a project, oldest first, with author names. */
-  async listProjectMessages(projectId: number, limit: number): Promise<ProjectMessageRow[]> {
+  async listProjectMessages(projectId: string, limit: number): Promise<ProjectMessageRow[]> {
     const rows = await db
       .select(messageColumns)
       .from(projectMessages)
@@ -50,7 +50,7 @@ export class ProjectMessagesStorageMixin {
    * The newest `limit` messages across several projects (deleted ones left
    * out), oldest first. The Account Portal's "All" view.
    */
-  async listRecentProjectMessages(projectIds: number[], limit: number): Promise<ProjectMessageRow[]> {
+  async listRecentProjectMessages(projectIds: string[], limit: number): Promise<ProjectMessageRow[]> {
     if (projectIds.length === 0) return [];
     const rows = await db
       .select(messageColumns)
@@ -67,12 +67,12 @@ export class ProjectMessagesStorageMixin {
    * someone else after the newest one they have seen, deleted ones left
    * out) and when the newest was posted.
    */
-  async getProjectMessageCounts(projectIds: number[], userId: string): Promise<ProjectMessageCounts[]> {
+  async getProjectMessageCounts(projectIds: string[], userId: string): Promise<ProjectMessageCounts[]> {
     if (projectIds.length === 0) return [];
     const rows = await db
       .select({
         projectId: projectMessages.projectId,
-        unread: sql<number>`count(*) filter (where ${projectMessages.id} > coalesce(${projectMessageReads.lastReadMessageId}, 0)
+        unread: sql<number>`count(*) filter (where (${projectMessageReads.lastReadAt} is null or ${projectMessages.createdAt} > ${projectMessageReads.lastReadAt})
           and ${projectMessages.deletedAt} is null
           and ${projectMessages.authorUserId} is distinct from ${userId})::int`,
         lastMessageAt: sql<Date | null>`max(${projectMessages.createdAt})`,
@@ -92,31 +92,33 @@ export class ProjectMessagesStorageMixin {
   }
 
   /** Records that the user has read the project's messages up to `messageId`; never moves back. */
-  async markProjectMessagesRead(userId: string, projectId: number, messageId: number): Promise<void> {
+  async markProjectMessagesRead(userId: string, projectId: string, messageId: string): Promise<void> {
+    // Read in SQL: a JS Date would drop the microseconds and leave the message unread.
+    const lastReadAt = sql<Date>`(select created_at from project_messages where id = ${messageId})`;
     await db
       .insert(projectMessageReads)
-      .values({ userId, projectId, lastReadMessageId: messageId })
+      .values({ userId, projectId, lastReadAt })
       .onConflictDoUpdate({
         target: [projectMessageReads.userId, projectMessageReads.projectId],
         set: {
-          lastReadMessageId: sql`greatest(${projectMessageReads.lastReadMessageId}, excluded.last_read_message_id)`,
+          lastReadAt: sql`greatest(${projectMessageReads.lastReadAt}, excluded.last_read_at)`,
           readAt: new Date(),
         },
       });
   }
 
-  async createProjectMessage(projectId: number, authorUserId: string, body: string): Promise<ProjectMessage> {
+  async createProjectMessage(projectId: string, authorUserId: string, body: string): Promise<ProjectMessage> {
     const [row] = await db.insert(projectMessages).values({ projectId, authorUserId, body }).returning();
     return row;
   }
 
-  async getProjectMessage(id: number): Promise<ProjectMessage | undefined> {
+  async getProjectMessage(id: string): Promise<ProjectMessage | undefined> {
     const [row] = await db.select().from(projectMessages).where(eq(projectMessages.id, id)).limit(1);
     return row;
   }
 
   /** Clears the body and marks the message deleted. False when already deleted or missing. */
-  async deleteProjectMessage(id: number): Promise<boolean> {
+  async deleteProjectMessage(id: string): Promise<boolean> {
     const updated = await db
       .update(projectMessages)
       .set({ body: "", deletedAt: new Date() })

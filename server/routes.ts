@@ -119,6 +119,7 @@ import {
   hasProjectEditAccess,
 } from "./lib/project-access";
 import { hasCustomerAccess, getUserAccessibleCustomers } from "./lib/customer-access";
+import { registerRecordIdParams } from "./lib/record-id-params";
 import { demoModeMiddleware, isCurrentRequestDemo } from "./lib/demo-mode";
 import { applyDemoFilter, applyDemoFlag } from "./lib/demo-storage";
 import { startDocsSyncScheduler } from "./services/docs-sync-service";
@@ -447,6 +448,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // middleware and reported as `excluded:true` so admin operations
   // continue to run against production data.
   app.use(demoModeMiddleware());
+
+  // 1f. A record id in the URL that isn't a UUID can't match anything: 404.
+  registerRecordIdParams(app);
 
   // 2. THEN Register Dashboard Routes (Now it can use Auth safely)
   console.log("--> Registering Dashboard Routes..."); // Add this debug log!

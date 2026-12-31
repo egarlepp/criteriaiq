@@ -43,10 +43,10 @@ Existing `branding_assets` orphan logic is in `server/storage/branding.ts` — r
 - **`POST /api/admin/storage/orphans/cleanup`** with body:
   ```ts
   {
-    customerLogos: number[],      // customer IDs whose logo_url/logo_size to NULL
-    documents:     number[],      // document IDs to soft-delete (set deleted_at = now())
+    customerLogos: string[],      // customer IDs whose logo_url/logo_size to NULL
+    documents:     string[],      // document IDs to soft-delete (set deleted_at = now())
     filesDbKeys:   string[],      // object_keys to DELETE from uploaded_files (hard)
-    brandingIds:   number[],      // branding_assets row IDs to clean up
+    brandingIds:   string[],      // branding_assets row IDs to clean up
   }
   ```
 

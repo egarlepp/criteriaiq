@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -569,7 +570,7 @@ export default function CalendarDashboard({ filterContainerRef, onFilterStateCha
                             {project.businessProblem}
                           </p>
                           <div className="flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
-                            <span>ID: {project.id}</span>
+                            <span>ID: {shortId(project.id)}</span>
                             <span>{t("dashboard.calendar.seLabel")}: {typeof project.primarySe === 'object' && project.primarySe
                               ? `${project.primarySe.firstName || ''} ${project.primarySe.lastName || ''}`.trim() || project.primarySe.email || t("dashboard.table.unknown")
                               : project.primarySe || t("projects.notAssigned")

@@ -152,7 +152,7 @@ export function registerAdminFlightDeckConfigsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const configId = parseInt(req.params.id as string);
+      const configId = req.params.id as string;
       const updates = { ...req.body };
       
       // Convert dates if provided
@@ -191,7 +191,7 @@ export function registerAdminFlightDeckConfigsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const configId = parseInt(req.params.id as string);
+      const configId = req.params.id as string;
 
       await storage.db
         .delete(flightDeckConfigs)
@@ -212,7 +212,7 @@ export function registerAdminFlightDeckConfigsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const configId = parseInt(req.params.id as string);
+      const configId = req.params.id as string;
       const userId = req.session.user.id;
 
       // Get the specific config

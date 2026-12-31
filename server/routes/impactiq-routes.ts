@@ -18,6 +18,7 @@
 // Opportunity and nothing else (ImpactIQ docs/effort-api.md). Saving or
 // removing it goes to Login History like the HubSpot key. Errors answer
 // { errorCode } from shared/impactiq.ts, which the card translates.
+import { isUuid } from "@shared/ids";
 import type { Express, NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -115,10 +116,8 @@ function impactiqErrorCode(error: unknown): ImpactiqErrorCode {
   return error instanceof ImpactiqError ? error.code : "unreachable";
 }
 
-function parseProjectId(raw: unknown): number | null {
-  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function parseProjectId(raw: unknown): string | null {
+  return isUuid(raw) ? raw : null;
 }
 
 export function registerImpactiqRoutes(app: Express) {

@@ -35,6 +35,7 @@
  *                                       that signs reviewer passes; null where the
  *                                       server doesn't offer it.
  */
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response, NextFunction } from "express";
 import { db } from "../db";
 import {
@@ -464,8 +465,8 @@ export function registerDemoRoutes(app: Express): void {
 
   app.post("/api/demo/visitors/:id/revoke", requireAdmin, async (req: Request, res: Response) => {
     try {
-      const id = Number(req.params.id);
-      const revoked = Number.isSafeInteger(id) && id > 0 ? await revokeDemoVisitor(id) : null;
+      const id = req.params.id as string;
+      const revoked = isUuid(id) ? await revokeDemoVisitor(id) : null;
       if (!revoked) return res.status(404).json({ error: "Not found", errorCode: "visitor_not_found" });
       const action = revoked.source === "link" ? "demo_visitor_revoke" : "demo_visitor_sign_out";
       await recordDemoEvent(actorId(req), action, { visitorName: revoked.name });

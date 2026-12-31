@@ -37,7 +37,7 @@ export function AfterActionReviewCard({
   criteria,
   locale,
 }: {
-  projectId: number;
+  projectId: string;
   projectName: string;
   status?: string | null;
   salesStage?: string | null;

@@ -27,14 +27,14 @@ import { format, formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
 interface Webhook {
-  id: number;
+  id: string;
   name: string;
   serviceType: "teams" | "slack" | "generic" | "n8n";
 }
 
 interface Delivery {
-  id: number;
-  webhookId: number;
+  id: string;
+  webhookId: string;
   triggerKey: string;
   status: "pending" | "success" | "failed";
   attemptNumber: number;

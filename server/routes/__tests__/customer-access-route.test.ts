@@ -3,6 +3,7 @@
 // GET /api/customer-access/:pocId returns the customer users on a project,
 // with their emails, so it must check that the viewer can open the project.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -10,7 +11,7 @@ import type { Server } from "node:http";
 
 const state = vi.hoisted(() => ({ canView: true }));
 const storageMock = vi.hoisted(() => ({
-  getCustomerAccessByPoc: vi.fn(async (pocId: number) => [{ id: 1, pocId, userEmail: "buyer@example.com" }]),
+  getCustomerAccessByPoc: vi.fn(async (pocId: string) => [{ id: testId(1), pocId, userEmail: "buyer@example.com" }]),
 }));
 const viewAccess = vi.hoisted(() => vi.fn(async () => state.canView));
 
@@ -53,19 +54,19 @@ beforeEach(() => {
 describe("GET /api/customer-access/:pocId", () => {
   it("refuses a viewer who cannot open the project and reads nothing", async () => {
     state.canView = false;
-    const res = await fetch(`${baseUrl}/api/customer-access/10`);
+    const res = await fetch(`${baseUrl}/api/customer-access/${testId(10)}`);
     expect(res.status).toBe(403);
-    expect(viewAccess).toHaveBeenCalledWith("u-customer", "Customer", "c@example.com", 10);
+    expect(viewAccess).toHaveBeenCalledWith("u-customer", "Customer", "c@example.com", testId(10));
     expect(storageMock.getCustomerAccessByPoc).not.toHaveBeenCalled();
   });
 
   it("returns the rows to a viewer with project access", async () => {
-    const res = await fetch(`${baseUrl}/api/customer-access/10`);
+    const res = await fetch(`${baseUrl}/api/customer-access/${testId(10)}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual([{ id: 1, pocId: 10, userEmail: "buyer@example.com" }]);
+    expect(await res.json()).toEqual([{ id: testId(1), pocId: testId(10), userEmail: "buyer@example.com" }]);
   });
 
-  it("rejects an id that is not a positive whole number", async () => {
+  it("rejects a malformed id", async () => {
     const res = await fetch(`${baseUrl}/api/customer-access/abc`);
     expect(res.status).toBe(400);
     expect(viewAccess).not.toHaveBeenCalled();

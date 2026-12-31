@@ -15,7 +15,7 @@ import { mentionedIds } from "./mention-utils";
 import { useCommentPeople, useCommentThread, useDeleteComment, usePostComment } from "./use-comments";
 
 interface CommentsDrawerProps {
-  projectId: number;
+  projectId: string;
   target: CommentTarget;
   timezone?: string | null;
   onClose: () => void;
@@ -26,8 +26,8 @@ export function CommentsDrawer({ projectId, target, timezone, onClose }: Comment
   const { data, isLoading, isError } = useCommentThread(projectId, target);
   const { data: people = [] } = useCommentPeople(projectId, true);
   const remove = useDeleteComment(projectId);
-  const [replyTo, setReplyTo] = useState<number | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   const all = data?.comments ?? [];
   const threads = all.filter((comment) => comment.parentId === null);
@@ -123,7 +123,7 @@ export function CommentsDrawer({ projectId, target, timezone, onClose }: Comment
   );
 }
 
-function CommentItem({ comment, timeFormat, onDelete }: { comment: CommentView; timeFormat: Intl.DateTimeFormat; onDelete: (id: number) => void }) {
+function CommentItem({ comment, timeFormat, onDelete }: { comment: CommentView; timeFormat: Intl.DateTimeFormat; onDelete: (id: string) => void }) {
   const { t } = useTranslation();
   if (comment.deletedAt) {
     return <p className="text-sm italic text-slate-500 dark:text-slate-400">{t("comments.deleted")}</p>;
@@ -161,11 +161,11 @@ function CommentItem({ comment, timeFormat, onDelete }: { comment: CommentView; 
 }
 
 interface CommentComposerProps {
-  projectId: number;
+  projectId: string;
   target: CommentTarget;
   people: CommentPerson[];
   /** Set for a reply. */
-  parentId?: number;
+  parentId?: string;
   /** After a reply is posted or given up. */
   onDone?: () => void;
 }

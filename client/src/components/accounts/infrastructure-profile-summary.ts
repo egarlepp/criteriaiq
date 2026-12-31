@@ -8,26 +8,26 @@ import { useQuery, type QueryClient } from "@tanstack/react-query";
  * "Default profile" hover text.
  */
 export interface InfrastructureProfileSummary {
-  customerId: number;
+  customerId: string;
   profileCount: number;
   /** The account's default profile, else its first one by name. */
-  defaultProfileId: number;
+  defaultProfileId: string;
   defaultProfileName: string;
 }
 
 export const INFRASTRUCTURE_PROFILE_SUMMARY_KEY = ["/api/infrastructure-profiles/summary"] as const;
 
-export function infrastructureProfilesKey(customerId: number) {
+export function infrastructureProfilesKey(customerId: string) {
   return [`/api/customers/${customerId}/infrastructure-profiles`] as const;
 }
 
 /** Refetch everything that shows an account's profiles after one changes. */
-export function invalidateInfrastructureProfiles(queryClient: QueryClient, customerId: number) {
+export function invalidateInfrastructureProfiles(queryClient: QueryClient, customerId: string) {
   void queryClient.invalidateQueries({ queryKey: infrastructureProfilesKey(customerId) });
   void queryClient.invalidateQueries({ queryKey: INFRASTRUCTURE_PROFILE_SUMMARY_KEY });
 }
 
-export function useInfrastructureProfileSummaries(): Map<number, InfrastructureProfileSummary> {
+export function useInfrastructureProfileSummaries(): Map<string, InfrastructureProfileSummary> {
   const { data } = useQuery<InfrastructureProfileSummary[]>({
     queryKey: INFRASTRUCTURE_PROFILE_SUMMARY_KEY,
     staleTime: 60_000,
@@ -36,7 +36,7 @@ export function useInfrastructureProfileSummaries(): Map<number, InfrastructureP
 }
 
 export function useInfrastructureProfileSummary(
-  customerId: number | null | undefined,
+  customerId: string | null | undefined,
 ): InfrastructureProfileSummary | undefined {
   const summaries = useInfrastructureProfileSummaries();
   return customerId ? summaries.get(customerId) : undefined;

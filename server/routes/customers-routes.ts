@@ -18,6 +18,7 @@
 // multer instance defined inline (image MIME filter, 5MB limit, disk
 // storage in QUARANTINE_DIR). Per-user accessible-customers filter
 // from lib/customer-access.
+import { isUuid } from "@shared/ids";
 import type { Express, NextFunction, Request, Response } from "express";
 import multer from "multer";
 import crypto from "crypto";
@@ -56,7 +57,7 @@ function normalizeDomains(raw: any): string[] {
 // Management + signup validation see them. The account form is authoritative:
 // existing domains are (re)assigned to this account (domains are globally unique),
 // removed ones are deleted, new domains are created (autoApprove OFF by default).
-async function reconcileAccountDomains(customerId: number, domains: string[], userId: string): Promise<void> {
+async function reconcileAccountDomains(customerId: string, domains: string[], userId: string): Promise<void> {
   const wanted = normalizeDomains(domains);
   const existing = await storage.getAllowedDomainsByAccountId(customerId);
   const existingSet = new Set(existing.map((r) => r.domain.toLowerCase()));
@@ -87,10 +88,8 @@ async function reconcileAccountDomains(customerId: number, domains: string[], us
 // archive it (see internalAccountChangeRefusal).
 const ACCOUNT_EDIT = requireSectionEdit("project.customers");
 
-function parseCustomerId(raw: unknown): number | null {
-  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function parseCustomerId(raw: unknown): string | null {
+  return isUuid(raw) ? raw : null;
 }
 
 /**
@@ -98,12 +97,12 @@ function parseCustomerId(raw: unknown): number | null {
  * the saving user's connection. A user who can't reach the CRM still saves
  * the link; the nightly refresh (or the next open) fills the fields.
  */
-async function pullLinkedAccount<T>(customerId: number, userId: string, saved: T): Promise<T> {
+async function pullLinkedAccount<T>(customerId: string, userId: string, saved: T): Promise<T> {
   try {
     const outcome = await refreshAccountFromCrm(customerId, userId);
     if (outcome.status === "refreshed" || outcome.status === "missing") return outcome.customer as T;
   } catch (error) {
-    console.error(`[accounts] could not pull CRM fields for account ${customerId}:`, error);
+    console.error("[accounts] could not pull CRM fields for account %s:", customerId, error);
   }
   return saved;
 }
@@ -205,8 +204,8 @@ export function registerCustomersRoutes(app: Express) {
 
   app.get("/api/customers/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
-      if (isNaN(customerId)) {
+      const customerId = req.params.id as string;
+      if (!isUuid(customerId)) {
         return res.status(400).json({ error: 'Invalid customer ID' });
       }
 
@@ -233,8 +232,8 @@ export function registerCustomersRoutes(app: Express) {
   // Get customer users with "Customer" role for a specific customer
   app.get("/api/customers/:id/customer-users", isAuthenticated, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
-      if (isNaN(customerId)) {
+      const customerId = req.params.id as string;
+      if (!isUuid(customerId)) {
         return res.status(400).json({ error: 'Invalid customer ID' });
       }
 
@@ -451,7 +450,7 @@ export function registerCustomersRoutes(app: Express) {
       const customerData = {
         accountName: req.body.accountName.trim(),
         abbreviation: req.body.abbreviation?.trim() || null,
-        industryId: req.body.industryId ? parseInt(req.body.industryId) : null,
+        industryId: req.body.industryId ? req.body.industryId : null,
         region: req.body.region || null,
         productInterests,
         contactUsers,
@@ -532,7 +531,7 @@ export function registerCustomersRoutes(app: Express) {
   // Update customer endpoint
   app.put('/api/customers/:id', isAuthenticated, requireInternalUser, ACCOUNT_EDIT, requireExistingCustomer, customerLogoUpload.single('logo'), demoLoginUploadGuard, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
+      const customerId = req.params.id as string;
       const userId = req.session.user.id;
 
       const existing = await storage.getCustomer(customerId);
@@ -609,7 +608,7 @@ export function registerCustomersRoutes(app: Express) {
       let newLogoSize: number | undefined = undefined;
       if (req.file) {
         const safeLogoName = normalizeFilename(req.file.originalname);
-        const customerId = parseInt(req.params.id as string);
+        const customerId = req.params.id as string;
         const logoGcsKey = buildLogoPath(customerId, safeLogoName);
         const logoResult = await processUpload(req.file, logoGcsKey, 'logo');
         if (!logoResult.ok) {
@@ -659,7 +658,7 @@ export function registerCustomersRoutes(app: Express) {
       const updateData: any = {
         accountName: req.body.accountName,
         abbreviation: req.body.abbreviation?.trim() || null,
-        industryId: req.body.industryId ? parseInt(req.body.industryId) : null,
+        industryId: req.body.industryId ? req.body.industryId : null,
         region: req.body.region || null,
         productInterests,
         contactUsers,
@@ -724,7 +723,7 @@ export function registerCustomersRoutes(app: Express) {
 
   app.delete("/api/customers/:id", isAuthenticated, requireInternalUser, ACCOUNT_EDIT, requireExistingCustomer, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
+      const customerId = req.params.id as string;
       const userId = req.session.user.id;
 
       const existing = await storage.getCustomer(customerId);
@@ -754,8 +753,8 @@ export function registerCustomersRoutes(app: Express) {
 
   app.get("/api/customers/:id/competitors", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
-      if (isNaN(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
+      const customerId = req.params.id as string;
+      if (!isUuid(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
       const rows = await db
         .select({
           id: customerCompetitors.id,
@@ -783,8 +782,8 @@ export function registerCustomersRoutes(app: Express) {
 
   app.put("/api/customers/:id/competitors/sync", isAuthenticated, requireInternalUser, requireExistingCustomer, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
-      if (isNaN(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
+      const customerId = req.params.id as string;
+      if (!isUuid(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
       const { connectedCompetitors } = req.body;
       if (!Array.isArray(connectedCompetitors)) return res.status(400).json({ message: "connectedCompetitors must be an array" });
       await db.delete(customerCompetitors).where(eq(customerCompetitors.customerId, customerId));
@@ -792,8 +791,8 @@ export function registerCustomersRoutes(app: Express) {
         await db.insert(customerCompetitors).values(
           connectedCompetitors.map((c: any) => ({
             customerId,
-            competitorId: parseInt(c.competitorId),
-            spaceId: c.spaceId ? parseInt(c.spaceId) : null,
+            competitorId: c.competitorId,
+            spaceId: c.spaceId ? c.spaceId : null,
             relationship: c.relationship || null,
           }))
         );
@@ -812,8 +811,8 @@ export function registerCustomersRoutes(app: Express) {
 
   app.get("/api/customers/:id/approved-domains", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
-      if (isNaN(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
+      const customerId = req.params.id as string;
+      if (!isUuid(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
       // The customer column is the authoritative store for an account's domains.
       const customer = await storage.getCustomer(customerId);
       res.json(Array.isArray((customer as any)?.approvedEmailDomains) ? (customer as any).approvedEmailDomains : []);
@@ -825,8 +824,8 @@ export function registerCustomersRoutes(app: Express) {
 
   app.put("/api/customers/:id/approved-domains/sync", isAuthenticated, requireInternalUser, ACCOUNT_EDIT, requireExistingCustomer, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.id as string);
-      if (isNaN(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
+      const customerId = req.params.id as string;
+      if (!isUuid(customerId)) return res.status(400).json({ message: "Invalid customer ID" });
       const userId = req.session.user.id;
       const { domains } = req.body;
       if (!Array.isArray(domains)) return res.status(400).json({ message: "domains must be an array" });

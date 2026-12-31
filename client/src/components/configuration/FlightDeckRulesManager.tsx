@@ -109,7 +109,7 @@ interface FlightDeckRulesManagerProps {
 }
 
 interface FlightDeckConfig {
-  id: number;
+  id: string;
   name: string;
   targetRole: string | null;
   scenario: 'onboarding' | 'daily' | 'every_login' | 'weekly';
@@ -135,7 +135,7 @@ interface FlightDeckConfig {
 }
 
 interface FlightDeckTip {
-  id: number;
+  id: string;
   tipText: string;
   isActive: boolean;
   displayOrder: number;
@@ -145,7 +145,7 @@ interface FlightDeckTip {
 }
 
 interface Role {
-  id: number;
+  id: string;
   name: string;
   displayName: string;
   color: string;
@@ -1133,8 +1133,8 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
   const [sortConfig, handleSort] = useUrlSortState('flightDeck');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingConfig, setEditingConfig] = useState<FlightDeckConfig | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
-  const [previewConfigId, setPreviewConfigId] = useState<number | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [previewConfigId, setPreviewConfigId] = useState<string | null>(null);
   const [formState, setFormState] = useState(emptyFormState);
   const [isImagePickerOpen, setIsImagePickerOpen] = useState(false);
   const [imagePickerField, setImagePickerField] = useState<'header' | 'footer'>('header');
@@ -1215,7 +1215,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
   const [isEditingTip, setIsEditingTip] = useState(false);
   const [editingTip, setEditingTip] = useState<FlightDeckTip | null>(null);
   const [newTipText, setNewTipText] = useState('');
-  const [deleteTipId, setDeleteTipId] = useState<number | null>(null);
+  const [deleteTipId, setDeleteTipId] = useState<string | null>(null);
 
   // Create tip mutation
   const createTipMutation = useMutation({
@@ -1234,7 +1234,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
 
   // Update tip mutation
   const updateTipMutation = useMutation({
-    mutationFn: async ({ id, ...data }: { id: number; tipText?: string; isActive?: boolean }) => {
+    mutationFn: async ({ id, ...data }: { id: string; tipText?: string; isActive?: boolean }) => {
       return await apiRequest('PUT', `/api/admin/flight-deck-tips/${id}`, data);
     },
     onSuccess: () => {
@@ -1250,7 +1250,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
 
   // Delete tip mutation
   const deleteTipMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest('DELETE', `/api/admin/flight-deck-tips/${id}`);
     },
     onSuccess: () => {
@@ -1304,7 +1304,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
 
   // Update mutation
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
       return await apiRequest('PUT', `/api/admin/flight-deck-configs/${id}`, data);
     },
     onSuccess: () => {
@@ -1320,7 +1320,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
 
   // Delete mutation
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest('DELETE', `/api/admin/flight-deck-configs/${id}`);
     },
     onSuccess: () => {
@@ -1335,7 +1335,7 @@ export function FlightDeckRulesManager({ user }: FlightDeckRulesManagerProps) {
 
   // Toggle enabled status
   const toggleMutation = useMutation({
-    mutationFn: async ({ id, isEnabled }: { id: number; isEnabled: boolean }) => {
+    mutationFn: async ({ id, isEnabled }: { id: string; isEnabled: boolean }) => {
       return await apiRequest('PUT', `/api/admin/flight-deck-configs/${id}`, { isEnabled });
     },
     onSuccess: () => {

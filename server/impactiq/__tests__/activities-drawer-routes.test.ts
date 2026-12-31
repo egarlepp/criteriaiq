@@ -3,6 +3,7 @@
 // GET /api/projects/:id/impactiq-activities: the list behind a project's
 // Activities count, on a bare express app with storage and the ImpactIQ
 // client stubbed.
+import { testId } from "../../../test/ids";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import express, { type Express } from "express";
 import type { AddressInfo } from "node:net";
@@ -94,7 +95,7 @@ const ACTIVITY = {
 
 beforeEach(() => {
   mocks.settings = { activityTypes: ["POx Work"], opportunityFallback: true };
-  mocks.project = { id: 1, crmOpportunityId: "006Ab00000XyZ12AAB", opportunityName: "Acme", salesforceEvaluationLink: null, startDate: "2026-10-01", endDate: "2026-11-30" };
+  mocks.project = { id: testId(1), crmOpportunityId: "006Ab00000XyZ12AAB", opportunityName: "Acme", salesforceEvaluationLink: null, startDate: "2026-10-01", endDate: "2026-11-30" };
   mocks.allowed = true;
   mocks.list = { list: { activityCount: 1, totalHours: 1.5, truncated: false, activities: [ACTIVITY] }, impactiqUrl: "https://iq.example.com" };
   mocks.listError = null;
@@ -104,34 +105,34 @@ beforeEach(() => {
 describe("GET /api/projects/:id/impactiq-activities", () => {
   it("refuses outside users", async () => {
     for (const role of ["Customer", "Partner", "Guest"]) {
-      expect((await get(buildApp(role), "/api/projects/1/impactiq-activities")).status).toBe(403);
+      expect((await get(buildApp(role), `/api/projects/${testId(1)}/impactiq-activities`)).status).toBe(403);
     }
   });
 
   it("answers the same 404 for a project the viewer can't open and one that doesn't exist", async () => {
     mocks.allowed = false;
-    expect((await get(buildApp("Engineer"), "/api/projects/1/impactiq-activities")).status).toBe(404);
+    expect((await get(buildApp("Engineer"), `/api/projects/${testId(1)}/impactiq-activities`)).status).toBe(404);
     mocks.allowed = true;
     mocks.project = null;
-    expect((await get(buildApp("Engineer"), "/api/projects/1/impactiq-activities")).status).toBe(404);
+    expect((await get(buildApp("Engineer"), `/api/projects/${testId(1)}/impactiq-activities`)).status).toBe(404);
     expect((await get(buildApp("Engineer"), "/api/projects/abc/impactiq-activities")).status).toBe(400);
   });
 
   it("is hidden until an admin chooses activity types", async () => {
     mocks.settings = { activityTypes: [], opportunityFallback: false };
-    expect((await get(buildApp("Engineer"), "/api/projects/1/impactiq-activities")).body).toEqual({ status: "hidden" });
+    expect((await get(buildApp("Engineer"), `/api/projects/${testId(1)}/impactiq-activities`)).body).toEqual({ status: "hidden" });
   });
 
   it("lists ImpactIQ's activities for the project with a link to ImpactIQ", async () => {
-    const res = await get(buildApp("Engineer"), "/api/projects/1/impactiq-activities");
+    const res = await get(buildApp("Engineer"), `/api/projects/${testId(1)}/impactiq-activities`);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: "ok", activityCount: 1, totalHours: 1.5, truncated: false, activities: [ACTIVITY] });
     expect(String(res.body.activitiesUrl)).toContain("openOpportunity=006Ab00000XyZ12AAB");
-    expect(mocks.sentRef).toMatchObject({ criteriaiqProjectId: 1, crmOpportunityId: "006Ab00000XyZ12AAB" });
+    expect(mocks.sentRef).toMatchObject({ criteriaiqProjectId: testId(1), crmOpportunityId: "006Ab00000XyZ12AAB" });
   });
 
   it("reports why ImpactIQ couldn't be read", async () => {
     mocks.listError = new ImpactiqError("not_supported");
-    expect((await get(buildApp("Engineer"), "/api/projects/1/impactiq-activities")).body).toEqual({ status: "unavailable", errorCode: "not_supported" });
+    expect((await get(buildApp("Engineer"), `/api/projects/${testId(1)}/impactiq-activities`)).body).toEqual({ status: "unavailable", errorCode: "not_supported" });
   });
 });

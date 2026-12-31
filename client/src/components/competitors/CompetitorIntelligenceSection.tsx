@@ -44,7 +44,7 @@ import EditTechnologySpaceModal from "./EditTechnologySpaceModal";
 import { MetricCard } from "@/components/shared/MetricCard";
 
 interface TechnologySpace {
-  id: number;
+  id: string;
   code: string;
   name: string;
   description?: string;
@@ -53,7 +53,7 @@ interface TechnologySpace {
 }
 
 interface CompetitorListItem {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   isActive: boolean;
@@ -63,8 +63,8 @@ interface CompetitorListItem {
   companySizeBand?: string;
   summary?: string;
   projectCount: number;
-  spaces: Array<{ spaceId: number; code: string; name: string; isPrimary: boolean }>;
-  solutions: Array<{ solutionId: number; name: string; abbreviation: string; solutionIcon?: string; solutionIconName?: string | null }>;
+  spaces: Array<{ spaceId: string; code: string; name: string; isPrimary: boolean }>;
+  solutions: Array<{ solutionId: string; name: string; abbreviation: string; solutionIcon?: string; solutionIconName?: string | null }>;
 }
 
 interface AnalyticsSummary {
@@ -203,8 +203,8 @@ function SpaceGroupCard({
 }: {
   space: TechnologySpace;
   competitors: CompetitorListItem[];
-  activeCompetitorId: number | null;
-  onSelectCompetitor: (id: number) => void;
+  activeCompetitorId: string | null;
+  onSelectCompetitor: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(true);
   const styles = getSpaceStyles(space.color ?? "#64748b");
@@ -270,7 +270,7 @@ export default function CompetitorIntelligenceSection({
   const [deploymentFilter, setDeploymentFilter] = useState("all");
   const [companySizeFilter, setCompanySizeFilter] = useState("all");
   const [pricingFilter, setPricingFilter] = useState("all");
-  const [selectedCompetitorId, setSelectedCompetitorId] = useState<number | null>(null);
+  const [selectedCompetitorId, setSelectedCompetitorId] = useState<string | null>(null);
   const [addCompetitorOpen, setAddCompetitorOpen] = useState(false);
   const [addSpaceOpen, setAddSpaceOpen] = useState(false);
   const [editingSpace, setEditingSpace] = useState<TechnologySpace | null>(null);
@@ -300,7 +300,7 @@ export default function CompetitorIntelligenceSection({
   });
 
   const deleteSpaceMutation = useMutation({
-    mutationFn: (id: number) =>
+    mutationFn: (id: string) =>
       fetch(`/api/technology-spaces/${id}`, { method: "DELETE" }).then((r) => r.json()),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/technology-spaces"] });

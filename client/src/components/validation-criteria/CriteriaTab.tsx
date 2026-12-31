@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,8 +30,8 @@ import type { Solution, CriteriaLibrary, DialogType, SortConfig } from "./types"
 interface CriteriaTabProps {
   sortedCriteria: (CriteriaLibrary & { solution_name: string; outcomes_count: number })[];
   solutions: Solution[];
-  selectedSolution: number | null;
-  setSelectedSolution: (id: number | null) => void;
+  selectedSolution: string | null;
+  setSelectedSolution: (id: string | null) => void;
   activeFilterCount: number;
   onClearFilters: () => void;
   sortConfig: SortConfig | null;
@@ -41,7 +42,7 @@ interface CriteriaTabProps {
   userId?: string;
   onAdd: (type: DialogType) => void;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
 }
 
 function CollapsibleSection({
@@ -78,7 +79,7 @@ function CriteriaTable({
   items: (CriteriaLibrary & { solution_name: string; outcomes_count: number })[]; solutions: Solution[];
   sortConfig: SortConfig | null; onSort: (key: string) => void;
   isAdmin: boolean; userId?: string;
-  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: number) => void;
+  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: string) => void;
   readOnly?: boolean;
 }) {
   const { t } = useTranslation();
@@ -104,7 +105,7 @@ function CriteriaTable({
           const canDelete = criteriaItem.isActive === false ? isAdmin : (isAdmin || (!criteriaItem.isSystem && criteriaItem.createdBy === userId));
           return (
             <SortableTableRow key={criteriaItem.id} className={!criteriaItem.isActive ? "opacity-60" : undefined}>
-              <SortableTableCell className="text-sm text-gray-500">{criteriaItem.id}</SortableTableCell>
+              <SortableTableCell className="text-sm text-gray-500">{shortId(criteriaItem.id)}</SortableTableCell>
               <SortableTableCell className="font-medium">
                 <div className="flex items-center gap-2">
                   <span>{criteriaItem.name}</span>
@@ -194,7 +195,7 @@ export default function CriteriaTab({
             <FilterLabel>{t('successCriteria.criteria.solutions')}</FilterLabel>
             <Select
               value={selectedSolution ? selectedSolution.toString() : "all"}
-              onValueChange={(value) => setSelectedSolution(value === "all" ? null : parseInt(value))}
+              onValueChange={(value) => setSelectedSolution(value === "all" ? null : value)}
             >
               <SelectTrigger className="h-9 text-sm"><SelectValue placeholder={t('successCriteria.criteria.allSolutions')} /></SelectTrigger>
               <SelectContent>

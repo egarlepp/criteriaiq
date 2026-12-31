@@ -43,7 +43,7 @@ function id15(id: string): string {
 }
 
 export interface CheckTarget {
-  projectId: number;
+  projectId: string;
   crmOpportunityId: string;
   primaryEngineerId: string | null;
 }

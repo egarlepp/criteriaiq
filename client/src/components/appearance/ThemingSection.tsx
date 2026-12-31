@@ -23,7 +23,7 @@ import { ThemeEditor, type ThemeFormState } from "./ThemeEditor";
 import { useMediaLogoVariants } from "./logo-variants";
 
 interface ThemeRow {
-  id: number;
+  id: string;
   name: string;
   colors: ThemeColors;
   logoVariantLight: LogoVariant | null;
@@ -35,7 +35,7 @@ interface ThemeRow {
 
 const THEMES_QUERY_KEY = ["/api/admin/themes"] as const;
 
-type EditorState = { mode: "create"; initial: ThemeFormState } | { mode: "edit"; id: number; initial: ThemeFormState } | null;
+type EditorState = { mode: "create"; initial: ThemeFormState } | { mode: "edit"; id: string; initial: ThemeFormState } | null;
 
 function ThemeSwatch({ colors }: { colors: ThemeColors }) {
   return (
@@ -112,7 +112,7 @@ export function ThemingSection() {
   });
 
   const activateMutation = useMutation({
-    mutationFn: async (id: number | null) => apiRequest("POST", "/api/admin/themes/activate", { id }),
+    mutationFn: async (id: string | null) => apiRequest("POST", "/api/admin/themes/activate", { id }),
     onSuccess: async (_data, id) => {
       const target = id === null ? null : themes.find((row) => row.id === id);
       showTheme(target ?? null);
@@ -123,7 +123,7 @@ export function ThemingSection() {
   });
 
   const cloneMutation = useMutation({
-    mutationFn: async (id: number) => apiRequest("POST", `/api/admin/themes/${id}/clone`),
+    mutationFn: async (id: string) => apiRequest("POST", `/api/admin/themes/${id}/clone`),
     onSuccess: async () => {
       showSuccessToast("appearance.theming.toasts.copied");
       await refresh();
@@ -132,7 +132,7 @@ export function ThemingSection() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => apiRequest("DELETE", `/api/admin/themes/${id}`),
+    mutationFn: async (id: string) => apiRequest("DELETE", `/api/admin/themes/${id}`),
     onSuccess: async () => {
       showSuccessToast("appearance.theming.toasts.deleted");
       await refresh();

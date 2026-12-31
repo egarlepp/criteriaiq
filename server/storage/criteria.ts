@@ -54,7 +54,7 @@ import type {
 // against the composed DatabaseStorage at runtime without a circular
 // import on `../storage`.
 interface ProductsLinkShape {
-  linkComponentToProducts(componentId: number, productIds: number[]): Promise<void>;
+  linkComponentToProducts(componentId: string, productIds: string[]): Promise<void>;
 }
 
 export interface CriteriaStorageMixin extends ProductsLinkShape {}
@@ -74,13 +74,13 @@ export class CriteriaStorageMixin {
     return newCriteria;
   }
 
-  async getSuccessCriterionById(id: number): Promise<SuccessCriteria | undefined> {
+  async getSuccessCriterionById(id: string): Promise<SuccessCriteria | undefined> {
     const [row] = await db.select().from(successCriteria).where(eq(successCriteria.id, id)).limit(1);
     return row;
   }
 
   async updateSuccessCriteria(
-    id: number,
+    id: string,
     updates: Partial<InsertSuccessCriteria>
   ): Promise<SuccessCriteria> {
     const [updatedCriteria] = await db
@@ -91,7 +91,7 @@ export class CriteriaStorageMixin {
     return updatedCriteria;
   }
 
-  async deleteSuccessCriteria(id: number): Promise<void> {
+  async deleteSuccessCriteria(id: string): Promise<void> {
     await db.delete(successCriteria).where(eq(successCriteria.id, id));
   }
 
@@ -99,7 +99,7 @@ export class CriteriaStorageMixin {
     await db.delete(successCriteria).where(eq(successCriteria.productName, productName));
   }
 
-  async getProductById(id: number): Promise<any> {
+  async getProductById(id: string): Promise<any> {
     // Task #723 — gate by demo context.
     const result = await db.select().from(products)
       .where(and(eq(products.id, id), applyDemoFilter(products)))
@@ -107,7 +107,7 @@ export class CriteriaStorageMixin {
     return result[0] || null;
   }
 
-  async deleteProduct(id: number): Promise<void> {
+  async deleteProduct(id: string): Promise<void> {
     await db.delete(products).where(eq(products.id, id));
   }
 
@@ -120,7 +120,7 @@ export class CriteriaStorageMixin {
                   cl.updated_by as "updatedBy", cl.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM criteria_library cl 
            LEFT JOIN users u ON u.id = cl.created_by
            LEFT JOIN users uu ON uu.id = cl.updated_by
@@ -134,7 +134,7 @@ export class CriteriaStorageMixin {
                   cl.updated_by as "updatedBy", cl.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM criteria_library cl 
            LEFT JOIN users u ON u.id = cl.created_by
            LEFT JOIN users uu ON uu.id = cl.updated_by
@@ -175,11 +175,11 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async deleteCriteria(id: number): Promise<void> {
+  async deleteCriteria(id: string): Promise<void> {
     await db.delete(criteriaLibrary).where(eq(criteriaLibrary.id, id));
   }
 
-  async getCriteriaById(id: number): Promise<any> {
+  async getCriteriaById(id: string): Promise<any> {
     try {
       const query = `
         SELECT cl.id, cl.name, cl.description, 
@@ -187,7 +187,7 @@ export class CriteriaStorageMixin {
                cl.is_system as "isSystem",
                cl.created_by as "createdBy", cl.created_at as "createdAt",
                u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
-               COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+               COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
         FROM criteria_library cl
         LEFT JOIN users u ON u.id = cl.created_by
         LEFT JOIN product_criteria pc ON pc.criteria_id = cl.id
@@ -203,7 +203,7 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async getOutcomeById(id: number): Promise<any> {
+  async getOutcomeById(id: string): Promise<any> {
     try {
       const query = `
         SELECT eo.id, eo.name, eo.description, 
@@ -211,7 +211,7 @@ export class CriteriaStorageMixin {
                eo.is_system as "isSystem",
                eo.created_by as "createdBy", eo.created_at as "createdAt",
                u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
-               COALESCE(ARRAY_AGG(po.product_id) FILTER (WHERE po.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+               COALESCE(ARRAY_AGG(po.product_id) FILTER (WHERE po.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
         FROM expected_outcomes eo
         LEFT JOIN users u ON u.id = eo.created_by
         LEFT JOIN product_outcomes po ON po.outcome_id = eo.id
@@ -227,7 +227,7 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async getActionById(id: number): Promise<any> {
+  async getActionById(id: string): Promise<any> {
     try {
       const query = `
         SELECT ai.id, ai.name, ai.description, 
@@ -235,7 +235,7 @@ export class CriteriaStorageMixin {
                ai.is_system as "isSystem",
                ai.created_by as "createdBy", ai.created_at as "createdAt",
                u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
-               COALESCE(ARRAY_AGG(pa.product_id) FILTER (WHERE pa.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+               COALESCE(ARRAY_AGG(pa.product_id) FILTER (WHERE pa.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
         FROM action_items ai
         LEFT JOIN users u ON u.id = ai.created_by
         LEFT JOIN product_actions pa ON pa.action_id = ai.id
@@ -252,7 +252,7 @@ export class CriteriaStorageMixin {
   }
 
   // Components management (optional layer between Solutions and Criteria)
-  async getComponents(showInactive: boolean = false, solutionId?: number): Promise<any[]> {
+  async getComponents(showInactive: boolean = false, solutionId?: string): Promise<any[]> {
     try {
       let query = `
         SELECT c.id, c.name, c.description, 
@@ -261,7 +261,7 @@ export class CriteriaStorageMixin {
                c.updated_by as "updatedBy", c.updated_at as "updatedAt",
                u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-               COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+               COALESCE(ARRAY_AGG(pc.product_id) FILTER (WHERE pc.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
         FROM components c
         LEFT JOIN users u ON u.id = c.created_by
         LEFT JOIN users uu ON uu.id = c.updated_by
@@ -302,7 +302,7 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async getComponentById(id: number): Promise<any> {
+  async getComponentById(id: string): Promise<any> {
     const result = await pool.query(
       `SELECT id, is_system as "isSystem" FROM components WHERE id = $1 AND ${demoModeSql("components")}`,
       [id]
@@ -317,7 +317,7 @@ export class CriteriaStorageMixin {
     isActive?: boolean;
     isSystem?: boolean;
     createdBy?: string;
-    solutionIds?: number[];
+    solutionIds?: string[];
   }): Promise<any> {
     // solutionId is deprecated (replaced by the productComponents link table).
     // Its legacy NOT NULL constraint was dropped in migration 065, so writing
@@ -342,7 +342,7 @@ export class CriteriaStorageMixin {
     return newComponent;
   }
 
-  async updateComponent(id: number, updates: any): Promise<any> {
+  async updateComponent(id: string, updates: any): Promise<any> {
     const updateData: any = {};
     
     if (updates.name !== undefined) {
@@ -379,7 +379,7 @@ export class CriteriaStorageMixin {
     return updated;
   }
 
-  async deleteComponent(id: number): Promise<void> {
+  async deleteComponent(id: string): Promise<void> {
     // Set componentId to null for any criteria linked to this component
     await db.update(criteriaLibrary)
       .set({ componentId: null })
@@ -389,21 +389,21 @@ export class CriteriaStorageMixin {
     await db.delete(components).where(eq(components.id, id));
   }
 
-  async deleteOutcome(id: number): Promise<void> {
+  async deleteOutcome(id: string): Promise<void> {
     // Must delete referencing junction rows before deleting the outcome
     await db.delete(productOutcomes).where(eq(productOutcomes.outcomeId, id));
     await db.delete(criteriaOutcomes).where(eq(criteriaOutcomes.outcomeId, id));
     await db.delete(expectedOutcomes).where(eq(expectedOutcomes.id, id));
   }
 
-  async deleteAction(id: number): Promise<void> {
+  async deleteAction(id: string): Promise<void> {
     // Must delete referencing junction rows before deleting the action
     await db.delete(productActions).where(eq(productActions.actionId, id));
     await db.delete(outcomeActions).where(eq(outcomeActions.actionId, id));
     await db.delete(actionItems).where(eq(actionItems.id, id));
   }
 
-  async deleteOutcomesByCriteria(criteriaId: number): Promise<void> {
+  async deleteOutcomesByCriteria(criteriaId: string): Promise<void> {
     // Get all outcomes linked to this criteria
     const relatedOutcomes = await db
       .select({ id: expectedOutcomes.id })
@@ -423,7 +423,7 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async deleteActionsByOutcome(outcomeId: number): Promise<void> {
+  async deleteActionsByOutcome(outcomeId: string): Promise<void> {
     // Get all actions linked to this outcome
     const relatedActions = await db
       .select({ id: actionItems.id })
@@ -443,7 +443,7 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async deleteActionsByOutcomeCriteria(criteriaId: number): Promise<void> {
+  async deleteActionsByOutcomeCriteria(criteriaId: string): Promise<void> {
     // Get all outcomes linked to this criteria
     const relatedOutcomes = await db
       .select({ id: expectedOutcomes.id })
@@ -473,7 +473,7 @@ export class CriteriaStorageMixin {
     }
   }
 
-  async getSuccessCriteriaByPoc(projectId: number): Promise<SuccessCriteria[]> {
+  async getSuccessCriteriaByPoc(projectId: string): Promise<SuccessCriteria[]> {
     return await db
       .select()
       .from(successCriteria)
@@ -494,7 +494,7 @@ export class CriteriaStorageMixin {
     return newLog;
   }
 
-  async getActivityLogsByPoc(projectId: number): Promise<(ActivityLog & { user: User })[]> {
+  async getActivityLogsByPoc(projectId: string): Promise<(ActivityLog & { user: User })[]> {
     // Task #723 — demo isolation. Although `projectId` already implies the
     // demo context (a demo session can only have produced demo project ids),
     // we filter explicitly so a stray cross-context id can't leak rows.

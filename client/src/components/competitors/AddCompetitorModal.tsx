@@ -50,8 +50,8 @@ export default function AddCompetitorModal({ open, onClose }: AddCompetitorModal
   const [pricingPosition, setPricingPosition] = useState("");
   const [deploymentModel, setDeploymentModel] = useState("");
   const [companySizeBand, setCompanySizeBand] = useState("");
-  const [selectedSpaces, setSelectedSpaces] = useState<number[]>([]);
-  const [selectedSolutions, setSelectedSolutions] = useState<number[]>([]);
+  const [selectedSpaces, setSelectedSpaces] = useState<string[]>([]);
+  const [selectedSolutions, setSelectedSolutions] = useState<string[]>([]);
   const [strengths, setStrengths] = useState("");
   const [weaknesses, setWeaknesses] = useState("");
   const [counterPositioning, setCounterPositioning] = useState("");
@@ -112,13 +112,13 @@ export default function AddCompetitorModal({ open, onClose }: AddCompetitorModal
     onClose();
   }
 
-  function toggleSpace(id: number) {
+  function toggleSpace(id: string) {
     setSelectedSpaces((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   }
 
-  function toggleSolution(id: number) {
+  function toggleSolution(id: string) {
     setSelectedSolutions((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );

@@ -15,7 +15,7 @@ import {
 import { BentoCard } from "./BentoTiles";
 
 interface ValueJourneyCardProps {
-  projectId: number;
+  projectId: string;
   /** Customer, Partner or Guest: "Your value journey". */
   isExternalViewer: boolean;
   /** Locale for dates; defaults to the i18n language. */

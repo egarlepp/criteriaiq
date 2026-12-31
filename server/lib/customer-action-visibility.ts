@@ -12,11 +12,11 @@ import { canCompleteCustomerAction, type CustomerAction } from "@shared/customer
  * see every project they can open.
  */
 export async function projectsWithVisibleCustomerActions(
-  projectIds: number[],
+  projectIds: string[],
   userRole: string | null | undefined,
-): Promise<number[]> {
+): Promise<string[]> {
   if (!isExternalRole(userRole)) return projectIds;
-  const visible: number[] = [];
+  const visible: string[] = [];
   for (const projectId of projectIds) {
     if (await canSeeProjectTab(userRole, projectId, "map")) visible.push(projectId);
   }
@@ -28,12 +28,12 @@ export async function projectsWithVisibleCustomerActions(
  * (shared/customer-actions.ts canCompleteCustomerAction). Edit access is
  * looked up once per project, and only for internal users.
  */
-export async function withCanComplete<T extends Pick<CustomerAction, "ownerUserId" | "team"> & { projectId: number }>(
+export async function withCanComplete<T extends Pick<CustomerAction, "ownerUserId" | "team"> & { projectId: string }>(
   actions: T[],
   user: { id: string; role: string | null | undefined; email: string | null | undefined },
 ): Promise<Array<T & { canComplete: boolean }>> {
   const isExternal = isExternalRole(user.role);
-  const editByProject = new Map<number, boolean>();
+  const editByProject = new Map<string, boolean>();
   const out: Array<T & { canComplete: boolean }> = [];
   for (const action of actions) {
     let hasEditAccess = false;

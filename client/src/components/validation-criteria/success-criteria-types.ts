@@ -1,5 +1,5 @@
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   description?: string;
   isActive?: boolean;
@@ -8,41 +8,41 @@ export interface Product {
 }
 
 export interface ComponentEntity {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   name: string;
   description?: string;
 }
 
 export interface CriteriaLibrary {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   name: string;
   description?: string;
 }
 
 export interface ExpectedOutcome {
-  id: number;
-  criteriaId: number;
+  id: string;
+  criteriaId: string;
   name: string;
   description?: string;
 }
 
 export interface ActionItem {
-  id: number;
-  expectedOutcomeId: number;
+  id: string;
+  expectedOutcomeId: string;
   name: string;
   description?: string;
 }
 
 export interface SuccessCriteria {
-  id?: number;
-  projectId?: number;
-  productId?: number | null;
+  id?: string;
+  projectId?: string;
+  productId?: string | null;
   productName: string;
-  componentId?: number | null;
+  componentId?: string | null;
   componentName?: string;
-  valueMappingId?: number | null;
+  valueMappingId?: string | null;
   valueMappingName?: string | null;
   criterion: string;
   expectedOutcome: string;
@@ -50,9 +50,9 @@ export interface SuccessCriteria {
   status: string;
   /** must_have (default) or nice_to_have; see shared/value-journey.ts. */
   priority?: string;
-  criteriaId: number | null;
-  expectedOutcomeId: number | null;
-  actionItemId: number | null;
+  criteriaId: string | null;
+  expectedOutcomeId: string | null;
+  actionItemId: string | null;
   notes?: string | null;
   isActive?: boolean;
   lineNumber?: number | null;
@@ -81,10 +81,10 @@ export interface SuccessCriteriaFormProps {
   showExistingCriteria?: boolean;
   dependencyCount?: number;
   projectDependencies?: {
-    id: number;
+    id: string;
     showOnSuccessCriteria?: boolean;
-    successCriteriaId?: number | null;
-    successCriteriaIds?: number[] | null;
+    successCriteriaId?: string | null;
+    successCriteriaIds?: string[] | null;
     [key: string]: any;
   }[];
 }

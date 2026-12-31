@@ -295,7 +295,7 @@ Edit `server/email-trigger-registry.ts` and add your trigger definition to the `
   description: "Clear description of when this trigger fires",
   metadataSchema: {
     // Define the expected data structure
-    projectId: "number",
+    projectId: "string",
     userId: "string",
     customField: "string",
     timestamp: "ISO8601 datetime"
@@ -362,7 +362,7 @@ await engine.evaluateTrigger({
 
 ```sql
 CREATE TABLE email_triggers (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   key VARCHAR NOT NULL UNIQUE,           -- Trigger identifier (e.g., 'project.created')
   category VARCHAR NOT NULL,              -- Category for grouping
   type VARCHAR NOT NULL,                  -- Event type classification
@@ -384,7 +384,7 @@ CREATE INDEX idx_email_triggers_source ON email_triggers(source);
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | serial | Auto-incrementing primary key |
+| `id` | uuid | Primary key |
 | `key` | varchar | Unique trigger identifier (e.g., `project.created`) |
 | `category` | varchar | Group category (Authentication, MAP, etc.) |
 | `type` | varchar | Event type (status_change, milestone, etc.) |
@@ -411,7 +411,7 @@ Fetch all available triggers with usage statistics.
 {
   "triggers": [
     {
-      "id": 1,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       "key": "project.created",
       "category": "Project Notifications",
       "type": "creation",

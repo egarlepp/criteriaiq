@@ -81,7 +81,7 @@ export type CriteriaStatusKey = keyof typeof criteriaStatusConfig;
 /** Display order for status pickers and the status sort. */
 export const CRITERIA_STATUS_KEYS = Object.keys(criteriaStatusConfig) as CriteriaStatusKey[];
 
-export function isEntityNA(entity: any, solutionId: number): boolean {
+export function isEntityNA(entity: any, solutionId: string): boolean {
   if (entity.isAllSolutions === true) {
     return false;
   }

@@ -302,7 +302,7 @@ const buildVariableMenuItems = () => {
 
 ```typescript
 export const emailTemplates = pgTable("email_templates", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   subject: varchar("subject", { length: 500 }).notNull(),
   
@@ -310,7 +310,7 @@ export const emailTemplates = pgTable("email_templates", {
   emailContent: text("email_content"),
   
   // Reference to Email Design wrapper template
-  designId: integer("design_id").references(() => emailDesigns.id, {
+  designId: uuid("design_id").references(() => emailDesigns.id, {
     onDelete: "set null"
   }),
   

@@ -24,7 +24,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { extractSalesforceIdFromUrl, isSalesforceId, toSalesforceId18 } from '@shared/crm-record-id';
 
 export interface BackfillCandidate {
-  id: number;
+  id: string;
   name: string | null;
   customerName: string;
   salesforceEvaluationLink: string | null;
@@ -41,7 +41,7 @@ export type BackfillSkipReason =
   | 'already_filled';
 
 export interface BackfillItem {
-  projectId: number;
+  projectId: string;
   projectName: string;
   evaluationId: string | null;
   opportunityId: string | null;
@@ -78,7 +78,7 @@ export interface BackfillDeps {
   /** Runs a SOQL query on the admin's connection and returns all records. */
   query(soql: string): Promise<Array<Record<string, unknown>>>;
   /** Writes the ids when the project's Opportunity id is still empty. Returns true when a row changed. */
-  applyUpdate(projectId: number, values: { opportunityId: string; accountId: string | null; setAccount: boolean }): Promise<boolean>;
+  applyUpdate(projectId: string, values: { opportunityId: string; accountId: string | null; setAccount: boolean }): Promise<boolean>;
   logChange(item: BackfillItem, userId: string): Promise<void>;
 }
 
@@ -122,7 +122,7 @@ export async function runCrmIdBackfill(
   const { evaluationObject, lookupField } = await resolveLookupField(deps);
   const candidates = await deps.loadCandidates();
 
-  const evaluationIdByProject = new Map<number, string | null>();
+  const evaluationIdByProject = new Map<string, string | null>();
   for (const project of candidates) {
     const link = project.salesforceEvaluationLink ?? '';
     evaluationIdByProject.set(project.id, extractSalesforceIdFromUrl(link) ?? toSalesforceId18(link));
@@ -263,7 +263,7 @@ export async function createDefaultBackfillDeps(userId: string): Promise<Backfil
             sql`coalesce(trim(${projects.salesforceEvaluationLink}), '') <> ''`,
           ),
         )
-        .orderBy(projects.id),
+        .orderBy(projects.createdAt, projects.id),
     query: async (soql) => {
       connection ??= await getSalesforceConnectionForUser(userId);
       const result = await connection.query(soql, { autoFetch: true, maxFetch: 50_000 });

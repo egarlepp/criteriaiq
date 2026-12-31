@@ -229,7 +229,7 @@ export function registerEmailConfigurationRoutes(app: Express) {
 
       // If templateId is provided, fetch and render the template with sample data
       if (templateId) {
-        const template = await storage.getEmailTemplate(parseInt(templateId));
+        const template = await storage.getEmailTemplate(templateId);
         
         if (!template) {
           return res.status(404).json({ message: "Email template not found" });

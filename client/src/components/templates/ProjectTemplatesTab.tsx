@@ -60,9 +60,9 @@ interface PocTemplate {
   updatedAt?: string;
   createdByUser?: { firstName?: string; lastName?: string; email?: string };
   updatedByUser?: { firstName?: string; lastName?: string; email?: string };
-  mapTemplateId?: number;
+  mapTemplateId?: string;
   mapTemplateName?: string;
-  validationCriteriaTemplateId?: number;
+  validationCriteriaTemplateId?: string;
   validationCriteriaTemplateName?: string;
   typicalCompetitors?: unknown;
 }
@@ -142,7 +142,7 @@ function TemplatesSectionContent({
 
   // Fetch data from APIs
 
-  const { data: allProducts = [] } = useQuery<Array<{id: number, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
+  const { data: allProducts = [] } = useQuery<Array<{id: string, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
     queryKey: ["/api/products"],
     staleTime: 0,
   });

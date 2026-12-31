@@ -38,14 +38,14 @@ export const MCP_PATH = "/api/mcp";
 const SERVER_VERSION = "1.0.0";
 
 interface ApiKeyContext {
-  keyId: number;
+  keyId: string;
   label: string;
   scopes: string[];
 }
 
 /** Per-request state shared by the tool handlers and the activity log. */
 interface CallContext {
-  apiKeyId: number;
+  apiKeyId: string;
   outcome: { status: McpCallStatus; error: string | null };
 }
 
@@ -139,7 +139,7 @@ function buildServer(ctx: CallContext): McpServer {
 
   server.registerTool(
     "get_project",
-    { description: MCP_TOOLS.get_project, inputSchema: { id: z.number().int().positive() }, annotations: READ_ONLY },
+    { description: MCP_TOOLS.get_project, inputSchema: { id: z.uuid() }, annotations: READ_ONLY },
     ({ id }) =>
       run(async () => {
         const data = await storage.mcpGetProject(id);
@@ -152,7 +152,7 @@ function buildServer(ctx: CallContext): McpServer {
     {
       description: MCP_TOOLS.list_success_criteria,
       inputSchema: {
-        projectId: z.number().int().positive(),
+        projectId: z.uuid(),
         status: z.string().trim().min(1).max(50).optional(),
         limit: limitArg(500, 200),
       },
@@ -202,7 +202,7 @@ export function toolCallName(body: unknown): string | null {
 }
 
 function logCall(row: {
-  apiKeyId: number;
+  apiKeyId: string;
   tool: string;
   argsHash: string | null;
   status: McpCallStatus;

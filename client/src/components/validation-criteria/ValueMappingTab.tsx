@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState } from "react";
 import CriteriaBuilderStepper from "./CriteriaBuilderStepper";
@@ -28,8 +29,8 @@ import type { Solution, ValueMapping, DialogType, SortConfig } from "./types";
 interface ValueMappingTabProps {
   sortedValueMappings: (ValueMapping & { solution_name: string })[];
   solutions: Solution[];
-  selectedSolutionForValueMappings: number | null;
-  setSelectedSolutionForValueMappings: (id: number | null) => void;
+  selectedSolutionForValueMappings: string | null;
+  setSelectedSolutionForValueMappings: (id: string | null) => void;
   activeFilterCount: number;
   onClearFilters: () => void;
   sortConfig: SortConfig | null;
@@ -40,7 +41,7 @@ interface ValueMappingTabProps {
   userId?: string;
   onAdd: (type: DialogType) => void;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
 }
 
 function CollapsibleSection({
@@ -76,7 +77,7 @@ function ValueMappingTable({
   items: (ValueMapping & { solution_name: string })[]; solutions: Solution[];
   sortConfig: SortConfig | null; onSort: (key: string) => void;
   isAdmin: boolean; userId?: string;
-  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: number) => void;
+  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: string) => void;
   readOnly?: boolean;
 }) {
   return (
@@ -101,7 +102,7 @@ function ValueMappingTable({
           const canDelete = mapping.isActive === false ? isAdmin : (isAdmin || (!mapping.isSystem && mapping.createdBy === userId));
           return (
             <SortableTableRow key={mapping.id} className={!mapping.isActive ? "opacity-60" : undefined}>
-              <SortableTableCell className="text-sm text-gray-500">{mapping.id}</SortableTableCell>
+              <SortableTableCell className="text-sm text-gray-500">{shortId(mapping.id)}</SortableTableCell>
               <SortableTableCell className="font-medium">
                 <div className="flex items-center gap-2">
                   <span>{mapping.name}</span>
@@ -190,7 +191,7 @@ export default function ValueMappingTab({
             <FilterLabel>Solutions</FilterLabel>
             <Select
               value={selectedSolutionForValueMappings ? selectedSolutionForValueMappings.toString() : "all"}
-              onValueChange={(value) => setSelectedSolutionForValueMappings(value === "all" ? null : parseInt(value))}
+              onValueChange={(value) => setSelectedSolutionForValueMappings(value === "all" ? null : value)}
             >
               <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="All Solutions" /></SelectTrigger>
               <SelectContent>

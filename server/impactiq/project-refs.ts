@@ -10,7 +10,7 @@ const CRM_ID_RX = /^[A-Za-z0-9]{1,40}$/;
 const HUBSPOT_RECORD_RX = /\/record\/[^/?#]+\/(\d{1,30})(?:[/?#]|$)/;
 
 export interface ProjectRefSource {
-  id: number;
+  id: string;
   crmProvider?: string | null;
   crmOpportunityId?: string | null;
   salesforceEvaluationLink?: string | null;

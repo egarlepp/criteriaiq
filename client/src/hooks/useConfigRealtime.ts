@@ -10,7 +10,7 @@ interface ConfigUpdateEvent {
   type: 'config_update';
   action: 'created' | 'updated' | 'deleted';
   configType: 'customer_status' | 'project_status' | 'end_date_flag' | 'industry' | 'tag' | 'role';
-  configId?: number;
+  configId?: string;
   userId: string;
   data: any;
   timestamp: string;

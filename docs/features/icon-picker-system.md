@@ -365,7 +365,7 @@ Icon fields are stored as `varchar(100)` to accommodate Lucide icon names.
 
 ```typescript
 export const mapTemplates = pgTable('map_templates', {
-  id: serial('id').primaryKey(),
+  id: uuid('id').primaryKey().defaultRandom(),
   name: varchar('name').notNull(),
   description: text('description'),
   icon: varchar('icon', { length: 100 }),  // Icon field

@@ -88,7 +88,7 @@ export function runStatusFrom(total: number, counts: Pick<RunCounts, 'errorCount
 }
 
 async function insertRunItem(
-  runId: number,
+  runId: string,
   entity: SyncEntity,
   cqiRecordId: string,
   link: Pick<RecordLinkRow, 'sfObjectType' | 'sfRecordId'> | null,
@@ -112,7 +112,7 @@ async function insertRunItem(
 /** Sync one record in one direction and write its run item. Never throws. */
 async function syncOne(
   deps: SyncRunnerDeps,
-  runId: number,
+  runId: string,
   entity: SyncEntity,
   link: RecordLinkRow,
   direction: SyncDirection,
@@ -145,7 +145,7 @@ async function syncOne(
  */
 export async function syncLinksIntoRun(
   deps: SyncRunnerDeps,
-  runId: number,
+  runId: string,
   entity: SyncEntity,
   links: RecordLinkRow[],
   directions: SyncDirection[],
@@ -184,7 +184,7 @@ export async function syncLinksIntoRun(
   return counts;
 }
 
-export async function finishRun(runId: number, startTime: number, totalRecords: number, counts: RunCounts) {
+export async function finishRun(runId: string, startTime: number, totalRecords: number, counts: RunCounts) {
   const status = runStatusFrom(totalRecords, counts);
   const durationMs = Date.now() - startTime;
   await storage.db
@@ -204,7 +204,7 @@ export async function finishRun(runId: number, startTime: number, totalRecords: 
   return { status, durationMs };
 }
 
-export async function failRun(runId: number, startTime: number, error: unknown): Promise<void> {
+export async function failRun(runId: string, startTime: number, error: unknown): Promise<void> {
   await storage.db
     .update(storage.schema.salesforceSyncRuns)
     .set({

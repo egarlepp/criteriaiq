@@ -702,7 +702,7 @@ Value Mappings define why a validation is being conducted and help choose the ri
 ### Success Response
 ```json
 {
-  "id": 1,
+  "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
   "name": "Example",
   "createdAt": "2025-11-26T10:00:00.000Z",
   ...

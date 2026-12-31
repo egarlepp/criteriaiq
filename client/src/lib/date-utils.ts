@@ -13,7 +13,7 @@ export interface DateStatusResult {
 }
 
 export interface EndDateFlag {
-  id: number;
+  id: string;
   name: string;
   description?: string;
   badgeText: string;

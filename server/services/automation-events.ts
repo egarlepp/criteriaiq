@@ -21,7 +21,7 @@ import { isMapItemComplete } from "@shared/map-status";
 
 export interface AutomationEvent {
   triggerKey: string;
-  projectId?: number;
+  projectId?: string;
   userId?: string;
   metadata?: Record<string, unknown>;
 }
@@ -84,7 +84,7 @@ export function emitAutomationEvent(event: AutomationEvent): void {
 }
 
 type ProjectLike = {
-  id: number;
+  id: string;
   solutionName?: string | null;
   customerName?: string | null;
   status?: string | null;
@@ -151,12 +151,12 @@ export function emitProjectUpdated(before: ProjectLike, after: ProjectLike, user
 export type MapItemType = "phase" | "step" | "task";
 
 type MapItemLike = {
-  id: number;
+  id: string;
   name?: string | null;
   status?: string | null;
   assignedToUserId?: string | null;
   assignedToCustomerUserId?: string | null;
-  assignedToTeamId?: number | null;
+  assignedToTeamId?: string | null;
   dueDate?: Date | string | null;
 };
 
@@ -166,7 +166,7 @@ type MapItemLike = {
  */
 export function emitMapItemUpdated(
   type: MapItemType,
-  projectId: number,
+  projectId: string,
   before: MapItemLike,
   after: MapItemLike,
   userId: string,
@@ -217,7 +217,7 @@ export function emitMapItemUpdated(
   }
 }
 
-type CriterionLike = { id: number; projectId?: number | null; status?: string | null; criterion?: string | null };
+type CriterionLike = { id: string; projectId?: string | null; status?: string | null; criterion?: string | null };
 
 /** Emits criteria.updated, plus criteria.completed on a transition to a completed state. */
 export function emitCriterionUpdated(before: CriterionLike | undefined, after: CriterionLike, userId: string): void {

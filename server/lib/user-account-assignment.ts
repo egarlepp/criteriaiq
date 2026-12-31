@@ -7,20 +7,21 @@
 // Directory. An email domain linked to an internal account (Domain Allow
 // List) always wins, the same rule SSO sign-in applies when it creates a
 // user (server/auth/oidcAuth.ts).
+import { isUuid } from "@shared/ids";
 import { isExternalRole } from "./internal-access";
 
 export type AccountAssignmentInput = {
   role: string;
   /** accountId sent by the client; undefined when the field wasn't sent. */
-  requestedAccountId: number | null | undefined;
+  requestedAccountId: string | null | undefined;
   /** Whether the requested account is internal; undefined when it doesn't exist. */
   requestedAccountIsInternal: boolean | undefined;
   /** Internal account linked to the user's email domain, if any. */
-  domainInternalAccountId: number | null;
+  domainInternalAccountId: string | null;
 };
 
 export type AccountAssignment =
-  | { ok: true; staff: true; accountId: number | null }
+  | { ok: true; staff: true; accountId: string | null }
   | { ok: true; staff: false }
   | { ok: false; message: string };
 
@@ -47,10 +48,9 @@ export function resolveAccountAssignment(input: AccountAssignmentInput): Account
   return { ok: true, staff: true, accountId: requested };
 }
 
-/** Parses an accountId from a request body: a positive integer, null, or undefined. */
-export function parseRequestedAccountId(value: unknown): number | null | undefined {
+/** Parses an accountId from a request body: an id, null, or undefined. */
+export function parseRequestedAccountId(value: unknown): string | null | undefined {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
-  const n = typeof value === "number" ? value : Number(value);
-  return Number.isInteger(n) && n > 0 ? n : null;
+  return isUuid(value) ? value : null;
 }

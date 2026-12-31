@@ -21,6 +21,7 @@
  *     Policy Considerations, and the validation criteria bar.
  */
 
+import { shortId } from "@shared/ids";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -64,9 +65,9 @@ export interface DashboardProjectCardProps {
   products?: Array<{ name: string; solutionIcon?: string | null; solutionIconName?: string | null }>;
   rankingConfigs?: ConfigItem[];
   riskLevelConfigs?: ConfigItem[];
-  onViewProject: (id: number) => void;
+  onViewProject: (id: string) => void;
   /** Navigate to the project's MAP */
-  onViewPlan?: (id: number) => void;
+  onViewPlan?: (id: string) => void;
 }
 
 type PersonLike = { firstName?: string | null; lastName?: string | null } | null;
@@ -225,7 +226,7 @@ export function DashboardProjectCard({
           {project.customerName}
         </span>
         <span className="truncate text-[11px] leading-tight opacity-75">
-          #{project.id}
+          #{shortId(project.id)}
           {project.name ? ` · ${project.name}` : ""}
         </span>
         <div className="flex flex-wrap items-center gap-1.5">

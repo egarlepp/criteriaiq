@@ -6,6 +6,7 @@
 // project's TAP drawer reads now needs an internal user who can open the
 // project, with the same 404 for missing and not allowed.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -71,11 +72,11 @@ describe("removed link and conflict routes", () => {
   it("no longer exist", async () => {
     for (const [method, path, body] of [
       ["GET", "/api/admin/salesforce/linkage/search?objectType=Account&searchTerm=a"],
-      ["GET", "/api/admin/salesforce/linkage/project/1"],
+      ["GET", `/api/admin/salesforce/linkage/project/${testId(1)}`],
       ["POST", "/api/admin/salesforce/linkage", { cqiEntityType: "project", cqiRecordId: "1", sfObjectType: "Opportunity", sfRecordId: "006x" }],
-      ["DELETE", "/api/admin/salesforce/linkage/project/1"],
+      ["DELETE", `/api/admin/salesforce/linkage/project/${testId(1)}`],
       ["GET", "/api/salesforce/conflicts"],
-      ["POST", "/api/salesforce/conflicts/1/acknowledge"],
+      ["POST", `/api/salesforce/conflicts/${testId(1)}/acknowledge`],
     ] as const) {
       expect((await send(method, path, body)).status, `${method} ${path}`).toBe(404);
     }
@@ -86,16 +87,16 @@ describe("GET /api/salesforce/sync/last/:projectId", () => {
   it("refuses outside users", async () => {
     for (const role of ["Customer", "Partner", "Guest"]) {
       state.user = { id: "x", role, email: "x@example.com" };
-      expect((await send("GET", "/api/salesforce/sync/last/1")).status).toBe(403);
+      expect((await send("GET", `/api/salesforce/sync/last/${testId(1)}`)).status).toBe(403);
     }
     expect(hasProjectAccess).not.toHaveBeenCalled();
   });
 
   it("answers 404 for a project the user can't open", async () => {
     state.canOpen = false;
-    const res = await send("GET", "/api/salesforce/sync/last/7");
+    const res = await send("GET", `/api/salesforce/sync/last/${testId(7)}`);
     expect(res.status).toBe(404);
-    expect(hasProjectAccess).toHaveBeenCalledWith("u1", "Engineer", "e@example.com", 7);
+    expect(hasProjectAccess).toHaveBeenCalledWith("u1", "Engineer", "e@example.com", testId(7));
     expect(query.limit).not.toHaveBeenCalled();
   });
 
@@ -106,7 +107,7 @@ describe("GET /api/salesforce/sync/last/:projectId", () => {
   it("returns the last sync time to an internal user with access", async () => {
     const at = new Date("2026-10-20T12:00:00.000Z");
     state.rows = [{ completedAt: at }];
-    const res = await send("GET", "/api/salesforce/sync/last/7");
+    const res = await send("GET", `/api/salesforce/sync/last/${testId(7)}`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ lastSyncAt: at.toISOString() });
   });

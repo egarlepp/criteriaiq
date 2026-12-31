@@ -1,6 +1,7 @@
 // Teams (Admin › Team & People › Teams), modeled on ImpactIQ's Teams.
 // Teams only organize and filter people: they never change what anyone can
 // see or do, and each person keeps one role. See docs/features/teams.md.
+import { isUuid } from "@shared/ids";
 import { z } from "zod";
 import { trimEdgeChar } from "./trim-edge";
 
@@ -66,7 +67,7 @@ export const teamMembersSchema = z.object({
 export const subteamCreateSchema = z.object({
   name,
   kind: z.enum(SUBTEAM_KINDS).nullable().optional(),
-  parentSubteamId: z.number().int().positive().nullable().optional(),
+  parentSubteamId: z.uuid().nullable().optional(),
   crmDepartments,
 });
 
@@ -74,7 +75,7 @@ export const subteamUpdateSchema = z
   .object({
     name: name.optional(),
     kind: z.enum(SUBTEAM_KINDS).nullable().optional(),
-    parentSubteamId: z.number().int().positive().nullable().optional(),
+    parentSubteamId: z.uuid().nullable().optional(),
     crmDepartments,
     isActive: z.boolean().optional(),
   })
@@ -89,8 +90,8 @@ export const subteamMembersSchema = z.object({
 
 export const userTeamsSchema = z
   .object({
-    teamIds: z.array(z.number().int().positive()).max(100),
-    defaultTeamId: z.number().int().positive().nullable(),
+    teamIds: z.array(z.uuid()).max(100),
+    defaultTeamId: z.uuid().nullable(),
   })
   .refine((v) => v.defaultTeamId === null || v.teamIds.includes(v.defaultTeamId), {
     message: "The default team must be one of the person's teams",
@@ -104,8 +105,8 @@ export interface SubteamMember {
 }
 
 export interface SubteamSummary {
-  id: number;
-  parentSubteamId: number | null;
+  id: string;
+  parentSubteamId: string | null;
   name: string;
   kind: SubteamKind | null;
   /** Salesforce departments or HubSpot team ids the CRM sync matches. */
@@ -123,7 +124,7 @@ export interface TeamMember {
 
 /** GET /api/teams: every team with its members and subteams. */
 export interface TeamSummary {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   description: string | null;
@@ -149,11 +150,11 @@ export function teamsForUser(teams: readonly TeamSummary[], uid: string): Array<
 
 /** Depth of a subteam (1 = top level). Stops at a loop instead of spinning. */
 export function subteamDepth(
-  subteams: ReadonlyArray<{ id: number; parentSubteamId: number | null }>,
-  id: number,
+  subteams: ReadonlyArray<{ id: string; parentSubteamId: string | null }>,
+  id: string,
 ): number {
   const byId = new Map(subteams.map((s) => [s.id, s]));
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   let depth = 0;
   let current = byId.get(id);
   while (current && !seen.has(current.id)) {
@@ -166,9 +167,9 @@ export function subteamDepth(
 
 /** How many levels a subteam and everything under it span (1 = no children). */
 export function subtreeHeight(
-  subteams: ReadonlyArray<{ id: number; parentSubteamId: number | null }>,
-  id: number,
-  seen: Set<number> = new Set(),
+  subteams: ReadonlyArray<{ id: string; parentSubteamId: string | null }>,
+  id: string,
+  seen: Set<string> = new Set(),
 ): number {
   if (seen.has(id)) return 0;
   seen.add(id);
@@ -188,9 +189,9 @@ export type ParentCheck = "ok" | "not_in_team" | "cycle" | "too_deep";
  * be deeper than MAX_SUBTEAM_DEPTH.
  */
 export function checkSubteamParent(
-  subteams: ReadonlyArray<{ id: number; parentSubteamId: number | null }>,
-  subteamId: number | null,
-  parentId: number | null,
+  subteams: ReadonlyArray<{ id: string; parentSubteamId: string | null }>,
+  subteamId: string | null,
+  parentId: string | null,
 ): ParentCheck {
   if (parentId === null) {
     return subteamId === null || subtreeHeight(subteams, subteamId) <= MAX_SUBTEAM_DEPTH ? "ok" : "too_deep";
@@ -199,7 +200,7 @@ export function checkSubteamParent(
   if (!byId.has(parentId)) return "not_in_team";
   if (subteamId !== null) {
     // Walk up from the parent: meeting the subteam means a loop.
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     let current = byId.get(parentId);
     while (current && !seen.has(current.id)) {
       if (current.id === subteamId) return "cycle";
@@ -212,19 +213,19 @@ export function checkSubteamParent(
 }
 
 /** Subteams in tree order (parents before children, siblings by name), with their depth. */
-export function orderSubteams<T extends { id: number; parentSubteamId: number | null; name: string }>(
+export function orderSubteams<T extends { id: string; parentSubteamId: string | null; name: string }>(
   subteams: readonly T[],
 ): Array<T & { depth: number }> {
   const ids = new Set(subteams.map((s) => s.id));
-  const children = new Map<number | null, T[]>();
+  const children = new Map<string | null, T[]>();
   for (const s of subteams) {
     // A parent outside the list is treated as top level.
     const key = s.parentSubteamId !== null && ids.has(s.parentSubteamId) ? s.parentSubteamId : null;
     children.set(key, [...(children.get(key) ?? []), s]);
   }
   const result: Array<T & { depth: number }> = [];
-  const seen = new Set<number>();
-  const visit = (parent: number | null, depth: number) => {
+  const seen = new Set<string>();
+  const visit = (parent: string | null, depth: number) => {
     const list = [...(children.get(parent) ?? [])].sort((a, b) => a.name.localeCompare(b.name));
     for (const s of list) {
       if (seen.has(s.id)) continue;
@@ -243,26 +244,25 @@ export function orderSubteams<T extends { id: number; parentSubteamId: number | 
 // membership changes are picked up without editing the announcement or rule.
 
 export interface TeamTargets {
-  teamIds: number[];
-  subteamIds: number[];
+  teamIds: string[];
+  subteamIds: string[];
 }
 
 export const EMPTY_TEAM_TARGETS: TeamTargets = { teamIds: [], subteamIds: [] };
 
-const targetIds = z.array(z.number().int().positive()).max(200);
+const targetIds = z.array(z.uuid()).max(200);
 
 export const teamTargetsSchema = z.object({
   teamIds: targetIds.default([]),
   subteamIds: targetIds.default([]),
 });
 
-/** Ids from a stored JSON value; anything that is not a positive integer is dropped. */
-export function parseTargetIds(raw: unknown): number[] {
+/** Ids from a stored JSON value; anything that is not an id is dropped. */
+export function parseTargetIds(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
-  const ids = new Set<number>();
+  const ids = new Set<string>();
   for (const value of raw) {
-    const id = typeof value === "string" ? Number(value) : value;
-    if (typeof id === "number" && Number.isInteger(id) && id > 0) ids.add(id);
+    if (isUuid(value)) ids.add(value);
   }
   return [...ids];
 }
@@ -285,9 +285,9 @@ export function resolveTeamTargets(teams: readonly TeamSummary[], targets: TeamT
     if (!team.isActive) continue;
     if (wantedTeams.has(team.id)) for (const m of team.members) people.add(m.userId);
     if (wantedSubteams.size === 0) continue;
-    const byParent = new Map<number | null, SubteamSummary[]>();
+    const byParent = new Map<string | null, SubteamSummary[]>();
     for (const s of team.subteams) byParent.set(s.parentSubteamId, [...(byParent.get(s.parentSubteamId) ?? []), s]);
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     const visit = (subteam: SubteamSummary) => {
       if (seen.has(subteam.id) || !subteam.isActive) return;
       seen.add(subteam.id);
@@ -306,8 +306,8 @@ export function resolveTeamTargets(teams: readonly TeamSummary[], targets: TeamT
  */
 export function owningTeamLeadIds(
   teams: readonly TeamSummary[],
-  teamId: number | null | undefined,
-  subteamId: number | null | undefined,
+  teamId: string | null | undefined,
+  subteamId: string | null | undefined,
 ): string[] {
   const team = teamId == null ? undefined : teams.find((x) => x.id === teamId);
   if (!team?.isActive) return [];
@@ -337,14 +337,14 @@ export function asMembershipSource(value: unknown): MembershipSource {
 /** One row of an SSO provider's Group → Team table. */
 export interface TeamGroupMapping {
   group: string;
-  teamId: number;
-  subteamId: number | null;
+  teamId: string;
+  subteamId: string | null;
 }
 
 const teamGroupMappingRow = z.object({
   group: z.string().trim().min(1).max(512),
-  teamId: z.number().int().positive(),
-  subteamId: z.number().int().positive().nullable().default(null),
+  teamId: z.uuid(),
+  subteamId: z.uuid().nullable().default(null),
 });
 
 export const teamGroupMappingSchema = z.array(teamGroupMappingRow).max(200);
@@ -363,8 +363,8 @@ export function parseTeamGroupMapping(raw: unknown): TeamGroupMapping[] {
 /** The teams and subteams a groups claim maps to. Group names match exactly. */
 export function targetsFromGroups(groups: unknown, mapping: readonly TeamGroupMapping[]): TeamTargets {
   const list = new Set(Array.isArray(groups) ? groups.filter((g): g is string => typeof g === "string") : []);
-  const teamIds = new Set<number>();
-  const subteamIds = new Set<number>();
+  const teamIds = new Set<string>();
+  const subteamIds = new Set<string>();
   for (const row of mapping) {
     if (!list.has(row.group)) continue;
     teamIds.add(row.teamId);
@@ -380,11 +380,11 @@ export function targetsFromGroups(groups: unknown, mapping: readonly TeamGroupMa
  * other source are left alone, even when they are no longer wanted.
  */
 export function planSourcedMemberships(
-  current: ReadonlyArray<{ id: number; source: MembershipSource }>,
-  wanted: readonly number[],
+  current: ReadonlyArray<{ id: string; source: MembershipSource }>,
+  wanted: readonly string[],
   source: SyncedMembershipSource,
   removeStale: boolean,
-): { add: number[]; remove: number[] } {
+): { add: string[]; remove: string[] } {
   const have = new Set(current.map((c) => c.id));
   const want = new Set(wanted);
   return {

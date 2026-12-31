@@ -17,9 +17,9 @@ export type NotificationKind =
   | 'comment_mention';
 
 export interface UserNotification {
-  id: number;
+  id: string;
   kind: NotificationKind | string;
-  projectId: number | null;
+  projectId: string | null;
   params: Record<string, string | null>;
   linkPath: string | null;
   readAt: string | null;
@@ -48,7 +48,7 @@ export function useNotifications(enabled = true) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
 
   const markRead = useMutation({
-    mutationFn: async (id: number) => apiRequest('POST', `/api/notifications/${id}/read`),
+    mutationFn: async (id: string) => apiRequest('POST', `/api/notifications/${id}/read`),
     onSuccess: invalidate,
   });
 

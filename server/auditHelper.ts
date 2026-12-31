@@ -42,7 +42,7 @@ function serializeValue(value: any): string {
 
 // Track changes between old and new project data
 export async function trackProjectChanges(
-  projectId: number,
+  projectId: string,
   oldData: any,
   newData: any,
   userId: string,
@@ -87,7 +87,7 @@ export async function trackProjectChanges(
 
 // Track success criteria changes
 export async function trackSuccessCriteriaChanges(
-  projectId: number,
+  projectId: string,
   action: 'add' | 'remove' | 'update',
   criteria: any,
   userId: string,
@@ -110,7 +110,7 @@ export async function trackSuccessCriteriaChanges(
 
 // Track customer access permission changes
 export async function trackCustomerAccessChanges(
-  projectId: number,
+  projectId: string,
   action: 'add' | 'remove' | 'update',
   accessData: any,
   userId: string,

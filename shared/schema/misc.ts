@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   decimal,
@@ -36,7 +36,7 @@ import {
 export const userBoardPreferences = pgTable(
   "user_board_preferences",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     // Soft ref to users.id (FK dropped in migration 036).
     userId: varchar("user_id").notNull(),
     dimension: varchar("dimension").notNull(),
@@ -50,11 +50,11 @@ export const userBoardPreferences = pgTable(
 );
 
 export const kanbanAuditEvents = pgTable("kanban_audit_events", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   // Soft ref to users.id (FK dropped in migration 036).
   userId: varchar("user_id").notNull(),
   eventType: varchar("event_type").notNull(),
-  projectId: integer("project_id").references(() => projects.id),
+  projectId: uuid("project_id").references(() => projects.id),
   dimension: varchar("dimension"),
   fromStatus: varchar("from_status"),
   toStatus: varchar("to_status"),
@@ -68,7 +68,7 @@ export const kanbanAuditEvents = pgTable("kanban_audit_events", {
 export const webhooks = pgTable(
   "webhooks",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name").notNull(),
     description: text("description"),
     serviceType: varchar("service_type").notNull(),
@@ -103,15 +103,15 @@ export const webhooks = pgTable(
 export const webhookDeliveries = pgTable(
   "webhook_deliveries",
   {
-    id: serial("id").primaryKey(),
-    webhookId: integer("webhook_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    webhookId: uuid("webhook_id")
       .notNull()
       .references(() => webhooks.id, { onDelete: "cascade" }),
     triggerKey: varchar("trigger_key").notNull(),
-    ruleId: integer("rule_id").references(() => emailRules.id, {
+    ruleId: uuid("rule_id").references(() => emailRules.id, {
       onDelete: "set null",
     }),
-    projectId: integer("project_id").references(() => projects.id, {
+    projectId: uuid("project_id").references(() => projects.id, {
       onDelete: "set null",
     }),
     statusCode: integer("status_code"),
@@ -149,7 +149,7 @@ export const insertWebhookDeliverySchema = createInsertSchema(
 });
 
 export const salesforceOauthConfig = pgTable("salesforce_oauth_config", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   loginUrl: varchar("login_url")
     .notNull()
     .default("https://login.salesforce.com"),
@@ -230,7 +230,7 @@ export type ImpactiqConnectionRow = typeof impactiqConnection.$inferSelect;
 export const salesforceDescribeCache = pgTable(
   "salesforce_describe_cache",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     objectApiName: varchar("object_api_name").notNull().unique(),
     objectLabel: varchar("object_label"),
     isCustomObject: boolean("is_custom_object").default(false),
@@ -249,7 +249,7 @@ export const salesforceDescribeCache = pgTable(
 export const salesforceFieldMappings = pgTable(
   "salesforce_field_mappings",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     // The CRM this mapping is for; only the active CRM's mappings are used.
     crmProvider: varchar("crm_provider").notNull().default("salesforce"),
     cqiEntity: varchar("cqi_entity").notNull(),
@@ -293,8 +293,8 @@ export const salesforceFieldMappings = pgTable(
 export const salesforceValueMaps = pgTable(
   "salesforce_value_maps",
   {
-    id: serial("id").primaryKey(),
-    mappingId: integer("mapping_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    mappingId: uuid("mapping_id")
       .notNull()
       .references(() => salesforceFieldMappings.id, { onDelete: "cascade" }),
     cqiValue: varchar("cqi_value").notNull(),
@@ -318,7 +318,7 @@ export const salesforceValueMaps = pgTable(
 export const salesforceRecordLinks = pgTable(
   "salesforce_record_links",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     cqiEntityType: varchar("cqi_entity_type").notNull(),
     cqiRecordId: varchar("cqi_record_id").notNull(),
     crmProvider: varchar("crm_provider").notNull().default("salesforce"),
@@ -352,7 +352,7 @@ export const salesforceRecordLinks = pgTable(
 export const salesforceSyncPolicies = pgTable(
   "salesforce_sync_policies",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     crmProvider: varchar("crm_provider").notNull().default("salesforce"),
     entity: varchar("entity").notNull(),
     sfObject: varchar("sf_object").notNull(),
@@ -388,7 +388,7 @@ export const salesforceSyncPolicies = pgTable(
 export const salesforceSyncQueue = pgTable(
   "salesforce_sync_queue",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     cqiEntityType: varchar("cqi_entity_type").notNull(),
     cqiRecordId: varchar("cqi_record_id").notNull(),
     direction: varchar("direction").notNull(),
@@ -418,7 +418,7 @@ export const salesforceSyncQueue = pgTable(
 export const salesforceSyncRuns = pgTable(
   "salesforce_sync_runs",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     crmProvider: varchar("crm_provider").notNull().default("salesforce"),
     entity: varchar("entity").notNull(),
     sfObject: varchar("sf_object"),
@@ -454,8 +454,8 @@ export const salesforceSyncRuns = pgTable(
 export const salesforceSyncRunItems = pgTable(
   "salesforce_sync_run_items",
   {
-    id: serial("id").primaryKey(),
-    runId: integer("run_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    runId: uuid("run_id")
       .notNull()
       .references(() => salesforceSyncRuns.id, { onDelete: "cascade" }),
     cqiEntityType: varchar("cqi_entity_type").notNull(),
@@ -714,7 +714,7 @@ export const CQI_ENTITY_LABELS: Record<string, string> = {
 export const systemAnnouncements = pgTable(
   "system_announcements",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     title: text("title").notNull(),
     content: text("content").notNull(),
     severity: varchar("severity").notNull().default("info"),
@@ -730,7 +730,7 @@ export const systemAnnouncements = pgTable(
     showInHeader: boolean("show_in_header").default(true),
     showInFooter: boolean("show_in_footer").default(false),
     sendEmail: boolean("send_email").default(false),
-    emailTemplateId: integer("email_template_id").references(
+    emailTemplateId: uuid("email_template_id").references(
       () => emailTemplates.id,
     ),
     celebrationEffect: varchar("celebration_effect"),
@@ -759,11 +759,11 @@ export const systemAnnouncements = pgTable(
 export const announcementReads = pgTable(
   "announcement_reads",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    announcementId: integer("announcement_id")
+    announcementId: uuid("announcement_id")
       .notNull()
       .references(() => systemAnnouncements.id, { onDelete: "cascade" }),
     readAt: timestamp("read_at").defaultNow(),
@@ -810,7 +810,7 @@ export const announcementReadsRelations = relations(
 export const flightDeckConfigs = pgTable(
   "flight_deck_configs",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
     targetRole: varchar("target_role"),
     scenario: varchar("scenario").notNull().default("daily"),
@@ -849,7 +849,7 @@ export const flightDeckConfigs = pgTable(
 export const flightDeckTips = pgTable(
   "flight_deck_tips",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     tipText: text("tip_text").notNull(),
     isActive: boolean("is_active").default(true),
     displayOrder: integer("display_order").default(0),
@@ -944,12 +944,12 @@ export const GapResolutionOwnerEnum = z.enum([
 export const projectGaps = pgTable(
   "project_gaps",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     gapName: text("gap_name").notNull(),
-    projectId: integer("project_id").references(() => projects.id, {
+    projectId: uuid("project_id").references(() => projects.id, {
       onDelete: "cascade",
     }),
-    customerId: integer("customer_id").references(() => customers.id, {
+    customerId: uuid("customer_id").references(() => customers.id, {
       onDelete: "set null",
     }),
     impactedSolution: text("impacted_solution").notNull(),
@@ -993,11 +993,11 @@ export const projectGapsRelations = relations(projectGaps, ({ one, many }) => ({
 export const projectGapLinks = pgTable(
   "project_gap_links",
   {
-    id: serial("id").primaryKey(),
-    gapId: integer("gap_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    gapId: uuid("gap_id")
       .notNull()
       .references(() => projectGaps.id, { onDelete: "cascade" }),
-    projectId: integer("project_id")
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     linkedBy: varchar("linked_by").references(() => users.id),
@@ -1039,8 +1039,8 @@ export const insertGapSchema = z.object({
     })
     .min(3, "Gap name must be at least 3 characters")
     .max(100, "Gap name must be less than 100 characters"),
-  projectId: z.number().optional().nullable(),
-  customerId: z.number().optional().nullable(),
+  projectId: z.uuid().optional().nullable(),
+  customerId: z.uuid().optional().nullable(),
   impactedSolution: z
     .string({
       error: (issue) =>
@@ -1067,14 +1067,14 @@ export type Gap = typeof projectGaps.$inferSelect;
 export const comments = pgTable(
   "comments",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
-    gapId: integer("gap_id").references(() => projectGaps.id, { onDelete: "cascade" }),
-    criterionId: integer("criterion_id").references((): AnyPgColumn => successCriteria.id, { onDelete: "cascade" }),
-    mapTaskId: integer("map_task_id").references((): AnyPgColumn => mapTasks.id, { onDelete: "cascade" }),
-    parentId: integer("parent_id").references((): AnyPgColumn => comments.id, { onDelete: "cascade" }),
+    gapId: uuid("gap_id").references(() => projectGaps.id, { onDelete: "cascade" }),
+    criterionId: uuid("criterion_id").references((): AnyPgColumn => successCriteria.id, { onDelete: "cascade" }),
+    mapTaskId: uuid("map_task_id").references((): AnyPgColumn => mapTasks.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references((): AnyPgColumn => comments.id, { onDelete: "cascade" }),
     // Soft ref to users.id, like project_messages: archived users keep their comments.
     authorUserId: varchar("author_user_id"),
     body: text("body").notNull(),
@@ -1138,8 +1138,8 @@ export const OutcomeLogicModeEnum = z.enum([
 export const projectOutcomes = pgTable(
   "project_outcomes",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     outcomeType: varchar("outcome_type", { length: 20 }).notNull(),
@@ -1156,16 +1156,16 @@ export const projectOutcomes = pgTable(
     secondaryReasonCodes: text("secondary_reason_codes").array(),
     // Competitors on the project that were in the deal, and the one that won
     // it (lost deals). Soft references to competitors.id.
-    competitorIds: integer("competitor_ids").array(),
-    winningCompetitorId: integer("winning_competitor_id"),
-    linkedGapIds: integer("linked_gap_ids").array(),
+    competitorIds: uuid("competitor_ids").array(),
+    winningCompetitorId: uuid("winning_competitor_id"),
+    linkedGapIds: uuid("linked_gap_ids").array(),
     // Failed success criteria that cost the deal (success_criteria.id).
-    linkedCriteriaIds: integer("linked_criteria_ids").array(),
+    linkedCriteriaIds: uuid("linked_criteria_ids").array(),
     // The project at close, taken by the server (OutcomeSnapshot).
     closeSnapshot: jsonb("close_snapshot").$type<OutcomeSnapshot>(),
     // Which fields the AI drafted and whether the person kept them (AiAssist).
     aiAssist: jsonb("ai_assist").$type<AiAssist>(),
-    primaryGapId: integer("primary_gap_id").references(() => projectGaps.id, {
+    primaryGapId: uuid("primary_gap_id").references(() => projectGaps.id, {
       onDelete: "set null",
     }),
     externalSystemId: varchar("external_system_id", { length: 100 }),
@@ -1201,7 +1201,7 @@ export const projectOutcomesRelations = relations(
 );
 
 export const outcomeConfig = pgTable("outcome_config", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   enabled: boolean("enabled").default(true).notNull(),
   acvThreshold: decimal("acv_threshold", { precision: 15, scale: 2 }),
   frequencyInterval: integer("frequency_interval"),
@@ -1244,8 +1244,8 @@ export const outcomeConfig = pgTable("outcome_config", {
 export const outcomeRequests = pgTable(
   "outcome_requests",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     outcomeType: varchar("outcome_type", { length: 20 }).notNull(),
@@ -1275,7 +1275,7 @@ export const outcomeRequests = pgTable(
  * travel in project payloads or CRM write-back.
  */
 export const projectCrmCloseState = pgTable("project_crm_close_state", {
-  projectId: integer("project_id")
+  projectId: uuid("project_id")
     .primaryKey()
     .references(() => projects.id, { onDelete: "cascade" }),
   crmProvider: varchar("crm_provider", { length: 32 }).notNull(),
@@ -1295,7 +1295,7 @@ export type ProjectCrmCloseState = typeof projectCrmCloseState.$inferSelect;
 export const outcomeReasonCodes = pgTable(
   "outcome_reason_codes",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     outcomeType: varchar("outcome_type", { length: 20 }).notNull(),
     code: varchar("code", { length: 100 }).notNull(),
     label: varchar("label", { length: 100 }),
@@ -1331,7 +1331,7 @@ export const outcomeConfigRelations = relations(outcomeConfig, ({ one }) => ({
 }));
 
 export const insertProjectOutcomeSchema = z.object({
-  projectId: z.number({
+  projectId: z.uuid({
     error: (issue) =>
       issue.input === undefined ? "Project ID is required" : undefined,
   }),
@@ -1349,12 +1349,12 @@ export const insertProjectOutcomeSchema = z.object({
   executiveSummary: z.string().optional().nullable(),
   validationInfluence: ValidationInfluenceEnum.optional().nullable(),
   secondaryReasonCodes: z.array(z.string().min(1).max(100)).max(MAX_SECONDARY_REASONS).optional().nullable(),
-  competitorIds: z.array(z.number().int().positive()).max(50).optional().nullable(),
-  winningCompetitorId: z.number().int().positive().optional().nullable(),
-  linkedGapIds: z.array(z.number()).optional().nullable(),
-  linkedCriteriaIds: z.array(z.number().int().positive()).max(200).optional().nullable(),
+  competitorIds: z.array(z.uuid()).max(50).optional().nullable(),
+  winningCompetitorId: z.uuid().optional().nullable(),
+  linkedGapIds: z.array(z.uuid()).optional().nullable(),
+  linkedCriteriaIds: z.array(z.uuid()).max(200).optional().nullable(),
   aiAssist: aiAssistSchema.optional().nullable(),
-  primaryGapId: z.number().optional().nullable(),
+  primaryGapId: z.uuid().optional().nullable(),
   externalSystemId: z.string().optional().nullable(),
 });
 
@@ -1409,7 +1409,7 @@ export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
 export type InsertWebhookDelivery = typeof webhookDeliveries.$inferInsert;
 
 export const complianceRegulations = pgTable("compliance_regulations", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull().unique(),
   longName: varchar("long_name"),
   category: varchar("category").notNull(),
@@ -1429,11 +1429,11 @@ export const complianceRegulations = pgTable("compliance_regulations", {
 export const industryComplianceRegulations = pgTable(
   "industry_compliance_regulations",
   {
-    id: serial("id").primaryKey(),
-    industryId: integer("industry_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    industryId: uuid("industry_id")
       .references(() => industries.id, { onDelete: "cascade" })
       .notNull(),
-    complianceRegulationId: integer("compliance_regulation_id").references(
+    complianceRegulationId: uuid("compliance_regulation_id").references(
       () => complianceRegulations.id,
       { onDelete: "cascade" },
     ),
@@ -1499,18 +1499,18 @@ export type IndustryComplianceRegulation =
 export const supportRequests = pgTable(
   "support_requests",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     type: varchar("type").notNull(),
     title: varchar("title", { length: 255 }).notNull(),
     description: text("description").notNull(),
     applicationPage: varchar("application_page").notNull(),
     priority: varchar("priority").notNull().default("medium"),
     status: varchar("status").notNull().default("Not Started"),
-    customerId: integer("customer_id").references(() => customers.id),
+    customerId: uuid("customer_id").references(() => customers.id),
     // Soft ref to users.id (FK dropped in migration 036).
     submittedByUserId: varchar("submitted_by_user_id").notNull(),
     assignedToUserId: varchar("assigned_to_user_id").references(() => users.id),
-    attachmentDocumentId: integer("attachment_document_id").references(
+    attachmentDocumentId: uuid("attachment_document_id").references(
       () => documents.id,
     ),
     submittedByName: varchar("submitted_by_name").notNull(),
@@ -1569,9 +1569,9 @@ export const insertSupportRequestSchema = createInsertSchema(supportRequests)
     frequency: z.enum(["Always", "Often", "Sometimes", "Rarely"]).optional(),
     isBlocking: z.boolean().optional(),
     submittedByUserId: z.string(),
-    customerId: z.number().optional(),
+    customerId: z.uuid().optional(),
     assignedToUserId: z.string().optional(),
-    attachmentDocumentId: z.number().optional(),
+    attachmentDocumentId: z.uuid().optional(),
   });
 
 export type InsertSupportRequest = z.infer<typeof insertSupportRequestSchema>;
@@ -1579,7 +1579,7 @@ export type SupportRequest = typeof supportRequests.$inferSelect;
 
 // Database Connections — stores named encrypted PostgreSQL connection strings for runtime DB switching
 export const dbConnections = pgTable("db_connections", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }).notNull(),
   connectionUrl: text("connection_url").notNull(), // @encrypted AES-256-GCM via encryptText/decryptText (server/auth/mfaUtils.ts)
   branch: varchar("branch", { length: 50 }).default("production").notNull(),
@@ -1607,7 +1607,7 @@ export type InsertDbConnection = z.infer<typeof insertDbConnectionSchema>;
 export type DbConnection = typeof dbConnections.$inferSelect;
 
 export const clientErrorLogs = pgTable("client_error_logs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   errorId: varchar("error_id", { length: 255 }).notNull(),
   timestamp: timestamp("timestamp").defaultNow(),
   context: varchar("context", { length: 500 }),
@@ -1644,7 +1644,7 @@ export type ClientErrorLog = typeof clientErrorLogs.$inferSelect;
 // CriteriaIQ's REST API. The raw token is never stored — only a bcrypt hash
 // plus a short display prefix (first 8 chars). Added in migration 056.
 export const apiKeys = pgTable("api_keys", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   keyHash: varchar("key_hash", { length: 255 }).notNull().unique(), // bcrypt of raw token
   keyPrefix: varchar("key_prefix", { length: 12 }).notNull(),       // e.g. "ciq_xxxxx" for display
   label: varchar("label", { length: 255 }).notNull(),
@@ -1678,8 +1678,8 @@ export type McpCallStatus = (typeof MCP_CALL_STATUSES)[number];
 export const mcpToolCalls = pgTable(
   "mcp_tool_calls",
   {
-    id: serial("id").primaryKey(),
-    apiKeyId: integer("api_key_id").references(() => apiKeys.id, { onDelete: "set null" }),
+    id: uuid("id").primaryKey().defaultRandom(),
+    apiKeyId: uuid("api_key_id").references(() => apiKeys.id, { onDelete: "set null" }),
     tool: varchar("tool", { length: 128 }).notNull(),
     argsHash: varchar("args_hash", { length: 64 }),
     status: varchar("status", { length: 16 }).$type<McpCallStatus>().notNull(),
@@ -1704,7 +1704,7 @@ export type InsertMcpToolCall = typeof mcpToolCalls.$inferInsert;
 export const demoModeEvents = pgTable(
   "demo_mode_events",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id").references(() => users.id, { onDelete: "set null" }),
     action: varchar("action", { length: 64 }).notNull(),
     details: text("details"),
@@ -1724,7 +1724,7 @@ export type InsertDemoModeEvent = typeof demoModeEvents.$inferInsert;
 export const demoVisitors = pgTable(
   "demo_visitors",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     tokenHash: varchar("token_hash", { length: 64 }),
     reviewerId: varchar("reviewer_id", { length: 100 }),
     name: varchar("name", { length: 80 }).notNull(),
@@ -1783,7 +1783,7 @@ export type PageViewDaily = typeof pageViewDaily.$inferSelect;
 // Mirrors the salesforce_oauth_config single-row pattern. Added in migration 056.
 // The workflow sync filter columns (migrations 057, 058, 061) were dropped in 081.
 export const n8nConfig = pgTable("n8n_config", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   hostUrl: varchar("host_url", { length: 500 }),
   apiKeyEnc: text("api_key_enc"), // @encrypted AES-256-GCM via encryptText/decryptText (server/auth/mfaUtils.ts)
   isEnabled: boolean("is_enabled").notNull().default(false),

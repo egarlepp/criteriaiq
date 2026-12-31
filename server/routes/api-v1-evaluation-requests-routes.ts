@@ -43,8 +43,8 @@ const isoDate = z
 export const externalEvaluationRequestSchema = z
   .object({
     requesterEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-    customerId: z.number().int().positive(),
-    solutionIds: z.array(z.number().int().positive()).min(1).max(100),
+    customerId: z.uuid(),
+    solutionIds: z.array(z.uuid()).min(1).max(100),
     startDate: isoDate,
     endDate: isoDate,
     topReasons: z.string().trim().min(1).max(5000),
@@ -64,7 +64,7 @@ export const externalEvaluationRequestSchema = z
 
 const accountQuerySchema = z.string().trim().max(200).optional();
 
-function requestUrl(id: number): string {
+function requestUrl(id: string): string {
   return `${getPublicAppUrl()}/project?tab=validation&subtab=evaluation-requests&requestId=${id}`;
 }
 

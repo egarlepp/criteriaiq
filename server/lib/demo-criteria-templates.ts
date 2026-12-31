@@ -14,7 +14,7 @@ import type { DemoSolution } from "./demo-library";
 
 type TemplateEntity = {
   id: string;
-  libraryId: number;
+  libraryId: string;
   type: "solution" | "component" | "criteria" | "outcome" | "action";
   name: string;
 };
@@ -25,7 +25,7 @@ export interface DemoCriteriaTemplatePlan {
   name: string;
   description: string;
   icon: string;
-  rootSolutionId: number;
+  rootSolutionId: string;
   isStarred: boolean;
   instanceEntities: {
     solution: TemplateEntity[];
@@ -42,7 +42,7 @@ export function planCriteriaTemplate(
   solution: Pick<DemoSolution, "id" | "name" | "icon" | "components">,
   starred: boolean,
 ): DemoCriteriaTemplatePlan {
-  const entity = (type: TemplateEntity["type"], libraryId: number, name: string): TemplateEntity => ({
+  const entity = (type: TemplateEntity["type"], libraryId: string, name: string): TemplateEntity => ({
     id: `${type}-${libraryId}-demo`,
     libraryId,
     type,
@@ -80,7 +80,7 @@ export function planCriteriaTemplate(
 }
 
 export interface DemoCriteriaTemplate {
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -91,10 +91,10 @@ export interface DemoCriteriaTemplate {
  */
 export async function seedDemoCriteriaTemplates(
   solutions: readonly DemoSolution[],
-  demoProjects: ReadonlyArray<{ id: number; solutionIds: readonly number[] }>,
+  demoProjects: ReadonlyArray<{ id: string; solutionIds: readonly string[] }>,
   createdBy: string,
-): Promise<Map<number, DemoCriteriaTemplate>> {
-  const bySolution = new Map<number, DemoCriteriaTemplate>();
+): Promise<Map<string, DemoCriteriaTemplate>> {
+  const bySolution = new Map<string, DemoCriteriaTemplate>();
   for (const [index, solution] of solutions.entries()) {
     const plan = planCriteriaTemplate(solution, index === 0);
     const [row] = await db

@@ -77,17 +77,17 @@ const getPhaseBorderColor = (): string => {
 interface MapTemplateContentDisplayProps {
   templateContent: {
     phases: Array<{
-      id: number;
+      id: string;
       name: string;
       description: string | null;
       orderIndex: number;
       steps: Array<{
-        id: number;
+        id: string;
         name: string;
         description: string | null;
         orderIndex: number;
         tasks: Array<{
-          id: number;
+          id: string;
           name: string;
           description: string | null;
           orderIndex: number;

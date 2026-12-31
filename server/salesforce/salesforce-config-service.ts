@@ -5,7 +5,7 @@ import jsforce, { Connection, OAuth2 } from 'jsforce';
 import { salesforceLoginUrlProblem } from '../lib/outbound-url';
 
 interface OAuthConfig {
-  id: number;
+  id: string;
   loginUrl: string;
   customDomain?: string | null;
   clientId: string;
@@ -19,7 +19,7 @@ interface OAuthConfig {
 }
 
 interface OAuthConfigResponse {
-  id: number;
+  id: string;
   loginUrl: string;
   customDomain?: string | null;
   clientIdMasked: string;
@@ -87,7 +87,7 @@ class SalesforceConfigService {
     }
 
     return {
-      id: 0,
+      id: "",
       loginUrl: process.env.SALESFORCE_LOGIN_URL || 'https://login.salesforce.com',
       customDomain: process.env.SALESFORCE_CUSTOM_DOMAIN || null,
       clientId,
@@ -278,11 +278,11 @@ class SalesforceConfigService {
   }
 
   private async updateTestResult(
-    configId: number,
+    configId: string,
     result: string,
     error: string | null
   ): Promise<void> {
-    if (configId === 0) return;
+    if (!configId) return;
 
     await storage.db
       .update(storage.schema.salesforceOauthConfig)

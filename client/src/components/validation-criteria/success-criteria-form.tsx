@@ -25,10 +25,10 @@ import type { DependencyRecord } from "@/components/project-detail/AssumptionsDe
  * inspects `productId`, `solutionIds`, and `isAllSolutions`.
  */
 interface SolutionLinkedEntity {
-  id: number;
+  id: string;
   name: string;
-  productId?: number | null;
-  solutionIds?: number[];
+  productId?: string | null;
+  solutionIds?: string[];
   isAllSolutions?: boolean;
   [key: string]: unknown;
 }
@@ -126,7 +126,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
   }, [criteria, onChange, apiProducts]);
 
   const uniqueSolutionIds = useMemo(() => {
-    const ids = new Set<number>();
+    const ids = new Set<string>();
     criteria.forEach(criterion => {
       const id = criterion.productId ?? findProductByName(criterion.productName || '')?.id;
       if (id) ids.add(id);
@@ -189,25 +189,25 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
 
   // Fetch ALL entities when "Show Hidden" is enabled (for any criterion)
   const { data: allComponents = [] } = useQuery({
-    queryKey: [`/api/components/by-solution/0?includeAll=true`],
+    queryKey: [`/api/components/by-solution/all?includeAll=true`],
     enabled: showHiddenEnabled.component && uniqueSolutionIds.length > 0,
     staleTime: 30000,
   });
 
   const { data: allCriteriaList = [] } = useQuery({
-    queryKey: [`/api/criteria/by-solution/0?includeAll=true`],
+    queryKey: [`/api/criteria/by-solution/all?includeAll=true`],
     enabled: showHiddenEnabled.criteria && uniqueSolutionIds.length > 0,
     staleTime: 30000,
   });
 
   const { data: allOutcomes = [] } = useQuery({
-    queryKey: [`/api/outcomes/by-solution/0?includeAll=true`],
+    queryKey: [`/api/outcomes/by-solution/all?includeAll=true`],
     enabled: showHiddenEnabled.expectedOutcome && uniqueSolutionIds.length > 0,
     staleTime: 30000,
   });
 
   const { data: allActions = [] } = useQuery({
-    queryKey: [`/api/actions/by-solution/0?includeAll=true`],
+    queryKey: [`/api/actions/by-solution/all?includeAll=true`],
     enabled: showHiddenEnabled.actionItem && uniqueSolutionIds.length > 0,
     staleTime: 30000,
   });
@@ -219,7 +219,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
   // them as `SolutionLinkedEntity[]` to keep the lookup strongly typed without
   // pulling in five separate Drizzle row types here.
   const solutionDataLookup = useMemo(() => {
-    const lookup: Record<number, {
+    const lookup: Record<string, {
       components: SolutionLinkedEntity[];
       valueMappings: SolutionLinkedEntity[];
       criteria: SolutionLinkedEntity[];
@@ -542,7 +542,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
               ]));
 
               // Build a global display-number map: criteriaId → number (existing use stored lineNumber or position; new use provisional position)
-              const displayNumberMap = new Map<number | string, number>();
+              const displayNumberMap = new Map<string | string, number>();
               let globalCounter = 0;
               let newGlobalCounter = 0;
               const maxStoredLineNum = criteria
@@ -733,7 +733,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
                               const activeStep = getAccordionStep(tempId);
                               const activeFields = criterion.activeFields || { component: true, valueMapping: true, expectedOutcome: true, actionItem: true };
 
-                              const solutionId = (criterion.productId as number | null | undefined)
+                              const solutionId = (criterion.productId as string | null | undefined)
                                 ?? (findProductByName(criterion.productName || '')?.id ?? null);
 
                               const showHiddenComponent = criterion.showHiddenFields?.component || false;
@@ -922,7 +922,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
                                                 options={componentOptions}
                                                 value={criterion.componentId?.toString() || ""}
                                                 onValueChange={(value) => {
-                                                  const id = value ? parseInt(value) : null;
+                                                  const id = value || null;
                                                   const name = componentOptions.find(o => o.value === value)?.label || "";
                                                   updateCriteriaFields(globalIndex, { componentId: id, componentName: id ? name : "" });
                                                 }}
@@ -938,7 +938,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
                                                 options={valueMappingOptions}
                                                 value={criterion.valueMappingId?.toString() || ""}
                                                 onValueChange={(value) => {
-                                                  const id = value ? parseInt(value) : null;
+                                                  const id = value || null;
                                                   const name = valueMappingOptions.find(o => o.value === value)?.label || "";
                                                   updateCriteriaFields(globalIndex, { valueMappingId: id, valueMappingName: id ? name : null });
                                                 }}
@@ -954,7 +954,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
                                                 options={criteriaOptions}
                                                 value={criterion.criteriaId?.toString() || ""}
                                                 onValueChange={(value) => {
-                                                  const id = value ? parseInt(value) : null;
+                                                  const id = value || null;
                                                   const text = criteriaOptions.find(o => o.value === value)?.label || "";
                                                   updateCriteriaFields(globalIndex, { criteriaId: id, criterion: id ? text : "" });
                                                 }}
@@ -970,7 +970,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
                                                 options={outcomeOptions}
                                                 value={criterion.expectedOutcomeId?.toString() || ""}
                                                 onValueChange={(value) => {
-                                                  const id = value ? parseInt(value) : null;
+                                                  const id = value || null;
                                                   const text = outcomeOptions.find(o => o.value === value)?.label || "";
                                                   updateCriteriaFields(globalIndex, { expectedOutcomeId: id, expectedOutcome: id ? text : "" });
                                                 }}
@@ -986,7 +986,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
                                                 options={actionOptions}
                                                 value={criterion.actionItemId?.toString() || ""}
                                                 onValueChange={(value) => {
-                                                  const id = value ? parseInt(value) : null;
+                                                  const id = value || null;
                                                   const text = actionOptions.find(o => o.value === value)?.label || "";
                                                   updateCriteriaFields(globalIndex, { actionItemId: id, actionItem: id ? text : "" });
                                                 }}
@@ -1073,7 +1073,7 @@ export function SuccessCriteriaForm({ criteria, onChange, selectedSolutions = []
           }))}
           successCriteria={
             criteria
-              .filter((sc): sc is Partial<SuccessCriteria> & { id: number } => sc.id !== undefined)
+              .filter((sc): sc is Partial<SuccessCriteria> & { id: string } => sc.id !== undefined)
               .map((sc) => ({
                 id: sc.id,
                 name: sc.criterion ?? `Criteria ${sc.id}`,

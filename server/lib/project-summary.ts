@@ -17,8 +17,8 @@ function iso(value: Date | null): string | null {
   return value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : null;
 }
 
-function groupByProject(list: StatusCount[]): Map<number, StatusCount[]> {
-  const out = new Map<number, StatusCount[]>();
+function groupByProject(list: StatusCount[]): Map<string, StatusCount[]> {
+  const out = new Map<string, StatusCount[]>();
   for (const entry of list) {
     const bucket = out.get(entry.projectId);
     if (bucket) bucket.push(entry);

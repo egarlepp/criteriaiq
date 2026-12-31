@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 type CallStatus = "ok" | "error" | "throttled";
 
 interface McpCall {
-  id: number;
+  id: string;
   calledAt: string;
   tool: string;
   status: CallStatus;

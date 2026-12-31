@@ -33,7 +33,7 @@ import { DynamicIcon } from "@/components/ui/dynamic-icon";
 import EndDateFlagsSection from "@/components/shared/end-date-flags-section";
 
 interface StatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
@@ -374,7 +374,7 @@ export function FieldSettingsSection() {
   const [isEditCustomTagDialogOpen, setIsEditCustomTagDialogOpen] = useState(false);
 
   const [deleteTagConfirmOpen, setDeleteTagConfirmOpen] = useState(false);
-  const [pendingDeleteTagId, setPendingDeleteTagId] = useState<number | null>(null);
+  const [pendingDeleteTagId, setPendingDeleteTagId] = useState<string | null>(null);
   const [deleteSystemTagConfirmOpen, setDeleteSystemTagConfirmOpen] = useState(false);
   const [pendingDeleteSystemTagName, setPendingDeleteSystemTagName] = useState<string | null>(null);
 
@@ -387,13 +387,13 @@ export function FieldSettingsSection() {
   // the delete only goes through after an explicit confirm, matching
   // the existing Tag / System Tag delete pattern.
   const [deleteStatusConfirmOpen, setDeleteStatusConfirmOpen] = useState(false);
-  const [pendingDeleteStatusId, setPendingDeleteStatusId] = useState<number | null>(null);
+  const [pendingDeleteStatusId, setPendingDeleteStatusId] = useState<string | null>(null);
   const [deleteCustomerStatusConfirmOpen, setDeleteCustomerStatusConfirmOpen] = useState(false);
-  const [pendingDeleteCustomerStatusId, setPendingDeleteCustomerStatusId] = useState<number | null>(null);
+  const [pendingDeleteCustomerStatusId, setPendingDeleteCustomerStatusId] = useState<string | null>(null);
   const [deleteRiskLevelConfirmOpen, setDeleteRiskLevelConfirmOpen] = useState(false);
-  const [pendingDeleteRiskLevelId, setPendingDeleteRiskLevelId] = useState<number | null>(null);
+  const [pendingDeleteRiskLevelId, setPendingDeleteRiskLevelId] = useState<string | null>(null);
   const [deleteRankingConfirmOpen, setDeleteRankingConfirmOpen] = useState(false);
-  const [pendingDeleteRankingId, setPendingDeleteRankingId] = useState<number | null>(null);
+  const [pendingDeleteRankingId, setPendingDeleteRankingId] = useState<string | null>(null);
 
   const { data: statusConfigs = [], isLoading: statusLoading } = useQuery<StatusConfig[]>({
     queryKey: ["/api/status-configs"],
@@ -434,7 +434,7 @@ export function FieldSettingsSection() {
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: Partial<StatusConfig> }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<StatusConfig> }) => {
       return await apiRequest("PUT", `/api/status-configs/${id}`, updates);
     },
     onSuccess: () => {
@@ -447,7 +447,7 @@ export function FieldSettingsSection() {
   });
 
   const deleteStatusMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/status-configs/${id}`);
     },
     onSuccess: () => {
@@ -473,7 +473,7 @@ export function FieldSettingsSection() {
   });
 
   const updateCustomerStatusMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: Partial<any> }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<any> }) => {
       return await apiRequest("PUT", `/api/customer-status-configs/${id}`, updates);
     },
     onSuccess: () => {
@@ -486,7 +486,7 @@ export function FieldSettingsSection() {
   });
 
   const deleteCustomerStatusMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/customer-status-configs/${id}`);
     },
     onSuccess: () => {
@@ -512,7 +512,7 @@ export function FieldSettingsSection() {
   });
 
   const updateRiskLevelMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: Partial<any> }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<any> }) => {
       return await apiRequest("PUT", `/api/risk-level-configs/${id}`, updates);
     },
     onSuccess: () => {
@@ -525,7 +525,7 @@ export function FieldSettingsSection() {
   });
 
   const deleteRiskLevelMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/risk-level-configs/${id}`);
     },
     onSuccess: () => {
@@ -551,7 +551,7 @@ export function FieldSettingsSection() {
   });
 
   const updateRankingMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: Partial<any> }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: Partial<any> }) => {
       return await apiRequest("PUT", `/api/ranking-configs/${id}`, updates);
     },
     onSuccess: () => {
@@ -564,7 +564,7 @@ export function FieldSettingsSection() {
   });
 
   const deleteRankingMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/ranking-configs/${id}`);
     },
     onSuccess: () => {
@@ -592,7 +592,7 @@ export function FieldSettingsSection() {
   });
 
   const deleteTagMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/tags/${id}`);
     },
     onSuccess: () => {
@@ -606,7 +606,7 @@ export function FieldSettingsSection() {
   });
 
   const updateCustomTagMutation = useMutation({
-    mutationFn: async (tagData: { id: number; name: string; description?: string; color: string }) => {
+    mutationFn: async (tagData: { id: string; name: string; description?: string; color: string }) => {
       return await apiRequest("PUT", `/api/tags/${tagData.id}`, {
         name: tagData.name.trim(),
         description: tagData.description?.trim() || null,
@@ -672,7 +672,7 @@ export function FieldSettingsSection() {
     setIsAddingStatus(false);
   };
 
-  const handleRemoveStatus = (statusId: number) => {
+  const handleRemoveStatus = (statusId: string) => {
     if (statusConfigs.length <= 1) {
       showErrorToast("Error", "At least one status must remain");
       return;
@@ -695,7 +695,7 @@ export function FieldSettingsSection() {
     }
   };
 
-  const handleStatusUpdate = (statusId: number, updates: Partial<StatusConfig>) => {
+  const handleStatusUpdate = (statusId: string, updates: Partial<StatusConfig>) => {
     const status = statusConfigs.find((s: StatusConfig) => s.id === statusId);
     if (status && (status.name === "Closed Lost" || status.name === "Closed Won")) {
       showErrorToast("Error", "This status cannot be edited as it is a protected system status.");
@@ -718,7 +718,7 @@ export function FieldSettingsSection() {
     setIsAddingCustomerStatus(false);
   };
 
-  const handleRemoveCustomerStatus = (statusId: number) => {
+  const handleRemoveCustomerStatus = (statusId: string) => {
     if (customerStatusConfigs.length <= 1) {
       showErrorToast("Error", "At least one customer status must remain");
       return;
@@ -735,7 +735,7 @@ export function FieldSettingsSection() {
     }
   };
 
-  const handleCustomerStatusUpdate = (statusId: number, updates: Partial<any>) => {
+  const handleCustomerStatusUpdate = (statusId: string, updates: Partial<any>) => {
     updateCustomerStatusMutation.mutate({ id: statusId, updates });
   };
 
@@ -753,7 +753,7 @@ export function FieldSettingsSection() {
     setIsAddingRiskLevel(false);
   };
 
-  const handleRemoveRiskLevel = (riskLevelId: number) => {
+  const handleRemoveRiskLevel = (riskLevelId: string) => {
     if (riskLevelConfigs.length <= 1) {
       showErrorToast("Error", "At least one risk level must remain");
       return;
@@ -770,7 +770,7 @@ export function FieldSettingsSection() {
     }
   };
 
-  const handleRiskLevelUpdate = (riskLevelId: number, updates: Partial<any>) => {
+  const handleRiskLevelUpdate = (riskLevelId: string, updates: Partial<any>) => {
     updateRiskLevelMutation.mutate({ id: riskLevelId, updates });
   };
 
@@ -788,7 +788,7 @@ export function FieldSettingsSection() {
     setIsAddingRanking(false);
   };
 
-  const handleRemoveRanking = (rankingId: number) => {
+  const handleRemoveRanking = (rankingId: string) => {
     if (rankingConfigs.length <= 1) {
       showErrorToast("Error", "At least one ranking must remain");
       return;
@@ -805,7 +805,7 @@ export function FieldSettingsSection() {
     }
   };
 
-  const handleRankingUpdate = (rankingId: number, updates: Partial<any>) => {
+  const handleRankingUpdate = (rankingId: string, updates: Partial<any>) => {
     updateRankingMutation.mutate({ id: rankingId, updates });
   };
 
@@ -826,7 +826,7 @@ export function FieldSettingsSection() {
     }
   };
 
-  const handleDeleteTag = (tagId: number) => {
+  const handleDeleteTag = (tagId: string) => {
     setPendingDeleteTagId(tagId);
     setDeleteTagConfirmOpen(true);
   };

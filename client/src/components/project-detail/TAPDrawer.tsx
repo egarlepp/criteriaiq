@@ -29,7 +29,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCrmProvider } from "@/hooks/use-crm-provider";
 
 interface ProjectData {
-  id: number;
+  id: string;
   salesStage?: string | null;
   forecastCategory?: string | null;
   mgmtNotes?: string | null;
@@ -42,7 +42,7 @@ interface ProjectData {
 interface TAPDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   onUpdate?: () => void;
 }
 

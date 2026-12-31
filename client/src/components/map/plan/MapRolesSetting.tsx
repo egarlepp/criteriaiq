@@ -17,7 +17,7 @@ import { MAP_ASSIGNMENT_ROLES, enabledMapAssignmentRoles, type MapAssignmentRole
 import { ROLE_AVATAR } from "./MapAssignees";
 
 interface MapRolesSettingProps {
-  projectId: number;
+  projectId: string;
   /** project_maps.assignment_roles; null means every role. */
   stored: readonly string[] | null | undefined;
 }

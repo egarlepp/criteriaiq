@@ -54,7 +54,7 @@ export type NotificationKind =
   | "comment_mention";
 
 export interface NotificationProject {
-  id: number;
+  id: string;
   solutionName?: string | null;
   customerName?: string | null;
   primaryEngineerId?: string | null;
@@ -74,7 +74,7 @@ export interface NotificationPlan {
   /** Only internal-role users may receive it. */
   internalOnly: boolean;
   /** Members of this team are added to the candidates at send time. */
-  candidateTeamId?: number;
+  candidateTeamId?: string;
   params: Record<string, string | null>;
   linkPath: string;
 }
@@ -140,7 +140,7 @@ export function planNotification(
   const teamMatch = MAP_TEAM_ASSIGNED.exec(event.triggerKey);
   if (teamMatch) {
     const itemType = teamMatch[1];
-    const teamId = typeof meta.assignedTeamId === "number" ? meta.assignedTeamId : null;
+    const teamId = typeof meta.assignedTeamId === "string" ? meta.assignedTeamId : null;
     if (teamId === null) return null;
     return {
       kind: "map_item_team_assigned",
@@ -246,7 +246,7 @@ export function registerNotificationListener(): void {
  * `includeCustomers` is false. Never throws.
  */
 export async function notifyProjectPeople(input: {
-  projectId: number;
+  projectId: string;
   kind: NotificationKind;
   actorUserId: string;
   includeCustomers: boolean;
@@ -292,7 +292,7 @@ export async function notifyProjectPeople(input: {
  * users. Never throws.
  */
 export async function notifyProjectRecipients(input: {
-  projectId: number;
+  projectId: string;
   recipients: string[];
   kind: NotificationKind;
   actorUserId: string;
@@ -337,7 +337,7 @@ export interface DirectNotification {
   recipients: Array<string | null | undefined>;
   actorUserId: string | null | undefined;
   /** Every recipient must be able to open this account (null = no account). */
-  customerId: number | null | undefined;
+  customerId: string | null | undefined;
   params: Record<string, string | null>;
   linkPath: string;
 }
@@ -374,10 +374,10 @@ export async function notifyUsers(n: DirectNotification): Promise<number> {
 }
 
 type SupportRequestLike = {
-  id: number;
+  id: string;
   title: string;
   status: string;
-  customerId: number | null;
+  customerId: string | null;
   submittedByUserId: string;
   assignedToUserId: string | null;
 };
@@ -422,7 +422,7 @@ export function notifySupportRequestUpdated(
 }
 
 export function notifyEvaluationRequestSubmitted(input: {
-  customerId: number;
+  customerId: string;
   accountName: string | null;
   requesterName: string | null;
   accountRepresentativeId: string | null | undefined;
@@ -462,7 +462,7 @@ export function notifyAccountLinkExceptionRequested(input: {
 
 export function notifyEvaluationRequestStatusChanged(input: {
   requesterId: string;
-  customerId: number;
+  customerId: string;
   accountName: string | null;
   newStatus: string;
   actorUserId: string;

@@ -40,7 +40,7 @@ function normalizeOutcome(raw: string): Outcome | null {
 }
 
 export function buildPersonSummary(data: PersonSummaryData, userId: string, email: string): PersonSummaryV1 {
-  const outcomeByProject = new Map<number, Outcome>();
+  const outcomeByProject = new Map<string, Outcome>();
   for (const { projectId, outcomeType } of data.outcomes) {
     const outcome = normalizeOutcome(outcomeType);
     if (outcome) outcomeByProject.set(projectId, outcome);
@@ -48,7 +48,7 @@ export function buildPersonSummary(data: PersonSummaryData, userId: string, emai
 
   const validations = { total: 0, active: 0, completed: 0, won: 0, lost: 0, cancelled: 0 };
   const roles: Partial<Record<ProjectSummaryTeamRole, PersonSummaryRoleCounts>> = {};
-  const counted = new Set<number>();
+  const counted = new Set<string>();
   let firstStart: Date | null = null;
   let lastCompleted: Date | null = null;
 

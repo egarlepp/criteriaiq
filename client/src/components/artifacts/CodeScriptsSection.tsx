@@ -57,13 +57,13 @@ import {
 } from "lucide-react";
 
 interface CodeScript {
-  id: number;
+  id: string;
   name: string;
   description: string;
   scriptType: string;
   content: string;
-  solutionIds: number[];
-  accountIds: number[] | null;
+  solutionIds: string[];
+  accountIds: string[] | null;
   owner: string;
   ownerId: string;
   isActive: boolean;
@@ -153,11 +153,11 @@ function CollapsibleSection({
 
 interface CodeScriptTableProps {
   items: CodeScript[];
-  products: Array<{ id: number; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>;
+  products: Array<{ id: string; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>;
   onView: (script: CodeScript) => void;
   onCopy: (script: CodeScript) => void;
   onEdit: (script: CodeScript) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
 }
 
 function CodeScriptTable({ items, products, onView, onCopy, onEdit, onDelete }: CodeScriptTableProps) {
@@ -301,7 +301,7 @@ function CodeScriptsSectionContent({ searchTerm, selectedType, selectedSolution 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteConfirmMessage, setDeleteConfirmMessage] = useState("Are you sure you want to delete this code script?");
 
   const [myExpanded, setMyExpanded] = useState(true);
@@ -313,13 +313,13 @@ function CodeScriptsSectionContent({ searchTerm, selectedType, selectedSolution 
     staleTime: 0,
   });
 
-  const { data: products = [] } = useQuery<Array<{ id: number; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>>({
+  const { data: products = [] } = useQuery<Array<{ id: string; name: string; isActive: boolean; solutionIcon?: string; solutionIconName?: string | null }>>({
     queryKey: ["/api/products"],
     staleTime: 0,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/code-scripts/${id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
@@ -336,7 +336,7 @@ function CodeScriptsSectionContent({ searchTerm, selectedType, selectedSolution 
     },
   });
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (id: string) => {
     const script = codeScripts.find((s) => s.id === id);
     setDeleteConfirmMessage(`Are you sure you want to delete the code script "${script?.name || ""}"?`);
     setPendingDeleteId(id);
@@ -370,7 +370,7 @@ function CodeScriptsSectionContent({ searchTerm, selectedType, selectedSolution 
       const matchesType = selectedType === "all" || script.scriptType === selectedType;
       const matchesSolution =
         selectedSolution === "all" ||
-        (script.solutionIds && script.solutionIds.includes(parseInt(selectedSolution)));
+        (script.solutionIds && script.solutionIds.includes(selectedSolution));
       return matchesSearch && matchesType && matchesSolution;
     });
   }, [codeScripts, searchTerm, selectedType, selectedSolution]);
@@ -552,7 +552,7 @@ function EditCodeScriptDialog({ script, open, onOpenChange, onEditSuccess }: Edi
   const [content, setContent] = useState("");
   const [description, setDescription] = useState("");
   const [selectedSolutions, setSelectedSolutions] = useState<string[]>([]);
-  const [selectedAccounts, setSelectedAccounts] = useState<number[]>([]);
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
   const [isNASelected, setIsNASelected] = useState(true);
   const [isContentInitialized, setIsContentInitialized] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -626,7 +626,7 @@ function EditCodeScriptDialog({ script, open, onOpenChange, onEditSuccess }: Edi
       showErrorToast("Error", "Please enter a name for the code script");
       return;
     }
-    let accountIdsToSend: number[] | null;
+    let accountIdsToSend: string[] | null;
     if (isCustomerRole) {
       accountIdsToSend = script.accountIds;
     } else if (isNASelected) {
@@ -639,7 +639,7 @@ function EditCodeScriptDialog({ script, open, onOpenChange, onEditSuccess }: Edi
       scriptType,
       content,
       description: description.trim(),
-      solutionIds: selectedSolutions.map((id) => parseInt(id)),
+      solutionIds: selectedSolutions.map((id) => id),
       accountIds: accountIdsToSend,
       isActive,
     });
@@ -659,7 +659,7 @@ function EditCodeScriptDialog({ script, open, onOpenChange, onEditSuccess }: Edi
     }
   };
 
-  const handleAccountToggle = (accountId: number) => {
+  const handleAccountToggle = (accountId: string) => {
     setIsNASelected(false);
     setSelectedAccounts((prev) =>
       prev.includes(accountId) ? prev.filter((id) => id !== accountId) : [...prev, accountId]

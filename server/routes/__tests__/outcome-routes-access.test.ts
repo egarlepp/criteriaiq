@@ -10,10 +10,12 @@ import express from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
+const { testId } = await vi.hoisted(() => import("../../../test/ids"));
+
 const state = vi.hoisted(() => ({
   user: { id: "u1", role: "Customer", email: "c@example.com" } as { id: string; role: string; email: string },
   perms: [] as { section: string; permission: string }[],
-  project: { id: 5, primaryEngineerId: "eng", salesStage: "Closed Won", customerUsers: [] } as Record<string, unknown> | null,
+  project: { id: testId(5), primaryEngineerId: "eng", salesStage: "Closed Won", customerUsers: [] } as Record<string, unknown> | null,
   outcome: null as Record<string, unknown> | null,
 }));
 
@@ -25,10 +27,10 @@ const storageMock = vi.hoisted(() => ({
   getAllProjectOutcomes: vi.fn(async () => []),
   getOutcomeStatistics: vi.fn(async () => ({})),
   getOutcomesWithMissingData: vi.fn(async () => []),
-  createProjectOutcome: vi.fn(async (data: Record<string, unknown>) => ({ id: 1, ...data })),
-  updateProjectOutcome: vi.fn(async (_id: number, data: Record<string, unknown>) => ({ id: 1, ...data })),
+  createProjectOutcome: vi.fn(async (data: Record<string, unknown>) => ({ id: testId(1), ...data })),
+  updateProjectOutcome: vi.fn(async (_id: number, data: Record<string, unknown>) => ({ id: testId(1), ...data })),
   deleteProjectOutcome: vi.fn(async () => undefined),
-  getOutcomeConfig: vi.fn(async () => ({ id: 1, enabled: true, logicMode: "always", closureCounter: 0 })),
+  getOutcomeConfig: vi.fn(async () => ({ id: testId(1), enabled: true, logicMode: "always", closureCounter: 0 })),
   upsertOutcomeConfig: vi.fn(async (data: Record<string, unknown>) => data),
   getOutcomeRequest: vi.fn(async () => null),
   listOutcomeReasonCodes: vi.fn(async (type: string) =>
@@ -39,9 +41,9 @@ const storageMock = vi.hoisted(() => ({
       { code: "Technical Gap", outcomeType: "lost", isActive: true },
     ].filter((c) => c.outcomeType === type),
   ),
-  getProjectCompetitorNames: vi.fn(async () => [{ id: 31, name: "Rival" }]),
-  filterProjectGapIds: vi.fn(async (_p: number, ids: number[]) => ids.filter((id) => id === 21)),
-  filterProjectCriteriaIds: vi.fn(async (_p: number, ids: number[]) => ids.filter((id) => id === 11)),
+  getProjectCompetitorNames: vi.fn(async () => [{ id: testId(31), name: "Rival" }]),
+  filterProjectGapIds: vi.fn(async (_p: number, ids: number[]) => ids.filter((id) => id === testId(21))),
+  filterProjectCriteriaIds: vi.fn(async (_p: number, ids: number[]) => ids.filter((id) => id === testId(11))),
   getOutcomeSnapshotInput: vi.fn(async () => ({
     project: { status: "Closed", customerStatus: null, salesStage: "Closed Won", opportunityAcvValue: "", startDate: null, endDate: null, completedDate: null },
     criteria: [],
@@ -88,7 +90,7 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 beforeEach(() => {
   state.user = { id: "u1", role: "Customer", email: "c@example.com" };
   state.perms = [];
-  state.project = { id: 5, primaryEngineerId: "eng", salesStage: "Closed Won", customerUsers: [] };
+  state.project = { id: testId(5), primaryEngineerId: "eng", salesStage: "Closed Won", customerUsers: [] };
   state.outcome = null;
   vi.clearAllMocks();
 });
@@ -101,24 +103,24 @@ function send(method: string, path: string, body?: unknown) {
   });
 }
 
-const VALID = { projectId: 5, outcomeType: "won", primaryReasonCode: "Technical Fit" };
+const VALID = { projectId: testId(5), outcomeType: "won", primaryReasonCode: "Technical Fit" };
 
 describe("outcome routes", () => {
   it("refuse outside users everywhere, even with explicit project access", async () => {
     state.project = { ...state.project!, customerUsers: [{ userId: "u1", permission: "edit" }] };
-    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Pricing" };
+    state.outcome = { id: testId(1), projectId: testId(5), outcomeType: "won", primaryReasonCode: "Pricing" };
     for (const role of ["Customer", "Partner", "Guest"]) {
       state.user = { id: "u1", role, email: "c@example.com" };
       for (const [method, path, body] of [
         ["GET", "/api/project-outcomes"],
         ["GET", "/api/project-outcomes/statistics"],
         ["GET", "/api/project-outcomes/missing"],
-        ["GET", "/api/project-outcomes/5"],
-        ["GET", "/api/projects/5/outcome-request"],
-        ["GET", "/api/project-outcomes/check-required/5"],
+        ["GET", `/api/project-outcomes/${testId(5)}`],
+        ["GET", `/api/projects/${testId(5)}/outcome-request`],
+        ["GET", `/api/project-outcomes/check-required/${testId(5)}`],
         ["POST", "/api/project-outcomes", VALID],
-        ["PATCH", "/api/project-outcomes/1", { executiveSummary: "x" }],
-        ["DELETE", "/api/project-outcomes/1"],
+        ["PATCH", `/api/project-outcomes/${testId(1)}`, { executiveSummary: "x" }],
+        ["DELETE", `/api/project-outcomes/${testId(1)}`],
       ] as Array<[string, string, unknown?]>) {
         expect((await send(method, path, body)).status, `${role} ${method} ${path}`).toBe(403);
       }
@@ -150,10 +152,10 @@ describe("outcome routes", () => {
 
   it("validate the body and the reason code", async () => {
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
-    expect((await send("POST", "/api/project-outcomes", { projectId: 5 })).status).toBe(400);
+    expect((await send("POST", "/api/project-outcomes", { projectId: testId(5) })).status).toBe(400);
     expect((await send("POST", "/api/project-outcomes", { ...VALID, technicalFitScore: 500 })).status).toBe(400);
     expect((await send("POST", "/api/project-outcomes", { ...VALID, primaryReasonCode: "Technical Gap" })).status).toBe(400);
-    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Pricing" };
+    state.outcome = { id: testId(1), projectId: testId(5), outcomeType: "won", primaryReasonCode: "Pricing" };
     expect((await send("POST", "/api/project-outcomes", VALID)).status).toBe(409);
   });
 
@@ -164,11 +166,11 @@ describe("outcome routes", () => {
     expect((await post({ secondaryReasonCodes: ["Technical Fit"] })).status).toBe(400);
     expect((await post({ secondaryReasonCodes: ["Relationship"] })).status).toBe(400);
     expect((await post({ secondaryReasonCodes: ["A", "B", "C", "D"] })).status).toBe(400);
-    expect((await post({ competitorIds: [31] })).status).toBe(201);
-    expect((await post({ competitorIds: [99] })).status).toBe(400);
-    expect((await post({ winningCompetitorId: 99 })).status).toBe(400);
-    expect((await post({ linkedGapIds: [21, 22] })).status).toBe(400);
-    expect((await post({ linkedCriteriaIds: [12] })).status).toBe(400);
+    expect((await post({ competitorIds: [testId(31)] })).status).toBe(201);
+    expect((await post({ competitorIds: [testId(99)] })).status).toBe(400);
+    expect((await post({ winningCompetitorId: testId(99) })).status).toBe(400);
+    expect((await post({ linkedGapIds: [testId(21), testId(22)] })).status).toBe(400);
+    expect((await post({ linkedCriteriaIds: [testId(12)] })).status).toBe(400);
   });
 
   it("save the close snapshot on a new outcome", async () => {
@@ -181,17 +183,17 @@ describe("outcome routes", () => {
 
   it("keep a reason that was switched off on the outcome that already has it", async () => {
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
-    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Relationship", secondaryReasonCodes: null };
-    expect((await send("PATCH", "/api/project-outcomes/1", { primaryReasonCode: "Relationship" })).status).toBe(200);
-    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Pricing", secondaryReasonCodes: null };
-    expect((await send("PATCH", "/api/project-outcomes/1", { primaryReasonCode: "Relationship" })).status).toBe(400);
+    state.outcome = { id: testId(1), projectId: testId(5), outcomeType: "won", primaryReasonCode: "Relationship", secondaryReasonCodes: null };
+    expect((await send("PATCH", `/api/project-outcomes/${testId(1)}`, { primaryReasonCode: "Relationship" })).status).toBe(200);
+    state.outcome = { id: testId(1), projectId: testId(5), outcomeType: "won", primaryReasonCode: "Pricing", secondaryReasonCodes: null };
+    expect((await send("PATCH", `/api/project-outcomes/${testId(1)}`, { primaryReasonCode: "Relationship" })).status).toBe(400);
   });
 
   it("never move an outcome to another project on update", async () => {
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
-    state.outcome = { id: 1, projectId: 5, outcomeType: "won", primaryReasonCode: "Pricing" };
-    expect((await send("PATCH", "/api/project-outcomes/1", { projectId: 99, executiveSummary: "ok" })).status).toBe(200);
-    expect(storageMock.updateProjectOutcome).toHaveBeenCalledWith(1, { executiveSummary: "ok" });
+    state.outcome = { id: testId(1), projectId: testId(5), outcomeType: "won", primaryReasonCode: "Pricing" };
+    expect((await send("PATCH", `/api/project-outcomes/${testId(1)}`, { projectId: testId(99), executiveSummary: "ok" })).status).toBe(200);
+    expect(storageMock.updateProjectOutcome).toHaveBeenCalledWith(testId(1), { executiveSummary: "ok" });
   });
 
   it("keep the capture rules Admin-only and validated", async () => {

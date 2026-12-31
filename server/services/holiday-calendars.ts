@@ -117,7 +117,7 @@ export function clearHolidayCountriesCache(): void {
 
 /** Downloads the given years into one country calendar, replacing those years. */
 export async function refreshHolidayCalendar(
-  calendarId: number,
+  calendarId: string,
   years: number[] = defaultRefreshYears(),
   fetchFn?: FetchLike,
 ): Promise<HolidayRefreshResult> {

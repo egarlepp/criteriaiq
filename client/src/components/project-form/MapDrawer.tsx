@@ -49,7 +49,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { isMapExternalRole, mapDrawerTabsForRole, type MapDrawerTab } from "@shared/map-drawer-tabs";
 
 interface MapDrawerProps {
-  projectId: number;
+  projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accessLevel?: "edit" | "view" | "read" | "none";

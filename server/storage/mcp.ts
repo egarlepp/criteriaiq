@@ -24,13 +24,13 @@ export interface McpProjectFilter {
 }
 
 export interface McpActivityRow {
-  id: number;
+  id: string;
   calledAt: Date;
   tool: string;
   status: McpCallStatus;
   latencyMs: number | null;
   error: string | null;
-  apiKeyId: number | null;
+  apiKeyId: string | null;
   apiKeyLabel: string | null;
   apiKeyPrefix: string | null;
 }
@@ -75,11 +75,11 @@ export class McpStorageMixin {
       .select(projectSummaryColumns)
       .from(projects)
       .where(clauses.length ? and(...clauses) : undefined)
-      .orderBy(desc(projects.id))
+      .orderBy(desc(projects.createdAt), desc(projects.id))
       .limit(filter.limit);
   }
 
-  async mcpGetProject(id: number) {
+  async mcpGetProject(id: string) {
     const [project] = await db
       .select({
         ...projectSummaryColumns,
@@ -111,7 +111,7 @@ export class McpStorageMixin {
     };
   }
 
-  async mcpListSuccessCriteria(projectId: number, status: string | undefined, limit: number) {
+  async mcpListSuccessCriteria(projectId: string, status: string | undefined, limit: number) {
     const clauses: SQL[] = [eq(successCriteria.projectId, projectId), eq(successCriteria.isActive, true)];
     if (status) clauses.push(eq(successCriteria.status, status));
     return db

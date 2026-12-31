@@ -77,7 +77,7 @@ Defines assessment rulesets that group related criteria together.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial (PK) | Auto-incrementing primary key |
+| `id` | uuid (PK) | Primary key |
 | `name` | varchar | Ruleset display name (e.g., "Risk Assessment") |
 | `category` | varchar | Category classification: `risk`, `product`, `engagement`, `general`, `technical`, `compliance`, `coachiq` |
 | `description` | text | Purpose and scope description |
@@ -100,8 +100,8 @@ Individual assessment criteria belonging to a ruleset.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial (PK) | Auto-incrementing primary key |
-| `ruleset_id` | integer (FK → assessment_rulesets.id) | Parent ruleset |
+| `id` | uuid (PK) | Primary key |
+| `ruleset_id` | uuid (FK → assessment_rulesets.id) | Parent ruleset |
 | `name` | varchar | Criterion name (e.g., "Timeline Risk") |
 | `description` | text | What this criterion evaluates |
 | `category` | varchar | Category: `timeline`, `technical`, `resource`, `customer`, `success_criteria`, `performance`, `custom` |
@@ -120,9 +120,9 @@ Stores the results of each AI assessment run.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial (PK) | Auto-incrementing primary key |
-| `project_id` | integer (FK → projects.id) | Project that was analyzed |
-| `ruleset_id` | integer (FK → assessment_rulesets.id) | Ruleset used for analysis |
+| `id` | uuid (PK) | Primary key |
+| `project_id` | uuid (FK → projects.id) | Project that was analyzed |
+| `ruleset_id` | uuid (FK → assessment_rulesets.id) | Ruleset used for analysis |
 | `overall_risk_score` | decimal(5,2) | Overall score 0–100 |
 | `risk_level` | varchar | Classified level: `low`, `medium`, `high`, `critical` |
 | `criteria_scores` | jsonb | Per-criterion scores (e.g., `{"Timeline Risk": 45, "Technical Complexity Risk": 72}`) |
@@ -143,9 +143,9 @@ Tracks alerts generated when projects score high or critical.
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial (PK) | Auto-incrementing primary key |
-| `project_id` | integer (FK → projects.id) | Related project |
-| `risk_prediction_id` | integer (FK → project_risk_predictions.id) | Related prediction |
+| `id` | uuid (PK) | Primary key |
+| `project_id` | uuid (FK → projects.id) | Related project |
+| `risk_prediction_id` | uuid (FK → project_risk_predictions.id) | Related prediction |
 | `alert_type` | varchar | Alert type: `risk_increase`, `risk_decrease`, `new_risk`, `critical`, `high_risk` |
 | `severity` | varchar | Alert severity level |
 | `message` | text | Alert message content |
@@ -368,7 +368,7 @@ Persists the analysis result:
   "description": "Risk related to project timeline constraints",
   "category": "timeline",
   "weight": 0.20,
-  "rulesetId": 1,
+  "rulesetId": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
   "isActive": true,
   "dataSources": [
     "project.status",

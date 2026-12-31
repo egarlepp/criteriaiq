@@ -67,7 +67,7 @@ export function EmailConfigurationForm() {
   });
 
   const testMutation = useMutation({
-    mutationFn: async (data: { toEmail: string; templateId?: number }) =>
+    mutationFn: async (data: { toEmail: string; templateId?: string }) =>
       (await apiRequest("POST", "/api/email-configuration/test", data)) as { success?: boolean; message?: string } | null,
     onSuccess: (data) => {
       // The server answers 200 with { success: false } when delivery fails.

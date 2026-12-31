@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useEffect, useMemo, type ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +32,7 @@ import {
 import type { RiskCriteria, ProjectRiskPrediction } from "@shared/schema";
 
 interface AssessmentAuditDrawerProps {
-  projectId: number | null;
+  projectId: string | null;
   projectName?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -70,10 +71,10 @@ const getRiskLevelColor = (level: string) => {
 export function AssessmentAuditDrawer({ projectId, projectName, open, onOpenChange }: AssessmentAuditDrawerProps) {
   const [showRawPrompt, setShowRawPrompt] = useState(false);
   const [showRawResponse, setShowRawResponse] = useState(false);
-  const [expandedHistoryRaw, setExpandedHistoryRaw] = useState<Record<number, 'prompt' | 'response' | null>>({});
+  const [expandedHistoryRaw, setExpandedHistoryRaw] = useState<Record<string, 'prompt' | 'response' | null>>({});
   const [historyPage, setHistoryPage] = useState(0);
-  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Set<number>>(new Set());
-  const [selectedReportPredictionId, setSelectedReportPredictionId] = useState<number | null>(null);
+  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Set<string>>(new Set());
+  const [selectedReportPredictionId, setSelectedReportPredictionId] = useState<string | null>(null);
   const historyPageSize = 5;
 
   const { data: rawRiskPredictions = [], isLoading: predictionsLoading } = useQuery<ProjectRiskPrediction[]>({
@@ -251,7 +252,7 @@ export function AssessmentAuditDrawer({ projectId, projectName, open, onOpenChan
                                   <span>·</span>
                                   <Layers className="h-3 w-3 text-purple-500" />
                                   <span className="text-purple-600 dark:text-purple-400">
-                                    {rulesets.find((r: any) => r.id === prediction.rulesetId)?.name || `Ruleset #${prediction.rulesetId}`}
+                                    {rulesets.find((r: any) => r.id === prediction.rulesetId)?.name || `Ruleset #${shortId(prediction.rulesetId)}`}
                                   </span>
                                 </>
                               )}
@@ -437,7 +438,7 @@ export function AssessmentAuditDrawer({ projectId, projectName, open, onOpenChan
                     <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                     <span className="text-sm text-purple-700 dark:text-purple-300">
                       Ruleset: <span className="font-medium">
-                        {rulesets?.find((r: any) => r.id === reportData.rulesetId)?.name || `ID #${reportData.rulesetId}`}
+                        {rulesets?.find((r: any) => r.id === reportData.rulesetId)?.name || `ID #${shortId(reportData.rulesetId)}`}
                       </span>
                     </span>
                   </div>
@@ -474,7 +475,7 @@ export function AssessmentAuditDrawer({ projectId, projectName, open, onOpenChan
                         <Layers className="h-3.5 w-3.5 text-purple-500" />
                         <span>Ruleset:</span>
                         <span className="font-medium text-purple-600 dark:text-purple-400">
-                          {rulesets.find((r: any) => r.id === reportData.rulesetId)?.name || `Ruleset #${reportData.rulesetId}`}
+                          {rulesets.find((r: any) => r.id === reportData.rulesetId)?.name || `Ruleset #${shortId(reportData.rulesetId)}`}
                         </span>
                       </div>
                     )}

@@ -16,6 +16,7 @@
 //     body to use db directly.
 //   - The class-method-backed seedXxx() / initializeXxx() wrappers
 //     remain in storage.ts (Strategy 2 mixin territory).
+import { shortId } from "@shared/ids";
 import { db } from "../db";
 import { eq, and, sql } from "drizzle-orm";
 import {
@@ -65,8 +66,8 @@ export async function backfillProjectNames() {
 
     const parts = [customerAbbrev, solutionAbbrevs].filter(p => p.length > 0);
     const generatedName = parts.length > 0
-      ? `${parts.join('-')}-${project.id}`
-      : `Project-${project.id}`;
+      ? `${parts.join('-')}-${shortId(project.id)}`
+      : `Project-${shortId(project.id)}`;
 
     await db.update(projects).set({ name: generatedName }).where(eq(projects.id, project.id));
     updated++;
@@ -395,7 +396,7 @@ export async function backfillPermissionPageValues() {
       list.push({ section: row.section, permission: row.permission });
       byUser.set(row.userId, list);
     }
-    const byRole = new Map<number, { section: string; permission: string }[]>();
+    const byRole = new Map<string, { section: string; permission: string }[]>();
     for (const row of roleRows) {
       const list = byRole.get(row.roleId) ?? [];
       list.push({ section: row.section, permission: row.permission });
@@ -506,7 +507,7 @@ export async function backfillCustomerCrmAccountIds(): Promise<void> {
     .select({ id: customers.id, accountName: customers.accountName, url: customers.salesforceAccountUrl })
     .from(customers)
     .where(sql`${customers.crmAccountId} IS NULL AND coalesce(${customers.salesforceAccountUrl}, '') <> ''`)
-    .orderBy(customers.id);
+    .orderBy(customers.createdAt, customers.id);
   if (rows.length === 0) return;
 
   let linked = 0;
@@ -519,7 +520,7 @@ export async function backfillCustomerCrmAccountIds(): Promise<void> {
       linked++;
     } catch (error) {
       if (!isCrmAccountConflict(error)) throw error;
-      duplicates.push(`${row.accountName} (#${row.id})`);
+      duplicates.push(`${row.accountName} (#${shortId(row.id)})`);
     }
   }
   console.log(`✅ Account CRM ids backfilled: ${linked} linked`);

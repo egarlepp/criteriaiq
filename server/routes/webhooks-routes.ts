@@ -126,7 +126,7 @@ export function registerWebhooksRoutes(app: Express) {
   // GET /api/webhooks/:id - Get a single webhook
   app.get("/api/webhooks/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const webhookId = parseInt(req.params.id as string);
+      const webhookId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
@@ -235,7 +235,7 @@ export function registerWebhooksRoutes(app: Express) {
   // PUT /api/webhooks/:id - Update a webhook
   app.put("/api/webhooks/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const webhookId = parseInt(req.params.id as string);
+      const webhookId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
@@ -338,7 +338,7 @@ export function registerWebhooksRoutes(app: Express) {
   // DELETE /api/webhooks/:id - Delete a webhook
   app.delete("/api/webhooks/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const webhookId = parseInt(req.params.id as string);
+      const webhookId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
@@ -372,7 +372,7 @@ export function registerWebhooksRoutes(app: Express) {
   // POST /api/webhooks/:id/test - Test a webhook
   app.post("/api/webhooks/:id/test", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const webhookId = parseInt(req.params.id as string);
+      const webhookId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
@@ -404,7 +404,7 @@ export function registerWebhooksRoutes(app: Express) {
   // GET /api/webhooks/:id/deliveries - Get delivery history for a webhook
   app.get("/api/webhooks/:id/deliveries", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const webhookId = parseInt(req.params.id as string);
+      const webhookId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const limit = parseInt(req.query.limit as string) || 10;
@@ -458,7 +458,7 @@ export function registerWebhooksRoutes(app: Express) {
   // POST /api/webhooks/:id/toggle - Toggle webhook active state
   app.post("/api/webhooks/:id/toggle", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const webhookId = parseInt(req.params.id as string);
+      const webhookId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 

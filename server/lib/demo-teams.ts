@@ -91,7 +91,7 @@ export interface DemoTeams {
   teams: number;
   subteams: number;
   /** The owning team and subteam for a demo project, from its primary SE. */
-  placeFor(primaryEngineerId: string): { teamId: number; subteamId: number };
+  placeFor(primaryEngineerId: string): { teamId: string; subteamId: string };
 }
 
 function staffId(staff: DemoStaff, who: StaffKey): string {
@@ -116,8 +116,8 @@ function staffId(staff: DemoStaff, who: StaffKey): string {
 export async function seedDemoTeams(staff: DemoStaff): Promise<DemoTeams> {
   await db.delete(teams).where(eq(teams.isDemo, true));
 
-  const teamIds = new Map<TeamSpec["key"], number>();
-  const subteamIds = new Map<string, number>();
+  const teamIds = new Map<TeamSpec["key"], string>();
+  const subteamIds = new Map<string, string>();
   const hasDefault = new Set<string>();
   let subteamCount = 0;
 
@@ -165,11 +165,11 @@ export async function seedDemoTeams(staff: DemoStaff): Promise<DemoTeams> {
     }
   }
 
-  const seTeam = teamIds.get("se") as number;
-  const salesTeam = teamIds.get("sales") as number;
-  const regionFor = new Map<string, number>([
-    [staffId(staff, "se1"), subteamIds.get("east") as number],
-    [staffId(staff, "se2"), subteamIds.get("west") as number],
+  const seTeam = teamIds.get("se") as string;
+  const salesTeam = teamIds.get("sales") as string;
+  const regionFor = new Map<string, string>([
+    [staffId(staff, "se1"), subteamIds.get("east") as string],
+    [staffId(staff, "se2"), subteamIds.get("west") as string],
   ]);
 
   return {
@@ -177,11 +177,11 @@ export async function seedDemoTeams(staff: DemoStaff): Promise<DemoTeams> {
     subteams: subteamCount,
     placeFor(primaryEngineerId) {
       if (faker.number.float({ min: 0, max: 1 }) < SALES_OWNED_SHARE) {
-        return { teamId: salesTeam, subteamId: subteamIds.get("strategic") as number };
+        return { teamId: salesTeam, subteamId: subteamIds.get("strategic") as string };
       }
       return {
         teamId: seTeam,
-        subteamId: regionFor.get(primaryEngineerId) ?? (subteamIds.get("na") as number),
+        subteamId: regionFor.get(primaryEngineerId) ?? (subteamIds.get("na") as string),
       };
     },
   };

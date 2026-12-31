@@ -47,7 +47,7 @@ export function dueSoonDaysRemaining(todayIso: string, dueIso: string, cal: Work
 }
 
 /** One reminder per owner, item and due date. */
-export function dueSoonKey(ownerId: string, itemType: string, itemId: number | string, dueIso: string): string {
+export function dueSoonKey(ownerId: string, itemType: string, itemId: string, dueIso: string): string {
   return `${ownerId}|${itemType}|${itemId}|${dueIso}`;
 }
 

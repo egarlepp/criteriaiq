@@ -1,10 +1,10 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   index,
-  serial,
   boolean,
   integer,
   unique,
@@ -17,9 +17,9 @@ import { customers } from "./customers";
 export const allowedDomains = pgTable(
   "allowed_domains",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     domain: varchar("domain", { length: 255 }).notNull().unique(),
-    accountId: integer("account_id").references(() => customers.id, {
+    accountId: uuid("account_id").references(() => customers.id, {
       onDelete: "set null",
     }),
     autoApprove: boolean("auto_approve").notNull().default(true),
@@ -48,9 +48,9 @@ export const allowedDomainsRelations = relations(allowedDomains, ({ one }) => ({
 export const accessCodes = pgTable(
   "access_codes",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     code: varchar("code", { length: 50 }).notNull().unique(),
-    associatedAccountId: integer("associated_account_id").references(
+    associatedAccountId: uuid("associated_account_id").references(
       () => customers.id,
     ),
     associatedAccountName: varchar("associated_account_name", { length: 255 }),
@@ -90,8 +90,8 @@ export const accessCodesRelations = relations(accessCodes, ({ one, many }) => ({
 export const accessCodeUsage = pgTable(
   "access_code_usage",
   {
-    id: serial("id").primaryKey(),
-    accessCodeId: integer("access_code_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    accessCodeId: uuid("access_code_id")
       .notNull()
       .references(() => accessCodes.id, { onDelete: "cascade" }),
     userId: varchar("user_id")
@@ -123,7 +123,7 @@ export const accessCodeUsageRelations = relations(
 export const domainAuditLog = pgTable(
   "domain_audit_log",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     domain: varchar("domain", { length: 255 }).notNull(),
     action: varchar("action", { length: 20 }).notNull(),
     performedBy: varchar("performed_by").references(() => users.id),
@@ -163,7 +163,7 @@ export const domainAuditLog = pgTable(
 export const schemaMigrationAudit = pgTable(
   "schema_migration_audit",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     filename: text("filename").notNull(),
     userId: varchar("user_id"),
     userEmail: varchar("user_email", { length: 255 }),
@@ -186,8 +186,8 @@ export type InsertSchemaMigrationAuditEntry = typeof schemaMigrationAudit.$infer
 export const accessCodeAuditLog = pgTable(
   "access_code_audit_log",
   {
-    id: serial("id").primaryKey(),
-    accessCodeId: integer("access_code_id"),
+    id: uuid("id").primaryKey().defaultRandom(),
+    accessCodeId: uuid("access_code_id"),
     code: varchar("code", { length: 50 }).notNull(),
     action: varchar("action", { length: 20 }).notNull(),
     performedBy: varchar("performed_by").references(() => users.id),
@@ -212,7 +212,7 @@ export const insertAllowedDomainSchema = z.object({
 
 export const insertAccessCodeSchema = z.object({
   code: z.string().min(4, "Code must be at least 4 characters"),
-  associatedAccountId: z.number().optional().nullable(),
+  associatedAccountId: z.uuid().optional().nullable(),
   associatedAccountName: z.string().optional().nullable(),
   assignedRole: z.string().optional().nullable(),
   maxUses: z.number().min(1, "Max uses must be at least 1").default(1),

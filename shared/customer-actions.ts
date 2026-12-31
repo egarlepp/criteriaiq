@@ -11,22 +11,22 @@
 import { isMapItemEnded } from "./map-status";
 
 export interface CustomerActionTaskInput {
-  id: number;
+  id: string;
   name: string;
   status: string | null;
-  stepId: number;
+  stepId: string;
   teamOwned: string | null;
   assignedToCustomerUserId: string | null;
   dueDate: string | Date | null;
 }
 
 export interface CustomerActionStepInput {
-  id: number;
+  id: string;
   name: string;
 }
 
 export interface CustomerAction {
-  taskId: number;
+  taskId: string;
   name: string;
   stepName: string | null;
   status: string;

@@ -32,7 +32,7 @@ export function projectCardMinWidth(tracks: Array<{ stages: number; gates: numbe
  * (a single card scrolls sideways on a very narrow screen). Fewer
  * projects than columns stretch to fill the row.
  */
-export function PortalProjectCardsGrid({ projectIds, children }: { projectIds: number[]; children: ReactNode }) {
+export function PortalProjectCardsGrid({ projectIds, children }: { projectIds: string[]; children: ReactNode }) {
   const journeys = useProjectJourneys(projectIds);
   const minWidth = projectCardMinWidth(
     projectIds.map((id) => {

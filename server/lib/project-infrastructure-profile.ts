@@ -1,38 +1,40 @@
 // The Infrastructure Discovery profile attached to a project (migration 125,
 // docs/features/infrastructure-discovery.md).
 //
-// Forms send `infrastructureProfileId` as a number, a numeric string, or
-// null / "" to detach. A newly attached profile must belong to the
+// Forms send `infrastructureProfileId` as an id, or null / "" to detach. A newly attached profile must belong to the
 // project's own account. Moving a project to another account detaches a
 // profile the caller did not resend. An unchanged id is kept without a
 // lookup, so deleting the profile never blocks saving the project.
 
+import { isUuid } from "@shared/ids";
 export interface ProjectInfrastructureProfileDeps {
-  getInfrastructureProfileRef(id: number): Promise<{ id: number; customerId: number } | undefined>;
+  getInfrastructureProfileRef(id: string): Promise<{ id: string; customerId: string } | undefined>;
   /** The one account with this name, or null (see storage/_project-customer.ts). */
-  resolveCustomerIdByName(name: string | null | undefined): Promise<number | null>;
+  resolveCustomerIdByName(name: string | null | undefined): Promise<string | null>;
 }
 
 export interface ProjectInfrastructureProfileCurrent {
-  customerId: number | null;
+  customerId: string | null;
   customerName: string | null;
-  infrastructureProfileId: number | null;
+  infrastructureProfileId: string | null;
 }
 
 export type ProjectInfrastructureProfileResult =
-  | { ok: true; values: { infrastructureProfileId?: number | null } }
+  | { ok: true; values: { infrastructureProfileId?: string | null } }
   | {
       ok: false;
       code: "invalid_infrastructure_profile" | "infrastructure_profile_not_found" | "infrastructure_profile_wrong_account";
       message: string;
     };
 
-/** undefined: not sent; null: detach; number: an id; NaN: not a valid value. */
-export function parseInfrastructureProfileRef(raw: unknown): number | null | undefined {
+const INVALID_REF = Symbol("invalid ref");
+
+/** undefined: not sent; null: detach; a string: an id; INVALID_REF: not a valid value. */
+export function parseInfrastructureProfileRef(raw: unknown): string | typeof INVALID_REF | null | undefined {
   if (raw === undefined) return undefined;
   if (raw === null || raw === "") return null;
-  const n = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : NaN;
-  return Number.isSafeInteger(n) && n > 0 ? n : NaN;
+  const id = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  return isUuid(id) ? id : INVALID_REF;
 }
 
 function nameKey(name: unknown): string {
@@ -49,11 +51,11 @@ export async function resolveProjectInfrastructureProfile(
   deps: ProjectInfrastructureProfileDeps,
 ): Promise<ProjectInfrastructureProfileResult> {
   const ref = parseInfrastructureProfileRef(body.infrastructureProfileId);
-  if (Number.isNaN(ref)) {
+  if (ref === INVALID_REF) {
     return { ok: false, code: "invalid_infrastructure_profile", message: "Invalid infrastructure profile" };
   }
 
-  const sentCustomerId = typeof body.customerId === "number" ? body.customerId : undefined;
+  const sentCustomerId = typeof body.customerId === "string" ? body.customerId : undefined;
   const accountChanged =
     current !== null &&
     ((body.customerName !== undefined && nameKey(body.customerName) !== nameKey(current.customerName)) ||
@@ -74,7 +76,7 @@ export async function resolveProjectInfrastructureProfile(
     return { ok: false, code: "infrastructure_profile_not_found", message: "Infrastructure profile not found" };
   }
 
-  let accountId: number | null;
+  let accountId: string | null;
   if (sentCustomerId !== undefined) accountId = sentCustomerId;
   else if (current && !accountChanged) accountId = current.customerId ?? (await deps.resolveCustomerIdByName(current.customerName));
   else accountId = await deps.resolveCustomerIdByName(typeof body.customerName === "string" ? body.customerName : null);

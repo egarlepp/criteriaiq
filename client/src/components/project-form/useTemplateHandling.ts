@@ -14,7 +14,7 @@ type TemplateUploadedFile = {
   type?: string;
   lastModified?: number;
   isExistingDocument?: boolean;
-  documentId?: number | string;
+  documentId?: string;
   documentData?: unknown;
 };
 

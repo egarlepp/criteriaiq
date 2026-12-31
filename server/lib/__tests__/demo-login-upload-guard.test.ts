@@ -4,6 +4,7 @@
 // The first guard runs before multer has read the form, so each upload route
 // mounts demoLoginUploadGuard right after it.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -71,9 +72,9 @@ async function send(fields: Record<string, string>): Promise<number> {
 
 describe("demoLoginUploadGuard", () => {
   it("refuses a form that names a real account and removes the file", async () => {
-    expect(await send({ customerId: "7" })).toBe(404);
-    expect(await send({ accountIds: "[7]" })).toBe(404);
-    expect(await send({ "accountIds[]": "7" })).toBe(404);
+    expect(await send({ customerId: testId(7) })).toBe(404);
+    expect(await send({ accountIds: JSON.stringify([testId(7)]) })).toBe(404);
+    expect(await send({ "accountIds[]": testId(7) })).toBe(404);
     expect(handled).toBe(0);
     expect(leftovers()).toEqual([]);
   });
@@ -81,13 +82,13 @@ describe("demoLoginUploadGuard", () => {
   it("lets a form through that names demo data, or nothing", async () => {
     expect(await send({ accountIds: "[]" })).toBe(201);
     state.isDemo = true;
-    expect(await send({ accountIds: "[7]" })).toBe(201);
+    expect(await send({ accountIds: JSON.stringify([testId(7)]) })).toBe(201);
     expect(leftovers()).toHaveLength(2);
   });
 
   it("leaves everyone else alone", async () => {
     state.demoLogin = null;
-    expect(await send({ customerId: "7" })).toBe(201);
+    expect(await send({ customerId: testId(7) })).toBe(201);
   });
 });
 

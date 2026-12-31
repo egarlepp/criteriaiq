@@ -49,6 +49,7 @@ import { wipeDemoData } from "../lib/demo-seeder";
 import { demoModeMiddleware, runWithDemoContext } from "../lib/demo-mode";
 import { storage } from "../storage";
 import { acquireDemoTestLock, releaseDemoTestLock } from "./_demo-test-lock";
+import { shortId } from "@shared/ids";
 
 interface FakeSessionUser {
   id: string;
@@ -341,7 +342,7 @@ describe.skipIf(!SHOULD_RUN)("/api/demo/seed + /api/demo/wipe (HTTP integration)
       .from(projects)
       .where(eq(projects.isDemo, true));
     for (const p of named) {
-      expect(p.name).toMatch(new RegExp(`^[A-Z0-9]{2,5}(-[A-Za-z0-9]+)+-${p.id}$`));
+      expect(p.name).toMatch(new RegExp(`^[A-Z0-9]{2,5}(-[A-Za-z0-9]+)+-${shortId(p.id)}$`));
     }
 
     // Spot-check that NO is_demo=false control row was flipped — the

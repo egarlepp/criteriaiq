@@ -36,42 +36,43 @@ import {
 
 import { formatDateForDisplay } from "@/lib/date-utils";
 import { EndDateBadge } from "@/components/shared/end-date-badge";
+import { shortId } from "@shared/ids";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Category {
-  id: number;
+  id: string;
   name: string;
   isSystem: boolean;
 }
 
 interface LibraryItem {
-  id: number;
+  id: string;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
   isSystem: boolean;
   isActive: boolean;
 }
 
 interface AssumptionRecord {
-  id: number;
-  assumptionId?: number | null;
+  id: string;
+  assumptionId?: string | null;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
-  projectSolutionIds?: number[] | null;
-  projectId?: number | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
+  projectSolutionIds?: string[] | null;
+  projectId?: string | null;
   isSystem: boolean;
   isActive: boolean;
   createdBy?: string | null;
@@ -86,23 +87,23 @@ interface AssumptionRecord {
 }
 
 export interface DependencyRecord {
-  id: number;
-  dependencyId?: number | null;
+  id: string;
+  dependencyId?: string | null;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
-  projectSolutionIds?: number[] | null;
-  projectId?: number | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
+  projectSolutionIds?: string[] | null;
+  projectId?: string | null;
   owner?: string | null;
   dueDate?: string | null;
   status?: "open" | "in_review" | "blocking" | "resolved" | "fail" | "blocked" | "inconclusive" | null;
-  successCriteriaId?: number | null;
-  successCriteriaIds?: number[] | null;
+  successCriteriaId?: string | null;
+  successCriteriaIds?: string[] | null;
   showOnSuccessCriteria?: boolean | null;
   assignedUserIds?: string[] | null;
   assignedCustomerEmails?: string[] | null;
@@ -121,7 +122,7 @@ export interface DependencyRecord {
 }
 
 export interface SuccessCriterion {
-  id: number;
+  id: string;
   name: string;
   productName?: string | null;
   solutionIcon?: string | null; solutionIconName?: string | null;
@@ -133,15 +134,15 @@ export interface SuccessCriterion {
 }
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   solutionIcon?: string | null; solutionIconName?: string | null;
 }
 
 interface AssumptionsDependenciesTabProps {
-  projectId: number;
+  projectId: string;
   availableProducts: Product[];
-  projectProductIds?: number[];
+  projectProductIds?: string[];
   projectSuccessCriteria?: SuccessCriterion[];
   projectStatus?: string;
 }
@@ -150,7 +151,7 @@ interface AssumptionsDependenciesTabProps {
 
 function getEffectiveSolutionIds(
   item: AssumptionRecord | DependencyRecord
-): number[] {
+): string[] {
   const ids = item.solutionIds ?? item.projectSolutionIds ?? null;
   if (ids && ids.length > 0) return ids;
   if (item.solutionId) return [item.solutionId];
@@ -162,7 +163,7 @@ function SolutionIcons({
   products,
   allSolutionsColor,
 }: {
-  solutionIds: number[];
+  solutionIds: string[];
   products: Product[];
   allSolutionsColor?: "blue" | "purple";
 }) {
@@ -260,11 +261,11 @@ function statusBadge(status: DependencyRecord["status"]) {
 
 // ─── Query keys ───────────────────────────────────────────────────────────────
 
-function assumptionsQueryKey(projectId: number) {
+function assumptionsQueryKey(projectId: string) {
   return [`/api/project-assumptions`, { projectId }];
 }
 
-function dependenciesQueryKey(projectId: number) {
+function dependenciesQueryKey(projectId: string) {
   return [`/api/project-dependencies`, { projectId }];
 }
 
@@ -368,7 +369,7 @@ export function DependencyCard({
   onEdit: () => void;
   onDelete: () => void;
   readOnly?: boolean;
-  projectId?: number;
+  projectId?: string;
   allUsers?: { id: string; role?: string | null }[];
   projectStatus?: string;
 }) {
@@ -399,7 +400,7 @@ export function DependencyCard({
   });
 
   const linkedCriteria = useMemo<SuccessCriterion[]>(() => {
-    const ids: number[] =
+    const ids: string[] =
       item.successCriteriaIds && item.successCriteriaIds.length > 0
         ? item.successCriteriaIds
         : item.successCriteriaId
@@ -579,7 +580,7 @@ export function DependencyCard({
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <div className="col-span-2 flex gap-1.5">
                       <span className="shrink-0 font-bold text-purple-700 dark:text-purple-400 text-[10px] bg-purple-100 dark:bg-purple-900/30 rounded px-1 py-0.5">
-                        #{sc.lineNumber ?? sc.id}
+                        #{sc.lineNumber ?? shortId(sc.id)}
                       </span>
                       <span className="text-foreground leading-tight">
                         {sc.criterion || sc.name}
@@ -644,7 +645,7 @@ export function AssumptionsDependenciesTab({
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<{
     type: "assumption" | "dependency";
-    id: number;
+    id: string;
   } | null>(null);
 
   // ── Data fetching ─────────────────────────────────────────────────────────
@@ -695,7 +696,7 @@ export function AssumptionsDependenciesTab({
 
   // ── Delete mutations ──────────────────────────────────────────────────────
   const deleteAssumptionMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/project-assumptions/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/project-assumptions/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: assumptionsQueryKey(projectId) });
       showSuccessToast(t('projects.assumptionsDeps.assumptionRemoved'));
@@ -704,7 +705,7 @@ export function AssumptionsDependenciesTab({
   });
 
   const deleteDependencyMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/project-dependencies/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/project-dependencies/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: dependenciesQueryKey(projectId) });
       showSuccessToast(t('projects.assumptionsDeps.dependencyRemoved'));
@@ -728,7 +729,7 @@ export function AssumptionsDependenciesTab({
     setSheetOpen(true);
   };
 
-  const requestDelete = (type: "assumption" | "dependency", id: number) => {
+  const requestDelete = (type: "assumption" | "dependency", id: string) => {
     setPendingDelete({ type, id });
     setDeleteConfirmOpen(true);
   };

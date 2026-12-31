@@ -15,7 +15,7 @@ import { criteriaStatusConfig, CRITERIA_STATUS_KEYS, type CriteriaStatusKey } fr
 
 /** Row shape the table reads; both callers pass API success_criteria rows. */
 export interface CriteriaTableRow {
-  id?: number;
+  id?: string;
   lineNumber?: number | null;
   status?: string | null;
   criterion?: string | null;

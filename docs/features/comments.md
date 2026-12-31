@@ -48,7 +48,7 @@ notes.
 
 One person gets one notification per comment, the first that applies. The
 author gets none. The notification opens the item with its comments showing
-(`?tab=gaps&comments=gap:12`). See
+(`?tab=gaps&comments=gap:<id>`). See
 [Personal Notifications](personal-notifications.md).
 
 ## Keeping comments internal

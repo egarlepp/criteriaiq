@@ -414,7 +414,7 @@ interface TestModeConfig {
 
 ```json
 {
-  "ruleId": 42,
+  "ruleId": "3f2b8c1e-5d47-4a9b-9c06-000000000042",
   "cron": "0 17 * * 1-5",
   "timezone": "America/New_York",
   "active": true,
@@ -438,7 +438,7 @@ interface TestModeConfig {
 |-------|-------------|---------|
 | `ruleId` | Which rule evaluated | `42` |
 | `eventKey` | Trigger that fired | `"project.status_changed"` |
-| `input` | Full event payload (JSONB) | `{ projectId: 5, oldStatus: "Planning", newStatus: "In Progress" }` |
+| `input` | Full event payload (JSONB) | `{ projectId: "3f2b8c1e-5d47-4a9b-9c06-000000000005", oldStatus: "Planning", newStatus: "In Progress" }` |
 | `decision` | Outcome of evaluation | `"fired"`, `"suppressed"`, `"skipped"`, `"failed"` |
 | `reason` | Human-readable explanation | `"Suppressed: Sent similar email 2 hours ago"` |
 | `conditionsEvaluated` | Total conditions checked | `3` |
@@ -523,7 +523,7 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `key` | varchar (unique) | Trigger identifier (e.g., `"project.status_changed"`) |
 | `category` | varchar | Grouping (e.g., `"Project Notifications"`) |
 | `type` | varchar | Event type (e.g., `"status_change"`, `"assignment"`) |
@@ -548,7 +548,7 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `name` | varchar | Rule name (e.g., `"Notify Admin on Project Status Change"`) |
 | `description` | text | Detailed explanation of rule purpose |
 | `enabled` | boolean | Active/inactive toggle |
@@ -572,8 +572,8 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
-| `ruleId` | integer | Foreign key to `email_rules.id` (cascade delete) |
+| `id` | uuid | Primary key |
+| `ruleId` | uuid | Foreign key to `email_rules.id` (cascade delete) |
 | `kind` | varchar | Condition type (e.g., `"project_field"`, `"user_role"`) |
 | `operator` | varchar | Comparison operator (e.g., `"equals"`, `"in"`, `"greater_than"`) |
 | `value` | jsonb | Comparison value(s) - flexible structure based on `kind` |
@@ -604,8 +604,8 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
-| `ruleId` | integer | Foreign key to `email_rules.id` (cascade delete) |
+| `id` | uuid | Primary key |
+| `ruleId` | uuid | Foreign key to `email_rules.id` (cascade delete) |
 | `action` | varchar | Action type (e.g., `"send_email"`, `"schedule_digest"`) |
 | `params` | jsonb | Action-specific parameters |
 | `orderIndex` | integer | Execution order within rule |
@@ -621,7 +621,7 @@ interface TestModeConfig {
   "action": "send_email",
   "params": {
     "templateKey": "project_status_update",
-    "designId": 1,
+    "designId": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
     "to": "{{primaryEngineerEmail}}",
     "cc": "{{specialistEngineerEmail}}"
   }
@@ -636,8 +636,8 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
-| `ruleId` | integer | Foreign key to `email_rules.id` (cascade delete) |
+| `id` | uuid | Primary key |
+| `ruleId` | uuid | Foreign key to `email_rules.id` (cascade delete) |
 | `rrule` | text | RFC 5545 recurrence rule (complex schedules) |
 | `cron` | varchar | Cron expression (simpler alternative to rrule) |
 | `timezone` | varchar | Timezone for schedule evaluation (default: `"America/New_York"`) |
@@ -660,13 +660,13 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
-| `ruleId` | integer | Foreign key to `email_rules.id` (set null on delete) |
+| `id` | uuid | Primary key |
+| `ruleId` | uuid | Foreign key to `email_rules.id` (set null on delete) |
 | `eventKey` | varchar | Trigger key that fired |
 | `input` | jsonb | Full event payload (for debugging) |
 | `decision` | varchar | `"fired"`, `"suppressed"`, `"skipped"`, `"failed"` |
 | `reason` | text | Human-readable explanation of decision |
-| `emailLogId` | integer | Foreign key to `email_logs.id` (if email sent) |
+| `emailLogId` | uuid | Foreign key to `email_logs.id` (if email sent) |
 | `executionTimeMs` | integer | Performance metric |
 | `conditionsEvaluated` | integer | Total conditions checked |
 | `conditionsPassed` | integer | Conditions that matched |
@@ -689,7 +689,7 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `userId` | varchar (unique) | Foreign key to `users.id` (cascade delete) |
 | `overallPreference` | varchar | `"do_not_send"` or `"project_decides"` (default) |
 | `phasesPreference` | varchar | MAP phase email preference |
@@ -711,7 +711,7 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `toEmail` | varchar | Recipient address |
 | `fromEmail` | varchar | Sender address |
 | `subject` | varchar | Email subject line |
@@ -720,7 +720,7 @@ interface TestModeConfig {
 | `emailType` | varchar | Category (e.g., `"general"`, `"password_reset"`) |
 | `messageId` | varchar | SMTP message ID (for tracking) |
 | `userId` | varchar | Associated user (if applicable) |
-| `projectId` | integer | Associated project (if applicable) |
+| `projectId` | uuid | Associated project (if applicable) |
 | `success` | boolean | Delivery status |
 | `error` | text | Error message (if failed) |
 | `sentAt` | timestamp | Send time |
@@ -734,7 +734,7 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `name` | varchar | Human-readable name |
 | `templateKey` | varchar (unique) | System key (e.g., `"project_status_update"`) |
 | `description` | text | Usage explanation |
@@ -765,7 +765,7 @@ interface TestModeConfig {
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `name` | varchar | Design name |
 | `description` | text | Usage notes |
 | `htmlRaw` | text | Raw HTML with placeholders (e.g., `{{TEXT_CONTENT}}`) |
@@ -1338,7 +1338,7 @@ import { evaluateRule } from '../server/email-automation-engine';
 describe('Workflow Automation - Rule Evaluation', () => {
   it('should fire rule when all conditions pass', () => {
     const rule = {
-      id: 1,
+      id: "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       triggerKeys: ['project.status_changed'],
       conditions: [
         { kind: 'project_field', operator: 'equals', value: { field: 'status', targetValue: 'In Progress' } }
@@ -1349,7 +1349,7 @@ describe('Workflow Automation - Rule Evaluation', () => {
     };
     
     const eventPayload = {
-      projectId: 5,
+      projectId: "3f2b8c1e-5d47-4a9b-9c06-000000000005",
       status: 'In Progress'
     };
     
@@ -1429,7 +1429,7 @@ All endpoints prefixed with `/api/email-automation`
 {
   "triggers": [
     {
-      "id": 1,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       "key": "project.status_changed",
       "category": "Project Notifications",
       "type": "status_change",
@@ -1473,7 +1473,7 @@ All endpoints prefixed with `/api/email-automation`
 {
   "rules": [
     {
-      "id": 1,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       "name": "Notify Engineer on Project Start",
       "description": "...",
       "enabled": true,
@@ -1499,14 +1499,14 @@ All endpoints prefixed with `/api/email-automation`
 ```json
 {
   "rule": {
-    "id": 1,
+    "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
     "name": "Notify Engineer on Project Start",
     "enabled": true,
     "priority": 100,
     "triggerKeys": ["project.status_changed"],
     "conditions": [
       {
-        "id": 1,
+        "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
         "kind": "project_field",
         "operator": "equals",
         "value": { "field": "status", "targetValue": "In Progress" }
@@ -1514,7 +1514,7 @@ All endpoints prefixed with `/api/email-automation`
     ],
     "actions": [
       {
-        "id": 1,
+        "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
         "action": "send_email",
         "params": { "templateKey": "project_status_update" }
       }
@@ -1551,7 +1551,7 @@ All endpoints prefixed with `/api/email-automation`
       "action": "send_email",
       "params": {
         "templateKey": "welcome_project",
-        "designId": 1
+        "designId": "3f2b8c1e-5d47-4a9b-9c06-000000000001"
       }
     }
   ]
@@ -1597,8 +1597,8 @@ All endpoints prefixed with `/api/email-automation`
 {
   "schedules": [
     {
-      "id": 1,
-      "ruleId": 5,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
+      "ruleId": "3f2b8c1e-5d47-4a9b-9c06-000000000005",
       "ruleName": "Daily Summary",
       "cron": "0 17 * * 1-5",
       "timezone": "America/New_York",
@@ -1620,7 +1620,7 @@ All endpoints prefixed with `/api/email-automation`
 
 ```json
 {
-  "ruleId": 5,
+  "ruleId": "3f2b8c1e-5d47-4a9b-9c06-000000000005",
   "cron": "0 9 * * 1",
   "timezone": "America/Los_Angeles",
   "active": true
@@ -1666,8 +1666,8 @@ All endpoints prefixed with `/api/email-automation`
 {
   "audits": [
     {
-      "id": 523,
-      "ruleId": 1,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000523",
+      "ruleId": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       "ruleName": "Notify Engineer on Project Start",
       "eventKey": "project.status_changed",
       "decision": "fired",
@@ -1677,7 +1677,7 @@ All endpoints prefixed with `/api/email-automation`
       "actionsExecuted": 1,
       "actionsFailed": 0,
       "executionTimeMs": 47,
-      "emailLogId": 789,
+      "emailLogId": "3f2b8c1e-5d47-4a9b-9c06-000000000789",
       "createdAt": "2025-10-23T14:32:15Z"
     }
   ],
@@ -1701,11 +1701,11 @@ All endpoints prefixed with `/api/email-automation`
 ```json
 {
   "audit": {
-    "id": 523,
-    "ruleId": 1,
+    "id": "3f2b8c1e-5d47-4a9b-9c06-000000000523",
+    "ruleId": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
     "eventKey": "project.status_changed",
     "input": {
-      "projectId": 5,
+      "projectId": "3f2b8c1e-5d47-4a9b-9c06-000000000005",
       "oldStatus": "Planning",
       "newStatus": "In Progress",
       "updatedBy": "user_123"
@@ -1713,10 +1713,10 @@ All endpoints prefixed with `/api/email-automation`
     "decision": "fired",
     "metadata": {
       "conditionResults": [
-        { "conditionId": 1, "passed": true }
+        { "conditionId": "3f2b8c1e-5d47-4a9b-9c06-000000000001", "passed": true }
       ],
       "actionResults": [
-        { "actionId": 1, "success": true, "emailLogId": 789 }
+        { "actionId": "3f2b8c1e-5d47-4a9b-9c06-000000000001", "success": true, "emailLogId": "3f2b8c1e-5d47-4a9b-9c06-000000000789" }
       ]
     }
   }
@@ -1953,8 +1953,8 @@ EMAIL_AUTOMATION_DEBUG=true npm run dev
 
 ```
 [Workflow Automation] Evaluating rule: 1
-[Workflow Automation] Event payload: { projectId: 5, status: 'In Progress' }
-[Workflow Automation] Condition results: [{ conditionId: 1, passed: true }]
+[Workflow Automation] Event payload: { projectId: "3f2b8c1e-5d47-4a9b-9c06-000000000005", status: 'In Progress' }
+[Workflow Automation] Condition results: [{ conditionId: "3f2b8c1e-5d47-4a9b-9c06-000000000001", passed: true }]
 [Workflow Automation] Decision: fired
 [Workflow Automation] Actions executed: 1
 ```

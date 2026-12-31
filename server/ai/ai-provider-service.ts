@@ -6,7 +6,7 @@ import type { AIProviderConfig, InsertAIProviderConfig, AIProviderType } from '@
 import { assertOutboundUrl } from '../lib/outbound-url';
 
 interface AIProviderConfigResponse {
-  id: number;
+  id: string;
   provider: string;
   displayName: string;
   apiKeyMasked: string;
@@ -198,7 +198,7 @@ class AIProviderService {
     return configs.map(this.maskConfig);
   }
 
-  public async getConfig(id: number): Promise<AIProviderConfigResponse | null> {
+  public async getConfig(id: string): Promise<AIProviderConfigResponse | null> {
     const [config] = await storage.db
       .select()
       .from(storage.schema.aiProviderConfigs)
@@ -276,7 +276,7 @@ class AIProviderService {
     return this.maskConfig(config);
   }
 
-  public async updateConfig(id: number, data: Partial<InsertAIProviderConfig>): Promise<AIProviderConfigResponse | null> {
+  public async updateConfig(id: string, data: Partial<InsertAIProviderConfig>): Promise<AIProviderConfigResponse | null> {
     const updateData: any = { ...data, updatedAt: new Date() };
 
     // For webhook providers the operator can intentionally CLEAR the
@@ -301,7 +301,7 @@ class AIProviderService {
     return this.maskConfig(config);
   }
 
-  public async deleteConfig(id: number): Promise<boolean> {
+  public async deleteConfig(id: string): Promise<boolean> {
     const result = await storage.db
       .delete(storage.schema.aiProviderConfigs)
       .where(eq(storage.schema.aiProviderConfigs.id, id))
@@ -310,7 +310,7 @@ class AIProviderService {
     return result.length > 0;
   }
 
-  public async setAsDefault(id: number): Promise<AIProviderConfigResponse | null> {
+  public async setAsDefault(id: string): Promise<AIProviderConfigResponse | null> {
     await this.clearDefaultFlag();
 
     const [config] = await storage.db
@@ -323,7 +323,7 @@ class AIProviderService {
     return this.maskConfig(config);
   }
 
-  public async testConnection(id: number): Promise<TestConnectionResult> {
+  public async testConnection(id: string): Promise<TestConnectionResult> {
     const [config] = await storage.db
       .select()
       .from(storage.schema.aiProviderConfigs)

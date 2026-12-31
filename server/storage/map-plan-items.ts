@@ -14,6 +14,7 @@
 // Demo Mode: every row takes is_demo from its project, so a plan built on a
 // demo project is demo data (counted and removed by Wipe Demo Data) even when
 // the write comes from outside a demo session.
+import { shortId } from "@shared/ids";
 import { and, eq, max } from "drizzle-orm";
 import type { Database } from "../db";
 import * as schema from "@shared/schema";
@@ -27,7 +28,7 @@ type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export interface NewProjectMapItem {
   kind: MapItemKind;
   /** The phase (for a step) or step (for a task) the item goes under; unused for a phase. */
-  parentId: number | null;
+  parentId: string | null;
   name: string;
   description: string | null;
   dueDate: Date | null;
@@ -47,16 +48,16 @@ export class MapParentNotFoundError extends Error {
 }
 
 /** The usual plan name: MAP#<project id> - <customer> - <date created>. */
-function defaultMapName(projectId: number, customerName: string | null | undefined): string {
+function defaultMapName(projectId: string, customerName: string | null | undefined): string {
   const created = new Date().toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit" });
-  return `MAP#${projectId} - ${customerName || "Unknown Customer"} - ${created}`;
+  return `MAP#${shortId(projectId)} - ${customerName || "Unknown Customer"} - ${created}`;
 }
 
 export class MapPlanItemsStorageMixin {
   declare db: Database;
 
   /** The project's is_demo flag; false when the project doesn't exist. */
-  async projectIsDemo(tx: Tx, projectId: number): Promise<boolean> {
+  async projectIsDemo(tx: Tx, projectId: string): Promise<boolean> {
     const [row] = await tx
       .select({ isDemo: projects.isDemo })
       .from(projects)
@@ -66,7 +67,7 @@ export class MapPlanItemsStorageMixin {
   }
 
   /** Creates the project_maps row (the plan's name) when the project has none yet. */
-  async ensureProjectMapRow(tx: Tx, projectId: number, mapName?: string): Promise<void> {
+  async ensureProjectMapRow(tx: Tx, projectId: string, mapName?: string): Promise<void> {
     const [existing] = await tx
       .select({ id: projectMaps.id })
       .from(projectMaps)
@@ -88,7 +89,7 @@ export class MapPlanItemsStorageMixin {
    * Adds one phase, step or task to a project's plan, last in its parent.
    * Throws MapParentNotFoundError when the parent isn't in this project.
    */
-  async addProjectMapItem(projectId: number, input: NewProjectMapItem): Promise<CreatedMapItem> {
+  async addProjectMapItem(projectId: string, input: NewProjectMapItem): Promise<CreatedMapItem> {
     return await this.db.transaction(async (tx) => {
       await this.ensureProjectMapRow(tx, projectId);
       const base = {
@@ -124,10 +125,11 @@ export class MapPlanItemsStorageMixin {
       }
 
       if (input.kind === "step") {
+        if (!input.parentId) throw new MapParentNotFoundError("step");
         const [phase] = await tx
           .select({ id: mapPhases.id, sendExternalEmails: mapPhases.sendExternalEmails })
           .from(mapPhases)
-          .where(and(eq(mapPhases.id, input.parentId ?? -1), eq(mapPhases.projectId, projectId)))
+          .where(and(eq(mapPhases.id, input.parentId), eq(mapPhases.projectId, projectId)))
           .limit(1);
         if (!phase) throw new MapParentNotFoundError("step");
         const [last] = await tx
@@ -146,10 +148,11 @@ export class MapPlanItemsStorageMixin {
         return { kind: "step", item };
       }
 
+      if (!input.parentId) throw new MapParentNotFoundError("task");
       const [step] = await tx
         .select({ id: mapSteps.id, phaseId: mapSteps.phaseId, sendExternalEmails: mapSteps.sendExternalEmails })
         .from(mapSteps)
-        .where(and(eq(mapSteps.id, input.parentId ?? -1), eq(mapSteps.projectId, projectId)))
+        .where(and(eq(mapSteps.id, input.parentId), eq(mapSteps.projectId, projectId)))
         .limit(1);
       if (!step) throw new MapParentNotFoundError("task");
       const [last] = await tx
@@ -175,7 +178,7 @@ export class MapPlanItemsStorageMixin {
    * dates. Returns null when the project already has a plan.
    */
   async createQuickPlan(
-    projectId: number,
+    projectId: string,
     input: { phaseName: string; steps: readonly string[]; description?: string | null },
   ): Promise<{ phase: MapPhase; steps: MapStep[]; map: ProjectMap } | null> {
     return await this.db.transaction(async (tx) => {

@@ -10,6 +10,7 @@
 //
 // Mechanical sed extraction. All public-flagged endpoints (the GET
 // ones without isAuthenticated) preserved as-is.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { validatePermissionPayload } from "@shared/permissions";
 import { or } from "drizzle-orm";
@@ -76,7 +77,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.put("/api/customer-status-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      const config = await storage.updateCustomerStatusConfig(parseInt(req.params.id as string), req.body);
+      const config = await storage.updateCustomerStatusConfig(req.params.id as string, req.body);
       
       // Broadcast configuration update to all clients
       const wsManager = getBroadcaster();
@@ -100,7 +101,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.delete("/api/customer-status-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      const configId = parseInt(req.params.id as string);
+      const configId = req.params.id as string;
       await storage.deleteCustomerStatusConfig(configId);
       
       // Broadcast configuration update to all clients
@@ -147,7 +148,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.put("/api/status-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      const config = await storage.updateStatusConfig(parseInt(req.params.id as string), req.body);
+      const config = await storage.updateStatusConfig(req.params.id as string, req.body);
       res.json(config);
     } catch (error: any) {
       console.error("Error updating status config:", error);
@@ -157,7 +158,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.delete("/api/status-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      await storage.deleteStatusConfig(parseInt(req.params.id as string));
+      await storage.deleteStatusConfig(req.params.id as string);
       res.json({ message: "Status configuration deleted successfully" });
     } catch (error: any) {
       console.error("Error deleting status config:", error);
@@ -214,7 +215,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.put("/api/risk-level-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      const config = await storage.updateRiskLevelConfig(parseInt(req.params.id as string), req.body);
+      const config = await storage.updateRiskLevelConfig(req.params.id as string, req.body);
       
       // Broadcast configuration update to all clients
       const wsManager = getBroadcaster();
@@ -238,7 +239,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.delete("/api/risk-level-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      const configId = parseInt(req.params.id as string);
+      const configId = req.params.id as string;
       await storage.deleteRiskLevelConfig(configId);
       
       // Broadcast configuration update to all clients
@@ -312,7 +313,7 @@ export function registerConfigurationsRoutes(app: Express) {
     const startMs = Date.now();
     const rawId = req.params.id as string;
     try {
-      const config = await storage.updateRankingConfig(parseInt(rawId), req.body);
+      const config = await storage.updateRankingConfig(rawId, req.body);
 
       // Broadcast configuration update to all clients
       const wsManager = getBroadcaster();
@@ -338,7 +339,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.delete("/api/ranking-configs/:id", isAuthenticated, FIELD_SETTINGS_EDIT, async (req, res) => {
     try {
-      const configId = parseInt(req.params.id as string);
+      const configId = req.params.id as string;
       await storage.deleteRankingConfig(configId);
       
       // Broadcast configuration update to all clients
@@ -386,7 +387,7 @@ export function registerConfigurationsRoutes(app: Express) {
           type: 'config_update',
           action: 'updated',
           configType: 'ranking' as any,
-          configId: 0,
+          configId: "",
           userId: String(user.id),
           data: { reset: true, summary },
         });
@@ -441,7 +442,7 @@ export function registerConfigurationsRoutes(app: Express) {
       const { dimension, projectId, limit = '50' } = req.query;
       const auditEvents = await storage.getKanbanAuditEvents({
         dimension: dimension as string,
-        projectId: projectId ? parseInt(projectId as string) : undefined,
+        projectId: projectId ? (projectId as string) : undefined,
         limit: parseInt(limit as string)
       });
       res.json(auditEvents);
@@ -526,7 +527,7 @@ export function registerConfigurationsRoutes(app: Express) {
       // alone on the next reboot". We never let clients set is_system
       // directly (it's destructured out above) — the policy is owned
       // by the server.
-      const role = await storage.updateRole(parseInt(req.params.id as string), {
+      const role = await storage.updateRole(req.params.id as string, {
         ...updateData,
         isSystem: false,
       });
@@ -553,7 +554,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.delete("/api/roles/:id", isAuthenticated, requireAdmin, async (req, res) => {
     try {
-      const roleId = parseInt(req.params.id as string);
+      const roleId = req.params.id as string;
       await storage.deleteRole(roleId);
       
       // Broadcast configuration update to all clients
@@ -587,7 +588,7 @@ export function registerConfigurationsRoutes(app: Express) {
   // Role permissions routes
   app.get("/api/roles/:id/permissions", isAuthenticated, async (req, res) => {
     try {
-      const permissions = await storage.getRolePermissions(parseInt(req.params.id as string));
+      const permissions = await storage.getRolePermissions(req.params.id as string);
       res.json(permissions);
     } catch (error: any) {
       console.error("Error fetching role permissions:", error);
@@ -599,7 +600,7 @@ export function registerConfigurationsRoutes(app: Express) {
     try {
       const parsed = validatePermissionPayload(req.body?.permissions);
       if (!parsed.ok) return res.status(400).json({ message: parsed.error });
-      await storage.setRolePermissions(parseInt(req.params.id as string), parsed.permissions);
+      await storage.setRolePermissions(req.params.id as string, parsed.permissions);
       res.json({ message: "Role permissions updated successfully" });
     } catch (error: any) {
       console.error("Error updating role permissions:", error);
@@ -614,7 +615,7 @@ export function registerConfigurationsRoutes(app: Express) {
     try {
       const parsed = validatePermissionPayload(req.body?.permissions);
       if (!parsed.ok) return res.status(400).json({ message: parsed.error });
-      const roleId = parseInt(req.params.id as string);
+      const roleId = req.params.id as string;
       if (req.body?.applyToUsers === true) {
         const role = await storage.getRole(roleId);
         if (!role) return res.status(404).json({ message: "Role not found" });
@@ -633,7 +634,7 @@ export function registerConfigurationsRoutes(app: Express) {
   // it used to answer anyone, signed in or not.
   app.get("/api/roles/:id/users", isAuthenticated, requireSectionView("config.user-management"), async (req, res) => {
     try {
-      const users = await storage.getUsersByRole(parseInt(req.params.id as string));
+      const users = await storage.getUsersByRole(req.params.id as string);
       res.json(users);
     } catch (error: any) {
       console.error("Error fetching users by role:", error);
@@ -655,7 +656,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
   app.get('/api/email-designs/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const design = await storage.getEmailDesign(id);
       if (!design) {
         return res.status(404).json({ message: "Email design not found" });
@@ -708,7 +709,7 @@ export function registerConfigurationsRoutes(app: Express) {
         updatedBy: req.session.user.id,
       };
 
-      const design = await storage.updateEmailDesign(parseInt(req.params.id as string), updates);
+      const design = await storage.updateEmailDesign(req.params.id as string, updates);
       res.json(design);
     } catch (error: any) {
       console.error("Error updating email design:", error);
@@ -723,7 +724,7 @@ export function registerConfigurationsRoutes(app: Express) {
         return res.status(403).json({ message: "Only administrators can delete email designs" });
       }
 
-      const design = await storage.getEmailDesign(parseInt(req.params.id as string));
+      const design = await storage.getEmailDesign(req.params.id as string);
 
       // The current default design cannot be deleted — an admin must
       // promote another design to default first via
@@ -748,7 +749,7 @@ export function registerConfigurationsRoutes(app: Express) {
 
       // Check if design is referenced by templates
       const templates = await storage.getEmailTemplates();
-      const referencedTemplates = templates.filter(t => t.designId === parseInt(req.params.id as string));
+      const referencedTemplates = templates.filter(t => t.designId === req.params.id as string);
 
       if (referencedTemplates.length > 0) {
         return res.status(400).json({
@@ -756,7 +757,7 @@ export function registerConfigurationsRoutes(app: Express) {
         });
       }
 
-      await storage.deleteEmailDesign(parseInt(req.params.id as string));
+      await storage.deleteEmailDesign(req.params.id as string);
       res.status(204).send();
     } catch (error: any) {
       console.error("Error deleting email design:", error);
@@ -774,8 +775,8 @@ export function registerConfigurationsRoutes(app: Express) {
         return res.status(403).json({ message: "Only administrators can change the default email design" });
       }
 
-      const id = parseInt(req.params.id as string);
-      if (!Number.isFinite(id)) {
+      const id = req.params.id as string;
+      if (!isUuid(id)) {
         return res.status(400).json({ message: "Invalid design id" });
       }
 

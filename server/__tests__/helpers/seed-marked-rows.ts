@@ -2,14 +2,15 @@
 // text is a marker, so a test can look for that marker in what a route sends.
 // Works from the schema, so a new table or column is covered without editing it.
 
+import { randomUUID } from "node:crypto";
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable, type PgColumn } from "drizzle-orm/pg-core";
 import { db } from "../../db";
 import * as schema from "@shared/schema";
 
 export interface MarkedAccount {
-  projectId: number;
-  customerId: number;
+  projectId: string;
+  customerId: string;
   /** A staff member who works on the project. */
   staffUserId: string;
   marker: string;
@@ -67,7 +68,7 @@ export async function seedMarkedRows(account: MarkedAccount): Promise<{ rows: Ma
       if (parent) {
         if (getTableConfig(parent).name !== config.name) values[property] = await parentId(parent, depth);
       } else if (column.name === "project_id") values[property] = account.projectId;
-      else if (/^(customer_id|account_id)$/.test(column.name) && column.dataType === "number") values[property] = account.customerId;
+      else if (/^(customer_id|account_id)$/.test(column.name) && column.columnType === "PgUUID") values[property] = account.customerId;
       else if (/user_id$/.test(column.name) && isText(column)) values[property] = account.staffUserId;
       else if (column.hasDefault) continue;
       else if (isText(column)) {
@@ -79,6 +80,7 @@ export async function seedMarkedRows(account: MarkedAccount): Promise<{ rows: Ma
       else if (column.dataType === "boolean") values[property] = false;
       else if (column.dataType === "date") values[property] = new Date();
       else if (column.dataType === "json") values[property] = [];
+      else if (column.columnType === "PgUUID") values[property] = randomUUID();
       else values[property] = new Date().toISOString().slice(0, 10);
     }
     try {

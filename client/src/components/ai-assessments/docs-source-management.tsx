@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -50,8 +51,8 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 interface RepoConfig {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   repoOwner: string;
   repoName: string;
   branch: string;
@@ -82,7 +83,7 @@ interface SyncSchedule {
 }
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   abbreviation: string;
   solutionIcon?: string | null; solutionIconName?: string | null;
@@ -108,11 +109,11 @@ export function DocsSourceManagement() {
   const [viewPagesConfig, setViewPagesConfig] = useState<RepoConfig | null>(null);
   const [syncScheduleDialogOpen, setSyncScheduleDialogOpen] = useState(false);
   const [selectedConfig, setSelectedConfig] = useState<RepoConfig | null>(null);
-  const [syncingId, setSyncingId] = useState<number | null>(null);
+  const [syncingId, setSyncingId] = useState<string | null>(null);
   const [syncingAll, setSyncingAll] = useState(false);
-  const [historyScheduleId, setHistoryScheduleId] = useState<number | null>(null);
+  const [historyScheduleId, setHistoryScheduleId] = useState<string | null>(null);
   const [historySheetOpen, setHistorySheetOpen] = useState(false);
-  const [expandedRunId, setExpandedRunId] = useState<number | null>(null);
+  const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
 
   const [useProductConfig, setUseProductConfig] = useState(true);
   const [configPath, setConfigPath] = useState("src/config/products.js");
@@ -169,7 +170,7 @@ export function DocsSourceManagement() {
     mutationFn: async (data: typeof formData) => {
       const res = await apiRequest("POST", "/api/docs-repo-configs", {
         ...data,
-        productId: parseInt(data.productId),
+        productId: data.productId,
         version: data.version || null,
         sidebarPath: data.sidebarPath || null,
       });
@@ -187,7 +188,7 @@ export function DocsSourceManagement() {
   });
 
   const updateConfig = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
       const res = await apiRequest("PUT", `/api/docs-repo-configs/${id}`, data);
       return res;
     },
@@ -202,7 +203,7 @@ export function DocsSourceManagement() {
   });
 
   const deleteConfig = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       await apiRequest("DELETE", `/api/docs-repo-configs/${id}`);
     },
     onSuccess: () => {
@@ -214,7 +215,7 @@ export function DocsSourceManagement() {
   });
 
   const syncRepo = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       setSyncingId(id);
       const res = await apiRequest("POST", `/api/docs-repo-configs/${id}/sync`);
       return res;
@@ -333,7 +334,7 @@ export function DocsSourceManagement() {
     return new Date(dateStr).toLocaleString();
   };
 
-  const getScheduleForConfig = (configId: number) => {
+  const getScheduleForConfig = (configId: string) => {
     return activeDocsSyncSchedules.find((s: any) => {
       const configIds = s.actionConfig?.configIds;
       if (!configIds || configIds.length === 0) {
@@ -1197,7 +1198,7 @@ export function DocsSourceManagement() {
                       <div className="px-3 pb-3 border-t border-border bg-muted/20 space-y-3 pt-3">
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                           <span className="text-muted-foreground">Run ID</span>
-                          <span className="font-mono">{run.id}</span>
+                          <span className="font-mono">{shortId(run.id)}</span>
                           <span className="text-muted-foreground">Started</span>
                           <span>{new Date(run.startedAt).toLocaleString()}</span>
                           {run.finishedAt && (

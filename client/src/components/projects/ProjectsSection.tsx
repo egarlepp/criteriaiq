@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
@@ -31,9 +32,9 @@ interface ProjectsSectionProps {
 }
 
 interface GapData {
-  id: number;
+  id: string;
   gapName: string;
-  projectId: number | null;
+  projectId: string | null;
   impactedSolution: string;
   gapType: string;
   projectName?: string | null;
@@ -81,7 +82,7 @@ export default function ProjectsSection({ hideFilters = false }: ProjectsSection
   }, [gaps]);
 
   const topGapsInProjects = useMemo(() => {
-    const gapProjectCounts: Record<string, Set<number>> = {};
+    const gapProjectCounts: Record<string, Set<string>> = {};
     gaps.forEach(g => {
       if (g.projectId) {
         if (!gapProjectCounts[g.gapName]) {
@@ -117,7 +118,7 @@ export default function ProjectsSection({ hideFilters = false }: ProjectsSection
     return allProjects
       .filter((p: any) => impactedIds.has(p.id))
       .map((p: any) => ({
-        name: p.projectName || p.name || `Project #${p.id}`,
+        name: p.projectName || p.name || `Project #${shortId(p.id)}`,
         acv: parseFloat((p.opportunityAcvValue || '').replace(/[^0-9.-]/g, '') || '0'),
       }))
       .filter(p => p.acv > 0)

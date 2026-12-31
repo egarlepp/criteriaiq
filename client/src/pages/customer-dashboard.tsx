@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useEffect, useState, useMemo, type ElementType } from "react";
 import { useTranslation } from "react-i18next";
@@ -82,21 +83,21 @@ import EvaluationRequestDialog from "@/components/requests/EvaluationRequestDial
 import { PortalResourceCards } from "@/components/resource-content/PortalResourceCards";
 
 interface UserPermission {
-  id: number;
+  id: string;
   userId: string;
   sectionName: string;
   accessLevel: string;
 }
 
 interface StatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
 }
 
 interface CustomerStatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
@@ -203,7 +204,7 @@ import type { CustomerActionRow } from "@/lib/customer-actions";
 import { CUSTOMER_ACTIONS_MAX_PROJECTS } from "@shared/customer-actions";
 
 interface ProjectData {
-  id: number;
+  id: string;
   name?: string;
   customerName: string;
   businessProblem: string;
@@ -240,7 +241,7 @@ interface ProjectData {
     permission?: "edit" | "view" | "read" | "none";
   }>;
   successCriteria?: Array<{
-    id: number;
+    id: string;
     status?: string;
     isActive?: boolean;
   }>;
@@ -309,11 +310,11 @@ interface LiveProjectCardProps {
   getProjectAccessLevel: (project: any) => "edit" | "view" | "read" | "none";
   user: any;
   showInternalStatus: boolean;
-  onOpenPlan: (projectId: number, accessLevel: string) => void;
-  onViewDetails: (projectId: number) => void;
-  onOpenMessages: (projectId: number) => void;
+  onOpenPlan: (projectId: string, accessLevel: string) => void;
+  onViewDetails: (projectId: string) => void;
+  onOpenMessages: (projectId: string) => void;
   unreadMessages: number;
-  onOpenAccess: (projectId: number) => void;
+  onOpenAccess: (projectId: string) => void;
 }
 
 function LiveProjectCard({
@@ -425,7 +426,7 @@ export default function CustomerDashboard() {
   useCustomerStatusConfigRealtime();
 
   // State for customer selection and project filtering
-  const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(
     null,
   );
   const [searchTerm, setSearchTerm] = useState("");
@@ -442,7 +443,7 @@ export default function CustomerDashboard() {
   const [isEvaluationDialogOpen, setIsEvaluationDialogOpen] = useState(false);
   const [isAccountAccessDrawerOpen, setIsAccountAccessDrawerOpen] = useState(false);
   // Set when a project card's Account Users button opened the drawer.
-  const [accessProjectId, setAccessProjectId] = useState<number | null>(null);
+  const [accessProjectId, setAccessProjectId] = useState<string | null>(null);
   
   // State for account overview tabbed card. `?tab=` opens a tab directly
   // (the customer workspace menu links Resources and Lab environments here).
@@ -459,7 +460,7 @@ export default function CustomerDashboard() {
 
   // State for the MAP drawer
   const [isMapDrawerOpen, setIsMapDrawerOpen] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     null,
   );
   const [selectedProjectAccessLevel, setSelectedProjectAccessLevel] = useState<
@@ -467,11 +468,11 @@ export default function CustomerDashboard() {
   >("edit");
 
   // State for document delete confirmation
-  const [documentToDelete, setDocumentToDelete] = useState<{ id: number; name: string } | null>(null);
+  const [documentToDelete, setDocumentToDelete] = useState<{ id: string; name: string } | null>(null);
 
   // Delete document mutation
   const deleteDocumentMutation = useMutation({
-    mutationFn: async (documentId: number) => {
+    mutationFn: async (documentId: string) => {
       const response = await fetch(`/api/documents/${documentId}`, {
         method: "DELETE",
         credentials: "include",
@@ -500,7 +501,7 @@ export default function CustomerDashboard() {
 
   // Sorting state
   const { sortConfig, handleSort } = useSortState({
-    key: "id",
+    key: "startDate",
     direction: "desc",
   });
 
@@ -584,7 +585,7 @@ export default function CustomerDashboard() {
   // Fetch products for solution badge icons
   const { data: allProducts = [] } = useQuery<
     Array<{
-      id: number;
+      id: string;
       name: string;
       isActive: boolean;
       solutionIcon?: string; solutionIconName?: string | null;
@@ -790,7 +791,7 @@ export default function CustomerDashboard() {
   }, [projects, allProducts]);
 
   // Fetch criteria counts for projects
-  const { data: criteriaCounts = {} } = useQuery<Record<number, number>>({
+  const { data: criteriaCounts = {} } = useQuery<Record<string, number>>({
     queryKey: ["/api/criteria/counts"],
     enabled: isAuthenticated,
   });
@@ -890,7 +891,7 @@ export default function CustomerDashboard() {
         ? projects
             .filter((project) => project.customerName === selectedCustomer.accountName)
             .map((project) => project.id)
-            .sort((a, b) => a - b)
+            .sort()
             .slice(0, CUSTOMER_ACTIONS_MAX_PROJECTS)
         : [],
     [projects, selectedCustomer],
@@ -996,7 +997,7 @@ export default function CustomerDashboard() {
 
   // Get solution IDs from customer's projects for filtering resources
   const customerSolutionIds = useMemo(() => {
-    const solutionIds = new Set<number>();
+    const solutionIds = new Set<string>();
     customerProjects.forEach((project) => {
       if (!project.solutionName) return;
       let solutions: string[] = [];
@@ -1024,7 +1025,7 @@ export default function CustomerDashboard() {
     return allLinks.filter(link => {
       if (!link.isActive || link.linkType !== "Video") return false;
       if (!link.solutionIds || link.solutionIds.length === 0) return true;
-      return link.solutionIds.some((id: number) => customerSolutionIds.has(id));
+      return link.solutionIds.some((id: string) => customerSolutionIds.has(id));
     });
   }, [allLinks, customerSolutionIds]);
 
@@ -1033,7 +1034,7 @@ export default function CustomerDashboard() {
     return allLinks.filter(link => {
       if (!link.isActive || link.linkType === "Video") return false;
       if (!link.solutionIds || link.solutionIds.length === 0) return true;
-      return link.solutionIds.some((id: number) => customerSolutionIds.has(id));
+      return link.solutionIds.some((id: string) => customerSolutionIds.has(id));
     });
   }, [allLinks, customerSolutionIds]);
 
@@ -1042,7 +1043,7 @@ export default function CustomerDashboard() {
     return allDocuments.filter((doc: any) => {
       if (!doc.isActive) return false;
       if (!doc.solutionIds || doc.solutionIds.length === 0) return true;
-      return doc.solutionIds.some((id: number) => customerSolutionIds.has(id));
+      return doc.solutionIds.some((id: string) => customerSolutionIds.has(id));
     });
   }, [allDocuments, customerSolutionIds]);
 
@@ -1051,7 +1052,7 @@ export default function CustomerDashboard() {
     return allCodeScripts.filter((script: any) => {
       if (!script.isActive) return false;
       if (!script.solutionIds || script.solutionIds.length === 0) return true;
-      return script.solutionIds.some((id: number) => customerSolutionIds.has(id));
+      return script.solutionIds.some((id: string) => customerSolutionIds.has(id));
     });
   }, [allCodeScripts, customerSolutionIds]);
 
@@ -1211,7 +1212,7 @@ export default function CustomerDashboard() {
   };
 
   // Helper function to get circle color based on project status
-  const getCustomerCircleColor = (customerId: number): string => {
+  const getCustomerCircleColor = (customerId: string): string => {
     const customerProjects = projects.filter(
       (project) =>
         project.customerName ===
@@ -1230,14 +1231,14 @@ export default function CustomerDashboard() {
   };
 
   // Get industry name
-  const getIndustryName = (industryId: number | null | undefined) => {
+  const getIndustryName = (industryId: string | null | undefined) => {
     if (!industryId) return "Unknown Industry";
     const industry = industries.find((i) => i.id === industryId);
     return industry?.name || "Unknown Industry";
   };
 
   // Get industry object
-  const getIndustry = (industryId: number | null | undefined) => {
+  const getIndustry = (industryId: string | null | undefined) => {
     if (!industryId) return null;
     return industries.find((i) => i.id === industryId);
   };
@@ -1253,7 +1254,7 @@ export default function CustomerDashboard() {
 
   // Get compliance regulations for an industry
   const getIndustryComplianceRegulations = (
-    industryId?: number | null | undefined,
+    industryId?: string | null | undefined,
   ) => {
     if (!industryId || !Array.isArray(industries)) return [];
     const industry = industries.find((ind: any) => ind.id === industryId);
@@ -1268,7 +1269,7 @@ export default function CustomerDashboard() {
       return [];
     }
 
-    return complianceRegulations.map((regId: number) => {
+    return complianceRegulations.map((regId: string) => {
       const regName = regById.get(regId) || `Regulation ${regId}`;
       const searchTerm = encodeURIComponent(
         `${regName} +compliance+regulation`,
@@ -1427,7 +1428,7 @@ export default function CustomerDashboard() {
                   <Select
                     value={selectedCustomerId?.toString() || ""}
                     onValueChange={(value) =>
-                      setSelectedCustomerId(parseInt(value))
+                      setSelectedCustomerId(value)
                     }
                   >
                     <SelectTrigger className="h-9 w-auto min-w-56 border-slate-200 bg-background dark:border-slate-700 text-foreground dark:bg-slate-800 dark:text-slate-200" aria-label={t("accountPortal.hero.selectAccount")}>
@@ -1749,7 +1750,7 @@ export default function CustomerDashboard() {
                                                             <TooltipContent side="top">All Solutions</TooltipContent>
                                                           </Tooltip>
                                                         ) : (
-                                                          link.solutionIds.map((solutionId: number) => {
+                                                          link.solutionIds.map((solutionId: string) => {
                                                             const solution = allProducts.find((p: any) => p.id === solutionId);
                                                             if (!solution) return null;
                                                             return (
@@ -1894,7 +1895,7 @@ export default function CustomerDashboard() {
                                                             <TooltipContent side="top">All Solutions</TooltipContent>
                                                           </Tooltip>
                                                         ) : (
-                                                          doc.solutionIds.map((solutionId: number) => {
+                                                          doc.solutionIds.map((solutionId: string) => {
                                                             const solution = allProducts.find((p: any) => p.id === solutionId);
                                                             if (!solution) return null;
                                                             return (
@@ -2054,7 +2055,7 @@ export default function CustomerDashboard() {
                                                             <TooltipContent side="top">All Solutions</TooltipContent>
                                                           </Tooltip>
                                                         ) : (
-                                                          script.solutionIds.map((solutionId: number) => {
+                                                          script.solutionIds.map((solutionId: string) => {
                                                             const solution = allProducts.find((p: any) => p.id === solutionId);
                                                             if (!solution) return null;
                                                             return (
@@ -2498,7 +2499,7 @@ export default function CustomerDashboard() {
                       {paginatedProjects.map((project) => (
                         <SortableTableRow key={project.id}>
                           <SortableTableCell className="font-medium">
-                            #{project.id}
+                            #{shortId(project.id)}
                           </SortableTableCell>
                           <SortableTableCell className="max-w-xs">
                             <div
@@ -2721,7 +2722,7 @@ export default function CustomerDashboard() {
                                   side="top"
                                   className="bg-white text-black text-xs px-2 py-1 border border-gray-200 shadow-md dark:bg-gray-900 dark:text-white dark:border-gray-700"
                                 >
-                                  View Project ID#{project.id}'s details
+                                  View Project ID#{shortId(project.id)}'s details
                                 </TooltipContent>
                               </Tooltip>
                               {(() => {
@@ -2886,14 +2887,14 @@ export default function CustomerDashboard() {
 }
 
 // Condensed Artifacts List Component for the overview grid
-function CondensedArtifactsList({ customerId }: { customerId: number }) {
+function CondensedArtifactsList({ customerId }: { customerId: string }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<{ id: number; name: string } | null>(null);
-  const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
+  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<{ id: string; name: string } | null>(null);
+  const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set());
 
-  const toggleFlip = (docId: number) => {
+  const toggleFlip = (docId: string) => {
     setFlippedCards(prev => {
       const newSet = new Set(prev);
       if (newSet.has(docId)) {
@@ -2945,7 +2946,7 @@ function CondensedArtifactsList({ customerId }: { customerId: number }) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
   };
 
-  const getUploaderName = (uploadedById: number | null) => {
+  const getUploaderName = (uploadedById: string | null) => {
     if (!uploadedById || !users) return "Unknown";
     const user = users.find((u: any) => u.id === uploadedById);
     if (!user) return "Unknown";
@@ -3024,7 +3025,7 @@ function CondensedArtifactsList({ customerId }: { customerId: number }) {
     }
   };
 
-  const getProductName = (productId: number) => {
+  const getProductName = (productId: string) => {
     const product = products?.find((p: any) => p.id === productId);
     return product?.name || null;
   };
@@ -3163,14 +3164,14 @@ function CondensedArtifactsList({ customerId }: { customerId: number }) {
 }
 
 // Customer Artifacts Table Component
-function CustomerArtifactsTable({ customerId }: { customerId: number }) {
+function CustomerArtifactsTable({ customerId }: { customerId: string }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
   
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<{ id: number; name: string } | null>(null);
+  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<{ id: string; name: string } | null>(null);
 
   const limit = 10;
   const offset = (currentPage - 1) * limit;

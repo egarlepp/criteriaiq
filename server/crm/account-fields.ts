@@ -22,14 +22,14 @@ export function isCrmManagedField(value: unknown): value is CrmManagedField {
 
 export interface CrmAccountValues {
   accountName?: string;
-  industryId?: number;
+  industryId?: string;
   region?: string;
   website?: string;
   accountRepresentativeId?: string;
 }
 
 export interface CrmFieldLookups {
-  industries: ReadonlyArray<{ id: number; name: string; isActive?: boolean | null }>;
+  industries: ReadonlyArray<{ id: string; name: string; isActive?: boolean | null }>;
   /** The active internal user with this (lower-cased) email, or null. */
   userIdByEmail: (email: string) => string | null;
 }

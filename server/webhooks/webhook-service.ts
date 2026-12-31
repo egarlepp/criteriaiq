@@ -46,21 +46,21 @@ export function buildSignatureHeaders(
 
 export interface WebhookContext {
   triggerKey: string;
-  projectId?: number;
-  ruleId?: number;
+  projectId?: string;
+  ruleId?: string;
   metadata?: Record<string, any>;
   timestamp?: Date;
 }
 
 export interface DeliveryResult {
   success: boolean;
-  webhookId: number;
+  webhookId: string;
   statusCode?: number;
   responseBody?: string;
   responseTimeMs?: number;
   errorMessage?: string;
   attemptNumber: number;
-  deliveryId?: number;
+  deliveryId?: string;
 }
 
 interface CompiledPayload {
@@ -99,7 +99,7 @@ export function restoreJsonValues(value: unknown): unknown {
 const MAX_RESPONSE_LENGTH = 5000; // Truncate response body for storage
 
 export class WebhookService {
-  private compiledTemplates: Map<number, Handlebars.TemplateDelegate> = new Map();
+  private compiledTemplates: Map<string, Handlebars.TemplateDelegate> = new Map();
 
   constructor() {
     this.registerHelpers();
@@ -185,7 +185,7 @@ export class WebhookService {
     );
   }
 
-  async triggerWebhook(webhookId: number, context: WebhookContext): Promise<DeliveryResult> {
+  async triggerWebhook(webhookId: string, context: WebhookContext): Promise<DeliveryResult> {
     const [webhook] = await storage.db
       .select()
       .from(storage.schema.webhooks)
@@ -412,10 +412,10 @@ export class WebhookService {
   }
 
   private async logDelivery(data: {
-    webhookId: number;
+    webhookId: string;
     triggerKey: string;
-    ruleId?: number;
-    projectId?: number;
+    ruleId?: string;
+    projectId?: string;
     statusCode?: number;
     responseBody?: string;
     responseTimeMs?: number;
@@ -424,7 +424,7 @@ export class WebhookService {
     attemptNumber: number;
     success: boolean;
     deliveredAt: Date;
-  }): Promise<number> {
+  }): Promise<string> {
     const [delivery] = await storage.db
       .insert(storage.schema.webhookDeliveries)
       .values({
@@ -446,7 +446,7 @@ export class WebhookService {
     return delivery.id;
   }
 
-  async getRecentDeliveries(webhookId: number, limit: number = 10): Promise<WebhookDelivery[]> {
+  async getRecentDeliveries(webhookId: string, limit: number = 10): Promise<WebhookDelivery[]> {
     return storage.db
       .select()
       .from(storage.schema.webhookDeliveries)
@@ -455,13 +455,13 @@ export class WebhookService {
       .limit(limit);
   }
 
-  async testWebhook(webhookId: number): Promise<DeliveryResult> {
+  async testWebhook(webhookId: string): Promise<DeliveryResult> {
     const testContext: WebhookContext = {
       triggerKey: 'webhook.test',
       metadata: {
         projectName: 'Test Project',
         projectStatus: 'In Progress',
-        projectId: 1,
+        projectId: '3f2b8c1e-5d47-4a9b-9c06-000000000001',
         customerName: 'Test Customer',
         riskLevel: 'Yellow',
         mapProgress: 75,
@@ -479,7 +479,7 @@ export class WebhookService {
     return this.triggerWebhook(webhookId, testContext);
   }
 
-  invalidateTemplateCache(webhookId: number): void {
+  invalidateTemplateCache(webhookId: string): void {
     this.compiledTemplates.delete(webhookId);
   }
 

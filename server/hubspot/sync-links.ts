@@ -3,6 +3,7 @@
 // links the Deal named on it (crm_opportunity_id), an account the Company
 // in its CRM link URL. Each save calls ensureHubspotLink() before the
 // outbound sync is queued, so the link the sync reads is never stale.
+import { isUuid } from "@shared/ids";
 import { and, eq } from "drizzle-orm";
 import { parseCrmRecordInput } from "@shared/crm-record-id";
 import { storage } from "../storage.js";
@@ -36,8 +37,8 @@ export function hubspotTargetFor(
 }
 
 async function loadTarget(entity: LinkEntity, cqiRecordId: string): Promise<HubspotLinkTarget | null> {
-  const id = Number.parseInt(cqiRecordId, 10);
-  if (!Number.isInteger(id)) return null;
+  const id = cqiRecordId;
+  if (!isUuid(id)) return null;
   if (entity === "project") {
     const p = storage.schema.projects;
     const [row] = await storage.db
@@ -126,6 +127,6 @@ export async function ensureHubspotLink(entity: LinkEntity, cqiRecordId: string,
       await storage.db.insert(links).values({ cqiEntityType: entity, cqiRecordId, ...fresh });
     }
   } catch (error) {
-    console.error(`[HubSpot Sync] Failed to update the link for ${entity} ${cqiRecordId}:`, error);
+    console.error("[HubSpot Sync] Failed to update the link for %s %s:", entity, cqiRecordId, error);
   }
 }

@@ -78,7 +78,7 @@ export function RequirementsSection({
         render={({ field: regulationsField }) => {
           const selectedRegulations = regulationsField.value || [];
 
-          const updatePolicyConsiderationsText = (selectedIds: number[]) => {
+          const updatePolicyConsiderationsText = (selectedIds: string[]) => {
             const currentText = form.getValues("policyConsiderations") || '';
 
             const selectedRegulationTexts = selectedIds.map(id => {
@@ -105,13 +105,13 @@ export function RequirementsSection({
             form.setValue("policyConsiderations", newText, { shouldDirty: true });
           };
 
-          const handleRegulationToggle = (regulationId: number) => {
+          const handleRegulationToggle = (regulationId: string) => {
             const currentSelected = selectedRegulations || [];
 
-            let newSelected: number[];
+            let newSelected: string[];
 
             if (currentSelected.includes(regulationId)) {
-              newSelected = currentSelected.filter((id: number) => id !== regulationId);
+              newSelected = currentSelected.filter((id: string) => id !== regulationId);
             } else {
               if (currentSelected.length >= 3) {
                 showWarningToast(t('projects.form.requirements.maxLimitReached'), t('projects.form.requirements.maxLimitMessage'));

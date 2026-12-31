@@ -4,7 +4,7 @@ import { levelAllows, resolveLevel, type PermissionLevel } from "@shared/permiss
 import { demoLoginCanEdit, demoLoginCanView } from "@shared/demo-login";
 
 export interface Permission {
-  id: number;
+  id: string;
   userId: string;
   section: string;
   permission: string;

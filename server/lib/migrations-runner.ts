@@ -15,10 +15,9 @@ import type { DatabasePool as Pool, DatabasePoolClient as PoolClient } from './d
  * `NNN_description_of_migration.sql`. We tolerate `-` after the number
  * to cover the one historical exception (`019-add-customer-...sql`).
  *
- * Anything that doesn't match — `backup.sql`, the `db_refactor/`
- * subdirectory — is intentionally skipped so the runner never touches
- * pg_dump output or one-off scripts that aren't part of the standard
- * upgrade path.
+ * Anything that doesn't match, such as `backup.sql`, is intentionally
+ * skipped so the runner never touches pg_dump output or one-off scripts
+ * that aren't part of the standard upgrade path.
  */
 const MIGRATION_FILENAME_RE = /^\d{3}[-_].*\.sql$/i;
 
@@ -61,7 +60,7 @@ export interface RunPendingMigrationsOptions {
  * `errorMessage`/`sqlState` as null, `success=false` rows fill them.
  */
 export interface SchemaMigrationAuditEvent {
-  id: number;
+  id: string;
   filename: string;
   userId: string | null;
   userEmail: string | null;
@@ -366,7 +365,7 @@ function sha256(text: string): string {
  */
 const CREATE_SCHEMA_MIGRATION_AUDIT_SQL = `
   CREATE TABLE IF NOT EXISTS "schema_migration_audit" (
-    "id"            serial PRIMARY KEY,
+    "id"            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     "filename"      text NOT NULL,
     "user_id"       varchar,
     "user_email"    varchar(255),
@@ -816,7 +815,7 @@ export async function getRecentSchemaMigrationAuditEvents(
       await client.query(sql);
     }
     const result = await client.query<{
-      id: number;
+      id: string;
       filename: string;
       user_id: string | null;
       user_email: string | null;

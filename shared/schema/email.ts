@@ -1,11 +1,12 @@
 import {
   pgTable,
   text,
+  serial,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   unique,
@@ -17,7 +18,7 @@ import { users } from "./auth";
 import { projects } from "./projects";
 
 export const emailLogs = pgTable("email_logs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   toEmail: varchar("to_email").notNull(),
   fromEmail: varchar("from_email").notNull(),
   subject: varchar("subject").notNull(),
@@ -26,7 +27,7 @@ export const emailLogs = pgTable("email_logs", {
   emailType: varchar("email_type").default("general"),
   messageId: varchar("message_id"),
   userId: varchar("user_id").references(() => users.id),
-  projectId: integer("project_id").references(() => projects.id),
+  projectId: uuid("project_id").references(() => projects.id),
   success: boolean("success").default(true),
   error: text("error"),
   sentAt: timestamp("sent_at").defaultNow(),
@@ -40,7 +41,7 @@ export const emailLogs = pgTable("email_logs", {
 export const emailTriggers = pgTable(
   "email_triggers",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     key: varchar("key").notNull().unique(),
     category: varchar("category").notNull(),
     type: varchar("type").notNull(),
@@ -62,7 +63,7 @@ export const emailTriggers = pgTable(
 export const emailRules = pgTable(
   "email_rules",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name").notNull(),
     description: text("description"),
     enabled: boolean("enabled").default(true),
@@ -86,8 +87,8 @@ export const emailRules = pgTable(
 export const emailRuleConditions = pgTable(
   "email_rule_conditions",
   {
-    id: serial("id").primaryKey(),
-    ruleId: integer("rule_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    ruleId: uuid("rule_id")
       .notNull()
       .references(() => emailRules.id, { onDelete: "cascade" }),
     kind: varchar("kind").notNull(),
@@ -102,8 +103,8 @@ export const emailRuleConditions = pgTable(
 export const emailRuleActions = pgTable(
   "email_rule_actions",
   {
-    id: serial("id").primaryKey(),
-    ruleId: integer("rule_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    ruleId: uuid("rule_id")
       .notNull()
       .references(() => emailRules.id, { onDelete: "cascade" }),
     action: varchar("action").notNull(),
@@ -117,9 +118,9 @@ export const emailRuleActions = pgTable(
 export const emailSchedules = pgTable(
   "email_schedules",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     actionType: varchar("action_type").default("email_digest").notNull(),
-    ruleId: integer("rule_id").references(() => emailRules.id, {
+    ruleId: uuid("rule_id").references(() => emailRules.id, {
       onDelete: "cascade",
     }),
     actionConfig: jsonb("action_config"),
@@ -146,15 +147,15 @@ export const emailSchedules = pgTable(
 export const emailRuleAudits = pgTable(
   "email_rule_audits",
   {
-    id: serial("id").primaryKey(),
-    ruleId: integer("rule_id").references(() => emailRules.id, {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ruleId: uuid("rule_id").references(() => emailRules.id, {
       onDelete: "set null",
     }),
     eventKey: varchar("event_key").notNull(),
     input: jsonb("input").notNull(),
     decision: varchar("decision").notNull(),
     reason: text("reason"),
-    emailLogId: integer("email_log_id").references(() => emailLogs.id),
+    emailLogId: uuid("email_log_id").references(() => emailLogs.id),
     executionTimeMs: integer("execution_time_ms"),
     metadata: jsonb("metadata"),
     // Run history of Demo Mode rules (migration 135).
@@ -173,7 +174,7 @@ export const emailRuleAudits = pgTable(
 export const userEmailPreferences = pgTable(
   "user_email_preferences",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" })
@@ -201,12 +202,12 @@ export const userEmailPreferences = pgTable(
 export const userNotifications = pgTable(
   "user_notifications",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     kind: varchar("kind", { length: 64 }).notNull(),
-    projectId: integer("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
     params: jsonb("params").$type<Record<string, string | null>>().notNull().default({}),
     linkPath: varchar("link_path", { length: 512 }),
     actorUserId: varchar("actor_user_id"),
@@ -223,8 +224,8 @@ export const userNotifications = pgTable(
 export const projectMapNotificationSettings = pgTable(
   "project_map_notification_settings",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     userId: varchar("user_id")
@@ -250,6 +251,7 @@ export const projectMapNotificationSettings = pgTable(
 );
 
 export const emailAutomationConfig = pgTable("email_automation_config", {
+  // One row of settings; the lowest id wins if there are ever two.
   id: serial("id").primaryKey(),
   testModeEnabled: boolean("test_mode_enabled").default(false),
   testEmailAddresses: text("test_email_addresses").array(),
@@ -277,12 +279,12 @@ export const emailHourlySendCounts = pgTable("email_hourly_send_counts", {
 });
 
 export const emailTemplates = pgTable("email_templates", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   templateKey: varchar("template_key").unique().notNull(),
   description: text("description"),
   category: varchar("category").notNull(),
-  designId: integer("design_id").references(() => emailDesigns.id),
+  designId: uuid("design_id").references(() => emailDesigns.id),
   emailType: varchar("email_type").notNull(),
   toRecipients: text("to_recipients"),
   ccRecipients: text("cc_recipients"),
@@ -306,7 +308,7 @@ export const emailTemplates = pgTable("email_templates", {
 });
 
 export const emailDesigns = pgTable("email_designs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   description: text("description"),
   htmlRaw: text("html_raw").notNull(),
@@ -320,7 +322,7 @@ export const emailDesigns = pgTable("email_designs", {
 });
 
 export const emailConfiguration = pgTable("email_configuration", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   enabled: boolean("enabled").default(true),
   provider: varchar("provider").notNull(),
   // `authType` selects the delivery transport. 'smtp' (default) uses the
@@ -456,8 +458,8 @@ export type EmailRuleAction = typeof emailRuleActions.$inferSelect;
 export type InsertEmailRuleAction = typeof emailRuleActions.$inferInsert;
 
 export const automationRunLogs = pgTable("automation_run_logs", {
-  id: serial("id").primaryKey(),
-  scheduleId: integer("schedule_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  scheduleId: uuid("schedule_id")
     .references(() => emailSchedules.id, { onDelete: "cascade" })
     .notNull(),
   actionType: varchar("action_type").notNull(),

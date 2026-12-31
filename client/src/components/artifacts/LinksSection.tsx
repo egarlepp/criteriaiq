@@ -70,13 +70,13 @@ interface User {
 }
 
 interface Link {
-  id: number;
+  id: string;
   name: string;
   description: string;
   linkType: string;
   url: string;
-  solutionIds: number[];
-  accountIds: number[] | null;
+  solutionIds: string[];
+  accountIds: string[] | null;
   owner: string;
   ownerId: string;
   isActive: boolean;
@@ -167,7 +167,7 @@ function CollapsibleSection({
 // ─── LinkTable (per-section) ──────────────────────────────────────────────────
 
 interface Solution {
-  id: number;
+  id: string;
   name: string;
   description?: string;
   tags?: string[];
@@ -178,7 +178,7 @@ interface LinkTableProps {
   items: Link[];
   solutions: Solution[];
   onEdit: (link: Link) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
 }
 
 function LinkTable({ items, solutions, onEdit, onDelete }: LinkTableProps) {
@@ -320,7 +320,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
   const [editingLink, setEditingLink] = useState<Link | null>(null);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteLinkId, setPendingDeleteLinkId] = useState<number | null>(null);
+  const [pendingDeleteLinkId, setPendingDeleteLinkId] = useState<string | null>(null);
   const [deleteWarningMessage, setDeleteWarningMessage] = useState<string>("");
 
   const [formData, setFormData] = useState({
@@ -328,10 +328,10 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
     description: "",
     linkType: "",
     url: "",
-    solutionIds: [] as number[]
+    solutionIds: [] as string[]
   });
 
-  const [selectedAccounts, setSelectedAccounts] = useState<number[]>([]);
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
   const [isNASelected, setIsNASelected] = useState(true);
   const [isActive, setIsActive] = useState(true);
 
@@ -362,7 +362,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
 
   const isAllAccountsSelected = selectedAccounts.length === 0 && !isNASelected;
 
-  const handleAccountToggle = (accountId: number) => {
+  const handleAccountToggle = (accountId: string) => {
     setIsNASelected(false);
     setSelectedAccounts((prev) =>
       prev.includes(accountId) ? prev.filter((id) => id !== accountId) : [...prev, accountId]
@@ -381,7 +381,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      let accountIdsToSend: number[] | null;
+      let accountIdsToSend: string[] | null;
       if (isNASelected) {
         accountIdsToSend = null;
       } else {
@@ -414,8 +414,8 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: typeof formData & { id: number }) => {
-      let accountIdsToSend: number[] | null;
+    mutationFn: async (data: typeof formData & { id: string }) => {
+      let accountIdsToSend: string[] | null;
       if (isCustomerRole) {
         accountIdsToSend = editingLink?.accountIds ?? null;
       } else if (isNASelected) {
@@ -445,7 +445,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/links/${id}`, { method: "DELETE", credentials: "include" });
       if (response.ok) return { success: true };
       throw new Error(`Failed to delete link: ${response.statusText}`);
@@ -459,7 +459,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
     },
   });
 
-  const handleDeleteLinkClick = async (id: number) => {
+  const handleDeleteLinkClick = async (id: string) => {
     try {
       const projectsResponse = await fetch("/api/projects", { credentials: "include" });
       if (projectsResponse.ok) {
@@ -474,7 +474,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
               const projectSolutions = project.solutionName
                 ? Array.isArray(project.solutionName) ? project.solutionName : [project.solutionName]
                 : [];
-              const linkSolutionNames = linkToDelete.solutionIds.map((solutionId: number) => {
+              const linkSolutionNames = linkToDelete.solutionIds.map((solutionId: string) => {
                 const solution = solutions.find((s: Solution) => s.id === solutionId);
                 return solution?.name;
               }).filter(Boolean);
@@ -565,7 +565,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
     resetForm();
   };
 
-  const toggleSolution = (solutionId: number) => {
+  const toggleSolution = (solutionId: string) => {
     setFormData((prev) => ({
       ...prev,
       solutionIds: prev.solutionIds.includes(solutionId)
@@ -592,7 +592,7 @@ function LinksSectionContent({ searchTerm, selectedType, selectedSolution }: Lin
       const matchesType = selectedType === "all" || link.linkType === selectedType;
       const matchesSolution =
         selectedSolution === "all" ||
-        (link.solutionIds && link.solutionIds.includes(parseInt(selectedSolution)));
+        (link.solutionIds && link.solutionIds.includes(selectedSolution));
       return matchesSearch && matchesType && matchesSolution;
     });
   }, [links, searchTerm, selectedType, selectedSolution]);

@@ -18,7 +18,7 @@ export const newMapItemSchema = z
   .object({
     kind: z.enum(MAP_ITEM_KINDS),
     /** The phase id for a step, the step id for a task. */
-    parentId: z.number().int().positive().nullish(),
+    parentId: z.uuid().nullish(),
     name: itemName,
     description: z.string().trim().max(10_000).nullish(),
     /** YYYY-MM-DD, or empty for no date. */

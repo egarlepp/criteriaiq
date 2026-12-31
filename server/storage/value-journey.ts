@@ -56,7 +56,7 @@ export interface AgreementPerson {
 }
 
 export interface CriteriaAgreementView {
-  id: number;
+  id: string;
   requestedAt: string;
   requestedBy: AgreementPerson | null;
   recipients: AgreementPerson[];
@@ -100,13 +100,13 @@ export interface HandoffContactView {
 }
 
 export interface MapCriterionView {
-  id: number;
+  id: string;
   lineNumber: number | null;
   productName: string | null;
   criterion: string | null;
   status: string | null;
   priority: string;
-  mapPhaseId: number | null;
+  mapPhaseId: string | null;
   isActive: boolean | null;
 }
 
@@ -186,7 +186,7 @@ export class ValueJourneyStorageMixin {
     });
   }
 
-  async updateJourneyStage(id: number, input: JourneyStageInput): Promise<JourneyStage | undefined> {
+  async updateJourneyStage(id: string, input: JourneyStageInput): Promise<JourneyStage | undefined> {
     return db.transaction(async (tx) => {
       // One stage at most waits for the customer's agreement.
       if (input.agreementGate) {
@@ -209,13 +209,13 @@ export class ValueJourneyStorageMixin {
   }
 
   /** Phases tagged with the stage keep their place and lose the tag (FK set null). */
-  async deleteJourneyStage(id: number): Promise<boolean> {
+  async deleteJourneyStage(id: string): Promise<boolean> {
     const deleted = await db.delete(journeyStages).where(eq(journeyStages.id, id)).returning({ id: journeyStages.id });
     return deleted.length > 0;
   }
 
   /** Sets the stage order; `ids` must name every stage once. */
-  async reorderJourneyStages(ids: number[]): Promise<JourneyStage[]> {
+  async reorderJourneyStages(ids: string[]): Promise<JourneyStage[]> {
     return db.transaction(async (tx) => {
       const existing = await tx.select({ id: journeyStages.id }).from(journeyStages);
       const known = new Set(existing.map((row) => row.id));
@@ -229,7 +229,7 @@ export class ValueJourneyStorageMixin {
     });
   }
 
-  async journeyStageExists(id: number): Promise<boolean> {
+  async journeyStageExists(id: string): Promise<boolean> {
     const [row] = await db.select({ id: journeyStages.id }).from(journeyStages).where(eq(journeyStages.id, id)).limit(1);
     return !!row;
   }
@@ -237,7 +237,7 @@ export class ValueJourneyStorageMixin {
   // --- Criteria on the MAP --------------------------------------------------
 
   /** The project's criteria as the MAP drawer and journey use them. */
-  async listProjectCriteriaForMap(projectId: number): Promise<MapCriterionView[]> {
+  async listProjectCriteriaForMap(projectId: string): Promise<MapCriterionView[]> {
     return db
       .select({
         id: successCriteria.id,
@@ -254,7 +254,7 @@ export class ValueJourneyStorageMixin {
       .orderBy(asc(successCriteria.lineNumber), asc(successCriteria.id));
   }
 
-  async listProjectTaskCriteria(projectId: number): Promise<Array<{ taskId: number; criterionId: number }>> {
+  async listProjectTaskCriteria(projectId: string): Promise<Array<{ taskId: string; criterionId: string }>> {
     return db
       .select({ taskId: mapTaskCriteria.taskId, criterionId: mapTaskCriteria.criterionId })
       .from(mapTaskCriteria)
@@ -263,7 +263,7 @@ export class ValueJourneyStorageMixin {
   }
 
   /** Whether a MAP phase belongs to the project. */
-  async mapPhaseInProject(phaseId: number, projectId: number): Promise<boolean> {
+  async mapPhaseInProject(phaseId: string, projectId: string): Promise<boolean> {
     const [row] = await db
       .select({ id: mapPhases.id })
       .from(mapPhases)
@@ -277,7 +277,7 @@ export class ValueJourneyStorageMixin {
    * task's project. A linked criterion with no phase yet takes the task's
    * phase, so it shows under the right stage. Returns the task's criterion ids.
    */
-  async setTaskCriteria(taskId: number, criterionIds: number[]): Promise<{ projectId: number; criterionIds: number[] }> {
+  async setTaskCriteria(taskId: string, criterionIds: string[]): Promise<{ projectId: string; criterionIds: string[] }> {
     return db.transaction(async (tx) => {
       const [task] = await tx
         .select({ id: mapTasks.id, projectId: mapTasks.projectId, phaseId: mapTasks.phaseId })
@@ -313,7 +313,7 @@ export class ValueJourneyStorageMixin {
 
   // --- Journey --------------------------------------------------------------
 
-  async getProjectJourney(projectId: number): Promise<ProjectJourney> {
+  async getProjectJourney(projectId: string): Promise<ProjectJourney> {
     const [stages, phases, criteria, taskRows, agreement] = await Promise.all([
       this.listJourneyStages(),
       db
@@ -337,7 +337,7 @@ export class ValueJourneyStorageMixin {
       this.getCriteriaAgreementState(projectId),
     ]);
 
-    const counts = new Map<number, { phaseId: number; total: number; done: number }>();
+    const counts = new Map<string, { phaseId: string; total: number; done: number }>();
     for (const task of taskRows) {
       if (task.status === "cancelled") continue;
       const entry = counts.get(task.phaseId) ?? { phaseId: task.phaseId, total: 0, done: 0 };
@@ -359,11 +359,11 @@ export class ValueJourneyStorageMixin {
 
   // --- Criteria agreement ---------------------------------------------------
 
-  private async criteriaForAgreement(projectId: number): Promise<AgreementCriterionInput[]> {
+  private async criteriaForAgreement(projectId: string): Promise<AgreementCriterionInput[]> {
     return db.select(criterionColumns).from(successCriteria).where(eq(successCriteria.projectId, projectId));
   }
 
-  async getCriteriaAgreementState(projectId: number): Promise<CriteriaAgreementState> {
+  async getCriteriaAgreementState(projectId: string): Promise<CriteriaAgreementState> {
     const rows = await db
       .select()
       .from(criteriaAgreements)
@@ -411,7 +411,7 @@ export class ValueJourneyStorageMixin {
   }
 
   /** Sends the criteria for agreement: a new request row, replacing an open one. */
-  async requestCriteriaAgreement(projectId: number, requestedByUserId: string, recipientUserIds: string[]): Promise<void> {
+  async requestCriteriaAgreement(projectId: string, requestedByUserId: string, recipientUserIds: string[]): Promise<void> {
     await db.transaction(async (tx) => {
       // An open request that nobody agreed to yet is replaced, not kept.
       await tx
@@ -431,7 +431,7 @@ export class ValueJourneyStorageMixin {
    * or the project has no criteria to agree to.
    */
   async agreeToCriteria(
-    projectId: number,
+    projectId: string,
     agreedByUserId: string,
     name: string,
     title: string | null,
@@ -467,7 +467,7 @@ export class ValueJourneyStorageMixin {
 
   // --- Handoff team ---------------------------------------------------------
 
-  async getHandoffTeam(projectId: number): Promise<HandoffContactView[]> {
+  async getHandoffTeam(projectId: string): Promise<HandoffContactView[]> {
     const rows = await db
       .select({
         userId: projectHandoffContacts.userId,
@@ -494,7 +494,7 @@ export class ValueJourneyStorageMixin {
 
   /** Replaces the handoff team. Every member must be an existing user. */
   async setHandoffTeam(
-    projectId: number,
+    projectId: string,
     members: Array<{ userId: string; responsibility?: string | null }>,
   ): Promise<HandoffContactView[]> {
     const unique = members.filter((member, index) => members.findIndex((m) => m.userId === member.userId) === index);

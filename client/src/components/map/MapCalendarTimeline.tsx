@@ -11,7 +11,7 @@ import { apiRequest } from "@/lib/queryClient";
 import type { ProjectMapData, MapPhase, MapStep, MapTask } from "@/types/map";
 
 interface MapCalendarTimelineProps {
-  projectId: number;
+  projectId: string;
 }
 
 type FilterType = "phases" | "steps" | "tasks";

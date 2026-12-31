@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   decimal,
@@ -25,19 +25,19 @@ import type { SuccessCriteria, Product } from "./products";
 import type { CustomerAccess } from "./customers";
 
 export const projects = pgTable("projects", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }),
   customerName: varchar("customer_name").notNull(),
   // The project's account (migration 120). Soft ref to customers.id: an
   // archived account leaves the customers table and comes back with the
   // same id, so a real FK would block archiving. customerName stays as the
   // display copy; storage keeps it in step when the account is renamed.
-  customerId: integer("customer_id"),
+  customerId: uuid("customer_id"),
   // The account's Infrastructure Discovery profile attached to this project
   // (migration 125). Soft ref to infrastructure_profiles.id: profiles are
   // deleted freely, so readers treat a missing row as "none attached". The
   // project routes only accept a profile of the project's own account.
-  infrastructureProfileId: integer("infrastructure_profile_id"),
+  infrastructureProfileId: uuid("infrastructure_profile_id"),
   businessProblem: text("business_problem"),
   solutionName: varchar("solution_name").notNull(),
   industry: varchar("industry", { length: 255 }),
@@ -92,7 +92,7 @@ export const projects = pgTable("projects", {
   additionalAccess: jsonb("additional_access"),
   tags: text("tags").array(),
   templateId: varchar("template_id"),
-  validationCriteriaTemplateId: integer(
+  validationCriteriaTemplateId: uuid(
     "validation_criteria_template_id",
   ).references((): AnyPgColumn => validationCriteriaTemplates.id, { onDelete: "set null" }),
   risk: varchar("risk").default("None"),
@@ -108,13 +108,13 @@ export const projects = pgTable("projects", {
   tccFirstName: varchar("tcc_first_name"),
   tccLastName: varchar("tcc_last_name"),
   tccCommitteeApproval: boolean("tcc_committee_approval"),
-  complianceRegulations: integer("compliance_regulations").array(),
+  complianceRegulations: uuid("compliance_regulations").array(),
   // Task #788 — explicit pointer back to the map_templates row the
   // project's MAP was spawned from. NULL on Quick plans and projects with
   // no plan yet. Populated by the demo seeder and project-create flow
   // so the dashboard can label the originating template without
   // re-deriving it from the per-project map row chain.
-  mapTemplateId: integer("map_template_id"),
+  mapTemplateId: uuid("map_template_id"),
   mapTemplateName: varchar("map_template_name", { length: 255 }),
   // MAP dates are planned in working days (shared/working-calendar.ts).
   // true: each task's dates follow its owner's holiday calendar; false:
@@ -122,8 +122,8 @@ export const projects = pgTable("projects", {
   scheduleByTaskOwner: boolean("schedule_by_task_owner").default(true).notNull(),
   // Owning team and subteam (migration 105, docs/features/teams.md). Teams
   // only organize and filter projects; they never change who can open one.
-  teamId: integer("team_id").references((): AnyPgColumn => teams.id, { onDelete: "set null" }),
-  subteamId: integer("subteam_id").references((): AnyPgColumn => subteams.id, { onDelete: "set null" }),
+  teamId: uuid("team_id").references((): AnyPgColumn => teams.id, { onDelete: "set null" }),
+  subteamId: uuid("subteam_id").references((): AnyPgColumn => subteams.id, { onDelete: "set null" }),
   salesStage: varchar("sales_stage", { length: 100 }),
   forecastCategory: varchar("forecast_category", { length: 100 }),
   mgmtNotes: text("mgmt_notes"),
@@ -179,9 +179,9 @@ export const projectTemplates = pgTable("project_templates", {
   // false = a personal template (its creator's My Templates); an admin
   // promotes it to a system template. Default flipped in migration 119.
   isSystem: boolean("is_system").default(false),
-  mapTemplateId: integer("map_template_id"),
+  mapTemplateId: uuid("map_template_id"),
   mapTemplateName: varchar("map_template_name", { length: 255 }),
-  validationCriteriaTemplateId: integer("validation_criteria_template_id")
+  validationCriteriaTemplateId: uuid("validation_criteria_template_id")
     .references(() => validationCriteriaTemplates.id, { onDelete: "set null" }),
   validationCriteriaTemplateName: varchar("validation_criteria_template_name", { length: 255 }),
   artifactsNotApplicable: boolean("artifacts_not_applicable").default(true),
@@ -199,8 +199,8 @@ export const projectTemplates = pgTable("project_templates", {
 export const activityLogs = pgTable(
   "activity_logs",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id)
       .notNull(),
     // Soft ref to users.id (FK dropped in migration 036).
@@ -208,7 +208,7 @@ export const activityLogs = pgTable(
     action: varchar("action").notNull(),
     details: text("details"),
     targetType: varchar("target_type"),
-    targetId: integer("target_id"),
+    targetId: uuid("target_id"),
     isDemo: boolean("is_demo").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
@@ -223,8 +223,8 @@ export const activityLogs = pgTable(
 );
 
 export const projectAudits = pgTable("project_audits", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
     .references(() => projects.id, { onDelete: "cascade" })
     .notNull(),
   // Soft ref to users.id (FK dropped in migration 036).
@@ -239,10 +239,10 @@ export const projectAudits = pgTable("project_audits", {
 });
 
 export const evaluationRequests = pgTable("evaluation_requests", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   // Soft ref to users.id (FK dropped in migration 036).
   userId: varchar("user_id").notNull(),
-  customerId: integer("customer_id")
+  customerId: uuid("customer_id")
     .references(() => customers.id)
     .notNull(),
   startDate: timestamp("start_date").notNull(),
@@ -262,11 +262,11 @@ export const evaluationRequests = pgTable("evaluation_requests", {
 export const evaluationRequestProducts = pgTable(
   "evaluation_request_products",
   {
-    id: serial("id").primaryKey(),
-    evaluationRequestId: integer("evaluation_request_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    evaluationRequestId: uuid("evaluation_request_id")
       .references(() => evaluationRequests.id, { onDelete: "cascade" })
       .notNull(),
-    productId: integer("product_id")
+    productId: uuid("product_id")
       .references(() => products.id)
       .notNull(),
   },
@@ -279,7 +279,7 @@ export const evaluationRequestProducts = pgTable(
 );
 
 export const endDateFlags = pgTable("end_date_flags", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   description: text("description"),
   badgeText: varchar("badge_text").notNull(),
@@ -356,7 +356,7 @@ export const insertProjectSchema = createInsertSchema(projects)
     crmProvider: z.enum(CRM_PROVIDERS).nullable().optional(),
     crmOpportunityId: z.string().max(64).nullable().optional(),
     crmAccountId: z.string().max(64).nullable().optional(),
-    infrastructureProfileId: z.number().int().positive().nullable().optional(),
+    infrastructureProfileId: z.uuid().nullable().optional(),
     supportingEngineers: z.array(z.string()).optional(),
     accountRepresentativeId: z.string().optional(),
     opportunityEngineerId: z.string().optional(),
@@ -433,12 +433,12 @@ const evaluationRequestFields = {
   endDate: evaluationRequestDate,
   topReasons: z.string().trim().min(1).max(5000),
   compellingEvent: z.string().trim().min(1).max(5000),
-  solutionIds: z.array(z.number().int().positive()).min(1).max(100),
+  solutionIds: z.array(z.uuid()).min(1).max(100),
 };
 
 export const createEvaluationRequestSchema = z
   .object({
-    customerId: z.number().int().positive(),
+    customerId: z.uuid(),
     ...evaluationRequestFields,
   })
   .strict()
@@ -484,7 +484,7 @@ export type UpdateEvaluationRequestInput = z.infer<typeof updateEvaluationReques
 export type EvaluationRequestWithDetails = EvaluationRequest & {
   customerName: string | null;
   requesterName: string | null;
-  solutionIds: number[];
+  solutionIds: string[];
   requestedSolutions: string[];
 };
 export type InsertEvaluationRequestProduct = z.infer<
@@ -499,8 +499,8 @@ export type EvaluationRequestProduct =
 export const projectMessages = pgTable(
   "project_messages",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     // Soft ref to users.id, like activity_logs: archived users keep their messages.
@@ -519,8 +519,8 @@ export const projectMessages = pgTable(
 export const projectHandoffContacts = pgTable(
   "project_handoff_contacts",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     userId: varchar("user_id").notNull(),
@@ -536,20 +536,20 @@ export type ProjectHandoffContact = typeof projectHandoffContacts.$inferSelect;
 export type ProjectMessage = typeof projectMessages.$inferSelect;
 export type InsertProjectMessage = typeof projectMessages.$inferInsert;
 
-// How far each user has read a project's messages: the newest message id
-// they have seen. Messages after it, written by someone else, are unread
+// How far each user has read a project's messages: when the newest message
+// they have seen was posted. Later ones, written by someone else, are unread
 // (the chat counts on the Account Portal). One row per user and project.
 export const projectMessageReads = pgTable(
   "project_message_reads",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
-    projectId: integer("project_id")
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
-    lastReadMessageId: integer("last_read_message_id").notNull(),
+    lastReadAt: timestamp("last_read_at").defaultNow().notNull(),
     readAt: timestamp("read_at").defaultNow().notNull(),
   },
   (table) => [unique("project_message_reads_user_project_unique").on(table.userId, table.projectId)],

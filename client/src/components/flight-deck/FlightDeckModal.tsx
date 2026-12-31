@@ -67,7 +67,7 @@ interface FlightDeckData {
   show: boolean;
   reason?: string;
   config?: {
-    id: number;
+    id: string;
     name: string;
     scenario: string;
     enabledWidgets: string[];
@@ -105,11 +105,11 @@ interface FlightDeckData {
       riskCounts?: { red: number; yellow: number };
       technicalRiskCounts?: { red: number; yellow: number; green: number };
       rankingCounts?: { inQuarter: number; burnItDown: number };
-      highAlertProjects: Array<{ id: number; name: string; reason: string }>;
+      highAlertProjects: Array<{ id: string; name: string; reason: string }>;
       deadlineCounts?: { endingToday: number; endingThisWeek: number; overdue: number };
-      deadlineProjects?: Array<{ id: number; name: string; reason: string; daysOverdue?: number }>;
+      deadlineProjects?: Array<{ id: string; name: string; reason: string; daysOverdue?: number }>;
       pendingTccCount?: number;
-      pendingTccProjects?: Array<{ id: number; name: string }>;
+      pendingTccProjects?: Array<{ id: string; name: string }>;
       settings?: {
         showRiskCounts: boolean;
         showRankingCounts: boolean;
@@ -119,7 +119,7 @@ interface FlightDeckData {
       };
     };
     resume?: {
-      projectId: number;
+      projectId: string;
       projectName: string;
       customerName: string | null;
     };
@@ -135,7 +135,7 @@ interface FlightDeckData {
     };
     hygieneAlerts?: {
       missingOutcomesCount: number;
-      projects: Array<{ id: number; name: string; status: string }>;
+      projects: Array<{ id: string; name: string; status: string }>;
     };
   };
   user?: {

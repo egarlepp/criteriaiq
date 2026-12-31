@@ -44,7 +44,7 @@ import {
 } from "@shared/project-messages";
 import type { ProjectMessageRow } from "../storage/project-messages";
 
-const idParam = z.coerce.number().int().positive();
+const idParam = z.uuid();
 
 const statusBodySchema = z.object({
   done: z.boolean(),
@@ -56,8 +56,8 @@ const projectIdsQuerySchema = z.object({
     .string()
     .trim()
     .min(1)
-    .transform((value) => [...new Set(value.split(",").map((part) => Number(part.trim())))])
-    .pipe(z.array(z.number().int().positive()).min(1).max(PROJECT_MESSAGES_MAX_PROJECTS)),
+    .transform((value) => [...new Set(value.split(",").map((part) => part.trim()))])
+    .pipe(z.array(z.uuid()).min(1).max(PROJECT_MESSAGES_MAX_PROJECTS)),
 });
 
 const EXCERPT_LENGTH = 140;
@@ -98,8 +98,8 @@ function toMessageView(row: ProjectMessageRow, user: SessionUser): ProjectMessag
 }
 
 /** The listed projects the user can open, in the order given. */
-async function accessibleProjectIds(user: SessionUser, projectIds: number[]): Promise<number[]> {
-  const allowed: number[] = [];
+async function accessibleProjectIds(user: SessionUser, projectIds: string[]): Promise<string[]> {
+  const allowed: string[] = [];
   for (const projectId of projectIds) {
     if (await hasProjectAccess(user.id, user.role, user.email, projectId)) allowed.push(projectId);
   }

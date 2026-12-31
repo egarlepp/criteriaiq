@@ -35,7 +35,7 @@ async function describe(request: SupportRequest) {
 }
 
 /** Sends all, so that one address that fails doesn't stop the others. */
-async function deliver(requestId: number, sends: Array<Promise<boolean>>): Promise<void> {
+async function deliver(requestId: string, sends: Array<Promise<boolean>>): Promise<void> {
   for (const result of await Promise.allSettled(sends)) {
     if (result.status === "rejected") console.error(`[support-emails] Request ${requestId}: an email failed:`, result.reason);
   }

@@ -10,10 +10,12 @@ import express from "express";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
+const { testId } = await vi.hoisted(() => import("../../../test/ids"));
+
 const state = vi.hoisted(() => ({
   user: { id: "u1", role: "Customer", email: "c@example.com" } as { id: string; role: string; email: string },
   perms: [] as { section: string; permission: string }[],
-  customer: { id: 5, accountName: "Acme", contactUsers: [{ userId: "u1" }] } as Record<string, unknown> | null,
+  customer: { id: testId(5), accountName: "Acme", contactUsers: [{ userId: "u1" }] } as Record<string, unknown> | null,
 }));
 
 const storageMock = vi.hoisted(() => ({
@@ -56,7 +58,7 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 beforeEach(() => {
   state.user = { id: "u1", role: "Customer", email: "c@example.com" };
   state.perms = [];
-  state.customer = { id: 5, accountName: "Acme", contactUsers: [{ userId: "u1" }] };
+  state.customer = { id: testId(5), accountName: "Acme", contactUsers: [{ userId: "u1" }] };
   vi.clearAllMocks();
 });
 
@@ -69,10 +71,10 @@ function send(method: string, path: string, body?: unknown) {
 }
 
 const WRITES: Array<[string, string, unknown?]> = [
-  ["PUT", "/api/customers/5", { accountName: "Hijacked" }],
-  ["DELETE", "/api/customers/5"],
-  ["PUT", "/api/customers/5/approved-domains/sync", { domains: ["victim.com"] }],
-  ["PUT", "/api/customers/5/competitors/sync", { connectedCompetitors: [] }],
+  ["PUT", `/api/customers/${testId(5)}`, { accountName: "Hijacked" }],
+  ["DELETE", `/api/customers/${testId(5)}`],
+  ["PUT", `/api/customers/${testId(5)}/approved-domains/sync`, { domains: ["victim.com"] }],
+  ["PUT", `/api/customers/${testId(5)}/competitors/sync`, { connectedCompetitors: [] }],
   ["POST", "/api/customers", { accountName: "New" }],
 ];
 
@@ -91,9 +93,9 @@ describe("account writes", () => {
   it("refuses internal users without Account Management edit", async () => {
     state.user = { id: "u2", role: "Engineer", email: "e@example.com" };
     state.perms = [{ section: "project.customers", permission: "view" }];
-    expect((await send("DELETE", "/api/customers/5")).status).toBe(403);
-    expect((await send("PUT", "/api/customers/5/approved-domains/sync", { domains: ["victim.com"] })).status).toBe(403);
-    expect((await send("PUT", "/api/customers/5", { accountName: "x" })).status).toBe(403);
+    expect((await send("DELETE", `/api/customers/${testId(5)}`)).status).toBe(403);
+    expect((await send("PUT", `/api/customers/${testId(5)}/approved-domains/sync`, { domains: ["victim.com"] })).status).toBe(403);
+    expect((await send("PUT", `/api/customers/${testId(5)}`, { accountName: "x" })).status).toBe(403);
     expect(storageMock.archiveCustomer).not.toHaveBeenCalled();
   });
 
@@ -107,16 +109,16 @@ describe("account writes", () => {
   it("lets an Account Management editor archive and set domains", async () => {
     state.user = { id: "u2", role: "Engineer", email: "e@example.com" };
     state.perms = [{ section: "project.customers", permission: "edit" }];
-    expect((await send("DELETE", "/api/customers/5", { reason: "gone" })).status).toBe(200);
-    expect(storageMock.archiveCustomer).toHaveBeenCalledWith(5, "u2", "gone");
-    expect((await send("PUT", "/api/customers/5/approved-domains/sync", { domains: ["acme.com"] })).status).toBe(200);
+    expect((await send("DELETE", `/api/customers/${testId(5)}`, { reason: "gone" })).status).toBe(200);
+    expect(storageMock.archiveCustomer).toHaveBeenCalledWith(testId(5), "u2", "gone");
+    expect((await send("PUT", `/api/customers/${testId(5)}/approved-domains/sync`, { domains: ["acme.com"] })).status).toBe(200);
     expect(storageMock.createAllowedDomain).toHaveBeenCalled();
   });
 
   it("answers 404 for a missing account and 400 for a bad id", async () => {
     state.user = { id: "a1", role: "Admin", email: "a@example.com" };
     state.customer = null;
-    expect((await send("DELETE", "/api/customers/5")).status).toBe(404);
+    expect((await send("DELETE", `/api/customers/${testId(5)}`)).status).toBe(404);
     expect((await send("DELETE", "/api/customers/5x")).status).toBe(400);
   });
 });

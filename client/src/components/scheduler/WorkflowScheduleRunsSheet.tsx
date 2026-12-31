@@ -13,8 +13,8 @@ import { formatDateTime, formatDuration } from "./scheduler-utils";
 import { ACTION_TYPE_DEFINITIONS, type WorkflowSchedule } from "./workflow-schedule-utils";
 
 export interface WorkflowScheduleRun {
-  id: number;
-  scheduleId: number;
+  id: string;
+  scheduleId: string;
   actionType: string;
   status: "success" | "failure" | "skipped";
   triggeredBy: string;
@@ -38,7 +38,7 @@ interface WorkflowScheduleRunsSheetProps {
   onRunNow: (schedule: WorkflowSchedule) => void;
 }
 
-export const scheduleRunsKey = (id: number | undefined) => ["/api/email-automation/schedules", id, "runs"] as const;
+export const scheduleRunsKey = (id: string | undefined) => ["/api/email-automation/schedules", id, "runs"] as const;
 
 const STATUS_STYLE = {
   success: { Icon: CheckCircle2, className: "text-emerald-600 dark:text-emerald-400" },
@@ -48,7 +48,7 @@ const STATUS_STYLE = {
 
 export function WorkflowScheduleRunsSheet({ schedule, canRun, running, onOpenChange, onRunNow }: WorkflowScheduleRunsSheetProps) {
   const { t, i18n } = useTranslation();
-  const [expandedRunId, setExpandedRunId] = useState<number | null>(null);
+  const [expandedRunId, setExpandedRunId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery<RunsResponse>({
     queryKey: scheduleRunsKey(schedule?.id),

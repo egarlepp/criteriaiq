@@ -160,7 +160,7 @@ Content-Type: application/json
 
 {
   "triggerKey": "project.status_changed",
-  "projectId": 42,
+  "projectId": "3f2b8c1e-5d47-4a9b-9c06-000000000042",
   "metadata": {
     "newStatus": "completed",
     "changedBy": "n8n-workflow"
@@ -182,7 +182,7 @@ Content-Type: application/json
   "actionsFailed": 0,
   "results": [
     {
-      "ruleId": 1,
+      "ruleId": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       "ruleName": "Notify SE on completion",
       "matched": true,
       "actionsMatched": 2
@@ -235,7 +235,7 @@ New n8n webhooks start from the **n8n - Event** template:
   "event": "project.status_changed",
   "occurredAt": "2026-10-20T18:00:00.000Z",
   "source": "CriteriaIQ",
-  "projectId": 42,
+  "projectId": "3f2b8c1e-5d47-4a9b-9c06-000000000042",
   "userId": "user-id",
   "data": { "projectName": "Acme POC", "oldStatus": "active", "newStatus": "closed" }
 }
@@ -318,7 +318,7 @@ n8n workflow triggers CriteriaIQ's native automation engine:
 
 ```
 [Schedule] → [HTTP Request: POST /api/n8n/trigger]
-                      Body: { "triggerKey": "project.overdue_check", "projectId": 7 }
+                      Body: { "triggerKey": "project.overdue_check", "projectId": "3f2b8c1e-5d47-4a9b-9c06-000000000007" }
 ```
 
 ---
@@ -329,7 +329,7 @@ n8n workflow triggers CriteriaIQ's native automation engine:
 
 | Column | Type | Description |
 |---|---|---|
-| `id` | SERIAL | Primary key |
+| `id` | UUID | Primary key |
 | `key_hash` | VARCHAR(255) | bcrypt hash of the full token |
 | `key_prefix` | VARCHAR(12) | First 8 chars of token for display |
 | `label` | VARCHAR(255) | Human-readable name |
@@ -347,7 +347,7 @@ Migration 081 dropped the eight workflow-filter columns (`filter_webhook_only`, 
 
 | Column | Type | Description |
 |---|---|---|
-| `id` | SERIAL | Primary key (single row) |
+| `id` | UUID | Primary key (single row) |
 | `host_url` | VARCHAR(500) | n8n base URL |
 | `api_key_enc` | TEXT | AES-256-GCM encrypted n8n API key |
 | `is_enabled` | BOOLEAN | Connection enabled/disabled |

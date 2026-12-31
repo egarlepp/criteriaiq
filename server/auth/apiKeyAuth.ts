@@ -21,7 +21,7 @@
 //          since the caller explicitly signalled API-key intent).
 //
 // req.apiKeyContext shape:
-//   { keyId: number, label: string, scopes: string[] }
+//   { keyId: string, label: string, scopes: string[] }
 //
 // Scope helper — requireApiKeyScope(scope):
 //   Express middleware that ensures the request was API-key-authenticated AND

@@ -2,17 +2,17 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 export interface PillProject {
-  id: number;
+  id: string;
   label: string;
 }
 
 interface ProjectPillsProps {
   projects: PillProject[];
   /** The picked project; null is "All". */
-  selected: number | null;
-  onSelect(projectId: number | null): void;
+  selected: string | null;
+  onSelect(projectId: string | null): void;
   /** A number on each project's pill (unread messages, open to-dos); 0 or missing shows none. */
-  counts: Map<number, number>;
+  counts: Map<string, number>;
   /** Accessible name of the group. */
   label: string;
   /** Accessible name of a pill with a count, e.g. "FD-AAN-159, 2 unread messages". */

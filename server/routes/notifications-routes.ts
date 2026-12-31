@@ -12,6 +12,7 @@
 //
 // Every notification read and write is scoped to the session user's id;
 // there is no way to name another user's notifications.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -47,10 +48,8 @@ function requireAdmin(req: Request, res: Response, next: NextFunction) {
   return next();
 }
 
-function parseId(raw: string | string[] | undefined): number | null {
-  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function parseId(raw: string | string[] | undefined): string | null {
+  return isUuid(raw) ? raw : null;
 }
 
 const digestSchema = z.object({ digest: z.enum(["off", "daily"]) });

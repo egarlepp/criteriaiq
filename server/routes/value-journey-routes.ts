@@ -37,7 +37,7 @@ import {
 
 export const VALUE_JOURNEY_SECTION = "template_management.value-journey";
 
-const idParam = z.coerce.number().int().positive();
+const idParam = z.uuid();
 
 type SessionUser = { id: string; role: string; email: string; firstName?: string | null; lastName?: string | null };
 

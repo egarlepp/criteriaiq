@@ -11,6 +11,7 @@
 //   DELETE /api/projects/:projectId/map/assignments/bulk
 //   POST   /api/projects/:projectId/map/assignments
 //   GET    /api/projects/:projectId/map/assignments
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { sql, inArray } from "drizzle-orm";
 import { storage } from "../storage";
@@ -76,12 +77,12 @@ export function registerMapManagementRoutes(app: Express) {
   // Get comprehensive assignment tracking analytics for a project
   app.get("/api/projects/:projectId/map/assignment-analytics", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
@@ -154,9 +155,9 @@ export function registerMapManagementRoutes(app: Express) {
       // Internal teams that own items ("Our team") get their own workload row,
       // keyed "team:<id>" so they never collide with a user id. The client
       // shows the team name and a Team badge from isTeam/teamName.
-      const teamIds = new Set<number>();
+      const teamIds = new Set<string>();
       [...phases, ...steps, ...tasks].forEach(entity => {
-        if (typeof entity.assignedToTeamId === 'number') teamIds.add(entity.assignedToTeamId);
+        if (typeof entity.assignedToTeamId === 'string') teamIds.add(entity.assignedToTeamId);
       });
       if (teamIds.size > 0) {
         const teamRows = await storage.db
@@ -267,7 +268,7 @@ export function registerMapManagementRoutes(app: Express) {
         if (!isEmpty(phase.additionalInternalUserId)) {
           processEntityAssignment(phase.additionalInternalUserId as string, phase, 'map_phase');
         }
-        if (typeof phase.assignedToTeamId === 'number') {
+        if (typeof phase.assignedToTeamId === 'string') {
           processEntityAssignment(`team:${phase.assignedToTeamId}`, phase, 'map_phase');
         }
       });
@@ -283,7 +284,7 @@ export function registerMapManagementRoutes(app: Express) {
         if (!isEmpty(step.additionalInternalUserId)) {
           processEntityAssignment(step.additionalInternalUserId as string, step, 'map_step');
         }
-        if (typeof step.assignedToTeamId === 'number') {
+        if (typeof step.assignedToTeamId === 'string') {
           processEntityAssignment(`team:${step.assignedToTeamId}`, step, 'map_step');
         }
       });
@@ -299,7 +300,7 @@ export function registerMapManagementRoutes(app: Express) {
         if (!isEmpty(task.additionalInternalUserId)) {
           processEntityAssignment(task.additionalInternalUserId as string, task, 'map_task');
         }
-        if (typeof task.assignedToTeamId === 'number') {
+        if (typeof task.assignedToTeamId === 'string') {
           processEntityAssignment(`team:${task.assignedToTeamId}`, task, 'map_task');
         }
       });

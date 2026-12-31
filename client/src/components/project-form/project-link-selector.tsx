@@ -7,15 +7,15 @@ import { SolutionBadge } from "@/components/ui/solution-badge";
 import { Link as LinkIcon } from "lucide-react";
 
 interface Link {
-  id: number;
+  id: string;
   name: string;
   description: string;
   linkType: string;
   url: string;
-  solutionIds: number[];
+  solutionIds: string[];
   owner: string;
   ownerId: string;
-  projectId?: number;
+  projectId?: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -23,8 +23,8 @@ interface Link {
 
 interface ProjectLinkSelectorProps {
   selectedSolutions: string[];
-  onLinkSelect: (link: { linkType: string; url: string; description: string; name: string; linkId?: number }) => void;
-  excludeLinkIds?: number[];
+  onLinkSelect: (link: { linkType: string; url: string; description: string; name: string; linkId?: string }) => void;
+  excludeLinkIds?: string[];
   disableSolutionFilter?: boolean;
 }
 
@@ -37,7 +37,7 @@ export function ProjectLinkSelector({ selectedSolutions, onLinkSelect, excludeLi
     staleTime: 0,
   });
 
-  const { data: products = [] } = useQuery<Array<{id: number, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
+  const { data: products = [] } = useQuery<Array<{id: string, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
     queryKey: ["/api/products"],
     staleTime: 0,
   });

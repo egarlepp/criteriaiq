@@ -93,7 +93,7 @@ export async function getCQIRecord(
       const [record] = await storage.db
         .select()
         .from(storage.schema.projects)
-        .where(eq(storage.schema.projects.id, parseInt(recordId, 10)))
+        .where(eq(storage.schema.projects.id, recordId))
         .limit(1);
       return record as unknown as Record<string, unknown> | null;
     }
@@ -101,7 +101,7 @@ export async function getCQIRecord(
       const [record] = await storage.db
         .select()
         .from(storage.schema.customers)
-        .where(eq(storage.schema.customers.id, parseInt(recordId, 10)))
+        .where(eq(storage.schema.customers.id, recordId))
         .limit(1);
       return record as unknown as Record<string, unknown> | null;
     }

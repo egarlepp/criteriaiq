@@ -82,7 +82,7 @@ export class PortalResourcesStorageMixin {
     return rows.map((r) => toView(r.row, r.ownerName));
   }
 
-  async getPortalResource(id: number): Promise<PortalResourceView | undefined> {
+  async getPortalResource(id: string): Promise<PortalResourceView | undefined> {
     const [found] = await db
       .select({ row: portalResources, ownerName: ownerNameSql })
       .from(portalResources)
@@ -118,7 +118,7 @@ export class PortalResourcesStorageMixin {
   }
 
   /** Moving a resource to the other card takes it off the card it was on. */
-  async updatePortalResource(id: number, patch: PortalResourceUpdate): Promise<PortalResourceView> {
+  async updatePortalResource(id: string, patch: PortalResourceUpdate): Promise<PortalResourceView> {
     await db.transaction(async (tx) => {
       const [current] = await tx
         .select()
@@ -138,7 +138,7 @@ export class PortalResourcesStorageMixin {
     return updated;
   }
 
-  async deletePortalResource(id: number): Promise<void> {
+  async deletePortalResource(id: string): Promise<void> {
     await db.transaction(async (tx) => {
       const [removed] = await tx
         .delete(portalResources)
@@ -150,7 +150,7 @@ export class PortalResourcesStorageMixin {
   }
 
   /** Sets what a card shows, in this order; every other resource of the card comes off it. */
-  async setPortalResourceCard(card: PortalResourceCard, ids: number[]): Promise<Record<PortalResourceCard, PortalResourceView[]>> {
+  async setPortalResourceCard(card: PortalResourceCard, ids: string[]): Promise<Record<PortalResourceCard, PortalResourceView[]>> {
     if (ids.length > PORTAL_CARD_LIMIT) throw new PortalResourceError("card_full", 409, `A card shows at most ${PORTAL_CARD_LIMIT} resources`);
     await db.transaction(async (tx) => {
       if (ids.length > 0) {

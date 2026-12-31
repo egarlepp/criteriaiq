@@ -133,14 +133,14 @@ export async function fetchProjects(view: "all" | "mine", me: string, dimension:
   return (data || []).map(mapApiProjectToComponent);
 }
 
-export async function updateProjectStatus(projectId: number, dim: StatusDimension, newStatusId: string): Promise<void> {
+export async function updateProjectStatus(projectId: string, dim: StatusDimension, newStatusId: string): Promise<void> {
   await apiRequest("PATCH", `/api/projects/${projectId}/status`, { dimension: dim, statusId: newStatusId });
 }
 
-export async function updateProjectMeta(projectId: number, patch: Partial<Project>): Promise<void> {
+export async function updateProjectMeta(projectId: string, patch: Partial<Project>): Promise<void> {
 }
 
-export async function persistOrder(dim: StatusDimension, statusId: string, orderedIds: number[]): Promise<void> {
+export async function persistOrder(dim: StatusDimension, statusId: string, orderedIds: string[]): Promise<void> {
 }
 
 export async function persistColumnOrder(dim: StatusDimension, orderedStatusIds: string[], userId?: string): Promise<void> {

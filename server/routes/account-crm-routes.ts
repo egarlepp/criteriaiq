@@ -19,6 +19,7 @@
 //
 // Both are internal-only. Refresh only ever writes what the CRM holds, so
 // any internal user who can open the account may trigger it.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -31,7 +32,7 @@ import { resolveCrmAccount } from "../crm/account-resolve";
 
 const previewSchema = z.object({
   url: z.string().trim().min(1).max(500),
-  customerId: z.number().int().positive().optional(),
+  customerId: z.uuid().optional(),
 });
 
 const resolveSchema = z.object({
@@ -42,11 +43,9 @@ const dismissSchema = z.object({
   crmAccountId: z.string().trim().min(1).max(64),
 });
 
-function customerIdParam(req: Request): number | null {
-  const raw = String(req.params.id);
-  if (!/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function customerIdParam(req: Request): string | null {
+  const raw = req.params.id;
+  return isUuid(raw) ? raw : null;
 }
 
 const refreshSchema = z.object({
@@ -139,10 +138,10 @@ export function registerAccountCrmRoutes(app: Express): void {
   );
 
   app.post("/api/customers/:id/crm-refresh", isAuthenticated, requireInternalUser, async (req: Request, res: Response) => {
-    const id = /^\d+$/.test(String(req.params.id)) ? Number(req.params.id) : NaN;
+    const id = req.params.id as string;
     const parsed = refreshSchema.safeParse(req.body ?? {});
     const userId = sessionUserId(req);
-    if (!Number.isSafeInteger(id) || id <= 0 || !parsed.success || !userId) {
+    if (!isUuid(id) || !parsed.success || !userId) {
       return res.status(400).json({ message: "Invalid request", error: "VALIDATION_ERROR" });
     }
     try {

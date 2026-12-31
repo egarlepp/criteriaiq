@@ -90,11 +90,11 @@ export async function assembleRiskRadarData(userId: string, storage: any) {
   const riskCounts = { red: 0, yellow: 0 };
   const technicalRiskCounts = { red: 0, yellow: 0, green: 0 };
   const rankingCounts = { inQuarter: 0, burnItDown: 0 };
-  const highAlertProjects: Array<{ id: number; name: string; reason: string }> = [];
+  const highAlertProjects: Array<{ id: string; name: string; reason: string }> = [];
   const deadlineCounts = { endingToday: 0, endingThisWeek: 0, overdue: 0 };
-  const deadlineProjects: Array<{ id: number; name: string; reason: string; daysOverdue?: number }> = [];
+  const deadlineProjects: Array<{ id: string; name: string; reason: string; daysOverdue?: number }> = [];
   let pendingTccCount = 0;
-  const pendingTccProjects: Array<{ id: number; name: string }> = [];
+  const pendingTccProjects: Array<{ id: string; name: string }> = [];
 
   const finalStatuses = ['tcc', 'closed won', 'closed lost', 'cancelled'];
   const today = new Date();
@@ -165,7 +165,7 @@ export async function assembleRiskRadarData(userId: string, storage: any) {
 // (is_demo = true) are excluded — the Flight Deck should never offer
 // to "resume" seeded demo data, even if the user happened to open one
 // most recently.
-export async function assembleResumeWidget(lastAccessedProjectId: number, storage: any) {
+export async function assembleResumeWidget(lastAccessedProjectId: string, storage: any) {
   const [lastProject] = await storage.db
     .select({
       id: projects.id,

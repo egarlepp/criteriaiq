@@ -1,3 +1,4 @@
+import { isUuid, shortId } from "@shared/ids";
 import { useState, useMemo } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -17,8 +18,8 @@ import { Header } from "@/components/layout/header";
 import { SearchFiltersSection, FilterLabel, FilterMultiSelectButton } from "@/components/ui/search-filters-section";
 
 interface ProjectAuditEntry {
-  id: number;
-  projectId: number;
+  id: string;
+  projectId: string;
   userId: string;
   userEmail: string;
   userName: string;
@@ -91,7 +92,7 @@ export default function ProjectAudit({ params }: { params?: { id: string } }) {
   const urlParams = useParams();
   const [, navigate] = useLocation();
   const id = params?.id || urlParams.id;
-  const projectId = parseInt(id as string);
+  const projectId = (id as string);
   
   console.log('ProjectAudit - params:', params);
   console.log('ProjectAudit - urlParams:', urlParams);
@@ -134,7 +135,7 @@ export default function ProjectAudit({ params }: { params?: { id: string } }) {
       }
       return response.json();
     },
-    enabled: !!projectId && !isNaN(projectId),
+    enabled: !!projectId && isUuid(projectId),
   });
 
   const { data: auditEntries, isLoading, error } = useQuery({
@@ -146,7 +147,7 @@ export default function ProjectAudit({ params }: { params?: { id: string } }) {
       }
       return response.json() as Promise<ProjectAuditEntry[]>;
     },
-    enabled: !!projectId && !isNaN(projectId),
+    enabled: !!projectId && isUuid(projectId),
   });
 
   const { data: auditCount } = useQuery({
@@ -158,10 +159,10 @@ export default function ProjectAudit({ params }: { params?: { id: string } }) {
       }
       return response.json() as Promise<{ count: number }>;
     },
-    enabled: !!projectId && !isNaN(projectId),
+    enabled: !!projectId && isUuid(projectId),
   });
 
-  const headerTitle = project ? `Audit of Project ID #${project.id} - ${project.customerName}` : 'Project Audit';
+  const headerTitle = project ? `Audit of Project ID #${shortId(project.id)} - ${project.customerName}` : 'Project Audit';
 
   // Filter the audit entries based on filter criteria
   const filteredEntries = (auditEntries || []).filter((entry) => {

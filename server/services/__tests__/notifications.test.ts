@@ -1,3 +1,4 @@
+import { testId } from "../../../test/ids";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const getProjectById = vi.fn();
@@ -17,7 +18,7 @@ const { planNotification, notifyForEvent, internalTeamIds, customerUserIds, plan
   await import("../notifications");
 
 const project = {
-  id: 7,
+  id: testId(7),
   solutionName: "Acme POC",
   customerName: "Acme",
   primaryEngineerId: "pe",
@@ -46,7 +47,7 @@ beforeEach(() => {
   createUserNotifications.mockClear();
   hasProjectAccess.mockReset().mockResolvedValue(true);
   hasCustomerAccess.mockReset().mockResolvedValue(true);
-  getTeam.mockReset().mockResolvedValue({ id: 5, name: "Solutions Engineering" });
+  getTeam.mockReset().mockResolvedValue({ id: testId(5), name: "Solutions Engineering" });
   listTeamMemberIds.mockReset().mockResolvedValue(["pe", "se", "cust1", "ast"]);
 });
 
@@ -63,26 +64,26 @@ describe("team helpers", () => {
 
 describe("planNotification", () => {
   it("ignores events that notify nobody", () => {
-    expect(planNotification({ triggerKey: "project.updated", projectId: 7 }, project)).toBeNull();
-    expect(planNotification({ triggerKey: "map.task.assigned", projectId: 7, metadata: {} }, project)).toBeNull();
+    expect(planNotification({ triggerKey: "project.updated", projectId: testId(7) }, project)).toBeNull();
+    expect(planNotification({ triggerKey: "map.task.assigned", projectId: testId(7), metadata: {} }, project)).toBeNull();
   });
 
   it("links MAP assignments to the MAP tab with the item's name", () => {
     const plan = planNotification(
-      { triggerKey: "map.step.assigned", projectId: 7, metadata: { assignedTo: "cust1", stepName: "Install" } },
+      { triggerKey: "map.step.assigned", projectId: testId(7), metadata: { assignedTo: "cust1", stepName: "Install" } },
       project,
     );
     expect(plan).toMatchObject({
       kind: "map_item_assigned",
       candidates: ["cust1"],
-      linkPath: "/project/7?tab=map",
+      linkPath: `/project/${testId(7)}?tab=map`,
       params: { itemType: "step", itemName: "Install", projectName: "Acme POC" },
     });
   });
 
   it("keeps status changes internal", () => {
     const plan = planNotification(
-      { triggerKey: "project.status_changed", projectId: 7, metadata: { oldStatus: "Planning", newStatus: "Active" } },
+      { triggerKey: "project.status_changed", projectId: testId(7), metadata: { oldStatus: "Planning", newStatus: "Active" } },
       project,
     );
     expect(plan?.internalOnly).toBe(true);
@@ -92,19 +93,19 @@ describe("planNotification", () => {
 
 describe("notifyForEvent", () => {
   it("tells the team and customer users about a completed criterion, never the actor or inactive users", async () => {
-    await notifyForEvent({ triggerKey: "criteria.completed", projectId: 7, userId: "pe", metadata: { criterionName: "SSO" } });
+    await notifyForEvent({ triggerKey: "criteria.completed", projectId: testId(7), userId: "pe", metadata: { criterionName: "SSO" } });
     expect(written().map((r) => r.userId).sort()).toEqual(["cust1", "cust2", "rep", "se", "sup1"]);
-    expect(written()[0]).toMatchObject({ kind: "criterion_completed", linkPath: "/project/7?tab=success-criteria" });
+    expect(written()[0]).toMatchObject({ kind: "criterion_completed", linkPath: `/project/${testId(7)}?tab=success-criteria` });
   });
 
   it("never tells outside users about status changes", async () => {
-    await notifyForEvent({ triggerKey: "project.status_changed", projectId: 7, userId: "rep", metadata: { newStatus: "Active" } });
+    await notifyForEvent({ triggerKey: "project.status_changed", projectId: testId(7), userId: "rep", metadata: { newStatus: "Active" } });
     expect(written().map((r) => r.userId).sort()).toEqual(["pe", "se", "sup1"]);
   });
 
   it("drops anyone who can't open the project", async () => {
     hasProjectAccess.mockImplementation(async (id: string) => id !== "cust2");
-    await notifyForEvent({ triggerKey: "criteria.completed", projectId: 7, userId: "pe", metadata: {} });
+    await notifyForEvent({ triggerKey: "criteria.completed", projectId: testId(7), userId: "pe", metadata: {} });
     expect(written().map((r) => r.userId)).not.toContain("cust2");
   });
 
@@ -112,9 +113,9 @@ describe("notifyForEvent", () => {
     hasProjectAccess.mockImplementation(async (id: string) => id !== "se");
     await notifyForEvent({
       triggerKey: "map.task.team_assigned",
-      projectId: 7,
+      projectId: testId(7),
       userId: "pe",
-      metadata: { assignedTeamId: 5, taskName: "Install agent" },
+      metadata: { assignedTeamId: testId(5), taskName: "Install agent" },
     });
     // pe is the actor, se can't open the project, cust1 is external, ast is inactive.
     expect(written()).toHaveLength(0);
@@ -122,34 +123,34 @@ describe("notifyForEvent", () => {
     listTeamMemberIds.mockResolvedValue(["pe", "se", "sup1"]);
     await notifyForEvent({
       triggerKey: "map.task.team_assigned",
-      projectId: 7,
+      projectId: testId(7),
       userId: "pe",
-      metadata: { assignedTeamId: 5, taskName: "Install agent" },
+      metadata: { assignedTeamId: testId(5), taskName: "Install agent" },
     });
     expect(written().map((r) => r.userId).sort()).toEqual(["se", "sup1"]);
     expect(written()[0]).toMatchObject({
       kind: "map_item_team_assigned",
-      linkPath: "/project/7?tab=map",
+      linkPath: `/project/${testId(7)}?tab=map`,
       params: { teamName: "Solutions Engineering", itemType: "task", itemName: "Install agent" },
     });
   });
 
   it("writes nothing for a team that no longer exists", async () => {
     getTeam.mockResolvedValue(null);
-    await notifyForEvent({ triggerKey: "map.step.team_assigned", projectId: 7, userId: "pe", metadata: { assignedTeamId: 99 } });
+    await notifyForEvent({ triggerKey: "map.step.team_assigned", projectId: testId(7), userId: "pe", metadata: { assignedTeamId: testId(99) } });
     expect(createUserNotifications).not.toHaveBeenCalled();
   });
 
   it("never throws", async () => {
     getProjectById.mockRejectedValue(new Error("db down"));
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(notifyForEvent({ triggerKey: "criteria.completed", projectId: 7 })).resolves.toBe(0);
+    await expect(notifyForEvent({ triggerKey: "criteria.completed", projectId: testId(7) })).resolves.toBe(0);
     err.mockRestore();
   });
 });
 
 describe("support and evaluation requests", () => {
-  const before = { id: 3, title: "Login broken", status: "Not Started", customerId: 9, submittedByUserId: "cust1", assignedToUserId: null };
+  const before = { id: testId(3), title: "Login broken", status: "Not Started", customerId: testId(9), submittedByUserId: "cust1", assignedToUserId: null };
 
   it("tells the submitter about a status change and the new assignee about an assignment", () => {
     const plans = planSupportRequestNotifications(before, { ...before, status: "In Progress", assignedToUserId: "se" }, "pe");
@@ -166,7 +167,7 @@ describe("support and evaluation requests", () => {
       kind: "evaluation_request_submitted",
       recipients: ["rep", "pe", "cust2", null],
       actorUserId: "pe",
-      customerId: 9,
+      customerId: testId(9),
       params: {},
       linkPath: "/x",
     });

@@ -79,7 +79,7 @@ export const formSchema = insertProjectSchema.extend({
       description: z.string()
     })).optional()
   ),
-  complianceRegulations: z.array(z.number()).max(3, "Maximum 3 compliance regulations allowed").optional(),
+  complianceRegulations: z.array(z.uuid()).max(3, "Maximum 3 compliance regulations allowed").optional(),
 });
 
 /**
@@ -128,8 +128,8 @@ export const projectFormResolver: Resolver<FormData, ProjectFormContext> = async
  * EssentialsSection's selector and forwarded with the form submit payload.
  */
 export interface ConnectedCompetitorItem {
-  spaceId: number;
-  competitorId: number;
+  spaceId: string;
+  competitorId: string;
   spaceName: string;
   spaceColor: string;
   competitorName: string;
@@ -151,7 +151,7 @@ export interface ProjectFormHandle {
  * Props interface for ProjectForm component
  */
 export interface RiskLevelConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string | null;
@@ -177,8 +177,8 @@ export type ProjectFormSubmitData = Omit<
 > & {
   startDate?: Date;
   /** undefined on create lets the server use the primary engineer's default team. */
-  teamId?: number | null;
-  subteamId?: number | null;
+  teamId?: string | null;
+  subteamId?: string | null;
   endDate?: Date;
   primarySe?: string;
   specialistSe?: string;
@@ -191,7 +191,7 @@ export type ProjectFormSubmitData = Omit<
     firstName?: string | null;
     lastName?: string | null;
   }>;
-  mapTemplateId?: number;
+  mapTemplateId?: string;
   projectCompetingWith?: ConnectedCompetitorItem[];
 };
 
@@ -222,7 +222,7 @@ export type ProjectFormSubmitData = Omit<
  */
 export type ProjectFormInitialData = {
   /** Persisted-record primary key; presence triggers edit-mode behavior. */
-  id?: number;
+  id?: string;
 
   // ─── Project metadata mirrored as strings on the form ───
   /** DB column behind the form's `projectName`. */
@@ -239,7 +239,7 @@ export type ProjectFormInitialData = {
   crmOpportunityId?: string | null;
   crmAccountId?: string | null;
   /** Attached Infrastructure Discovery profile (migration 125). */
-  infrastructureProfileId?: number | null;
+  infrastructureProfileId?: string | null;
   opportunityAcvValue?: string | null;
   solutionDescription?: string | null;
   policyConsiderations?: string | null;
@@ -268,7 +268,7 @@ export type ProjectFormInitialData = {
   solutionName?: string[] | string | null;
   tags?: string[] | null;
   additionalSupportingTeam?: string[] | null;
-  complianceRegulations?: number[] | null;
+  complianceRegulations?: string[] | null;
 
   // ─── Date columns (form ISO string vs DB `Date`) ───
   startDate?: string | Date | null;
@@ -301,7 +301,7 @@ export interface ProjectFormProps {
   existingSuccessCriteria?: any[];
   onRemoveSolutionCriteria?: (solutionName: string) => Promise<void>;
   selectedMapTemplate?: { 
-    id: number; 
+    id: string; 
     name: string; 
     description?: string; 
     phaseCount?: number; 
@@ -310,7 +310,7 @@ export interface ProjectFormProps {
   } | null;
   handleRemoveMapTemplate?: () => void;
   setIsMapTemplateSelectorOpen?: (open: boolean) => void;
-  projectId?: number;
+  projectId?: string;
   validationSectionContent?: ReactNode;
   isValidationSectionOpen?: boolean;
   onValidationSectionToggle?: () => void;
@@ -331,7 +331,7 @@ export interface UploadFormData {
   givenName: string;
   description: string;
   documentType: string;
-  solutionIds: number[];
+  solutionIds: string[];
   file: File | null;
 }
 
@@ -390,12 +390,12 @@ export interface ApiUser {
  * API Customer interface
  */
 export interface ApiCustomer {
-  id: number;
+  id: string;
   name: string;
   accountName?: string;
   customerName?: string;
   abbreviation?: string;
-  industryId?: number;
+  industryId?: string;
   logoUrl?: string;
   accountManagerId?: string;
   users?: ApiUser[];
@@ -406,7 +406,7 @@ export interface ApiCustomer {
  * API Industry interface
  */
 export interface ApiIndustry {
-  id: number;
+  id: string;
   name: string;
   icon?: string;
   color?: string;
@@ -430,7 +430,7 @@ export interface ApiTemplate {
  * API Role interface
  */
 export interface ApiRole {
-  id: number;
+  id: string;
   name: string;
   displayName: string;
   description?: string;
@@ -440,7 +440,7 @@ export interface ApiRole {
  * API Compliance Regulation interface
  */
 export interface ApiComplianceRegulation {
-  id: number;
+  id: string;
   name: string;
   abbreviation?: string;
   description?: string;

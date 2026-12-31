@@ -51,7 +51,7 @@ export interface DemoEventPerson {
 }
 
 export interface DemoEventView {
-  id: number;
+  id: string;
   action: string;
   createdAt: string | null;
   actor: DemoEventPerson | null;
@@ -100,7 +100,7 @@ export function demoEventPerson(row: PersonRow): DemoEventPerson {
 
 /** Pure: joins stored rows with the people they name. */
 export function buildDemoEventViews(
-  rows: ReadonlyArray<{ id: number; userId: string | null; action: string; details: string | null; createdAt: Date | null }>,
+  rows: ReadonlyArray<{ id: string; userId: string | null; action: string; details: string | null; createdAt: Date | null }>,
   people: ReadonlyMap<string, DemoEventPerson>,
 ): DemoEventView[] {
   return rows.map((row) => {

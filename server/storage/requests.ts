@@ -31,7 +31,7 @@ import { applyDemoFilter, applyDemoFilterByCustomer } from "../lib/demo-storage"
 
 /** A solution as the DemoIQ options lookup lists it. */
 export interface EvaluationRequestSolution {
-  id: number;
+  id: string;
   name: string;
   /** A lucide icon name (PascalCase, as the icon picker saves it), or null. */
   iconName: string | null;
@@ -41,7 +41,7 @@ export interface EvaluationRequestSolution {
   solutionType: string | null;
   description: string | null;
   /** Active components linked to this solution, by name. */
-  components: Array<{ id: number; name: string; description: string | null }>;
+  components: Array<{ id: string; name: string; description: string | null }>;
 }
 import { eq, and, or, desc, asc, count, sql, inArray, gte, ilike } from "drizzle-orm";
 import {
@@ -68,7 +68,7 @@ import type {
 
 export class RequestsStorageMixin {
   // Helper method to get accessible customer IDs for external users
-  async getAccessibleCustomerIds(userId: string): Promise<number[]> {
+  async getAccessibleCustomerIds(userId: string): Promise<string[]> {
     try {
       // Get user email for access checks using raw SQL
       const userResult = await pool.query(
@@ -112,11 +112,11 @@ export class RequestsStorageMixin {
       );
 
       // Extract customer IDs
-      const customerIds: number[] = [];
+      const customerIds: string[] = [];
       for (const row of projectsResult.rows) {
         const customerId = (row as any).customer_id;
         if (customerId && !customerIds.includes(customerId)) {
-          customerIds.push(Number(customerId));
+          customerIds.push(customerId);
         }
       }
 
@@ -195,11 +195,11 @@ export class RequestsStorageMixin {
           )
         `, [userEmail, userId]);
 
-        const customerIds: number[] = [];
+        const customerIds: string[] = [];
         for (const row of projectsResult.rows) {
           const customerId = (row as any).customer_id;
           if (customerId) {
-            customerIds.push(Number(customerId));
+            customerIds.push(customerId);
           }
         }
 
@@ -334,7 +334,7 @@ export class RequestsStorageMixin {
       const accessibleCustomers = await this.getAccessibleCustomerIds(userId);
       whereConditions = accessibleCustomers.length > 0 
         ? inArray(supportRequests.customerId, accessibleCustomers)
-        : eq(supportRequests.id, -1);
+        : sql`false`;
     }
 
     const startDate = new Date();
@@ -419,7 +419,7 @@ export class RequestsStorageMixin {
   }
 
   // Create evaluation request with products in a transaction
-  async createEvaluationRequestWithProducts(request: InsertEvaluationRequest, productIds: number[]): Promise<EvaluationRequest> {
+  async createEvaluationRequestWithProducts(request: InsertEvaluationRequest, productIds: string[]): Promise<EvaluationRequest> {
     return await db.transaction(async (tx) => {
       // Create the evaluation request
       const [newRequest] = await tx.insert(evaluationRequests).values(request).returning();
@@ -449,9 +449,9 @@ export class RequestsStorageMixin {
 
   async getEvaluationRequests(filters?: {
     userId?: string;
-    customerId?: number;
+    customerId?: string;
     status?: string;
-    accessibleCustomerIds?: number[];
+    accessibleCustomerIds?: string[];
   }): Promise<EvaluationRequestWithDetails[]> {
     let query = db.select().from(evaluationRequests).$dynamic();
 
@@ -484,12 +484,12 @@ export class RequestsStorageMixin {
     return this.hydrateEvaluationRequests(rows);
   }
 
-  async getEvaluationRequestById(id: number): Promise<EvaluationRequest | undefined> {
+  async getEvaluationRequestById(id: string): Promise<EvaluationRequest | undefined> {
     const [request] = await db.select().from(evaluationRequests).where(eq(evaluationRequests.id, id));
     return request;
   }
 
-  async getEvaluationRequestDetailById(id: number): Promise<EvaluationRequestWithDetails | undefined> {
+  async getEvaluationRequestDetailById(id: string): Promise<EvaluationRequestWithDetails | undefined> {
     const request = await this.getEvaluationRequestById(id);
     if (!request) return undefined;
     const [detail] = await this.hydrateEvaluationRequests([request]);
@@ -528,7 +528,7 @@ export class RequestsStorageMixin {
     const requesterNames = new Map(
       userRows.map((u) => [u.id, [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || null]),
     );
-    const productsByRequest = new Map<number, { ids: number[]; names: string[] }>();
+    const productsByRequest = new Map<string, { ids: string[]; names: string[] }>();
     for (const row of productRows) {
       const entry = productsByRequest.get(row.evaluationRequestId) ?? { ids: [], names: [] };
       entry.ids.push(row.productId);
@@ -545,7 +545,7 @@ export class RequestsStorageMixin {
     }));
   }
 
-  async updateEvaluationRequest(id: number, updates: Partial<EvaluationRequest>): Promise<EvaluationRequest> {
+  async updateEvaluationRequest(id: string, updates: Partial<EvaluationRequest>): Promise<EvaluationRequest> {
     const [updatedRequest] = await db
       .update(evaluationRequests)
       .set({ ...updates, updatedAt: new Date() })
@@ -557,9 +557,9 @@ export class RequestsStorageMixin {
   // Updates the request's fields and, when productIds is given, replaces its
   // requested solutions, in one transaction.
   async updateEvaluationRequestWithProducts(
-    id: number,
+    id: string,
     updates: Partial<Pick<EvaluationRequest, "startDate" | "endDate" | "topReasons" | "compellingEvent" | "status">>,
-    productIds?: number[],
+    productIds?: string[],
   ): Promise<EvaluationRequest> {
     return await db.transaction(async (tx) => {
       const [updatedRequest] = await tx
@@ -579,7 +579,7 @@ export class RequestsStorageMixin {
     });
   }
 
-  async deleteEvaluationRequest(id: number): Promise<void> {
+  async deleteEvaluationRequest(id: string): Promise<void> {
     // Use transaction to ensure atomicity
     await db.transaction(async (tx) => {
       // Delete the evaluation request products first (foreign key constraint)
@@ -592,9 +592,9 @@ export class RequestsStorageMixin {
 
   async getEvaluationRequestsCount(filters?: {
     userId?: string;
-    customerId?: number;
+    customerId?: string;
     status?: string;
-    accessibleCustomerIds?: number[];
+    accessibleCustomerIds?: string[];
   }): Promise<number> {
     let query = db.select({ count: count() }).from(evaluationRequests).$dynamic();
 
@@ -627,7 +627,7 @@ export class RequestsStorageMixin {
     return result[0]?.count || 0;
   }
 
-  async getProductsByIds(ids: number[]): Promise<Product[]> {
+  async getProductsByIds(ids: string[]): Promise<Product[]> {
     if (ids.length === 0) return [];
     return await db.select().from(products).where(inArray(products.id, ids));
   }
@@ -646,7 +646,7 @@ export class RequestsStorageMixin {
     return newRequest;
   }
 
-  async updateSupportRequest(id: number, updates: Partial<InsertSupportRequest>): Promise<SupportRequest> {
+  async updateSupportRequest(id: string, updates: Partial<InsertSupportRequest>): Promise<SupportRequest> {
     const [updatedRequest] = await db
       .update(supportRequests)
       .set({ ...updates, updatedAt: new Date() })
@@ -655,18 +655,18 @@ export class RequestsStorageMixin {
     return updatedRequest;
   }
 
-  async deleteSupportRequest(id: number): Promise<void> {
+  async deleteSupportRequest(id: string): Promise<void> {
     await db.delete(supportRequests).where(eq(supportRequests.id, id));
   }
 
   async getSupportRequests(filters?: {
     userId?: string;
-    customerId?: number;
+    customerId?: string;
     type?: string;
     status?: string;
     search?: string;
     assignedToUserId?: string;
-    accessibleCustomerIds?: number[];
+    accessibleCustomerIds?: string[];
     includeInternalNotesInSearch?: boolean;
   }): Promise<SupportRequest[]> {
     let query = db.select().from(supportRequests).$dynamic();
@@ -723,19 +723,19 @@ export class RequestsStorageMixin {
     return await query.orderBy(desc(supportRequests.updatedAt));
   }
 
-  async getSupportRequestById(id: number): Promise<SupportRequest | undefined> {
+  async getSupportRequestById(id: string): Promise<SupportRequest | undefined> {
     const [request] = await db.select().from(supportRequests).where(eq(supportRequests.id, id));
     return request;
   }
 
   async getSupportRequestsCount(filters?: {
     userId?: string;
-    customerId?: number;
+    customerId?: string;
     type?: string;
     status?: string;
     search?: string;
     assignedToUserId?: string;
-    accessibleCustomerIds?: number[];
+    accessibleCustomerIds?: string[];
     includeInternalNotesInSearch?: boolean;
   }): Promise<number> {
     let query = db.select({ count: count() }).from(supportRequests).$dynamic();
@@ -797,7 +797,7 @@ export class RequestsStorageMixin {
   // mode: active, not the internal (company) account, ids and names only.
 
   /** Accounts whose name contains the query (case-insensitive), exact matches first. */
-  async searchEvaluationRequestAccounts(query: string, limit: number): Promise<Array<{ id: number; name: string }>> {
+  async searchEvaluationRequestAccounts(query: string, limit: number): Promise<Array<{ id: string; name: string }>> {
     const needle = query.trim().toLowerCase();
     const escaped = needle.replace(/[\\%_]/g, (c) => `\\${c}`);
     return db
@@ -816,7 +816,7 @@ export class RequestsStorageMixin {
   }
 
   /** The account, if a request from another app may name it. */
-  async getEvaluationRequestAccount(id: number): Promise<{ id: number; name: string } | undefined> {
+  async getEvaluationRequestAccount(id: string): Promise<{ id: string; name: string } | undefined> {
     const [row] = await db
       .select({ id: customers.id, name: customers.accountName })
       .from(customers)
@@ -869,7 +869,7 @@ export class RequestsStorageMixin {
           )
           .orderBy(asc(components.name), asc(components.id))
       : [];
-    const byProduct = new Map<number, EvaluationRequestSolution["components"]>();
+    const byProduct = new Map<string, EvaluationRequestSolution["components"]>();
     for (const l of links) {
       const list = byProduct.get(l.productId) ?? [];
       if (!list.some((c) => c.id === l.id)) list.push({ id: l.id, name: l.name, description: l.description || null });
@@ -903,14 +903,14 @@ export class RequestsStorageMixin {
   async createExternalEvaluationRequest(
     values: {
       userId: string;
-      customerId: number;
+      customerId: string;
       startDate: Date;
       endDate: Date;
       topReasons: string;
       compellingEvent: string;
       externalRef: string;
     },
-    productIds: number[],
+    productIds: string[],
   ): Promise<{ request: EvaluationRequest; created: boolean }> {
     try {
       const request = await db.transaction(async (tx) => {

@@ -148,7 +148,7 @@ function makeComparator<T>(
 | Field pattern | Comparator used |
 |---|---|
 | `primarySe`, `specialistSe`, `*Engineer` | `specialComparators.userName` |
-| `id` | numeric |
+| `id` | text (ids have no order in time; sort by `createdAt` for newest first) |
 | `updatedAt` | `specialComparators.updatedAt` (falls back to `createdAt`) |
 | `*status`, `*Status` | `specialComparators.status` (extracts `.name`) |
 | `*Date`, `*date` | `dateComparator` |

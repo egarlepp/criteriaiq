@@ -1,3 +1,4 @@
+import { testId } from "../../test/ids";
 import { describe, expect, it } from "vitest";
 import { isMapItemComplete, mapItemStatusSchema, mapItemUpdateSchema, withCompletionDate } from "../map-status";
 
@@ -26,11 +27,11 @@ describe("MAP item updates", () => {
     expect(mapItemUpdateSchema.parse({ additionalInternalUserId: null })).toEqual({ additionalInternalUserId: null });
   });
 
-  it("accepts Our team as a positive team id or null", () => {
-    expect(mapItemUpdateSchema.safeParse({ assignedToTeamId: 4 }).success).toBe(true);
+  it("accepts Our team as a team id or null", () => {
+    expect(mapItemUpdateSchema.safeParse({ assignedToTeamId: testId(4) }).success).toBe(true);
     expect(mapItemUpdateSchema.safeParse({ assignedToTeamId: null }).success).toBe(true);
     expect(mapItemUpdateSchema.safeParse({ assignedToTeamId: "4" }).success).toBe(false);
-    expect(mapItemUpdateSchema.safeParse({ assignedToTeamId: 0 }).success).toBe(false);
+    expect(mapItemUpdateSchema.safeParse({ assignedToTeamId: 4 }).success).toBe(false);
   });
 
   it("rejects a blank name and an unknown status", () => {

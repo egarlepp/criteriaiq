@@ -1,9 +1,9 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
-  serial,
   boolean,
   integer,
 } from "drizzle-orm/pg-core";
@@ -15,7 +15,7 @@ import { projects } from "./projects";
 import { products, tags } from "./products";
 
 export const technologySpaces = pgTable("technology_spaces", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   code: varchar("code", { length: 10 }).notNull().unique(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
@@ -29,7 +29,7 @@ export const technologySpaces = pgTable("technology_spaces", {
 });
 
 export const competitors = pgTable("competitors", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   description: text("description"),
@@ -59,11 +59,11 @@ export const competitors = pgTable("competitors", {
 });
 
 export const competitorSpaces = pgTable("competitor_spaces", {
-  id: serial("id").primaryKey(),
-  competitorId: integer("competitor_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
-  spaceId: integer("space_id")
+  spaceId: uuid("space_id")
     .notNull()
     .references(() => technologySpaces.id, { onDelete: "cascade" }),
   isPrimary: boolean("is_primary").default(false),
@@ -72,11 +72,11 @@ export const competitorSpaces = pgTable("competitor_spaces", {
 });
 
 export const competitorSolutions = pgTable("competitor_solutions", {
-  id: serial("id").primaryKey(),
-  competitorId: integer("competitor_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
-  solutionId: integer("solution_id")
+  solutionId: uuid("solution_id")
     .notNull()
     .references(() => products.id, { onDelete: "cascade" }),
   notes: text("notes"),
@@ -84,26 +84,26 @@ export const competitorSolutions = pgTable("competitor_solutions", {
 });
 
 export const competitorTags = pgTable("competitor_tags", {
-  id: serial("id").primaryKey(),
-  competitorId: integer("competitor_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
-  tagId: integer("tag_id")
+  tagId: uuid("tag_id")
     .notNull()
     .references(() => tags.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const projectCompetitors = pgTable("project_competitors", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
     .notNull()
     .references(() => projects.id, { onDelete: "cascade" }),
-  competitorId: integer("competitor_id")
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
-  spaceId: integer("space_id").references(() => technologySpaces.id),
-  solutionId: integer("solution_id").references(() => products.id),
+  spaceId: uuid("space_id").references(() => technologySpaces.id),
+  solutionId: uuid("solution_id").references(() => products.id),
   relationshipType: varchar("relationship_type", { length: 100 }),
   competitiveStage: varchar("competitive_stage", { length: 100 }),
   threatLevel: varchar("threat_level", { length: 50 }),
@@ -118,8 +118,8 @@ export const projectCompetitors = pgTable("project_competitors", {
 });
 
 export const competitorDocuments = pgTable("competitor_documents", {
-  id: serial("id").primaryKey(),
-  competitorId: integer("competitor_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 255 }).notNull(),
@@ -131,8 +131,8 @@ export const competitorDocuments = pgTable("competitor_documents", {
 });
 
 export const competitorLinks = pgTable("competitor_links", {
-  id: serial("id").primaryKey(),
-  competitorId: integer("competitor_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 255 }).notNull(),
@@ -142,11 +142,11 @@ export const competitorLinks = pgTable("competitor_links", {
 });
 
 export const competitorActivity = pgTable("competitor_activity", {
-  id: serial("id").primaryKey(),
-  competitorId: integer("competitor_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  competitorId: uuid("competitor_id")
     .notNull()
     .references(() => competitors.id, { onDelete: "cascade" }),
-  projectId: integer("project_id").references(() => projects.id, { onDelete: "set null" }),
+  projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
   activityType: varchar("activity_type", { length: 100 }),
   message: text("message"),
   createdByUserId: varchar("created_by_user_id").references(() => users.id, { onDelete: "set null" }),

@@ -23,6 +23,7 @@
 // bell. Access
 // checks now go through the shared `lib/project-access.ts` helpers
 // extracted in this same commit.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
@@ -56,7 +57,7 @@ import { MapParentNotFoundError } from "../storage/map-plan-items";
  */
 async function teamAssignmentError(
   role: string | null | undefined,
-  teamId: number | null | undefined,
+  teamId: string | null | undefined,
 ): Promise<{ status: number; message: string } | null> {
   if (teamId === undefined) return null;
   if (isExternalRole(role)) return { status: 403, message: "Only internal users can assign a team" };
@@ -119,20 +120,20 @@ const customerActionsQuerySchema = z.object({
     .string()
     .trim()
     .min(1)
-    .transform((value) => [...new Set(value.split(",").map((part) => Number(part.trim())))])
-    .pipe(z.array(z.number().int().positive()).min(1).max(CUSTOMER_ACTIONS_MAX_PROJECTS)),
+    .transform((value) => [...new Set(value.split(",").map((part) => part.trim()))])
+    .pipe(z.array(z.uuid()).min(1).max(CUSTOMER_ACTIONS_MAX_PROJECTS)),
 });
 
 export function registerMapProjectRoutes(app: Express) {
   // Get project-specific MAP
   app.get('/api/projects/:projectId/map', isAuthenticated, requireSharedTab("map"), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
@@ -200,8 +201,8 @@ export function registerMapProjectRoutes(app: Express) {
   // Shown on the project page Overview as "Waiting on you" / "Open on customer side".
   app.get('/api/projects/:projectId/customer-actions', isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const { id: userId, role: userRole, email: userEmail } = req.session.user;
@@ -227,7 +228,7 @@ export function registerMapProjectRoutes(app: Express) {
         return res.status(400).json({ message: "Send projectIds as a comma-separated list of project IDs" });
       }
       const { id: userId, role: userRole, email: userEmail } = req.session.user;
-      const allowed: number[] = [];
+      const allowed: string[] = [];
       for (const projectId of parsed.data.projectIds) {
         if (await hasProjectAccess(userId, userRole, userEmail, projectId)) allowed.push(projectId);
       }
@@ -245,12 +246,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Get project MAP analytics with enhanced progress tracking
   app.get('/api/projects/:projectId/map/analytics', isAuthenticated, requireSharedTab("map"), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
@@ -377,8 +378,8 @@ export function registerMapProjectRoutes(app: Express) {
   // engineer) or an Admin may switch it.
   app.patch('/api/projects/:projectId/map-scheduling', isAuthenticated, requireSharedTab("map"), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) return res.status(400).json({ message: "Invalid project ID" });
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) return res.status(400).json({ message: "Invalid project ID" });
       const parsed = z.object({ scheduleByTaskOwner: z.boolean() }).safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "scheduleByTaskOwner must be true or false" });
 
@@ -410,17 +411,17 @@ export function registerMapProjectRoutes(app: Express) {
   // Create project MAP from template
   app.post('/api/projects/:projectId/map/from-template', isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const { templateId } = req.body;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
-      if (!templateId || isNaN(parseInt(templateId))) {
+      if (!templateId || !isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -430,14 +431,14 @@ export function registerMapProjectRoutes(app: Express) {
         return res.status(403).json({ message: "Access denied - edit permissions required to create MAP" });
       }
 
-      const template = await storage.getMapTemplate(parseInt(templateId));
+      const template = await storage.getMapTemplate(templateId);
       if (!template || !(await mapTemplateFilter(req))(template)) {
         return res.status(404).json({ message: "Template not found" });
       }
 
       const success = await storage.createProjectMapFromTemplate(
         projectId,
-        parseInt(templateId),
+        templateId,
         userId
       );
 
@@ -469,9 +470,9 @@ export function registerMapProjectRoutes(app: Express) {
   // Start a Quick plan: one phase and a list of steps, no template.
   app.post('/api/projects/:projectId/map/quick', isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const userId = req.session.user.id;
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const hasEditAccess = await hasTabEditAccess(userId, req.session.user.role, req.session.user.email, projectId, "map");
@@ -508,9 +509,9 @@ export function registerMapProjectRoutes(app: Express) {
   // Add a phase, step or task to a project's plan.
   app.post('/api/projects/:projectId/map/items', isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const userId = req.session.user.id;
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const hasEditAccess = await hasTabEditAccess(userId, req.session.user.role, req.session.user.email, projectId, "map");
@@ -564,13 +565,13 @@ export function registerMapProjectRoutes(app: Express) {
   // Update project MAP name
   app.put('/api/projects/:projectId/map/name', isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const { mapName } = req.body;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
@@ -607,8 +608,8 @@ export function registerMapProjectRoutes(app: Express) {
   // Which assignment roles this plan shows (null = all). Hiding a role keeps saved values.
   app.put('/api/projects/:projectId/map/assignment-roles', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const { id: userId, role: userRole, email: userEmail } = req.session.user;
@@ -642,12 +643,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Update MAP phase
   app.put('/api/map/phases/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const phaseId = parseInt(req.params.id as string);
+      const phaseId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(phaseId)) {
+      if (!isUuid(phaseId)) {
         return res.status(400).json({ message: "Invalid phase ID" });
       }
 
@@ -719,12 +720,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Update MAP step
   app.put('/api/map/steps/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const stepId = parseInt(req.params.id as string);
+      const stepId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(stepId)) {
+      if (!isUuid(stepId)) {
         return res.status(400).json({ message: "Invalid step ID" });
       }
 
@@ -800,12 +801,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Update MAP task
   app.put('/api/map/tasks/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const taskId = parseInt(req.params.id as string);
+      const taskId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(taskId)) {
+      if (!isUuid(taskId)) {
         return res.status(400).json({ message: "Invalid task ID" });
       }
 
@@ -898,12 +899,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Delete MAP phase
   app.delete('/api/map/phases/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const phaseId = parseInt(req.params.id as string);
+      const phaseId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(phaseId)) {
+      if (!isUuid(phaseId)) {
         return res.status(400).json({ message: "Invalid phase ID" });
       }
 
@@ -953,12 +954,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Delete MAP step
   app.delete('/api/map/steps/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const stepId = parseInt(req.params.id as string);
+      const stepId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(stepId)) {
+      if (!isUuid(stepId)) {
         return res.status(400).json({ message: "Invalid step ID" });
       }
 
@@ -1008,12 +1009,12 @@ export function registerMapProjectRoutes(app: Express) {
   // Delete MAP task
   app.delete('/api/map/tasks/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const taskId = parseInt(req.params.id as string);
+      const taskId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(taskId)) {
+      if (!isUuid(taskId)) {
         return res.status(400).json({ message: "Invalid task ID" });
       }
 

@@ -22,8 +22,8 @@ import {
 interface MapPhaseStepperProps {
   tree: readonly PlanPhaseNode[];
   today: Date;
-  activePhaseId?: number | null;
-  onSelectPhase: (phaseId: number) => void;
+  activePhaseId?: string | null;
+  onSelectPhase: (phaseId: string) => void;
 }
 
 export function MapPhaseStepper({ tree, today, activePhaseId, onSelectPhase }: MapPhaseStepperProps) {

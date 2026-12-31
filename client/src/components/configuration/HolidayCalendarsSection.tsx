@@ -35,7 +35,7 @@ import { HolidayCalendarAssignments } from "./holiday-calendar-assignments";
 // give users their own calendars. See docs/features/holiday-calendars.md.
 export function HolidayCalendarsSection() {
   const { t, i18n } = useTranslation();
-  const [expanded, setExpanded] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<AddCalendarMode | null>(null);
   const [toDelete, setToDelete] = useState<HolidayCalendarSummary | null>(null);
 

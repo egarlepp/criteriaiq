@@ -14,7 +14,6 @@
 // log, live updates, webhooks and AI prompts, which outside users or systems
 // can receive.
 import type { Express, Request, RequestHandler } from "express";
-import { z } from "zod";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { isDemoPerson } from "../lib/demo-story";
@@ -32,10 +31,9 @@ import {
   type CommentThreadView,
   type CommentView,
 } from "@shared/comments";
+import { isUuid } from "@shared/ids";
 
 type SessionUser = { id: string; role: string; demoLogin?: string | null };
-
-const idParam = z.coerce.number().int().positive();
 
 function sessionUser(req: Request): SessionUser {
   return (req as unknown as { session: { user: SessionUser } }).session.user;
@@ -57,7 +55,7 @@ function personName(person: { firstName: string | null; lastName: string | null;
 }
 
 /** Staff who can open the project. A demo login sees demo people only. */
-async function mentionablePeople(projectId: number, viewer: SessionUser): Promise<CommentPerson[]> {
+async function mentionablePeople(projectId: string, viewer: SessionUser): Promise<CommentPerson[]> {
   const project = await storage.getProjectMapAccessRow(projectId);
   if (!project) return [];
   const staff = await storage.listActiveStaff();
@@ -90,7 +88,7 @@ function toCommentView(row: CommentRow, viewer: SessionUser, names: ReadonlyMap<
 }
 
 /** The item when it is on this project, otherwise undefined. */
-async function targetOnProject(target: CommentTarget, projectId: number) {
+async function targetOnProject(target: CommentTarget, projectId: string) {
   const row = await storage.getCommentTarget(target);
   return row?.projectId === projectId ? row : undefined;
 }
@@ -98,7 +96,7 @@ async function targetOnProject(target: CommentTarget, projectId: number) {
 export function registerCommentsRoutes(app: Express) {
   app.get("/api/projects/:projectId/comments", ...staffOnProject, async (req, res) => {
     try {
-      const projectId = Number(req.params.projectId);
+      const projectId = String(req.params.projectId);
       const parsed = commentTargetSchema.safeParse(req.query);
       if (!parsed.success) return res.status(400).json({ message: "Send targetType and targetId", errors: parsed.error.issues });
       const target = { type: parsed.data.targetType, id: parsed.data.targetId };
@@ -124,7 +122,7 @@ export function registerCommentsRoutes(app: Express) {
 
   app.get("/api/projects/:projectId/comments/counts", ...staffOnProject, async (req, res) => {
     try {
-      res.json(await storage.getCommentCounts(Number(req.params.projectId)));
+      res.json(await storage.getCommentCounts(String(req.params.projectId)));
     } catch (error) {
       console.error("Error counting comments:", error);
       res.status(500).json({ message: "Failed to count comments" });
@@ -133,7 +131,7 @@ export function registerCommentsRoutes(app: Express) {
 
   app.get("/api/projects/:projectId/comments/people", ...staffOnProject, async (req, res) => {
     try {
-      res.json(await mentionablePeople(Number(req.params.projectId), sessionUser(req)));
+      res.json(await mentionablePeople(String(req.params.projectId), sessionUser(req)));
     } catch (error) {
       console.error("Error fetching people to mention:", error);
       res.status(500).json({ message: "Failed to fetch people" });
@@ -142,7 +140,7 @@ export function registerCommentsRoutes(app: Express) {
 
   app.post("/api/projects/:projectId/comments", ...staffOnProject, async (req, res) => {
     try {
-      const projectId = Number(req.params.projectId);
+      const projectId = String(req.params.projectId);
       const parsed = commentInputSchema.safeParse(req.body);
       if (!parsed.success) {
         return res.status(400).json({ message: `Write a comment of up to ${COMMENT_MAX_LENGTH} characters`, errors: parsed.error.issues });
@@ -187,10 +185,10 @@ export function registerCommentsRoutes(app: Express) {
 
   app.delete("/api/projects/:projectId/comments/:commentId", ...staffOnProject, async (req, res) => {
     try {
-      const commentId = idParam.safeParse(req.params.commentId);
-      if (!commentId.success) return res.status(400).json({ message: "Invalid comment ID" });
-      const comment = await storage.getComment(commentId.data);
-      if (!comment || !(await targetOnProject(targetOfComment(comment), Number(req.params.projectId)))) {
+      const commentId = String(req.params.commentId);
+      if (!isUuid(commentId)) return res.status(400).json({ message: "Invalid comment ID" });
+      const comment = await storage.getComment(commentId);
+      if (!comment || !(await targetOnProject(targetOfComment(comment), String(req.params.projectId)))) {
         return res.status(404).json({ message: "Comment not found" });
       }
       const viewer = sessionUser(req);

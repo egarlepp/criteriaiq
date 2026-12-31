@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -7,12 +8,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Target, Loader2, X, Users, Building2, Package, ArrowUp, ArrowDown } from "lucide-react";
+import { dateComparator } from "@/lib/sorting";
 import { cn } from "@/lib/utils";
 
 interface ProjectNavigatorDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  currentProjectId?: number;
+  currentProjectId?: string;
 }
 
 export function ProjectNavigatorDrawer({ 
@@ -208,12 +210,13 @@ export function ProjectNavigatorDrawer({
       return true;
     });
 
-    return filtered.sort((a: any, b: any) => 
-      sortOrder === "desc" ? b.id - a.id : a.id - b.id
-    );
+    return filtered.sort((a: any, b: any) => {
+      const diff = dateComparator(a.createdAt, b.createdAt);
+      return sortOrder === "desc" ? -diff : diff;
+    });
   }, [projectsData, customerFilter, engineerFilter, solutionFilter, products, sortOrder]);
 
-  const handleProjectClick = (projectId: number) => {
+  const handleProjectClick = (projectId: string) => {
     onOpenChange(false);
     setLocation(`/edit-project/${projectId}`);
   };
@@ -365,7 +368,7 @@ export function ProjectNavigatorDrawer({
                           <Target className="h-4 w-4 mt-0.5 text-blue-600 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <div className="text-sm font-medium truncate">
-                              #{project.id}({status}): {customer}
+                              #{shortId(project.id)}({status}): {customer}
                             </div>
                             <div className="text-xs text-muted-foreground truncate">
                               {acv} - {engineer} - {solutions || "N/A"}

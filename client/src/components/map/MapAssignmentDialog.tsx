@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -34,7 +35,7 @@ import { MapPhase, MapStep, MapTask } from "@/types/map";
 import { DEPARTMENTS } from "@/config/departments";
 
 interface MapAssignmentDialogProps {
-  projectId: number;
+  projectId: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onAssignmentsUpdate: () => void;
@@ -56,7 +57,7 @@ interface User {
 }
 
 interface AssignmentItem {
-  id: number;
+  id: string;
   type: 'phase' | 'step' | 'task';
   name: string;
   description?: string;
@@ -66,8 +67,8 @@ interface AssignmentItem {
   assignedToUserId?: string; // Internal/Partner via mapAssignments
   additionalInternalUserId?: string; // Additional Internal via mapAssignments category
   dueDate?: string;
-  phaseId?: number;
-  stepId?: number;
+  phaseId?: string;
+  stepId?: string;
 }
 
 export function MapAssignmentDialog({ 
@@ -303,7 +304,7 @@ export function MapAssignmentDialog({
     
     // Phase filter - affects Steps and Tasks
     if (filterPhase !== "all") {
-      const phaseId = parseInt(filterPhase);
+      const phaseId = filterPhase;
       filtered = filtered.filter(item => {
         if (item.type === 'phase') {
           return item.id === phaseId;
@@ -320,7 +321,7 @@ export function MapAssignmentDialog({
     
     // Step filter - affects Tasks only
     if (filterStep !== "all") {
-      const stepId = parseInt(filterStep);
+      const stepId = filterStep;
       filtered = filtered.filter(item => {
         if (item.type === 'step') {
           return item.id === stepId;
@@ -406,7 +407,7 @@ export function MapAssignmentDialog({
     if (filterPhase === "all") {
       return steps;
     }
-    const phaseId = parseInt(filterPhase);
+    const phaseId = filterPhase;
     return steps.filter(step => step.phaseId === phaseId);
   }, [steps, filterPhase]);
 
@@ -578,10 +579,7 @@ export function MapAssignmentDialog({
       return;
     }
     
-    const itemsToAssign = Array.from(selectedItems).map(itemKey => {
-      const [type, id] = itemKey.split('-');
-      return assignmentItems.find(item => item.type === type && item.id === parseInt(id));
-    }).filter((item): item is AssignmentItem => item !== undefined);
+    const itemsToAssign = assignmentItems.filter(item => selectedItems.has(`${item.type}-${item.id}`));
     
     if (itemsToAssign.length === 0) {
       showErrorToast("Error", "Selected items could not be found. Please refresh and try again.");
@@ -595,10 +593,7 @@ export function MapAssignmentDialog({
   const handleBulkUnassign = () => {
     if (selectedItems.size === 0) return;
     
-    const itemsToUnassign = Array.from(selectedItems).map(itemKey => {
-      const [type, id] = itemKey.split('-');
-      return assignmentItems.find(item => item.type === type && item.id === parseInt(id));
-    }).filter((item): item is AssignmentItem => item !== undefined);
+    const itemsToUnassign = assignmentItems.filter(item => selectedItems.has(`${item.type}-${item.id}`));
     
     if (itemsToUnassign.length === 0) {
       showErrorToast("Error", "Selected items could not be found. Please refresh and try again.");
@@ -657,7 +652,7 @@ export function MapAssignmentDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-blue-600">
             <Route className="h-5 w-5" />
-            {project?.customerName || 'Loading...'}: Project ID#{projectId} - MAP Assignment Management
+            {project?.customerName || 'Loading...'}: Project ID#{shortId(projectId)} - MAP Assignment Management
           </DialogTitle>
         </DialogHeader>
 

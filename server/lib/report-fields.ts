@@ -1,3 +1,4 @@
+import { isUuid } from "@shared/ids";
 import {
   desc,
   eq,
@@ -118,7 +119,7 @@ const REPORT_TABLES: ReportTableRegistration[] = [
     overrides: {
       id: {
         label: "Project ID",
-        description: "Internal numeric identifier for the project record.",
+        description: "Internal identifier for the project record.",
       },
       customerName: {
         label: "Customer Name",
@@ -303,7 +304,7 @@ const REPORT_TABLES: ReportTableRegistration[] = [
     overrides: {
       id: {
         label: "Criterion ID",
-        description: "Internal numeric identifier for the criterion record.",
+        description: "Internal identifier for the criterion record.",
       },
       productName: {
         label: "Criterion Product",
@@ -526,8 +527,10 @@ export type ReportFilterDecision =
 function coerceScalarValue(
   value: unknown,
   type: ReportFieldType,
+  isId: boolean,
 ): unknown | undefined {
   if (value === null || value === undefined) return undefined;
+  if (isId) return isUuid(value) ? value : undefined;
   switch (type) {
     case "string":
       return typeof value === "string" ? value : String(value);
@@ -573,10 +576,11 @@ function coerceScalarValue(
 function coerceListValue(
   value: unknown[],
   type: ReportFieldType,
+  isId: boolean,
 ): unknown[] | undefined {
   const coerced: unknown[] = [];
   for (const part of value) {
-    const v = coerceScalarValue(part, type);
+    const v = coerceScalarValue(part, type, isId);
     if (v !== undefined) coerced.push(v);
   }
   return coerced.length > 0 ? coerced : undefined;
@@ -621,8 +625,11 @@ export function buildReportFilterCondition(
     return { kind: "skip", reason: `unknown filter operator "${operator}"` };
   }
 
+  // Postgres refuses a query that compares an id column with other text.
+  const isId = column.columnType === "PgUUID";
+
   const requireScalar = (): { kind: "value"; value: unknown } | ReportFilterDecision => {
-    const coerced = coerceScalarValue(rawValue, definition.type);
+    const coerced = coerceScalarValue(rawValue, definition.type, isId);
     if (coerced === undefined) {
       return {
         kind: "skip",
@@ -656,10 +663,10 @@ export function buildReportFilterCondition(
       return { kind: "condition", condition: ne(column, result.value) };
     }
     case "contains": {
-      if (definition.type !== "string") {
+      if (definition.type !== "string" || isId) {
         return {
           kind: "skip",
-          reason: `'contains' is only supported on string fields (got ${definition.type} for "${field}")`,
+          reason: `'contains' is only supported on string fields (got ${isId ? "id" : definition.type} for "${field}")`,
         };
       }
       const result = requireScalar();
@@ -708,7 +715,7 @@ export function buildReportFilterCondition(
           reason: `'in' filter on "${field}" requires an array of values, got ${shape}`,
         };
       }
-      const list = coerceListValue(rawValue, definition.type);
+      const list = coerceListValue(rawValue, definition.type, isId);
       if (!list) {
         return {
           kind: "skip",
@@ -734,7 +741,7 @@ export function buildReportFilterCondition(
           reason: `'not_in' filter on "${field}" requires an array of values, got ${shape}`,
         };
       }
-      const list = coerceListValue(rawValue, definition.type);
+      const list = coerceListValue(rawValue, definition.type, isId);
       if (!list) {
         return {
           kind: "skip",

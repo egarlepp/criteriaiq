@@ -18,14 +18,14 @@ import {
 import { useChartTheme } from "@/hooks/useChartTheme";
 
 interface StatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
 }
 
 interface ProjectData {
-  id: number;
+  id: string;
   customerStatus?: string;
   startDate: string;
   endDate?: string;

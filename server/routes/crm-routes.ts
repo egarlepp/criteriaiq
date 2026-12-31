@@ -15,6 +15,7 @@
 // 409 crm_not_active when the install has no CRM (or one that isn't built
 // yet), 401 crm_not_connected when the user hasn't connected the CRM, 400
 // when the id isn't shaped like one of the active CRM's ids.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { isExternalRole, requireInternalUser } from "../lib/internal-access";
@@ -148,9 +149,9 @@ export function registerCrmRoutes(app: Express) {
   // effect of saving (duplicates are worse than a missing Deal), and
   // CriteriaIQ never deletes in HubSpot.
   async function createRecord(entity: CreatableEntity, req: Request, res: Response) {
-    const id = Number.parseInt(String(req.params.id), 10);
+    const id = String(req.params.id);
     const uid = userId(req);
-    if (!Number.isInteger(id) || id <= 0 || !uid) {
+    if (!isUuid(id) || !uid) {
       return res.status(400).json({ message: "Invalid id" });
     }
     try {
@@ -182,8 +183,8 @@ export function registerCrmRoutes(app: Express) {
 
   app.post("/api/crm/projects/:id/create-record", isAuthenticated, requireInternalUser, async (req, res) => {
     const session = (req as Request & { session?: { user?: { id?: string; role?: string; email?: string } } }).session?.user;
-    const id = Number.parseInt(String(req.params.id), 10);
-    if (!session?.id || !Number.isInteger(id) || !(await hasProjectEditAccess(session.id, session.role, session.email, id))) {
+    const id = String(req.params.id);
+    if (!session?.id || !isUuid(id) || !(await hasProjectEditAccess(session.id, session.role, session.email, id))) {
       return res.status(403).json({ message: "You do not have permission to edit this project" });
     }
     return createRecord("project", req, res);

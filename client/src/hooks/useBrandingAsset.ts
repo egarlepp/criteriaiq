@@ -24,7 +24,7 @@ export type BrandingAssetMode = "light" | "dark";
 const PUBLIC_SLOTS: BrandingAssetSlot[] = ["login_logo", "login_bg"];
 
 export interface BrandingAssetRow {
-  id: number;
+  id: string;
   slot: BrandingAssetSlot;
   mode: BrandingAssetMode;
   url: string;

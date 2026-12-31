@@ -107,8 +107,8 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
   const [fileName, setFileName] = useState("");
   const [showDocumentation, setShowDocumentation] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<number>>(new Set());
-  const [selectedAccessCodeId, setSelectedAccessCodeId] = useState<number | null>(null);
-  const [selectedEmailTemplateId, setSelectedEmailTemplateId] = useState<number | null>(null);
+  const [selectedAccessCodeId, setSelectedAccessCodeId] = useState<string | null>(null);
+  const [selectedEmailTemplateId, setSelectedEmailTemplateId] = useState<string | null>(null);
 
   const { data: existingUsers = [] } = useQuery<any[]>({
     queryKey: ["/api/users"],
@@ -376,8 +376,8 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
       users: ParsedUser[];
       skipWelcomeEmails: boolean;
       selectedRows: Set<number>;
-      accessCodeId: number | null;
-      emailTemplateId: number | null;
+      accessCodeId: string | null;
+      emailTemplateId: string | null;
     }) => {
       // `apiRequest` returns the parsed JSON body directly — calling
       // `.json()` on it would throw and silently bounce the mutation
@@ -644,7 +644,7 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
               </Label>
               <Select
                 value={selectedAccessCodeId?.toString() ?? "none"}
-                onValueChange={(v) => setSelectedAccessCodeId(v === "none" ? null : Number(v))}
+                onValueChange={(v) => setSelectedAccessCodeId(v === "none" ? null : v)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder={t("accounts.importUsers.accessCodePlaceholder")} />
@@ -687,7 +687,7 @@ export default function ImportUsersDialog({ isOpen, onClose, onImportComplete }:
                 </Label>
                 <Select
                   value={selectedEmailTemplateId?.toString() ?? "none"}
-                  onValueChange={(v) => setSelectedEmailTemplateId(v === "none" ? null : Number(v))}
+                  onValueChange={(v) => setSelectedEmailTemplateId(v === "none" ? null : v)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder={t("accounts.importUsers.emailTemplatePlaceholder")} />

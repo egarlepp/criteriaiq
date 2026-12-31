@@ -82,7 +82,7 @@ export class WorkScheduleStorageMixin {
    * Outlook can't be removed here (the next sync would bring them back), so
    * the answer is "outlook" for those and nothing changes.
    */
-  async deleteTimeOff(userId: string, id: number): Promise<"deleted" | "not_found" | "outlook"> {
+  async deleteTimeOff(userId: string, id: string): Promise<"deleted" | "not_found" | "outlook"> {
     const [row] = await db
       .select({ source: userTimeOff.source })
       .from(userTimeOff)

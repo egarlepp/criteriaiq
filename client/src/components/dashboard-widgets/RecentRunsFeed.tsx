@@ -11,8 +11,8 @@ import { History, Clock, BrainCircuit } from "lucide-react";
 import { AI_PROVIDER_ICONS, AI_PROVIDER_COLORS } from "@/components/icons/ai-provider-icons";
 
 interface RecentRun {
-  id: number;
-  projectId: number;
+  id: string;
+  projectId: string;
   projectName: string;
   customerName: string;
   overallRiskScore: string;
@@ -25,7 +25,7 @@ interface RecentRun {
 
 interface RecentRunsFeedProps {
   className?: string;
-  onProjectClick?: (projectId: number) => void;
+  onProjectClick?: (projectId: string) => void;
 }
 
 function getRiskColor(level: string): string {

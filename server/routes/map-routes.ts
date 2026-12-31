@@ -17,6 +17,7 @@
 //   - DELETE /api/projects/:projectId/map-automation-config
 //
 // Subsequent slices will add the rest progressively.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { sql } from "drizzle-orm";
 import { storage } from "../storage";
@@ -139,7 +140,7 @@ export function registerMapRoutes(app: Express) {
         ORDER BY name ASC
       `);
       const openable = await openableProjectIds(req);
-      const rows = result.rows.filter((row: any) => !openable || openable.has(Number(row.id)));
+      const rows = result.rows.filter((row: any) => !openable || openable.has(row.id));
       res.json(rows.map((row: any) => ({
         id: row.id,
         name: row.name,
@@ -168,7 +169,7 @@ export function registerMapRoutes(app: Express) {
   // config needs edit access to that project.
   app.get('/api/map-automation-config', isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const projectId = req.query.projectId ? parseInt(req.query.projectId as string) : undefined;
+      const projectId = req.query.projectId ? (req.query.projectId as string) : undefined;
 
       // Get config or create default if doesn't exist
       let config = await storage.getMapAutomationConfig(projectId);
@@ -200,8 +201,8 @@ export function registerMapRoutes(app: Express) {
   // Project-specific MAP Automation Configuration routes
   app.get('/api/projects/:projectId/map-automation-config', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const { id: userId, role, email } = req.session.user;
@@ -230,8 +231,8 @@ export function registerMapRoutes(app: Express) {
 
   app.put('/api/projects/:projectId/map-automation-config', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const { id: userId, role, email } = req.session.user;
@@ -256,8 +257,8 @@ export function registerMapRoutes(app: Express) {
 
   app.delete('/api/projects/:projectId/map-automation-config', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const { id: userId, role, email } = req.session.user;

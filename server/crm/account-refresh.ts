@@ -46,7 +46,7 @@ export async function loadCrmFieldLookups(): Promise<CrmFieldLookups> {
 
 /** Copies the CRM-owned fields onto the account and records which ones are now read-only. */
 export async function applyCrmAccountDetails(
-  customerId: number,
+  customerId: string,
   details: CrmAccountDetails,
   lookups: CrmFieldLookups,
 ): Promise<Customer> {
@@ -59,7 +59,7 @@ export async function applyCrmAccountDetails(
   } as Parameters<typeof storage.updateCustomer>[1]);
 }
 
-async function markCrmRecordMissing(customerId: number): Promise<Customer> {
+async function markCrmRecordMissing(customerId: string): Promise<Customer> {
   return storage.updateCustomer(customerId, {
     crmRecordMissingAt: new Date(),
   } as Parameters<typeof storage.updateCustomer>[1]);
@@ -74,7 +74,7 @@ export type AccountRefreshOutcome =
  * `ifOlderThanMs`, an account refreshed more recently is left as it is.
  */
 export async function refreshAccountFromCrm(
-  customerId: number,
+  customerId: string,
   userId: string,
   options: { ifOlderThanMs?: number } = {},
 ): Promise<AccountRefreshOutcome> {
@@ -114,7 +114,7 @@ export type CrmLinkPreview =
       managed: CrmManagedField[];
       changes: CrmFieldChange[];
       /** Another account already linked to this CRM account; saving would be refused. */
-      existingAccount: { id: number; accountName: string } | null;
+      existingAccount: { id: string; accountName: string } | null;
     }
   | { ok: false; status: number; errorCode: string; message: string };
 
@@ -122,7 +122,7 @@ export type CrmLinkPreview =
  * What linking an account to this CRM record would change, before saving.
  * Reads the record on the user's own connection; writes nothing.
  */
-export async function previewCrmLink(userId: string, url: string, customerId?: number): Promise<CrmLinkPreview> {
+export async function previewCrmLink(userId: string, url: string, customerId?: string): Promise<CrmLinkPreview> {
   const provider = await getActiveCrmProvider();
   if (!provider) return { ok: false, status: 409, errorCode: "crm_not_active", message: "No CRM is active on this install" };
   const { crmProvider, crmAccountId } = crmColumnsForUrl(url);
@@ -162,7 +162,7 @@ export interface LinkedAccountsRefreshResult {
   failed: number;
 }
 
-type LinkedRow = { id: number; crmAccountId: string; crmLinkedBy: string | null };
+type LinkedRow = { id: string; crmAccountId: string; crmLinkedBy: string | null };
 
 async function linkedAccounts(provider: "salesforce" | "hubspot"): Promise<LinkedRow[]> {
   const c = storage.schema.customers;

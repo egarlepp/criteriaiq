@@ -65,7 +65,7 @@ export class AuditRiskStorageMixin {
     return audit;
   }
 
-  async getProjectAudits(projectId: number): Promise<ProjectAudit[]> {
+  async getProjectAudits(projectId: string): Promise<ProjectAudit[]> {
     return await db.select()
       .from(projectAudits)
       .where(eq(projectAudits.projectId, projectId))
@@ -73,11 +73,11 @@ export class AuditRiskStorageMixin {
       .limit(500);
   }
 
-  async deleteProjectAudits(projectId: number): Promise<void> {
+  async deleteProjectAudits(projectId: string): Promise<void> {
     await db.delete(projectAudits).where(eq(projectAudits.projectId, projectId));
   }
 
-  async getProjectAuditHistory(projectId: number, limit: number, offset: number): Promise<any[]> {
+  async getProjectAuditHistory(projectId: string, limit: number, offset: number): Promise<any[]> {
     const audits = await db.select({
       id: projectAudits.id,
       projectId: projectAudits.projectId,
@@ -99,7 +99,7 @@ export class AuditRiskStorageMixin {
     return audits;
   }
 
-  async getProjectAuditCount(projectId: number): Promise<number> {
+  async getProjectAuditCount(projectId: string): Promise<number> {
     const [result] = await db.select({ count: sql<number>`count(*)` })
       .from(projectAudits)
       .where(eq(projectAudits.projectId, projectId));
@@ -113,7 +113,7 @@ export class AuditRiskStorageMixin {
     return await db.select().from(assessmentRulesets).orderBy(assessmentRulesets.name);
   }
 
-  async getAssessmentRuleset(id: number): Promise<AssessmentRuleset | undefined> {
+  async getAssessmentRuleset(id: string): Promise<AssessmentRuleset | undefined> {
     const [ruleset] = await db.select().from(assessmentRulesets).where(eq(assessmentRulesets.id, id));
     return ruleset;
   }
@@ -146,7 +146,7 @@ export class AuditRiskStorageMixin {
     return created;
   }
 
-  async updateAssessmentRuleset(id: number, data: Partial<InsertAssessmentRuleset>): Promise<AssessmentRuleset | undefined> {
+  async updateAssessmentRuleset(id: string, data: Partial<InsertAssessmentRuleset>): Promise<AssessmentRuleset | undefined> {
     if (data.isDefault && data.category) {
       await db.update(assessmentRulesets)
         .set({ isDefault: false })
@@ -159,13 +159,13 @@ export class AuditRiskStorageMixin {
     return updated;
   }
 
-  async deleteAssessmentRuleset(id: number): Promise<boolean> {
+  async deleteAssessmentRuleset(id: string): Promise<boolean> {
     await db.delete(riskCriteria).where(eq(riskCriteria.rulesetId, id));
     const result = await db.delete(assessmentRulesets).where(eq(assessmentRulesets.id, id));
     return (result.rowCount ?? 0) > 0;
   }
 
-  async cloneAssessmentRuleset(id: number, newName: string, createdBy?: string): Promise<AssessmentRuleset | undefined> {
+  async cloneAssessmentRuleset(id: string, newName: string, createdBy?: string): Promise<AssessmentRuleset | undefined> {
     const source = await this.getAssessmentRuleset(id);
     if (!source) return undefined;
 
@@ -199,7 +199,7 @@ export class AuditRiskStorageMixin {
     return cloned;
   }
 
-  async incrementRulesetRunCount(id: number): Promise<void> {
+  async incrementRulesetRunCount(id: string): Promise<void> {
     await db.update(assessmentRulesets)
       .set({
         runCount: sql`COALESCE(run_count, 0) + 1`,
@@ -209,7 +209,7 @@ export class AuditRiskStorageMixin {
       .where(eq(assessmentRulesets.id, id));
   }
 
-  async getRulesetCriteria(rulesetId: number): Promise<RiskCriteria[]> {
+  async getRulesetCriteria(rulesetId: string): Promise<RiskCriteria[]> {
     return await db.select()
       .from(riskCriteria)
       .where(eq(riskCriteria.rulesetId, rulesetId))
@@ -238,7 +238,7 @@ export class AuditRiskStorageMixin {
     return created;
   }
 
-  async updateRiskCriteria(id: number, data: Partial<InsertRiskCriteria>): Promise<RiskCriteria | undefined> {
+  async updateRiskCriteria(id: string, data: Partial<InsertRiskCriteria>): Promise<RiskCriteria | undefined> {
     const [updated] = await db.update(riskCriteria)
       .set({ ...data, updatedAt: new Date() })
       .where(eq(riskCriteria.id, id))
@@ -246,12 +246,12 @@ export class AuditRiskStorageMixin {
     return updated;
   }
 
-  async deleteRiskCriteria(id: number): Promise<boolean> {
+  async deleteRiskCriteria(id: string): Promise<boolean> {
     const result = await db.delete(riskCriteria).where(eq(riskCriteria.id, id));
     return (result.rowCount ?? 0) > 0;
   }
 
-  async getProjectRiskPredictions(projectId: number, limit: number = 10): Promise<ProjectRiskPrediction[]> {
+  async getProjectRiskPredictions(projectId: string, limit: number = 10): Promise<ProjectRiskPrediction[]> {
     return await db.select()
       .from(projectRiskPredictions)
       .where(eq(projectRiskPredictions.projectId, projectId))
@@ -259,7 +259,7 @@ export class AuditRiskStorageMixin {
       .limit(limit);
   }
 
-  async getLatestRiskPrediction(projectId: number): Promise<ProjectRiskPrediction | undefined> {
+  async getLatestRiskPrediction(projectId: string): Promise<ProjectRiskPrediction | undefined> {
     const [latest] = await db.select()
       .from(projectRiskPredictions)
       .where(eq(projectRiskPredictions.projectId, projectId))
@@ -307,7 +307,7 @@ export class AuditRiskStorageMixin {
     return created;
   }
 
-  async getProjectRiskAlerts(projectId: number, limit: number = 20): Promise<RiskAlert[]> {
+  async getProjectRiskAlerts(projectId: string, limit: number = 20): Promise<RiskAlert[]> {
     return await db.select()
       .from(riskAlerts)
       .where(eq(riskAlerts.projectId, projectId))
@@ -327,7 +327,7 @@ export class AuditRiskStorageMixin {
       );
   }
 
-  async deleteProjectAuditEntry(auditId: number): Promise<void> {
+  async deleteProjectAuditEntry(auditId: string): Promise<void> {
     await db.delete(projectAudits).where(eq(projectAudits.id, auditId));
   }
 

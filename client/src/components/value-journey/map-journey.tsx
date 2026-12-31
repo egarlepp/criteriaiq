@@ -16,18 +16,19 @@ import { apiRequest } from "@/lib/queryClient";
 import { showErrorToast } from "@/lib/toast-helper";
 import { cn } from "@/lib/utils";
 import { hexToRgba, invalidateProjectJourney, useJourneyStages, type MapCriterion } from "./use-value-journey";
+import { shortId } from "@shared/ids";
 
 export interface TaskCriterionLink {
-  taskId: number;
-  criterionId: number;
+  taskId: string;
+  criterionId: string;
 }
 
 interface MapJourneyValue {
-  projectId: number;
+  projectId: string;
   stages: JourneyStage[];
-  stageById: Map<number, JourneyStage>;
+  stageById: Map<string, JourneyStage>;
   criteria: MapCriterion[];
-  criteriaByTask: Map<number, MapCriterion[]>;
+  criteriaByTask: Map<string, MapCriterion[]>;
 }
 
 const MapJourneyContext = createContext<MapJourneyValue | null>(null);
@@ -38,7 +39,7 @@ export function MapJourneyProvider({
   taskCriteria,
   children,
 }: {
-  projectId: number;
+  projectId: string;
   criteria: MapCriterion[] | undefined;
   taskCriteria: TaskCriterionLink[] | undefined;
   children: ReactNode;
@@ -47,7 +48,7 @@ export function MapJourneyProvider({
   const value = useMemo<MapJourneyValue>(() => {
     const list = (criteria ?? []).filter(isCriterionCounted);
     const byId = new Map(list.map((c) => [c.id, c]));
-    const criteriaByTask = new Map<number, MapCriterion[]>();
+    const criteriaByTask = new Map<string, MapCriterion[]>();
     for (const link of taskCriteria ?? []) {
       const criterion = byId.get(link.criterionId);
       if (!criterion) continue;
@@ -72,13 +73,13 @@ export function useMapJourney() {
 }
 
 /** Must-haves the phase proves, and how many of them are met. */
-export function phaseMustHaves(journey: MapJourneyValue | null, phaseId: number) {
+export function phaseMustHaves(journey: MapJourneyValue | null, phaseId: string) {
   const must = (journey?.criteria ?? []).filter((c) => c.mapPhaseId === phaseId && c.priority === "must_have");
   return { met: must.filter((c) => isCriterionMet(c.status)).length, total: must.length };
 }
 
 /** A phase's journey stage as a small colored chip. Draws nothing when the phase has no stage. */
-export function MapStageChip({ stageId, className }: { stageId: number | null | undefined; className?: string }) {
+export function MapStageChip({ stageId, className }: { stageId: string | null | undefined; className?: string }) {
   const { t } = useTranslation();
   const journey = useMapJourney();
   const stage = stageId ? journey?.stageById.get(stageId) : undefined;
@@ -100,7 +101,7 @@ export function MapStageChip({ stageId, className }: { stageId: number | null | 
 }
 
 /** "#3 #7" chips on a task row for the criteria the task proves. */
-export function MapTaskCriteriaChips({ taskId }: { taskId: number }) {
+export function MapTaskCriteriaChips({ taskId }: { taskId: string }) {
   const { t } = useTranslation();
   const journey = useMapJourney();
   const linked = journey?.criteriaByTask.get(taskId) ?? [];
@@ -119,7 +120,7 @@ export function MapTaskCriteriaChips({ taskId }: { taskId: number }) {
                     : "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200",
                 )}
               >
-                {c.priority === "must_have" && <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />}#{c.lineNumber ?? c.id}
+                {c.priority === "must_have" && <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />}#{c.lineNumber ?? shortId(c.id)}
               </span>
             </TooltipTrigger>
             <TooltipContent className="max-w-72 text-xs">
@@ -133,7 +134,7 @@ export function MapTaskCriteriaChips({ taskId }: { taskId: number }) {
 }
 
 /** "2 of 3 must-haves met" for a phase card. Draws nothing when the phase proves no must-have. */
-export function MapPhaseMustHaves({ phaseId }: { phaseId: number }) {
+export function MapPhaseMustHaves({ phaseId }: { phaseId: string }) {
   const { t } = useTranslation();
   const { met, total } = phaseMustHaves(useMapJourney(), phaseId);
   if (total === 0) return null;
@@ -153,9 +154,9 @@ export function MapPhaseStagePicker({
   onChange,
 }: {
   id: string;
-  stageId: number | null | undefined;
+  stageId: string | null | undefined;
   canEdit: boolean;
-  onChange: (stageId: number | null) => void;
+  onChange: (stageId: string | null) => void;
 }) {
   const { t } = useTranslation();
   const journey = useMapJourney();
@@ -164,7 +165,7 @@ export function MapPhaseStagePicker({
     return stageId ? <MapStageChip stageId={stageId} /> : <span className="text-xs text-gray-400 dark:text-gray-500">{t("valueJourney.map.noStage")}</span>;
   }
   return (
-    <Select value={stageId ? String(stageId) : "none"} onValueChange={(v) => onChange(v === "none" ? null : Number(v))}>
+    <Select value={stageId ? String(stageId) : "none"} onValueChange={(v) => onChange(v === "none" ? null : v)}>
       <SelectTrigger id={id} className="h-8 text-sm" data-testid="map-detail-stage">
         <SelectValue />
       </SelectTrigger>
@@ -187,15 +188,15 @@ export function MapPhaseStagePicker({
  * The detail pane's "Proves these criteria" for a task: the linked criteria,
  * a remove button on each and a picker to link another (editors only).
  */
-export function MapTaskCriteriaSection({ taskId, canEdit }: { taskId: number; canEdit: boolean }) {
+export function MapTaskCriteriaSection({ taskId, canEdit }: { taskId: string; canEdit: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const journey = useMapJourney();
-  const projectId = journey?.projectId ?? 0;
+  const projectId = journey?.projectId ?? "";
   const mapKey = ["/api/projects", projectId, "map"] as const;
 
   const save = useMutation({
-    mutationFn: (criterionIds: number[]) => apiRequest("PUT", `/api/map/tasks/${taskId}/criteria`, { criterionIds }),
+    mutationFn: (criterionIds: string[]) => apiRequest("PUT", `/api/map/tasks/${taskId}/criteria`, { criterionIds }),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: mapKey });
       invalidateProjectJourney(queryClient, projectId);
@@ -224,7 +225,7 @@ export function MapTaskCriteriaSection({ taskId, canEdit }: { taskId: number; ca
               className="flex items-start gap-2 rounded-md bg-slate-50 px-2 py-1.5 text-sm dark:bg-slate-800/60"
               data-testid={`map-detail-criterion-${c.id}`}
             >
-              <span className="tabular-nums text-xs font-semibold text-slate-500 dark:text-slate-400">#{c.lineNumber ?? c.id}</span>
+              <span className="tabular-nums text-xs font-semibold text-slate-500 dark:text-slate-400">#{c.lineNumber ?? shortId(c.id)}</span>
               <span className="min-w-0 flex-1 text-slate-800 dark:text-slate-200">
                 {c.criterion}
                 <span className="ml-1.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -249,7 +250,7 @@ export function MapTaskCriteriaSection({ taskId, canEdit }: { taskId: number; ca
         </ul>
       )}
       {canEdit && available.length > 0 && (
-        <Select value="" onValueChange={(v) => save.mutate([...linkedIds, Number(v)])} disabled={save.isPending}>
+        <Select value="" onValueChange={(v) => save.mutate([...linkedIds, v])} disabled={save.isPending}>
           <SelectTrigger className="h-8 text-xs" aria-label={t("valueJourney.map.link")} data-testid="map-detail-link-criterion">
             <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,7 +260,7 @@ export function MapTaskCriteriaSection({ taskId, canEdit }: { taskId: number; ca
           <SelectContent>
             {available.map((c) => (
               <SelectItem key={c.id} value={String(c.id)}>
-                <span className="tabular-nums text-slate-500 dark:text-slate-400">#{c.lineNumber ?? c.id}</span> {c.criterion}
+                <span className="tabular-nums text-slate-500 dark:text-slate-400">#{c.lineNumber ?? shortId(c.id)}</span> {c.criterion}
               </SelectItem>
             ))}
           </SelectContent>

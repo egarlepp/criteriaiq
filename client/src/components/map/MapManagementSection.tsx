@@ -48,7 +48,7 @@ import type { MapProjectSummary } from "@shared/map-summary";
 
 // Extended Project with MAP data interface
 interface ProjectWithMap {
-  id: number;
+  id: string;
   name: string;
   mapName?: string;
   projectName: string;
@@ -219,7 +219,7 @@ export default function MapManagementSection({ filterContainerRef, onFilterState
   const { user } = useAuth();
   
   // State management
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const itemsPerPage = 10;
   
@@ -428,7 +428,7 @@ export default function MapManagementSection({ filterContainerRef, onFilterState
   );
 
   // Handle project selection - opens MapDrawer
-  const handleProjectSelect = (projectId: number) => {
+  const handleProjectSelect = (projectId: string) => {
     setSelectedProjectId(projectId);
     setIsMapDrawerOpen(true);
   };

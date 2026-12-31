@@ -284,7 +284,7 @@ interface GlobalSearchResult {
 ```json
 [
   {
-    "id": 42,
+    "id": "3f2b8c1e-5d47-4a9b-9c06-000000000042",
     "type": "project",
     "label": "Data Classification POC",
     "description": "Acme Corp \u2022 In Progress",
@@ -294,7 +294,7 @@ interface GlobalSearchResult {
     "isMyItem": true
   },
   {
-    "id": 15,
+    "id": "3f2b8c1e-5d47-4a9b-9c06-000000000015",
     "type": "customer",
     "label": "Acme Corporation",
     "description": "Technology \u2022 North America",

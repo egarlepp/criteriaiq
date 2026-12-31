@@ -59,9 +59,9 @@ const formatNameWithDeletedIndicator = (name: string | null | undefined): string
 };
 
 interface Customer {
-  id: number;
+  id: string;
   accountName: string;
-  industryId?: number;
+  industryId?: string;
   region?: string;
   productInterests: string[];
   contactUsers: Array<{
@@ -74,8 +74,8 @@ interface Customer {
   updatedAt: string;
   isPartner?: boolean;
   isInternal?: boolean;
-  accountRepresentativeId?: number; // Added for Account Rep
-  accountEngineerId?: number; // Added for Account SE
+  accountRepresentativeId?: string; // Added for Account Rep
+  accountEngineerId?: string; // Added for Account SE
   crmProvider?: string | null;
   crmAccountId?: string | null;
   crmRecordMissingAt?: string | null;
@@ -174,14 +174,14 @@ export default function AccountDirectorySection() {
   }, [customers]);
 
   // Get industry name by ID
-  const getIndustryName = (industryId?: number) => {
+  const getIndustryName = (industryId?: string) => {
     if (!industryId || !Array.isArray(industries)) return t("common.notSpecified");
     const industry = industries.find((ind: any) => ind.id === industryId);
     return industry?.name || t("common.notSpecified");
   };
 
   // Get industry by ID
-  const getIndustry = (industryId?: number) => {
+  const getIndustry = (industryId?: string) => {
     if (!industryId || !Array.isArray(industries)) return null;
     return industries.find((ind: any) => ind.id === industryId);
   };
@@ -194,7 +194,7 @@ export default function AccountDirectorySection() {
   }, [complianceRegulations]);
 
   // Get compliance regulations for an industry
-  const getIndustryComplianceRegulations = (industryId?: number) => {
+  const getIndustryComplianceRegulations = (industryId?: string) => {
     if (!industryId || !Array.isArray(industries)) return [];
     const industry = industries.find((ind: any) => ind.id === industryId);
     if (!industry) return [];
@@ -207,7 +207,7 @@ export default function AccountDirectorySection() {
       return [];
     }
     
-    return industry.complianceRegulations.map((regId: number) => {
+    return industry.complianceRegulations.map((regId: string) => {
       const regName = regById.get(regId) || `Regulation ${regId}`;
       const searchTerm = encodeURIComponent(`${regName} +compliance+regulation`);
       return {
@@ -224,7 +224,7 @@ export default function AccountDirectorySection() {
   };
 
   // Helper to get user name from ID
-  const getUserName = (userId?: number) => {
+  const getUserName = (userId?: string) => {
     if (!userId || !Array.isArray(allUsers)) return t("common.notSpecified");
     const user = allUsers.find((u: any) => u.id === userId);
     return user ? (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email) : t("common.notSpecified");
@@ -325,7 +325,7 @@ export default function AccountDirectorySection() {
 
   // Delete customer mutation
   const deleteCustomerMutation = useMutation({
-    mutationFn: ({ customerId, reason }: { customerId: number; reason?: string }) =>
+    mutationFn: ({ customerId, reason }: { customerId: string; reason?: string }) =>
       apiRequest(
         "DELETE",
         `/api/customers/${customerId}`,

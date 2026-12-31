@@ -69,8 +69,8 @@ import {
 } from "lucide-react";
 
 interface InfrastructureProfile {
-  id: number;
-  customerId: number;
+  id: string;
+  customerId: string;
   profileName: string;
   isDefault: boolean;
   discoveryData: any;
@@ -81,19 +81,19 @@ interface InfrastructureProfile {
 }
 
 export interface AttachableInfrastructureProfile {
-  id: number;
+  id: string;
   profileName: string;
 }
 
 interface InfrastructureDiscoveryDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  customerId: number;
+  customerId: string;
   customerName: string;
   /** Profile to show first when the drawer opens (else the attached one, else the default). */
-  initialProfileId?: number | null;
+  initialProfileId?: string | null;
   /** The profile attached to the project this drawer was opened from. */
-  attachedProfileId?: number | null;
+  attachedProfileId?: string | null;
   /**
    * Given only by the project form: shows "Attach to project" for the
    * selected profile and "Detach" for the attached one (null detaches).
@@ -240,7 +240,7 @@ export default function InfrastructureDiscoveryDrawer({
 
   const queryClient = useQueryClient();
   
-  const [selectedProfileId, setSelectedProfileId] = useState<number | null>(null);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [newProfileName, setNewProfileName] = useState("");
   const [editingProfileName, setEditingProfileName] = useState(false);
@@ -666,7 +666,7 @@ export default function InfrastructureDiscoveryDrawer({
                     </Label>
                     <Select
                       value={selectedProfileId?.toString() || ""}
-                      onValueChange={(val) => setSelectedProfileId(parseInt(val))}
+                      onValueChange={(val) => setSelectedProfileId(val)}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder={t("accounts.infraDiscovery.selectProfile")} />

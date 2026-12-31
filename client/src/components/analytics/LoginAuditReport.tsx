@@ -29,7 +29,7 @@ import {
 } from "@/lib/loginAuditGrouping";
 
 interface AuditLogin {
-  id: number;
+  id: string;
   userId: string;
   userEmail: string;
   userName: string;

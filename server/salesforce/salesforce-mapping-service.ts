@@ -7,7 +7,7 @@ import { syncCrm } from '../crm/sync-crm.js';
 type CQIEntityType = 'project' | 'customer' | 'user' | 'solution' | 'mapTask' | 'customerContact';
 
 interface FieldMapping {
-  id: number;
+  id: string;
   cqiEntity: CQIEntityType;
   cqiFieldKey: string;
   cqiFieldLabel: string;
@@ -27,7 +27,7 @@ interface FieldMapping {
   orderIndex: number;
   valueMapCount?: number;
   valueMaps?: Array<{
-    id: number;
+    id: string;
     cqiValue: string;
     sfValue: string;
     isDefault: boolean;
@@ -160,7 +160,7 @@ class SalesforceMappingService {
     return mappingsWithValueMaps;
   }
 
-  public async getMapping(id: number): Promise<FieldMapping | null> {
+  public async getMapping(id: string): Promise<FieldMapping | null> {
     const [mapping] = await storage.db
       .select()
       .from(storage.schema.salesforceFieldMappings)
@@ -240,7 +240,7 @@ class SalesforceMappingService {
     return this.getMapping(mapping.id) as Promise<FieldMapping>;
   }
 
-  public async updateMapping(id: number, data: UpdateMappingInput, userId: string): Promise<FieldMapping | null> {
+  public async updateMapping(id: string, data: UpdateMappingInput, userId: string): Promise<FieldMapping | null> {
     const [updated] = await storage.db
       .update(storage.schema.salesforceFieldMappings)
       .set({
@@ -259,7 +259,7 @@ class SalesforceMappingService {
     return this.getMapping(id);
   }
 
-  public async deleteMapping(id: number): Promise<boolean> {
+  public async deleteMapping(id: string): Promise<boolean> {
     const result = await storage.db
       .delete(storage.schema.salesforceFieldMappings)
       .where(and(
@@ -272,7 +272,7 @@ class SalesforceMappingService {
   }
 
   /** A value map's mapping must belong to the active CRM before it is changed. */
-  private async mappingInScope(mappingId: number): Promise<boolean> {
+  private async mappingInScope(mappingId: string): Promise<boolean> {
     const [row] = await storage.db
       .select({ id: storage.schema.salesforceFieldMappings.id })
       .from(storage.schema.salesforceFieldMappings)
@@ -284,7 +284,7 @@ class SalesforceMappingService {
     return !!row;
   }
 
-  public async addValueMap(mappingId: number, data: ValueMapInput): Promise<void> {
+  public async addValueMap(mappingId: string, data: ValueMapInput): Promise<void> {
     if (!(await this.mappingInScope(mappingId))) throw new Error('Mapping not found');
     // If setting this as default, clear other defaults for this mapping
     if (data.isDefault) {
@@ -318,7 +318,7 @@ class SalesforceMappingService {
       });
   }
 
-  public async updateValueMap(id: number, data: Partial<ValueMapInput>): Promise<void> {
+  public async updateValueMap(id: string, data: Partial<ValueMapInput>): Promise<void> {
     // Get current value map details for constraint management
     const [currentValueMap] = await storage.db
       .select()
@@ -359,7 +359,7 @@ class SalesforceMappingService {
       .where(eq(storage.schema.salesforceValueMaps.id, id));
   }
 
-  public async deleteValueMap(id: number): Promise<boolean> {
+  public async deleteValueMap(id: string): Promise<boolean> {
     const [current] = await storage.db
       .select({ mappingId: storage.schema.salesforceValueMaps.mappingId })
       .from(storage.schema.salesforceValueMaps)
@@ -482,7 +482,7 @@ class SalesforceMappingService {
     return result.value || value;
   }
 
-  public async reorderMappings(entity: 'project' | 'customer' | 'user', orderedIds: number[]): Promise<void> {
+  public async reorderMappings(entity: 'project' | 'customer' | 'user', orderedIds: string[]): Promise<void> {
     const crm = await syncCrm();
     await Promise.all(
       orderedIds.map((id, index) =>
@@ -505,7 +505,7 @@ class SalesforceMappingService {
    * Returns the translation result along with source information for UI display
    */
   public async testTranslation(
-    mappingId: number,
+    mappingId: string,
     value: string,
     direction: 'inbound' | 'outbound'
   ): Promise<{

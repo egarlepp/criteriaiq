@@ -13,7 +13,7 @@ import { agreementSnapshot, type AgreementCriterionInput } from "@shared/value-j
 import { invalidateProjectJourney } from "./use-value-journey";
 
 interface CriteriaAgreeDialogProps {
-  projectId: number;
+  projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accountName: string | null | undefined;

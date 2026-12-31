@@ -24,7 +24,7 @@ interface McpConfig {
 }
 
 interface ApiKeyRow {
-  id: number;
+  id: string;
   keyPrefix: string;
   label: string;
   scopes: string[];
@@ -122,7 +122,7 @@ export function McpServerTab() {
   });
 
   const revokeKeyMutation = useMutation({
-    mutationFn: async (id: number) => apiRequest("DELETE", `/api/admin/api-keys/${id}`),
+    mutationFn: async (id: string) => apiRequest("DELETE", `/api/admin/api-keys/${id}`),
     onSuccess: async () => {
       showSuccessToast("integrations.mcp.toasts.keyRevoked");
       await refresh();

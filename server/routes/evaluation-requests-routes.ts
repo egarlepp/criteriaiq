@@ -14,6 +14,7 @@
 //
 // Customer-access helpers come from server/lib/customer-access.ts so
 // this module and routes.ts share the same logic.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
@@ -26,9 +27,9 @@ import { isExternalRole } from "../lib/internal-access";
 
 interface EvaluationRequestFilters {
   userId?: string;
-  customerId?: number;
+  customerId?: string;
   status?: string;
-  accessibleCustomerIds?: number[];
+  accessibleCustomerIds?: string[];
 }
 
 /**
@@ -40,15 +41,15 @@ interface EvaluationRequestFilters {
 async function evaluationRequestScope(
   sessionUserId: string,
   role: string | null | undefined,
-  requested: { userId?: string; customerId?: number; status?: string },
+  requested: { userId?: string; customerId?: string; status?: string },
 ): Promise<EvaluationRequestFilters> {
   if (role && !isExternalRole(role)) return requested;
   const accessibleCustomerIds = await getUserAccessibleCustomers(sessionUserId, null);
   return {
     ...requested,
     userId: sessionUserId,
-    // [-1] matches no account, so an empty list never means "no filter".
-    accessibleCustomerIds: accessibleCustomerIds.length > 0 ? accessibleCustomerIds : [-1],
+    // [] matches no account, so an empty list never means "no filter".
+    accessibleCustomerIds: accessibleCustomerIds.length > 0 ? accessibleCustomerIds : [],
   };
 }
 
@@ -109,7 +110,7 @@ export function registerEvaluationRequestsRoutes(app: Express) {
       const requests = await storage.getEvaluationRequests(
         await evaluationRequestScope(userId, userRole, {
           userId: filterUserId,
-          customerId: filterCustomerId ? parseInt(filterCustomerId) : undefined,
+          customerId: filterCustomerId ? filterCustomerId : undefined,
           status,
         }),
       );
@@ -131,7 +132,7 @@ export function registerEvaluationRequestsRoutes(app: Express) {
       const count = await storage.getEvaluationRequestsCount(
         await evaluationRequestScope(userId, userRole, {
           userId: filterUserId,
-          customerId: filterCustomerId && !isNaN(parseInt(filterCustomerId)) ? parseInt(filterCustomerId) : undefined,
+          customerId: filterCustomerId && isUuid(filterCustomerId) ? filterCustomerId : undefined,
           status,
         }),
       );
@@ -146,10 +147,10 @@ export function registerEvaluationRequestsRoutes(app: Express) {
   // GET /api/evaluation-requests/:id — single request with access check
   app.get('/api/evaluation-requests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const requestId = parseInt(req.params.id as string);
+      const requestId = req.params.id as string;
 
-      // Validate that requestId is a valid number
-      if (isNaN(requestId)) {
+      // Validate that requestId is a valid id
+      if (!isUuid(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
       }
 
@@ -178,10 +179,10 @@ export function registerEvaluationRequestsRoutes(app: Express) {
   // PATCH /api/evaluation-requests/:id — edit fields, solutions and status
   app.patch('/api/evaluation-requests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const requestId = parseInt(req.params.id as string);
+      const requestId = req.params.id as string;
 
-      // Validate that requestId is a valid number
-      if (isNaN(requestId)) {
+      // Validate that requestId is a valid id
+      if (!isUuid(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
       }
 
@@ -235,10 +236,10 @@ export function registerEvaluationRequestsRoutes(app: Express) {
   // DELETE /api/evaluation-requests/:id — creator or Admin only
   app.delete('/api/evaluation-requests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const requestId = parseInt(req.params.id as string);
+      const requestId = req.params.id as string;
 
-      // Validate that requestId is a valid number
-      if (isNaN(requestId)) {
+      // Validate that requestId is a valid id
+      if (!isUuid(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
       }
 

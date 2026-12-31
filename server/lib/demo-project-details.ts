@@ -55,15 +55,15 @@ export function demoAccountWebsite(accountName: string): string {
 }
 
 export interface DemoRegulation {
-  id: number;
+  id: string;
   name: string;
   objective: string | null;
   keyRequirements: string | null;
 }
 
 export interface DemoIndustryRegulationLink {
-  industryId: number;
-  complianceRegulationId: number | null;
+  industryId: string;
+  complianceRegulationId: string | null;
   isAll: boolean | null;
 }
 
@@ -77,7 +77,7 @@ export const MAX_PROJECT_REGULATIONS = 3;
  * no links or the install has no regulations.
  */
 export function pickDemoRegulations(
-  industryId: number | null | undefined,
+  industryId: string | null | undefined,
   links: readonly DemoIndustryRegulationLink[],
   regulations: readonly DemoRegulation[],
   random: () => number = Math.random,
@@ -189,8 +189,8 @@ const CRITICALITY_RANK: Record<string, number> = { Blocker: 0, "Must Have": 1, "
  */
 export function linkOutcomeGaps(
   outcomeType: string,
-  gaps: ReadonlyArray<{ id: number; criticality: string | null }>,
-): { linkedGapIds: number[] | null; primaryGapId: number | null } {
+  gaps: ReadonlyArray<{ id: string; criticality: string | null }>,
+): { linkedGapIds: string[] | null; primaryGapId: string | null } {
   if (outcomeType !== "lost" || gaps.length === 0) return { linkedGapIds: null, primaryGapId: null };
   const rank = (c: string | null) => CRITICALITY_RANK[c ?? ""] ?? 4;
   const primary = gaps.reduce((best, g) => (rank(g.criticality) < rank(best.criticality) ? g : best), gaps[0]);

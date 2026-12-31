@@ -1,3 +1,4 @@
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { db } from "../db";
 import {
@@ -34,7 +35,7 @@ function toSlug(name: string): string {
 }
 
 /** The project a project-competitor row belongs to, or undefined when there is no such row. */
-async function projectOfCompetitorRow(id: number): Promise<number | undefined> {
+async function projectOfCompetitorRow(id: string): Promise<string | undefined> {
   const [row] = await db.select({ projectId: projectCompetitors.projectId }).from(projectCompetitors).where(eq(projectCompetitors.id, id));
   return row?.projectId;
 }
@@ -72,7 +73,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.put("/api/technology-spaces/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [space] = await db
         .update(technologySpaces)
         .set({ ...req.body, updatedAt: new Date() })
@@ -88,7 +89,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/technology-spaces/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       await db.delete(technologySpaces).where(eq(technologySpaces.id, id));
       res.json({ success: true });
     } catch (err) {
@@ -266,7 +267,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.get("/api/competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [competitor] = await db.select().from(competitors).where(and(eq(competitors.id, id), applyDemoFilter(competitors)));
       if (!competitor) return res.status(404).json({ message: "Competitor not found" });
 
@@ -352,7 +353,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.put("/api/competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [competitor] = await db
         .update(competitors)
         .set({ ...req.body, updatedAt: new Date() })
@@ -376,7 +377,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       await db.update(competitors).set({ isActive: false, updatedAt: new Date() }).where(eq(competitors.id, id));
       res.json({ message: "Competitor deactivated" });
     } catch (err) {
@@ -388,7 +389,7 @@ export function registerCompetitorRoutes(app: Express) {
   // ── Competitor Space Links ────────────────────────────────────
   app.post("/api/competitors/:id/spaces", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
+      const competitorId = req.params.id as string;
       const [link] = await db
         .insert(competitorSpaces)
         .values({ competitorId, ...req.body })
@@ -401,8 +402,8 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/competitors/:id/spaces/:spaceId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
-      const spaceId = parseInt(req.params.spaceId as string);
+      const competitorId = req.params.id as string;
+      const spaceId = req.params.spaceId as string;
       await db
         .delete(competitorSpaces)
         .where(and(eq(competitorSpaces.competitorId, competitorId), eq(competitorSpaces.spaceId, spaceId)));
@@ -415,7 +416,7 @@ export function registerCompetitorRoutes(app: Express) {
   // ── Competitor Solution Links ─────────────────────────────────
   app.post("/api/competitors/:id/solutions", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
+      const competitorId = req.params.id as string;
       const [link] = await db
         .insert(competitorSolutions)
         .values({ competitorId, ...req.body })
@@ -428,8 +429,8 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/competitors/:id/solutions/:solutionId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
-      const solutionId = parseInt(req.params.solutionId as string);
+      const competitorId = req.params.id as string;
+      const solutionId = req.params.solutionId as string;
       await db
         .delete(competitorSolutions)
         .where(and(eq(competitorSolutions.competitorId, competitorId), eq(competitorSolutions.solutionId, solutionId)));
@@ -442,7 +443,7 @@ export function registerCompetitorRoutes(app: Express) {
   // ── Competitor Tag Links ──────────────────────────────────────
   app.post("/api/competitors/:id/tags", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
+      const competitorId = req.params.id as string;
       const [link] = await db
         .insert(competitorTags)
         .values({ competitorId, ...req.body })
@@ -455,8 +456,8 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/competitors/:id/tags/:tagId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
-      const tagId = parseInt(req.params.tagId as string);
+      const competitorId = req.params.id as string;
+      const tagId = req.params.tagId as string;
       await db
         .delete(competitorTags)
         .where(and(eq(competitorTags.competitorId, competitorId), eq(competitorTags.tagId, tagId)));
@@ -469,7 +470,7 @@ export function registerCompetitorRoutes(app: Express) {
   // ── Competitor Documents + Links ─────────────────────────────
   app.post("/api/competitors/:id/documents", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
+      const competitorId = req.params.id as string;
       const [doc] = await db
         .insert(competitorDocuments)
         .values({ competitorId, ...req.body, createdByUserId: (req.user as any)?.id })
@@ -482,7 +483,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/competitors/:id/documents/:docId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const docId = parseInt(req.params.docId as string);
+      const docId = req.params.docId as string;
       await db.delete(competitorDocuments).where(eq(competitorDocuments.id, docId));
       res.json({ message: "Document removed" });
     } catch (err) {
@@ -492,7 +493,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.post("/api/competitors/:id/links", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const competitorId = parseInt(req.params.id as string);
+      const competitorId = req.params.id as string;
       const [link] = await db
         .insert(competitorLinks)
         .values({ competitorId, ...req.body })
@@ -505,7 +506,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/competitors/:id/links/:linkId", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const linkId = parseInt(req.params.linkId as string);
+      const linkId = req.params.linkId as string;
       await db.delete(competitorLinks).where(eq(competitorLinks.id, linkId));
       res.json({ message: "Link removed" });
     } catch (err) {
@@ -516,7 +517,7 @@ export function registerCompetitorRoutes(app: Express) {
   // ── Project Competitors ──────────────────────────────────────
   app.get("/api/project-competitors/:projectId", isAuthenticated, requireInternalUser, requireProjectAccess("projectId"), async (req, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const rows = await db
         .select({
           id: projectCompetitors.id,
@@ -582,7 +583,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.put("/api/project-competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const ownerProjectId = await projectOfCompetitorRow(id);
       if (ownerProjectId === undefined) return res.status(404).json({ message: "Record not found" });
       if (!(await canOpenProject(req, ownerProjectId))) return res.status(403).json({ message: "Access denied" });
@@ -601,7 +602,7 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.delete("/api/project-competitors/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const ownerProjectId = await projectOfCompetitorRow(id);
       if (ownerProjectId === undefined) return res.status(404).json({ message: "Record not found" });
       if (!(await canOpenProject(req, ownerProjectId))) return res.status(403).json({ message: "Access denied" });
@@ -614,8 +615,8 @@ export function registerCompetitorRoutes(app: Express) {
 
   app.put("/api/project-competitors/sync/:projectId", isAuthenticated, requireInternalUser, requireProjectAccess("projectId"), async (req, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) return res.status(400).json({ message: "Invalid project ID" });
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) return res.status(400).json({ message: "Invalid project ID" });
       const { projectCompetitors: items } = req.body;
       if (!Array.isArray(items)) return res.status(400).json({ message: "projectCompetitors must be an array" });
       await db.transaction(async (tx) => {
@@ -624,8 +625,8 @@ export function registerCompetitorRoutes(app: Express) {
           await tx.insert(projectCompetitors).values(
             items.map((c: any) => ({
               projectId,
-              competitorId: parseInt(c.competitorId),
-              spaceId: c.spaceId ? parseInt(c.spaceId) : null,
+              competitorId: c.competitorId,
+              spaceId: c.spaceId ? c.spaceId : null,
               relationshipType: c.relationship || null,
             }))
           );

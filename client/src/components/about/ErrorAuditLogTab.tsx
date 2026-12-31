@@ -41,7 +41,7 @@ interface ClientErrorLogUser {
 }
 
 interface ClientErrorLog {
-  id: number;
+  id: string;
   errorId: string;
   timestamp: string;
   context: string | null;
@@ -294,7 +294,7 @@ export function ErrorAuditLogTab({
   const { sortConfig, handleSort } = useSortState({ key: "timestamp", direction: "desc" });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [expandedRow, setExpandedRow] = useState<number | null>(null);
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [supportDialogLog, setSupportDialogLog] = useState<ClientErrorLog | null>(null);
   const [groupIdentical, setGroupIdentical] = useState(false);
   const itemsPerPage = 15;

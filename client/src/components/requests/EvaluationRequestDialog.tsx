@@ -42,6 +42,7 @@ import {
   REQUEST_STATUSES,
   toDateInputValue,
 } from './evaluation-request-utils';
+import { shortId } from "@shared/ids";
 
 // Form validation schema; messages are translated by the caller. Field
 // names match the evaluation_requests columns the API stores.
@@ -72,7 +73,7 @@ const buildEvaluationRequestSchema = (messages: {
 
 type FormData = z.infer<ReturnType<typeof buildEvaluationRequestSchema>>;
 
-const emptyFormValues = (customerId?: number): FormData => ({
+const emptyFormValues = (customerId?: string): FormData => ({
   customerId: customerId?.toString() || '',
   solutionIds: [],
   startDate: '',
@@ -93,14 +94,14 @@ const formValuesFromRequest = (request: EvaluationRequestDetail): FormData => ({
 });
 
 interface Customer {
-  id: number;
+  id: string;
   accountName: string;
   region: string;
   isActive: boolean;
 }
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   description: string;
   isActive: boolean;
@@ -110,10 +111,10 @@ interface Product {
 interface EvaluationRequestDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedCustomerId?: number;
+  selectedCustomerId?: string;
   onRequestCreated?: () => void;
   /** Request to show or edit; leave out to submit a new one. */
-  requestId?: number | null;
+  requestId?: string | null;
   /** Opening mode when requestId is set. View can switch to Edit. */
   initialMode?: Exclude<EvaluationRequestDialogMode, 'create'>;
 }
@@ -212,8 +213,8 @@ export default function EvaluationRequestDialog({
   const createEvaluationRequestMutation = useMutation({
     mutationFn: async (data: FormData) => {
       const requestData = {
-        customerId: parseInt(data.customerId),
-        solutionIds: data.solutionIds.map(id => parseInt(id)),
+        customerId: data.customerId,
+        solutionIds: data.solutionIds.map(id => id),
         startDate: data.startDate,
         endDate: data.endDate,
         topReasons: data.topReasons,
@@ -268,7 +269,7 @@ export default function EvaluationRequestDialog({
   const onSubmit = (data: FormData) => {
     if (mode === 'edit') {
       updateEvaluationRequestMutation.mutate({
-        solutionIds: data.solutionIds.map(id => parseInt(id)),
+        solutionIds: data.solutionIds.map(id => id),
         startDate: data.startDate,
         endDate: data.endDate,
         topReasons: data.topReasons,
@@ -291,7 +292,7 @@ export default function EvaluationRequestDialog({
 
   const dialogTitle =
     mode === 'view'
-      ? t('requests.dialog.titleView', { record, id: requestId })
+      ? t('requests.dialog.titleView', { record, id: shortId(requestId) })
       : mode === 'edit'
         ? t('requests.dialog.titleEdit', { record })
         : t('requests.dialog.title', { record });

@@ -6,6 +6,7 @@
 // project (or a demo library item) and goes with it on wipe. See
 // docs/admin/demo-mode.md.
 
+import { idSeed } from "@shared/ids";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import {
@@ -154,10 +155,10 @@ export function planDependencyStatuses(stage: string, count: number): DemoDepend
 export interface DemoProjectExtrasInput {
   accounts: readonly DemoArtifactAccount[];
   projects: readonly DemoArtifactProject[];
-  assumptionIds: readonly number[];
-  dependencyIds: readonly number[];
+  assumptionIds: readonly string[];
+  dependencyIds: readonly string[];
   /** The account's champion (customer-side owner of customer dependencies), by account id. */
-  championEmailByAccount: ReadonlyMap<number, string>;
+  championEmailByAccount: ReadonlyMap<string, string>;
   createdBy: string;
 }
 
@@ -173,7 +174,7 @@ export async function seedDemoProjectExtras(input: DemoProjectExtrasInput): Prom
         customerId: account.id,
         profileName: "Discovery call",
         isDefault: true,
-        discoveryData: planDiscoveryProfile(account.id + index),
+        discoveryData: planDiscoveryProfile(idSeed(account.id) + index),
         createdBy: account.ownerId,
       })
       .returning({ id: infrastructureProfiles.id });

@@ -6,7 +6,7 @@ export const SHADOW_SM = "0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06)";
 export const SHADOW_MD = "0 4px 12px rgba(0,0,0,.10)";
 
 export type Project = {
-  id: number;
+  id: string;
   name: string;
   customer?: string;
   accountRepId?: string | null;
@@ -32,9 +32,9 @@ export type Project = {
   specialistEngineer?: { id: string; firstName: string; lastName: string; fullName: string; role?: { name: string; displayName: string; color: string } } | null;
   endDateFlag?: { name: string; badgeColor: string; priority: number } | null;
   customerRegion?: string | null;
-  customerIndustryId?: number | null;
-  teamId?: number | null;
-  subteamId?: number | null;
+  customerIndustryId?: string | null;
+  teamId?: string | null;
+  subteamId?: string | null;
   customerIndustryName?: string | null;
   customerIndustryIcon?: string | null;
   salesStage?: string | null;
@@ -80,14 +80,14 @@ export const statusFieldByDimension: Record<StatusDimension, keyof Project> = {
   ranking: "ranking",
 };
 
-export type TagConfig = { id: number; name: string; color: string; description?: string };
+export type TagConfig = { id: string; name: string; color: string; description?: string };
 export type TagsLookup = Record<string, string>;
 
 export type AuditEvent =
-  | { ts: number; user: string; type: "move"; projectId: number; dim: StatusDimension; from?: string; to: string }
-  | { ts: number; user: string; type: "reorder"; dim: StatusDimension; statusId: string; ids: number[] }
+  | { ts: number; user: string; type: "move"; projectId: string; dim: StatusDimension; from?: string; to: string }
+  | { ts: number; user: string; type: "reorder"; dim: StatusDimension; statusId: string; ids: string[] }
   | { ts: number; user: string; type: "columns-reorder"; dim: StatusDimension; order: string[] }
-  | { ts: number; user: string; type: "meta"; projectId: number; patch: Partial<Project> };
+  | { ts: number; user: string; type: "meta"; projectId: string; patch: Partial<Project> };
 
 export interface ProjectBoardProps {
   filterContainerRef?: React.RefObject<HTMLDivElement | null>;

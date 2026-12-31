@@ -1,12 +1,12 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
   uniqueIndex,
-  serial,
   boolean,
   integer,
   unique,
@@ -50,7 +50,7 @@ export const appState = pgTable("app_state", {
 export const auditLogins = pgTable(
   "audit_logins",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     // Soft ref to users.id (FK dropped in migration 036).
     userId: varchar("user_id").notNull(),
     userEmail: varchar("user_email").notNull(),
@@ -153,7 +153,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  accountId: integer("account_id").references(() => customers.id),
+  accountId: uuid("account_id").references(() => customers.id),
   allAccountsAccess: boolean("all_accounts_access").default(false),
   title: varchar("title"),
   region: varchar("region"),
@@ -211,7 +211,7 @@ export const users = pgTable("users", {
   // Such an account is always in demo, works in the demo sandbox only and
   // loses its MFA on every password sign-in (server/lib/demo-logins.ts).
   demoLogin: varchar("demo_login", { length: 16 }),
-  lastAccessedProjectId: integer("last_accessed_project_id").references(
+  lastAccessedProjectId: uuid("last_accessed_project_id").references(
     (): AnyPgColumn => projects.id,
   ),
   // Per-admin marker for the migration-035 duplicate-cleanup notice.
@@ -284,11 +284,11 @@ export const users = pgTable("users", {
 export const userAccounts = pgTable(
   "user_accounts",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    accountId: integer("account_id")
+    accountId: uuid("account_id")
       .notNull()
       .references(() => customers.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at").defaultNow(),
@@ -330,7 +330,7 @@ export type UserIntegrationProvider = (typeof USER_INTEGRATION_PROVIDERS)[number
 export const userIntegrations = pgTable(
   "user_integrations",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -576,7 +576,7 @@ export const ssoConfig = pgTable(
     // JSONB: { "CriteriaIQ-Admins": "Admin", "CriteriaIQ-Engineers": "Engineer", ... }
     roleMapping: jsonb("role_mapping").notNull().default(sql`'{}'::jsonb`),
     defaultRoleForUnmapped: varchar("default_role_for_unmapped").notNull().default("Engineer"),
-    // JSONB: [{ "group": "SE-EMEA", "teamId": 3, "subteamId": 7 }, ...]
+    // JSONB: [{ "group": "SE-EMEA", "teamId": "<team id>", "subteamId": "<subteam id>" }, ...]
     // Sign-in puts people on the mapped teams (migration 112).
     teamMapping: jsonb("team_mapping").notNull().default(sql`'[]'::jsonb`),
     requireMfaTrust: boolean("require_mfa_trust").notNull().default(true),
@@ -646,7 +646,7 @@ export const outlookSigninConfig = pgTable(
 export type OutlookSigninConfigRow = typeof outlookSigninConfig.$inferSelect;
 
 export const userPermissions = pgTable("user_permissions", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   userId: varchar("user_id")
     .references(() => users.id)
     .notNull(),
@@ -657,7 +657,7 @@ export const userPermissions = pgTable("user_permissions", {
 });
 
 export const roles = pgTable("roles", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").unique().notNull(),
   displayName: varchar("display_name").notNull(),
   description: text("description"),
@@ -670,8 +670,8 @@ export const roles = pgTable("roles", {
 });
 
 export const rolePermissions = pgTable("role_permissions", {
-  id: serial("id").primaryKey(),
-  roleId: integer("role_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  roleId: uuid("role_id")
     .references(() => roles.id)
     .notNull(),
   section: varchar("section").notNull(),
@@ -689,7 +689,7 @@ export const rolePermissions = pgTable("role_permissions", {
 export const teams = pgTable(
   "teams",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 120 }).notNull(),
     // Stable key for other apps (ImpactIQ teams are matched by slug).
     slug: varchar("slug", { length: 120 }).notNull().unique(),
@@ -714,7 +714,7 @@ export const teams = pgTable(
 export const teamMembers = pgTable(
   "team_members",
   {
-    teamId: integer("team_id")
+    teamId: uuid("team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
     userId: varchar("user_id")
@@ -736,12 +736,12 @@ export const teamMembers = pgTable(
 export const subteams = pgTable(
   "subteams",
   {
-    id: serial("id").primaryKey(),
-    teamId: integer("team_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    teamId: uuid("team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
     // Null = top level. Always a subteam of the same team.
-    parentSubteamId: integer("parent_subteam_id").references((): AnyPgColumn => subteams.id, { onDelete: "set null" }),
+    parentSubteamId: uuid("parent_subteam_id").references((): AnyPgColumn => subteams.id, { onDelete: "set null" }),
     name: varchar("name", { length: 120 }).notNull(),
     // region | type | product | other, or null.
     kind: varchar("kind", { length: 20 }),
@@ -757,7 +757,7 @@ export const subteams = pgTable(
 export const subteamMembers = pgTable(
   "subteam_members",
   {
-    subteamId: integer("subteam_id")
+    subteamId: uuid("subteam_id")
       .notNull()
       .references(() => subteams.id, { onDelete: "cascade" }),
     userId: varchar("user_id")

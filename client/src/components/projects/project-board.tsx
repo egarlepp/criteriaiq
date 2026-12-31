@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import React, {
   useEffect,
   useLayoutEffect,
@@ -179,7 +180,7 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
 
   const [compactMode, setCompactMode] = useState(false);
 
-  const [industryFilter, setIndustryFilter] = useState<number | null>(null);
+  const [industryFilter, setIndustryFilter] = useState<string | null>(null);
   const [regionFilters, setRegionFilters] = useState<string[]>([]);
   const [teamFilter, setTeamFilter] = useState("all");
   const { isInternal, teams } = useProjectTeams();
@@ -1006,7 +1007,7 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
     startDndTransition(async () => {
       applyOptimisticDragStatus({ cardId: capturedCardId, status: capturedDest });
       try {
-        await updateProjectStatus(Number(capturedCardId), dimension, statusValueForColumn(capturedDest));
+        await updateProjectStatus(capturedCardId, dimension, statusValueForColumn(capturedDest));
         // Status persisted immediately; remove from pending so batch saveChanges skips status PATCH
         setPendingStatus((prev) => {
           const d = { ...(prev[dimension] || {}) };
@@ -1043,19 +1044,18 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
   async function saveChanges() {
     const statusMap = pendingStatus[dimension] || {};
     const ops: Promise<any>[] = [];
-    for (const [pid, newStatus] of Object.entries(statusMap)) ops.push(updateProjectStatus(Number(pid), dimension, statusValueForColumn(newStatus)));
+    for (const [pid, newStatus] of Object.entries(statusMap)) ops.push(updateProjectStatus(pid, dimension, statusValueForColumn(newStatus)));
     const dimOrder = order[dimension] || {};
-    for (const [statusId, ids] of Object.entries(dimOrder)) ops.push(persistOrder(dimension, statusId, ids.map(Number)));
+    for (const [statusId, ids] of Object.entries(dimOrder)) ops.push(persistOrder(dimension, statusId, ids));
     const colOrder = columnOrder[dimension] || [];
     ops.push(persistColumnOrder(dimension, colOrder, currentUserId));
 
     const nowTs = Date.now();
     const newAudit: AuditEvent[] = [];
     for (const [pidStr, toStatus] of Object.entries(statusMap)) {
-        const pid = Number(pidStr);
         const field = statusFieldByDimension[dimension];
         const fromStatus = projectById[pidStr]?.[field] as string | undefined;
-        newAudit.push({ ts: nowTs, user: currentUserId, type: "move", projectId: pid, dim: dimension, from: fromStatus, to: toStatus });
+        newAudit.push({ ts: nowTs, user: currentUserId, type: "move", projectId: pidStr, dim: dimension, from: fromStatus, to: toStatus });
     }
     const base = baselineOrderRef.current?.[dimension] || {};
     for (const [statusId, ids] of Object.entries(dimOrder)) {
@@ -1065,7 +1065,7 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
       if (isSameSet) {
           const isSameOrder = baseIds.every((v, i) => v === ids[i]);
           if (!isSameOrder) {
-             newAudit.push({ ts: nowTs, user: currentUserId, type: "reorder", dim: dimension, statusId, ids: ids.map(Number) });
+             newAudit.push({ ts: nowTs, user: currentUserId, type: "reorder", dim: dimension, statusId, ids: ids });
           }
       }
     }
@@ -1580,7 +1580,7 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
                         <span className="text-[10px] text-slate-400">{timeAgo(new Date(e.ts).toISOString())}</span>
                       </div>
                       <div className="text-slate-600 dark:text-slate-400 pl-5">
-                        {e.type === "move" && <>Moved <strong>Project {e.projectId}</strong> from <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600">{statusLabel(configLookupMap, e.dim, e.from)}</span> to <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600">{statusLabel(configLookupMap, e.dim, e.to)}</span></>}
+                        {e.type === "move" && <>Moved <strong>Project {shortId(e.projectId)}</strong> from <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600">{statusLabel(configLookupMap, e.dim, e.from)}</span> to <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600">{statusLabel(configLookupMap, e.dim, e.to)}</span></>}
                         {e.type === "reorder" && <>Reordered items within <strong>{statusLabel(configLookupMap, e.dim, e.statusId)}</strong></>}
                         {e.type === "columns-reorder" && <>Reordered columns for <strong>{friendlyDim(e.dim)}</strong></>}
                       </div>
@@ -1973,7 +1973,7 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
              <select 
                className="appearance-none bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-md pl-3 pr-8 h-9 text-sm font-semibold text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer border shadow-sm w-full"
                value={industryFilter ?? ""}
-               onChange={(e) => setIndustryFilter(e.target.value ? Number(e.target.value) : null)}
+               onChange={(e) => setIndustryFilter(e.target.value ? e.target.value : null)}
                title="Filter by industry"
              >
                <option value="">All Industries</option>
@@ -2343,7 +2343,7 @@ function KanbanBoardPage({ filterContainerRef, onFilterStateChange, showMyProjec
              <select 
                className="appearance-none bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-md pl-3 pr-8 h-9 text-sm font-semibold text-slate-700 dark:text-slate-200 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 cursor-pointer border shadow-sm w-full"
                value={industryFilter ?? ""}
-               onChange={(e) => setIndustryFilter(e.target.value ? Number(e.target.value) : null)}
+               onChange={(e) => setIndustryFilter(e.target.value ? e.target.value : null)}
                title="Filter by industry"
              >
                <option value="">All Industries</option>

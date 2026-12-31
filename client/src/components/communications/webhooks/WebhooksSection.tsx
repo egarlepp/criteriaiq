@@ -50,7 +50,7 @@ import { SortableTableHead } from "@/components/ui/sortable-table";
 import { sortRows, useUrlSortState } from "@/lib/sorting";
 
 interface Webhook {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   serviceType: "teams" | "slack" | "generic" | "n8n";
@@ -115,7 +115,7 @@ export default function WebhooksSection({ activeTab }: WebhooksSectionProps) {
   });
 
   const toggleMutation = useMutation({
-    mutationFn: async (webhookId: number) => {
+    mutationFn: async (webhookId: string) => {
       const res = await fetch(`/api/webhooks/${webhookId}/toggle`, {
         method: "POST",
         credentials: "include",
@@ -132,7 +132,7 @@ export default function WebhooksSection({ activeTab }: WebhooksSectionProps) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (webhookId: number) => {
+    mutationFn: async (webhookId: string) => {
       const res = await fetch(`/api/webhooks/${webhookId}`, {
         method: "DELETE",
         credentials: "include",
@@ -154,7 +154,7 @@ export default function WebhooksSection({ activeTab }: WebhooksSectionProps) {
   });
 
   const testMutation = useMutation({
-    mutationFn: async (webhookId: number) => {
+    mutationFn: async (webhookId: string) => {
       const res = await fetch(`/api/webhooks/${webhookId}/test`, {
         method: "POST",
         credentials: "include",

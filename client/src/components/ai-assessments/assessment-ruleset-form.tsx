@@ -17,7 +17,7 @@ import { Plus, Edit2, Layers, Brain, Save, X, ShieldAlert, Package, Handshake, L
 import { AI_PROVIDER_ICONS, AI_PROVIDER_COLORS } from "@/components/icons/ai-provider-icons";
 
 interface AIProviderConfig {
-  id: number;
+  id: string;
   provider: string;
   displayName: string;
   isActive: boolean;

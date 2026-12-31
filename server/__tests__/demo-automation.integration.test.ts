@@ -87,9 +87,9 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode automation, assessments and criteria tem
     expect(opened.links?.length).toBeGreaterThan(0);
     for (const link of opened.links as Array<Record<string, unknown>>) {
       expect(link.productId).toBe(opened.rootSolutionId);
-      expect(link.criteriaId).toEqual(expect.any(Number));
-      expect(link.expectedOutcomeId).toEqual(expect.any(Number));
-      expect(link.actionItemId).toEqual(expect.any(Number));
+      expect(link.criteriaId).toEqual(expect.any(String));
+      expect(link.expectedOutcomeId).toEqual(expect.any(String));
+      expect(link.actionItemId).toEqual(expect.any(String));
     }
     await expect(runWithDemoContext(REAL, () => storage.getValidationCriteriaTemplate(template.id))).rejects.toThrow(/not found/);
   });

@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,8 +46,8 @@ import type { Solution, ComponentItem, DialogType, SortConfig } from "./types";
 interface ComponentsTabProps {
   sortedComponents: (ComponentItem & { solution_name: string })[];
   solutions: Solution[];
-  selectedSolutionForComponents: number | null;
-  setSelectedSolutionForComponents: (id: number | null) => void;
+  selectedSolutionForComponents: string | null;
+  setSelectedSolutionForComponents: (id: string | null) => void;
   activeFilterCount: number;
   onClearFilters: () => void;
   sortConfig: SortConfig | null;
@@ -57,7 +58,7 @@ interface ComponentsTabProps {
   userId?: string;
   onAdd: (type: DialogType) => void;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
 }
 
 function CollapsibleSection({
@@ -94,7 +95,7 @@ function ComponentTable({
   items: (ComponentItem & { solution_name: string })[]; solutions: Solution[];
   sortConfig: SortConfig | null; onSort: (key: string) => void;
   isAdmin: boolean; userId?: string;
-  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: number) => void;
+  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: string) => void;
   readOnly?: boolean;
 }) {
   const { t } = useTranslation();
@@ -120,7 +121,7 @@ function ComponentTable({
           const canDelete = component.isActive === false ? isAdmin : (isAdmin || (!component.isSystem && component.createdBy === userId));
           return (
             <SortableTableRow key={component.id} className={!component.isActive ? "opacity-60" : undefined}>
-              <SortableTableCell className="text-sm text-gray-500">{component.id}</SortableTableCell>
+              <SortableTableCell className="text-sm text-gray-500">{shortId(component.id)}</SortableTableCell>
               <SortableTableCell className="font-medium">
                 <div className="flex items-center gap-2">
                   <span>{component.name}</span>
@@ -210,7 +211,7 @@ export default function ComponentsTab({
             <FilterLabel>{t('successCriteria.components.solutions')}</FilterLabel>
             <Select
               value={selectedSolutionForComponents ? selectedSolutionForComponents.toString() : "all"}
-              onValueChange={(value) => setSelectedSolutionForComponents(value === "all" ? null : parseInt(value))}
+              onValueChange={(value) => setSelectedSolutionForComponents(value === "all" ? null : value)}
             >
               <SelectTrigger className="h-9 text-sm"><SelectValue placeholder={t('successCriteria.components.allSolutions')} /></SelectTrigger>
               <SelectContent>

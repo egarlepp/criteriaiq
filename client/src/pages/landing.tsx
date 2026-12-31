@@ -85,11 +85,11 @@ export default function Landing() {
   const [accessCodeValidating, setAccessCodeValidating] = useState(false);
   const [validatedCodeInfo, setValidatedCodeInfo] = useState<{
     valid: boolean;
-    accountId: number;
+    accountId: string;
     accountName: string;
     assignedRole: string;
     isInternal?: boolean;
-    codeId: number;
+    codeId: string;
   } | null>(null);
   
   const [formData, setFormData] = useState({

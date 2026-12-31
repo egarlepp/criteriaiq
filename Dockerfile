@@ -86,10 +86,8 @@ COPY --from=builder /app/server/assets ./server/assets
 COPY --from=builder /app/shared ./shared
 COPY --from=builder /app/migrations ./migrations
 # task-474 / task-476: strip every *.md dragged in by the migrations/
-# cherry-pick. These are dev-only notes that the runtime no longer
-# reads — task #476 moved /api/docs/db-schema-refactor (which used to
-# read migrations/db_refactor/README.md straight off disk) to the
-# bundled `dist/runtime-docs.json` produced by
+# cherry-pick. These are dev-only notes that the runtime doesn't
+# read: the docs it serves are bundled in `dist/runtime-docs.json` by
 # scripts/bundle-runtime-docs.ts. Stripping them keeps the runtime
 # image free of internal docs (verify-no-internal-docs.sh).
 RUN find ./migrations -type f -name '*.md' -delete

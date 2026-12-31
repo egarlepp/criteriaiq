@@ -24,6 +24,7 @@
 // Other project-adjacent routes (gaps, assumptions, dependencies,
 // audit, activities, notification-settings) live elsewhere in
 // routes.ts and will be extracted in subsequent slices.
+import { isUuid, shortId } from "@shared/ids";
 import { filterProjectsForViewer, isListedOnProject } from "../lib/project-list-access";
 import type { Express } from "express";
 import { eq, and, or, sql } from "drizzle-orm";
@@ -431,7 +432,7 @@ export function registerProjectsRoutes(app: Express) {
 
   app.patch('/api/projects/:id/status', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const { dimension, statusId } = req.body;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
@@ -532,7 +533,7 @@ export function registerProjectsRoutes(app: Express) {
 
   app.get('/api/projects/:id', isAuthenticated, async (req, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
@@ -699,9 +700,9 @@ export function registerProjectsRoutes(app: Express) {
 
       const project = await storage.createPoc(projectData);
 
-      // Append project ID to the name to ensure uniqueness (e.g., "RBS-NA-NDC" becomes "RBS-NA-NDC-17")
-      if (project.name && !project.name.endsWith(`-${project.id}`)) {
-        const updatedName = `${project.name}-${project.id}`;
+      // Append the short project ID so names stay distinct (e.g., "RBS-NA-NDC" becomes "RBS-NA-NDC-3f2a9c1e")
+      if (project.name && !project.name.endsWith(`-${shortId(project.id)}`)) {
+        const updatedName = `${project.name}-${shortId(project.id)}`;
         await storage.updatePoc(project.id, { name: updatedName });
         project.name = updatedName; // Update local reference for response
       }
@@ -715,7 +716,7 @@ export function registerProjectsRoutes(app: Express) {
       if (req.body.mapTemplateId) {
         try {
           console.log(`Creating project MAP from template ${req.body.mapTemplateId} for project ${project.id}`);
-          await storage.createProjectMapFromTemplate(project.id, parseInt(req.body.mapTemplateId), userId);
+          await storage.createProjectMapFromTemplate(project.id, req.body.mapTemplateId, userId);
           console.log(`Successfully created project MAP for project ${project.id}`);
         } catch (mapError) {
           console.error("Error creating project MAP from template:", mapError);
@@ -762,8 +763,8 @@ export function registerProjectsRoutes(app: Express) {
 
   app.put('/api/projects/:id', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.id as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const userId = req.session.user.id;
@@ -1003,10 +1004,10 @@ export function registerProjectsRoutes(app: Express) {
 
   app.patch('/api/projects/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
 
       // Validate project ID
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
@@ -1121,7 +1122,7 @@ export function registerProjectsRoutes(app: Express) {
   // Customer artifacts upload endpoint
   app.post('/api/projects/:id/customer-artifacts', isAuthenticated, requireProjectAccess(), requireSharedTab("artifacts", "id"), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const userId = req.session.user.id;
       const { fileName, fileType, fileData } = req.body;
 
@@ -1164,8 +1165,8 @@ export function registerProjectsRoutes(app: Express) {
 
   app.delete('/api/projects/:id', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.id as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const userId = req.session.user.id;

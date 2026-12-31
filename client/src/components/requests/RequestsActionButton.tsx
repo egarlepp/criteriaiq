@@ -15,7 +15,7 @@ import RequestsDrawer from './RequestsDrawer';
 import EvaluationRequestDialog from './EvaluationRequestDialog';
 
 interface RequestsActionButtonProps {
-  customerId?: number;
+  customerId?: string;
   userId?: string;
   variant?: 'default' | 'outline' | 'ghost';
   size?: 'default' | 'sm' | 'lg' | 'icon';
@@ -41,7 +41,7 @@ export default function RequestsActionButton({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   // Request opened from the drawer's View / Edit buttons (null = new request).
-  const [activeRequest, setActiveRequest] = useState<{ id: number; mode: 'view' | 'edit' } | null>(null);
+  const [activeRequest, setActiveRequest] = useState<{ id: string; mode: 'view' | 'edit' } | null>(null);
   const queryClient = useQueryClient();
 
   // Fetch evaluation requests count for notification dot
@@ -80,7 +80,7 @@ export default function RequestsActionButton({
     setIsDialogOpen(true);
   };
 
-  const openExistingRequest = (id: number, mode: 'view' | 'edit') => {
+  const openExistingRequest = (id: string, mode: 'view' | 'edit') => {
     setActiveRequest({ id, mode });
     setIsDrawerOpen(false);
     setIsDialogOpen(true);

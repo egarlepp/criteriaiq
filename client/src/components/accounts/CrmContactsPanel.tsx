@@ -43,7 +43,7 @@ interface ContactList {
 }
 
 interface Props {
-  customerId: number;
+  customerId: string;
   provider: Provider;
 }
 
@@ -61,7 +61,7 @@ function errorCodeOf(error: unknown): string | undefined {
   return typeof details?.errorCode === "string" ? details.errorCode : undefined;
 }
 
-export function crmContactsKey(customerId: number) {
+export function crmContactsKey(customerId: string) {
   return ["/api/customers", customerId, "crm-contacts"] as const;
 }
 

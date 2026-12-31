@@ -21,7 +21,7 @@ export async function hasProjectAccess(
   userId: string,
   userRole: string | null | undefined,
   userEmail: string | null | undefined,
-  projectId: number,
+  projectId: string,
 ): Promise<boolean> {
   // Get the project first
   const project = await storage.getProjectById(projectId);
@@ -60,7 +60,7 @@ export async function hasProjectEditAccess(
   userId: string,
   userRole: string | null | undefined,
   userEmail: string | null | undefined,
-  projectId: number,
+  projectId: string,
 ): Promise<boolean> {
   // Get the project first
   const project = await storage.getProjectById(projectId);

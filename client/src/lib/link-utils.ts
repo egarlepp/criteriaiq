@@ -87,7 +87,7 @@ export const buildLinksFromEntities = (entities: {
   if (entities.component && Array.isArray(entities.component)) {
     entities.component.forEach((component: any) => {
       if (component.solutionIds && Array.isArray(component.solutionIds) && component.id) {
-        component.solutionIds.forEach((solutionId: number) => {
+        component.solutionIds.forEach((solutionId: string) => {
           links.push({
             fromId: solutionId,
             toId: component.id,
@@ -102,7 +102,7 @@ export const buildLinksFromEntities = (entities: {
   if (entities.value_mapping && Array.isArray(entities.value_mapping)) {
     entities.value_mapping.forEach((vm: any) => {
       if (vm.solutionIds && Array.isArray(vm.solutionIds) && vm.id) {
-        vm.solutionIds.forEach((solutionId: number) => {
+        vm.solutionIds.forEach((solutionId: string) => {
           links.push({
             fromId: solutionId,
             toId: vm.id,
@@ -117,7 +117,7 @@ export const buildLinksFromEntities = (entities: {
   if (entities.criteria && Array.isArray(entities.criteria)) {
     entities.criteria.forEach((criteria: any) => {
       if (criteria.solutionIds && Array.isArray(criteria.solutionIds) && criteria.id) {
-        criteria.solutionIds.forEach((solutionId: number) => {
+        criteria.solutionIds.forEach((solutionId: string) => {
           links.push({
             fromId: solutionId,
             toId: criteria.id,
@@ -132,7 +132,7 @@ export const buildLinksFromEntities = (entities: {
   if (entities.outcome && Array.isArray(entities.outcome)) {
     entities.outcome.forEach((outcome: any) => {
       if (outcome.criteriaIds && Array.isArray(outcome.criteriaIds) && outcome.id) {
-        outcome.criteriaIds.forEach((criteriaId: number) => {
+        outcome.criteriaIds.forEach((criteriaId: string) => {
           links.push({
             fromId: criteriaId,
             toId: outcome.id,
@@ -147,7 +147,7 @@ export const buildLinksFromEntities = (entities: {
   if (entities.action && Array.isArray(entities.action)) {
     entities.action.forEach((action: any) => {
       if (action.outcomeIds && Array.isArray(action.outcomeIds) && action.id) {
-        action.outcomeIds.forEach((outcomeId: number) => {
+        action.outcomeIds.forEach((outcomeId: string) => {
           links.push({
             fromId: outcomeId,
             toId: action.id,

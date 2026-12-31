@@ -67,7 +67,7 @@ export default function EditTemplate() {
     projectLinks: [] as any[],
     projectTimeline: "",
     durationWorkingDays: null as number | null,
-    mapTemplateId: null as number | null,
+    mapTemplateId: null as string | null,
   });
   const [successCriteria, setSuccessCriteria] = useState<any[]>([]);
   const [projectLinks, setProjectLinks] = useState<{linkType: string, url: string, description: string, name?: string}[]>([]);
@@ -75,7 +75,7 @@ export default function EditTemplate() {
 
   // Selected MAP Template state
   const [selectedMapTemplate, setSelectedMapTemplate] = useState<{ 
-    id: number; 
+    id: string; 
     name: string; 
     description?: string; 
     phaseCount?: number; 
@@ -88,10 +88,10 @@ export default function EditTemplate() {
   const [isMapPickerOpen, setIsMapPickerOpen] = useState(false);
   const [artifactsNotApplicable, setArtifactsNotApplicable] = useState<boolean>(true);
 
-  const [selectedVCTemplateId, setSelectedVCTemplateId] = useState<number | null>(null);
+  const [selectedVCTemplateId, setSelectedVCTemplateId] = useState<string | null>(null);
   const [originalVCCriteria, setOriginalVCCriteria] = useState<string>("");
   const [isVCTemplateConfirmOpen, setIsVCTemplateConfirmOpen] = useState(false);
-  const [pendingVCTemplateId, setPendingVCTemplateId] = useState<number | null>(null);
+  const [pendingVCTemplateId, setPendingVCTemplateId] = useState<string | null>(null);
   const [vcTemplateLoading, setVcTemplateLoading] = useState(false);
 
   const [typicalCompetitors, setTypicalCompetitors] = useState<ConnectedCompetitorItem[]>([]);
@@ -127,7 +127,7 @@ export default function EditTemplate() {
   function handleAddTypicalCompetitor() {
     if (!compPickerSpaceId || !compPickerCompetitorId || !compPickerRelationship) return;
     const alreadyAdded = typicalCompetitors.some(
-      (c) => c.competitorId === parseInt(compPickerCompetitorId) && c.spaceId === parseInt(compPickerSpaceId)
+      (c) => c.competitorId === compPickerCompetitorId && c.spaceId === compPickerSpaceId
     );
     if (alreadyAdded) return;
     const space = techSpaces.find((s: any) => s.id.toString() === compPickerSpaceId);
@@ -136,8 +136,8 @@ export default function EditTemplate() {
     setTypicalCompetitors((prev) => [
       ...prev,
       {
-        spaceId: parseInt(compPickerSpaceId),
-        competitorId: parseInt(compPickerCompetitorId),
+        spaceId: compPickerSpaceId,
+        competitorId: compPickerCompetitorId,
         spaceName: space.name,
         spaceColor: space.color || "#64748b",
         competitorName: comp.name,
@@ -148,7 +148,7 @@ export default function EditTemplate() {
     setCompPickerRelationship("");
   }
 
-  function handleRemoveTypicalCompetitor(competitorId: number, spaceId: number) {
+  function handleRemoveTypicalCompetitor(competitorId: string, spaceId: string) {
     setTypicalCompetitors((prev) => prev.filter((c) => !(c.competitorId === competitorId && c.spaceId === spaceId)));
   }
 
@@ -269,17 +269,17 @@ export default function EditTemplate() {
   });
 
   // Fetch data from APIs
-  const { data: products = [] } = useQuery<Array<{id: number, name: string, isActive?: boolean, solutionIcon?: string | null; solutionIconName?: string | null}>>({
+  const { data: products = [] } = useQuery<Array<{id: string, name: string, isActive?: boolean, solutionIcon?: string | null; solutionIconName?: string | null}>>({
     queryKey: ["/api/products"],
   });
 
-  const { data: systemTags = [] } = useQuery<Array<{id: number, name: string, color: string}>>({
+  const { data: systemTags = [] } = useQuery<Array<{id: string, name: string, color: string}>>({
     queryKey: ["/api/tags"],
   });
 
   // Fetch MAP templates for selection
   const { data: mapTemplates = [] } = useQuery<Array<{
-    id: number;
+    id: string;
     name: string;
     description?: string;
     scope?: string;
@@ -300,7 +300,7 @@ export default function EditTemplate() {
   );
 
   const solutionNameToProductId = useMemo(() => {
-    return (name: string | null | undefined): number | null => {
+    return (name: string | null | undefined): string | null => {
       if (!name || !products.length) return null;
       const normalized = name.trim();
       let p = products.find((p: any) => p.name === normalized);
@@ -316,11 +316,11 @@ export default function EditTemplate() {
   }, [products]);
 
   const solutionsToProductIds = useMemo(() => {
-    return (solutions: string[] | null | undefined): Set<number> => {
+    return (solutions: string[] | null | undefined): Set<string> => {
       if (!solutions || !Array.isArray(solutions)) return new Set();
       const ids = solutions
         .map(solutionNameToProductId)
-        .filter((id): id is number => id !== null);
+        .filter((id): id is string => id !== null);
       return new Set(ids);
     };
   }, [solutionNameToProductId]);
@@ -374,7 +374,7 @@ export default function EditTemplate() {
     }
   }, [mapTemplates, formData.mapTemplateId, selectedMapTemplate]);
 
-  const buildCriteriaFromVCTemplate = useCallback(async (templateId: number) => {
+  const buildCriteriaFromVCTemplate = useCallback(async (templateId: string) => {
     setVcTemplateLoading(true);
     try {
       const details = await apiRequest('GET', `/api/validation-criteria-templates/${templateId}`);
@@ -1282,7 +1282,7 @@ export default function EditTemplate() {
                 <MapTemplateSelector
                   open={isMapPickerOpen}
                   onOpenChange={setIsMapPickerOpen}
-                  projectId={-1}
+                  projectId=""
                   onTemplateSelected={(template) => {
                     if (template) {
                       setSelectedMapTemplate(template);
@@ -1456,7 +1456,7 @@ export default function EditTemplate() {
                         setOriginalVCCriteria("");
                         return;
                       }
-                      const id = parseInt(value);
+                      const id = value;
                       if (successCriteria.length > 0) {
                         setPendingVCTemplateId(id);
                         setIsVCTemplateConfirmOpen(true);

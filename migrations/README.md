@@ -30,9 +30,8 @@ database connection is bound and before request routes are mounted.
   `drizzle-kit push --force` step creates the schema; the runner takes
   over from the next restart onwards.
 - Files that don't match the numbered naming convention are ignored.
-  This includes `backup.sql` (a pg_dump snapshot) and anything in
-  the `db_refactor/` subdirectory — none of these are part of the
-  standard upgrade path.
+  This includes `backup.sql` (a pg_dump snapshot), which is not part of
+  the standard upgrade path.
 - Existing migration files **must never be edited** after they've been
   applied to any environment. The runner detects checksum drift and
   logs a warning, but it will not re-apply a changed file. To correct

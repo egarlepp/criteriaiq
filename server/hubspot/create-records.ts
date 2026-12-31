@@ -114,7 +114,7 @@ function refuse(status: number, errorCode: HubspotCreateErrorCode, message: stri
 async function companyForProject(project: Record<string, unknown>): Promise<string | null> {
   const own = typeof project.crmAccountId === "string" ? project.crmAccountId.trim() : "";
   if (project.crmProvider === "hubspot" && HUBSPOT_ID.test(own)) return own;
-  const customerId = typeof project.customerId === "number" ? project.customerId : null;
+  const customerId = typeof project.customerId === "string" ? project.customerId : null;
   if (customerId === null) return null;
   const customer = await storage.getCustomer(customerId);
   return parseCrmRecordInput(customer?.salesforceAccountUrl ?? null, "hubspot")?.id ?? null;
@@ -135,7 +135,7 @@ function classify(error: unknown): HubspotCreateResult {
  * Creates the project's Deal and links it. The caller has already checked
  * the user may edit the project.
  */
-export async function createHubspotRecordFor(entity: CreatableEntity, recordId: number, userId: string): Promise<HubspotCreateResult> {
+export async function createHubspotRecordFor(entity: CreatableEntity, recordId: string, userId: string): Promise<HubspotCreateResult> {
   if ((await getCrmProviderId()) !== "hubspot") return refuse(409, "crm_not_active", "HubSpot is not this install's CRM");
   const cfg = await getHubspotConfig();
   if (!cfg || !(await hubspotProvider.connectForUser(userId))) {
@@ -197,7 +197,7 @@ export async function createHubspotRecordFor(entity: CreatableEntity, recordId: 
     console.log(`[HubSpot Sync] Created ${objectType} ${newId} for ${entity} ${recordId} (user ${userId})`);
     return { ok: true, objectType, id: newId, url, companyId };
   } catch (error) {
-    console.error(`[HubSpot Sync] Could not create the HubSpot record for ${entity} ${recordId}:`, error);
+    console.error("[HubSpot Sync] Could not create the HubSpot record for %s %s:", entity, recordId, error);
     return classify(error);
   } finally {
     inFlight.delete(key);

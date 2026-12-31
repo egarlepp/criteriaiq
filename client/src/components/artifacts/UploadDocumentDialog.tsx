@@ -1,3 +1,4 @@
+import { isUuid } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,8 +17,8 @@ import { formatDateForDisplay } from "@/lib/date-utils";
 
 interface UploadDocumentDialogProps {
   trigger?: React.ReactNode;
-  projectId?: number;
-  customerId?: number;
+  projectId?: string;
+  customerId?: string;
   onUploadSuccess?: () => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -31,7 +32,7 @@ export function UploadDocumentDialog({ trigger, projectId, customerId, onUploadS
   const [file, setFile] = useState<File | null>(null);
   const [type, setType] = useState("");
   const [selectedSolutions, setSelectedSolutions] = useState<string[]>([]);
-  const [selectedAccounts, setSelectedAccounts] = useState<number[]>([]);
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
   const [isNASelected, setIsNASelected] = useState(true);
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -96,7 +97,7 @@ export function UploadDocumentDialog({ trigger, projectId, customerId, onUploadS
     setIsActive(true);
   };
 
-  const handleAccountToggle = (accountId: number) => {
+  const handleAccountToggle = (accountId: string) => {
     setIsNASelected(false);
     setSelectedAccounts(prev => {
       const newSelection = prev.includes(accountId)
@@ -138,9 +139,9 @@ export function UploadDocumentDialog({ trigger, projectId, customerId, onUploadS
       formData.append('documentType', type);
       formData.append('description', description || '');
       formData.append('isActive', String(isActive));
-      formData.append('solutionIds', JSON.stringify(selectedSolutions.map(id => parseInt(id)).filter(id => !isNaN(id))));
+      formData.append('solutionIds', JSON.stringify(selectedSolutions.map(id => id).filter(id => isUuid(id))));
       
-      let accountIdsToSend: number[] | null;
+      let accountIdsToSend: string[] | null;
       if (isCustomerRole && customerId) {
         accountIdsToSend = [customerId];
       } else if (isNASelected) {

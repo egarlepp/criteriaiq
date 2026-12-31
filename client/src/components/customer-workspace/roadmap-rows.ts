@@ -11,14 +11,14 @@ import { phaseTone, toRoadmapDate, type RoadmapRowInput, type RoadmapTone } from
 import { journeyPillInfo, wholePercent } from "./workspace-utils";
 
 export interface RoadmapProject {
-  id: number;
+  id: string;
   customerStatus?: string | null;
   startDate?: string | null;
   endDate?: string | null;
 }
 
 export interface RoadmapPhase {
-  id: number | string;
+  id: string;
   name: string;
   status?: string | null;
   startDate?: string | null;
@@ -26,8 +26,8 @@ export interface RoadmapPhase {
 }
 
 export interface RoadmapTask {
-  id: number | string;
-  phaseId?: number | string | null;
+  id: string;
+  phaseId?: string | null;
   status?: string | null;
 }
 

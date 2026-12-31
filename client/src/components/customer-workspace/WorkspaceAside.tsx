@@ -9,6 +9,7 @@ import { BentoCard } from "./BentoTiles";
 import { ProjectPills, type PillProject } from "./ProjectPills";
 import { WORKSPACE_TODOS_ANCHOR, type WorkspaceContact } from "./workspace-utils";
 import { useCustomerActionStatus } from "./use-workspace-mutations";
+import { shortId } from "@shared/ids";
 
 interface WorkspaceTodoListProps {
   actions: CustomerActionRow[];
@@ -18,7 +19,7 @@ interface WorkspaceTodoListProps {
   accountName?: string | null;
   /** Show each row's project (Account Portal, where rows span projects). */
   showProject?: boolean;
-  onOpenProject?: (projectId: number) => void;
+  onOpenProject?: (projectId: string) => void;
   timezone?: string;
   /** Detailed rows shown before "Show N more"; compact mode fits more into the same height. */
   limit?: number;
@@ -65,11 +66,11 @@ export function WorkspaceTodoList({
   const [recentlyDone, setRecentlyDone] = useState<CustomerActionRow[]>([]);
   const rowKey = (action: CustomerActionRow) => `${action.projectId}-${action.taskId}`;
   const doneKeys = new Set(recentlyDone.map(rowKey));
-  const [projectFilter, setProjectFilter] = useState<number | null>(null);
+  const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [detailed, setDetailed] = useState(false);
   const allOpen = actions.filter((action) => !doneKeys.has(rowKey(action)));
-  const perProject = new Map<number, number>();
+  const perProject = new Map<string, number>();
   for (const action of allOpen) perProject.set(action.projectId, (perProject.get(action.projectId) ?? 0) + 1);
   // A pill per project with open to-dos: the given projects first, then any
   // other project that has some (a closed project can still have some). A
@@ -77,7 +78,7 @@ export function WorkspaceTodoList({
   const pillProjects = projects.filter((project) => perProject.has(project.id));
   for (const action of allOpen) {
     if (!pillProjects.some((project) => project.id === action.projectId)) {
-      pillProjects.push({ id: action.projectId, label: action.projectName || t("projectView.hero.untitled", { id: action.projectId }) });
+      pillProjects.push({ id: action.projectId, label: action.projectName || t("projectView.hero.untitled", { id: shortId(action.projectId) }) });
     }
   }
   // With to-dos on one project only, its pill would match All, so none show.

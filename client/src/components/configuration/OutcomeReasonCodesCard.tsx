@@ -27,7 +27,7 @@ export function OutcomeReasonCodesCard() {
   const queryClient = useQueryClient();
   const [type, setType] = useState<OutcomeType>("won");
   const [newLabel, setNewLabel] = useState("");
-  const [editing, setEditing] = useState<{ id: number; label: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; label: string } | null>(null);
 
   const { data: codes = [] } = useQuery<OutcomeReasonCodeRow[]>({
     queryKey: QUERY_KEY,
@@ -59,7 +59,7 @@ export function OutcomeReasonCodesCard() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Record<string, unknown> }) =>
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
       apiRequest("PATCH", `/api/outcome-reason-codes/${id}`, data),
     onSuccess: () => {
       setEditing(null);

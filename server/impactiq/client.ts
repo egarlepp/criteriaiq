@@ -164,7 +164,7 @@ const activityTypesSchema = z.object({
 });
 
 const projectCountSchema = z.object({
-  criteriaiqProjectId: z.number().int().positive(),
+  criteriaiqProjectId: z.uuid(),
   activityCount: z.number().int().nonnegative(),
   totalHours: z.number().nonnegative(),
   lastActivityAt: z.string().nullable(),
@@ -178,7 +178,7 @@ export type ImpactiqProjectCount = z.infer<typeof projectCountSchema>;
 
 /** What CriteriaIQ sends ImpactIQ for one project; ids already normalized. */
 export interface ImpactiqProjectRef {
-  criteriaiqProjectId: number;
+  criteriaiqProjectId: string;
   crmProjectId: string | null;
   crmOpportunityId: string | null;
   startDate: string | null;
@@ -235,11 +235,11 @@ function countCacheKey(impactiqUrl: string, settings: ImpactiqActivityCountSetti
 export async function getProjectActivityCounts(
   settings: ImpactiqActivityCountSettings,
   projects: ImpactiqProjectRef[],
-): Promise<{ counts: Map<number, ImpactiqProjectCount>; impactiqUrl: string } | null> {
+): Promise<{ counts: Map<string, ImpactiqProjectCount>; impactiqUrl: string } | null> {
   const config = await getImpactiqConfig();
   if (!config || !config.enabled) return null;
   const impactiqUrl = impactiqAppUrl(config);
-  const counts = new Map<number, ImpactiqProjectCount>();
+  const counts = new Map<string, ImpactiqProjectCount>();
   const misses: ImpactiqProjectRef[] = [];
   const now = Date.now();
   for (const p of projects) {

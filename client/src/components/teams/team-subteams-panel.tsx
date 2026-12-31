@@ -30,7 +30,7 @@ const INDENT = ["pl-3", "pl-7", "pl-11", "pl-15"];
 
 interface FormState {
   /** null while adding a new subteam. */
-  id: number | null;
+  id: string | null;
   name: string;
   kind: string;
   parent: string;
@@ -43,7 +43,7 @@ const emptyForm: FormState = { id: null, name: "", kind: NO_KIND, parent: TOP_LE
 export function TeamSubteamsPanel({ team, people }: { team: TeamSummary; people: TeamPerson[] }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<FormState | null>(null);
-  const [membersFor, setMembersFor] = useState<number | null>(null);
+  const [membersFor, setMembersFor] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<SubteamSummary | null>(null);
 
   const ordered = useMemo(() => orderSubteams(team.subteams), [team.subteams]);
@@ -65,7 +65,7 @@ export function TeamSubteamsPanel({ team, people }: { team: TeamSummary; people:
       const body = {
         name: value.name.trim(),
         kind: value.kind === NO_KIND ? null : value.kind,
-        parentSubteamId: value.parent === TOP_LEVEL ? null : Number(value.parent),
+        parentSubteamId: value.parent === TOP_LEVEL ? null : value.parent,
         crmDepartments: value.crmDepartments,
       };
       return value.id === null
@@ -308,7 +308,7 @@ function SubteamPeopleEditor({
   teamPeople,
   onDone,
 }: {
-  teamId: number;
+  teamId: string;
   subteam: SubteamSummary;
   teamPeople: TeamPerson[];
   onDone: () => void;

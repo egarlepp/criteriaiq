@@ -17,7 +17,7 @@ const statusQuerySchema = z.object({
   status: z.enum(["open", "resolved", "all"]).default("open"),
 });
 
-const itemIdSchema = z.coerce.number().int().positive();
+const itemIdSchema = z.uuid();
 
 function requireAdmin(req: any, res: any): boolean {
   if (req.session?.user?.role !== "Admin") {

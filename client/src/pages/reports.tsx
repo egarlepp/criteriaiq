@@ -183,7 +183,7 @@ export default function Reports() {
     mutationFn: (r: LibraryReport) =>
       apiRequest(r.starred ? "DELETE" : "POST", "/api/user-report-favorites", {
         reportType: r.kind === "saved" ? "custom" : "system",
-        reportId: r.kind === "saved" ? Number(r.id) : undefined,
+        reportId: r.kind === "saved" ? r.id : undefined,
         systemReportId: r.kind === "saved" ? undefined : r.id,
       }),
     onSuccess: (_data, r) => {

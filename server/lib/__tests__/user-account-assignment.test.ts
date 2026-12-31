@@ -1,3 +1,4 @@
+import { testId } from "../../../test/ids";
 import { describe, expect, it } from "vitest";
 import { parseRequestedAccountId, resolveAccountAssignment } from "../user-account-assignment";
 import { internalAccountChangeRefusal } from "../internal-access";
@@ -27,7 +28,7 @@ describe("resolveAccountAssignment", () => {
       resolveAccountAssignment({ role: "Admin", requestedAccountId: CUSTOMER, requestedAccountIsInternal: false, domainInternalAccountId: null }).ok,
     ).toBe(false);
     expect(
-      resolveAccountAssignment({ role: "Sales", requestedAccountId: 999, requestedAccountIsInternal: undefined, domainInternalAccountId: null }).ok,
+      resolveAccountAssignment({ role: "Sales", requestedAccountId: testId(999), requestedAccountIsInternal: undefined, domainInternalAccountId: null }).ok,
     ).toBe(false);
   });
 
@@ -48,16 +49,15 @@ describe("resolveAccountAssignment", () => {
 });
 
 describe("parseRequestedAccountId", () => {
-  it("accepts positive integers and numeric strings", () => {
-    expect(parseRequestedAccountId(5)).toBe(5);
-    expect(parseRequestedAccountId("5")).toBe(5);
+  it("accepts an account id", () => {
+    expect(parseRequestedAccountId(testId(5))).toBe(testId(5));
   });
   it("maps empty and invalid values to null, and missing to undefined", () => {
     expect(parseRequestedAccountId(undefined)).toBeUndefined();
     expect(parseRequestedAccountId(null)).toBeNull();
     expect(parseRequestedAccountId("")).toBeNull();
     expect(parseRequestedAccountId("abc")).toBeNull();
-    expect(parseRequestedAccountId(-3)).toBeNull();
+    expect(parseRequestedAccountId(5)).toBeNull();
   });
 });
 

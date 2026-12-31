@@ -116,10 +116,10 @@ export class DashboardStatsStorageMixin {
       // Calculate completion statistics
       let totalElements = 0;
       let completedElements = 0;
-      const projectCompletionRates: { [projectId: number]: number } = {};
+      const projectCompletionRates: { [projectId: string]: number } = {};
 
       // Group by project for completion calculation
-      const projectGroups: { [projectId: number]: typeof mapHierarchy } = {};
+      const projectGroups: { [projectId: string]: typeof mapHierarchy } = {};
       mapHierarchy.forEach((item) => {
         if (!projectGroups[item.projectId]) {
           projectGroups[item.projectId] = [];
@@ -129,7 +129,7 @@ export class DashboardStatsStorageMixin {
 
       // Calculate completion rate per project
       Object.entries(projectGroups).forEach(([projectId, items]) => {
-        const projectId_ = parseInt(projectId);
+        const projectId_ = projectId;
         let projectTotal = 0;
         let projectCompleted = 0;
 

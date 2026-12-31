@@ -40,7 +40,7 @@ const BRANCH_OPTIONS = [
 ];
 
 interface DbConnectionRecord {
-  id: number;
+  id: string;
   name: string;
   connectionUrlPreview: string;
   // Server-supplied (Task #484) — mirrors the operator's "Database
@@ -190,7 +190,7 @@ export function DatabaseConnectionSection() {
   const [pendingActiveConfirm, setPendingActiveConfirm] = useState<
     | null
     | {
-        targetId: number;
+        targetId: string;
         targetName: string;
         body: { name: string; connectionUrl?: string; notes: string; branch: string; isDefault: boolean };
       }
@@ -206,16 +206,16 @@ export function DatabaseConnectionSection() {
     });
   }
 
-  const [testingId, setTestingId] = useState<number | null>(null);
-  const [testResults, setTestResults] = useState<Record<number, TestResult>>({});
+  const [testingId, setTestingId] = useState<string | null>(null);
+  const [testResults, setTestResults] = useState<Record<string, TestResult>>({});
   const [restartRequired, setRestartRequired] = useState(false);
   const [restarting, setRestarting] = useState(false);
   // Per-row connection URL reveal (Task #739). Same 10-second
   // auto-clear pattern as the bootstrap-secrets reveal above so the
   // value never lingers on screen — admins can copy it to a host
   // secret manager and move on.
-  const [revealedConnections, setRevealedConnections] = useState<Record<number, string>>({});
-  const [revealingConnectionId, setRevealingConnectionId] = useState<number | null>(null);
+  const [revealedConnections, setRevealedConnections] = useState<Record<string, string>>({});
+  const [revealingConnectionId, setRevealingConnectionId] = useState<string | null>(null);
   // Bootstrap secrets state (Task #719). `revealedValues` holds raw
   // secret strings keyed by SecretKey for the brief reveal window
   // (auto-clears after 10s — see handleReveal). `regenerateTarget`
@@ -520,7 +520,7 @@ export function DatabaseConnectionSection() {
       body,
       confirmPendingActive,
     }: {
-      id: number;
+      id: string;
       body: { name: string; connectionUrl?: string; notes: string; branch: string; isDefault: boolean };
       confirmPendingActive?: boolean;
     }) =>
@@ -573,7 +573,7 @@ export function DatabaseConnectionSection() {
   // per-row "Set Active for next restart" button.
   interface PendingActiveResponse {
     pending: null | {
-      id: number | null;
+      id: string | null;
       name: string;
       branch: string;
       kind: "url-edit" | "switch";
@@ -586,7 +586,7 @@ export function DatabaseConnectionSection() {
   const pendingActive = pendingActiveData?.pending ?? null;
 
   const setPendingActiveMutation = useMutation({
-    mutationFn: (id: number) =>
+    mutationFn: (id: string) =>
       apiRequest("POST", `/api/db-connections/${id}/set-pending-active`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/db-connections"] });
@@ -629,7 +629,7 @@ export function DatabaseConnectionSection() {
   }, [dismissedKey]);
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/db-connections/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/db-connections/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/db-connections"] });
       toast({ title: "Connection deleted" });
@@ -639,7 +639,7 @@ export function DatabaseConnectionSection() {
     },
   });
 
-  async function handleRevealConnection(id: number) {
+  async function handleRevealConnection(id: string) {
     if (revealedConnections[id]) {
       setRevealedConnections((prev) => {
         const n = { ...prev };
@@ -673,7 +673,7 @@ export function DatabaseConnectionSection() {
     }
   }
 
-  async function handleCopyConnection(id: number) {
+  async function handleCopyConnection(id: string) {
     const cached = revealedConnections[id];
     if (cached) {
       const ok = await safeCopyToClipboard(cached);
@@ -690,7 +690,7 @@ export function DatabaseConnectionSection() {
     }
   }
 
-  async function handleTest(id: number) {
+  async function handleTest(id: string) {
     setTestingId(id);
     try {
       // `apiRequest` returns the parsed JSON body directly (task #754).

@@ -107,10 +107,10 @@ export const DEMO_COMPETITORS: readonly DemoCompetitorDef[] = [
 
 /** A demo project as the competitor seed needs it. */
 export interface DemoCompetitorProject {
-  id: number;
-  customerId: number;
+  id: string;
+  customerId: string;
   /** Demo solution ids the project validates. */
-  solutionIds: number[];
+  solutionIds: string[];
   closed: boolean;
 }
 

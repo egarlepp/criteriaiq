@@ -14,17 +14,17 @@ import {
 
 const REFRESH_MS = 30_000;
 
-const commentsKey = (projectId: number) => ["/api/projects", projectId, "comments"] as const;
+const commentsKey = (projectId: string) => ["/api/projects", projectId, "comments"] as const;
 
-export function useCommentCounts(projectId: number, enabled: boolean) {
+export function useCommentCounts(projectId: string, enabled: boolean) {
   return useQuery<CommentCounts>({
     queryKey: [...commentsKey(projectId), "counts"],
     queryFn: () => apiRequest("GET", `/api/projects/${projectId}/comments/counts`),
-    enabled: enabled && projectId > 0,
+    enabled: enabled && !!projectId,
   });
 }
 
-export function useCommentThread(projectId: number, target: CommentTarget | null) {
+export function useCommentThread(projectId: string, target: CommentTarget | null) {
   return useQuery<CommentThreadView>({
     queryKey: [...commentsKey(projectId), "thread", target && commentTargetKey(target)],
     queryFn: () => apiRequest("GET", `/api/projects/${projectId}/comments?targetType=${target!.type}&targetId=${target!.id}`),
@@ -34,7 +34,7 @@ export function useCommentThread(projectId: number, target: CommentTarget | null
   });
 }
 
-export function useCommentPeople(projectId: number, enabled: boolean) {
+export function useCommentPeople(projectId: string, enabled: boolean) {
   return useQuery<CommentPerson[]>({
     queryKey: [...commentsKey(projectId), "people"],
     queryFn: () => apiRequest("GET", `/api/projects/${projectId}/comments/people`),
@@ -43,7 +43,7 @@ export function useCommentPeople(projectId: number, enabled: boolean) {
   });
 }
 
-export function usePostComment(projectId: number) {
+export function usePostComment(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CommentInput) => apiRequest("POST", `/api/projects/${projectId}/comments`, input),
@@ -52,10 +52,10 @@ export function usePostComment(projectId: number) {
   });
 }
 
-export function useDeleteComment(projectId: number) {
+export function useDeleteComment(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (commentId: number) => apiRequest("DELETE", `/api/projects/${projectId}/comments/${commentId}`),
+    mutationFn: (commentId: string) => apiRequest("DELETE", `/api/projects/${projectId}/comments/${commentId}`),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: commentsKey(projectId) }),
     onError: () => showErrorToast("comments.deleteFailedTitle", "comments.deleteFailed"),
   });

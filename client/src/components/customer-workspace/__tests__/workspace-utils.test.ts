@@ -1,3 +1,4 @@
+import { testId } from "../../../../../test/ids";
 import { describe, expect, it } from "vitest";
 import { computeJourney } from "@shared/value-journey";
 import { isClosedProjectStatus, isProjectClosed } from "@shared/project-status";
@@ -61,20 +62,20 @@ describe("wholePercent", () => {
 
 describe("journeyPillInfo", () => {
   const stages = [
-    { id: 1, name: "Plan", description: null, iconName: "Search", color: "#1e40af", orderIndex: 0, agreementGate: false },
-    { id: 2, name: "Build", description: null, iconName: "Hammer", color: "#0891b2", orderIndex: 1, agreementGate: false },
+    { id: testId(1), name: "Plan", description: null, iconName: "Search", color: "#1e40af", orderIndex: 0, agreementGate: false },
+    { id: testId(2), name: "Build", description: null, iconName: "Hammer", color: "#0891b2", orderIndex: 1, agreementGate: false },
   ];
   const journey = (secondStatus: string) =>
     computeJourney({
       stages,
       phases: [
-        { id: 10, name: "A", orderIndex: 0, stageId: 1, status: "complete" },
-        { id: 20, name: "B", orderIndex: 1, stageId: 2, status: secondStatus },
+        { id: testId(10), name: "A", orderIndex: 0, stageId: testId(1), status: "complete" },
+        { id: testId(20), name: "B", orderIndex: 1, stageId: testId(2), status: secondStatus },
       ],
       criteria: [],
       taskCounts: [
-        { phaseId: 10, total: 4, done: 4 },
-        { phaseId: 20, total: 6, done: 1 },
+        { phaseId: testId(10), total: 4, done: 4 },
+        { phaseId: testId(20), total: 6, done: 1 },
       ],
     });
 

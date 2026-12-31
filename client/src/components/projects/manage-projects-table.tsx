@@ -16,6 +16,7 @@
  *   • Compact (default) or Comfortable row density, chosen in the card header.
  */
 
+import { shortId } from "@shared/ids";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import {
@@ -64,9 +65,9 @@ import {
 } from "./manage-projects-table-cells";
 
 export interface ManageProject {
-  id: number;
+  id: string;
   name?: string;
-  customerId?: number;
+  customerId?: string;
   customerName: string;
   solutionName: string;
   status: string;
@@ -91,14 +92,14 @@ export interface ManageProject {
   hasCoaching?: boolean;
   primarySe?: EngineerRef;
   specialistSe?: EngineerRef;
-  products?: Array<{ id: number; name: string }>;
-  successCriteria?: Array<{ id: number; criterion: string; productName?: string }>;
+  products?: Array<{ id: string; name: string }>;
+  successCriteria?: Array<{ id: string; criterion: string; productName?: string }>;
   endDate?: string;
   startDate?: string;
   salesStage?: string | null;
   forecastCategory?: string | null;
-  teamId?: number | null;
-  subteamId?: number | null;
+  teamId?: string | null;
+  subteamId?: string | null;
 }
 
 export type ManageProjectAction =
@@ -131,7 +132,7 @@ interface ManageProjectsTableProps {
   showTeams: boolean;
   teams: readonly TeamSummary[];
   impactiqActivities: ImpactiqActivityColumn;
-  rIndexMap: ReadonlyMap<number, RIndexInfo>;
+  rIndexMap: ReadonlyMap<string, RIndexInfo>;
   statusConfigs: readonly StatusBadgeConfig[];
   customerStatusConfigs: readonly StatusBadgeConfig[];
   riskLevelConfigs: readonly FieldConfigOption[];
@@ -141,8 +142,8 @@ interface ManageProjectsTableProps {
   canDeleteProjects: boolean;
   canUseEngineerTools: boolean;
   getProductInfo: (solutionName: string) => SolutionInfo | null;
-  getAccountId: (project: ManageProject) => number | undefined;
-  onFieldUpdate: (projectId: number, field: "risk" | "ranking", value: string) => void;
+  getAccountId: (project: ManageProject) => string | undefined;
+  onFieldUpdate: (projectId: string, field: "risk" | "ranking", value: string) => void;
   onAction: (action: ManageProjectAction, project: ManageProject, solutions: string[]) => void;
 }
 
@@ -336,7 +337,7 @@ export function ManageProjectsTable({
                       title={t("projects.manageTable.viewProject")}
                       className="mt-0.5 block truncate text-[11px] text-gray-500 hover:text-blue-700 dark:text-gray-400 dark:hover:text-blue-300"
                     >
-                      <span className="font-semibold text-blue-600 dark:text-blue-400">#{poc.id}</span>
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">#{shortId(poc.id)}</span>
                       {poc.name ? ` · ${poc.name}` : ""}
                     </Link>
                   </div>

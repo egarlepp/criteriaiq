@@ -1,6 +1,7 @@
 // Scheduled report delivery against a live DB with the email service mocked:
 // a report_generation schedule builds its report on behalf of its creator,
 // keeps to its date window, and emails a table plus CSV to staff only.
+import { testId } from "../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { inArray } from "drizzle-orm";
 
@@ -158,7 +159,7 @@ describe.skipIf(!SHOULD_RUN)("Scheduled report delivery (integration)", () => {
   });
 
   it("fails for a deleted custom report or an unknown built-in one", async () => {
-    const gone = await schedule({ reportCategory: "custom", reportId: "999999999", selectedRecipients: [email(userIds[0])] });
+    const gone = await schedule({ reportCategory: "custom", reportId: testId(999), selectedRecipients: [email(userIds[0])] });
     expect((await deliverScheduledReport(gone, {}, NOW)).message).toBe("The saved report was deleted");
     const unknown = await schedule({ reportId: "kpi_dashboard", selectedRecipients: [email(userIds[0])] });
     expect((await deliverScheduledReport(unknown, {}, NOW)).message).toBe('Unknown built-in report "kpi_dashboard"');

@@ -82,7 +82,7 @@ export class ActivityStorageMixin {
   // Kanban Audit Events operations
   async getKanbanAuditEvents(params: {
     dimension?: string;
-    projectId?: number;
+    projectId?: string;
     limit?: number;
   }): Promise<(KanbanAuditEvent & { user: { id: string; firstName: string | null; lastName: string | null; email: string | null } })[]> {
     const { dimension, projectId, limit = 50 } = params;
@@ -139,7 +139,7 @@ export class ActivityStorageMixin {
 
 
   async getProjectActivities(
-    projectId: number,
+    projectId: string,
     filters?: { targetTypes?: string[]; limit?: number; offset?: number }
   ): Promise<(ActivityLog & { user: User | null })[]> {
     const { targetTypes, limit = 100, offset = 0 } = filters || {};

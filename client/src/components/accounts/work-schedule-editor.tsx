@@ -107,7 +107,7 @@ export function WorkScheduleEditor({ userId }: WorkScheduleEditorProps) {
     onError,
   });
   const removeTimeOff = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `${base}/time-off/${id}`) as Promise<WorkScheduleView>,
+    mutationFn: (id: string) => apiRequest("DELETE", `${base}/time-off/${id}`) as Promise<WorkScheduleView>,
     onSuccess: (view) => {
       onSaved(view);
       showSuccessToast(t("profile.workSchedule.timeOffRemoved"));

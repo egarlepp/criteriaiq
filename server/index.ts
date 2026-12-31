@@ -91,7 +91,7 @@ app.use((req, res, next) => {
       // access trail without writing the secret to disk.
       const isSensitiveResponseBody =
         path === '/api/db-connections' && req.method === 'POST' || // returns generatedSecrets on first add
-        /^\/api\/db-connections\/\d+\/reveal$/.test(path) ||
+        /^\/api\/db-connections\/[^/]+\/reveal$/.test(path) ||
         path === '/api/system/secrets/reveal' ||
         path === '/api/system/secrets/regenerate' ||
         // Task #741: the env-panel DATABASE_URL reveal returns the

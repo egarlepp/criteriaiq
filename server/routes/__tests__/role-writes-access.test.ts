@@ -5,6 +5,7 @@
 // accept any signed-in user. The users-by-role list needs sign-in and view
 // access to User Management; it used to answer anyone.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -17,13 +18,13 @@ const state = vi.hoisted(() => ({
 
 const storageMock = vi.hoisted(() => ({
   getUserPermissions: vi.fn(async () => state.perms),
-  getRoles: vi.fn(async () => [{ id: 1, name: "Customer" }]),
-  createRole: vi.fn(async (d: Record<string, unknown>) => ({ id: 7, ...d })),
+  getRoles: vi.fn(async () => [{ id: testId(1), name: "Customer" }]),
+  createRole: vi.fn(async (d: Record<string, unknown>) => ({ id: testId(7), ...d })),
   updateRole: vi.fn(async (id: number, d: Record<string, unknown>) => ({ id, ...d })),
   deleteRole: vi.fn(async () => undefined),
   getRolePermissions: vi.fn(async () => []),
   setRolePermissions: vi.fn(async () => undefined),
-  getRole: vi.fn(async (id: number) => (id === 1 ? { id: 1, name: "Customer" } : undefined)),
+  getRole: vi.fn(async (id: number) => (id === testId(1) ? { id: testId(1), name: "Customer" } : undefined)),
   setRolePermissionsAndApplyToUsers: vi.fn(async () => 3),
   getUsersByRole: vi.fn(async () => [{ id: "u", email: "u@example.com", role: "Customer" }]),
 }));
@@ -74,10 +75,10 @@ function send(method: string, path: string, body?: unknown) {
 const ROLE = { name: "Auditor", displayName: "Auditor" };
 const WRITES: [string, string, unknown][] = [
   ["POST", "/api/roles", ROLE],
-  ["PUT", "/api/roles/1", ROLE],
-  ["DELETE", "/api/roles/1", undefined],
-  ["POST", "/api/roles/1/permissions", { permissions: [] }],
-  ["PUT", "/api/roles/1/permissions", { permissions: [] }],
+  ["PUT", `/api/roles/${testId(1)}`, ROLE],
+  ["DELETE", `/api/roles/${testId(1)}`, undefined],
+  ["POST", `/api/roles/${testId(1)}/permissions`, { permissions: [] }],
+  ["PUT", `/api/roles/${testId(1)}/permissions`, { permissions: [] }],
 ];
 
 describe("role writes", () => {
@@ -107,20 +108,20 @@ describe("role writes", () => {
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
     const permissions = [{ section: "dashboard", permission: "view" }];
 
-    const plain = await send("PUT", "/api/roles/1/permissions", { permissions });
+    const plain = await send("PUT", `/api/roles/${testId(1)}/permissions`, { permissions });
     expect(await plain.json()).toMatchObject({ updatedUsers: 0 });
     expect(storageMock.setRolePermissionsAndApplyToUsers).not.toHaveBeenCalled();
 
-    const applied = await send("PUT", "/api/roles/1/permissions", { permissions, applyToUsers: true });
+    const applied = await send("PUT", `/api/roles/${testId(1)}/permissions`, { permissions, applyToUsers: true });
     expect(await applied.json()).toMatchObject({ updatedUsers: 3 });
-    expect(storageMock.setRolePermissionsAndApplyToUsers).toHaveBeenCalledWith(1, permissions);
+    expect(storageMock.setRolePermissionsAndApplyToUsers).toHaveBeenCalledWith(testId(1), permissions);
 
-    expect((await send("PUT", "/api/roles/99/permissions", { permissions, applyToUsers: true })).status).toBe(404);
+    expect((await send("PUT", `/api/roles/${testId(99)}/permissions`, { permissions, applyToUsers: true })).status).toBe(404);
   });
 
   it("refuses a permission list with an unknown page", async () => {
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
-    const res = await send("PUT", "/api/roles/1/permissions", { permissions: [{ section: "config", permission: "edit" }] });
+    const res = await send("PUT", `/api/roles/${testId(1)}/permissions`, { permissions: [{ section: "config", permission: "edit" }] });
     expect(res.status).toBe(400);
     expect(storageMock.setRolePermissions).not.toHaveBeenCalled();
   });
@@ -132,21 +133,21 @@ describe("role writes", () => {
 
 describe("users by role", () => {
   it("refuses anonymous callers", async () => {
-    expect((await send("GET", "/api/roles/1/users")).status).toBe(401);
+    expect((await send("GET", `/api/roles/${testId(1)}/users`)).status).toBe(401);
   });
 
   it("refuses signed-in users without User Management view", async () => {
     state.user = { id: "c", role: "Customer", email: "c@example.com" };
-    expect((await send("GET", "/api/roles/1/users")).status).toBe(403);
+    expect((await send("GET", `/api/roles/${testId(1)}/users`)).status).toBe(403);
     expect(storageMock.getUsersByRole).not.toHaveBeenCalled();
   });
 
   it("allows User Management viewers and Admins", async () => {
     state.user = { id: "e", role: "Engineer", email: "e@example.com" };
     state.perms = [{ section: "config.user-management", permission: "view" }];
-    expect((await send("GET", "/api/roles/1/users")).status).toBe(200);
+    expect((await send("GET", `/api/roles/${testId(1)}/users`)).status).toBe(200);
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
     state.perms = [];
-    expect((await send("GET", "/api/roles/1/users")).status).toBe(200);
+    expect((await send("GET", `/api/roles/${testId(1)}/users`)).status).toBe(200);
   });
 });

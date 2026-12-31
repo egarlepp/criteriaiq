@@ -84,7 +84,7 @@ import {
 } from "lucide-react";
 
 interface ValueMap {
-  id: number;
+  id: string;
   cqiValue: string;
   sfValue: string;
   isDefault: boolean;
@@ -92,7 +92,7 @@ interface ValueMap {
 }
 
 interface FieldMapping {
-  id: number;
+  id: string;
   cqiEntity: string;
   cqiField: string;
   cqiFieldKey?: string;
@@ -134,7 +134,7 @@ interface EntityPair {
 }
 
 interface SyncRun {
-  id: number;
+  id: string;
   entity: string;
   mode: string;
   direction: string;
@@ -431,7 +431,7 @@ export function SalesforceConfigurationTab({ user, crm = 'salesforce' }: Props) 
   });
 
   const deleteMappingMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest('DELETE', `/api/admin/salesforce/mappings/${id}`);
     },
     onSuccess: () => {
@@ -444,7 +444,7 @@ export function SalesforceConfigurationTab({ user, crm = 'salesforce' }: Props) 
   });
 
   const updateMappingMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
       return await apiRequest('PUT', `/api/admin/salesforce/mappings/${id}`, data);
     },
     onSuccess: () => {

@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
@@ -175,22 +176,22 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
   }, [activeFilterCount, onFilterStateChange]);
 
   const [isMapDrawerOpen, setIsMapDrawerOpen] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [isTAPDrawerOpen, setIsTAPDrawerOpen] = useState(false);
-  const [tapProjectId, setTapProjectId] = useState<number | null>(null);
+  const [tapProjectId, setTapProjectId] = useState<string | null>(null);
   const [isGapDrawerOpen, setIsGapDrawerOpen] = useState(false);
-  const [gapProjectId, setGapProjectId] = useState<number | null>(null);
+  const [gapProjectId, setGapProjectId] = useState<string | null>(null);
   const [gapProjectName, setGapProjectName] = useState<string>("");
   const [gapProjectSolutions, setGapProjectSolutions] = useState<string[]>([]);
   const [isAuditDrawerOpen, setIsAuditDrawerOpen] = useState(false);
-  const [auditProjectId, setAuditProjectId] = useState<number | null>(null);
+  const [auditProjectId, setAuditProjectId] = useState<string | null>(null);
   const [isDiscoveryDrawerOpen, setIsDiscoveryDrawerOpen] = useState(false);
-  const [discoveryCustomerId, setDiscoveryCustomerId] = useState<number | null>(null);
+  const [discoveryCustomerId, setDiscoveryCustomerId] = useState<string | null>(null);
   const [discoveryCustomerName, setDiscoveryCustomerName] = useState<string>("");
   const [isAssessmentAuditOpen, setIsAssessmentAuditOpen] = useState(false);
-  const [assessmentAuditProjectId, setAssessmentAuditProjectId] = useState<number | null>(null);
+  const [assessmentAuditProjectId, setAssessmentAuditProjectId] = useState<string | null>(null);
   const [assessmentAuditProjectName, setAssessmentAuditProjectName] = useState<string>("");
-  const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
+  const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
     queryKey: ["/api/projects"],
@@ -213,7 +214,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
   });
 
   const { data: rIndexScores = [] } = useQuery<
-    Array<{ projectId: number; score: string; level: string; confidence: string | null; runAt: string | null }>
+    Array<{ projectId: string; score: string; level: string; confidence: string | null; runAt: string | null }>
   >({
     queryKey: ["/api/risk/r-index"],
     // R-Index is internal; the server refuses outside users.
@@ -221,7 +222,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
   });
 
   const rIndexMap = useMemo(() => {
-    const map = new Map<number, RIndexInfo>();
+    const map = new Map<string, RIndexInfo>();
     rIndexScores.forEach((item) => {
       const confidence = item.confidence === null || item.confidence === undefined ? NaN : parseFloat(item.confidence);
       map.set(item.projectId, {
@@ -271,7 +272,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
   };
 
   const updateProjectMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: any }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
       return apiRequest("PUT", `/api/projects/${id}`, updates);
     },
     onError: (error: any) => {
@@ -280,7 +281,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
   });
 
   const deleteProjectMutation = useMutation({
-    mutationFn: async ({ projectId, reason }: { projectId: number; reason?: string }) => {
+    mutationFn: async ({ projectId, reason }: { projectId: string; reason?: string }) => {
       return apiRequest(
         "DELETE",
         `/api/projects/${projectId}`,
@@ -297,7 +298,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
     },
   });
 
-  const handleFieldUpdate = (projectId: number, field: string, value: string) => {
+  const handleFieldUpdate = (projectId: string, field: string, value: string) => {
     queryClient.setQueryData(["/api/projects"], (oldData: any[]) => {
       if (!oldData) return oldData;
       return oldData.map((project: any) => 
@@ -335,7 +336,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
     setSortDirection("asc");
   };
 
-  const findProjectAccount = (poc: Project): { id: number; accountName?: string } | undefined =>
+  const findProjectAccount = (poc: Project): { id: string; accountName?: string } | undefined =>
     poc.customerId
       ? customers.find((c: any) => c.id === poc.customerId)
       : customers.find((c: any) => c.accountName === poc.customerName);
@@ -355,7 +356,7 @@ export default function ValidationProjectsPage({ filterContainerRef, onFilterSta
         return;
       case "assessment":
         setAssessmentAuditProjectId(poc.id);
-        setAssessmentAuditProjectName(poc.customerName || t("projects.manageTable.projectFallbackName", { id: poc.id }));
+        setAssessmentAuditProjectName(poc.customerName || t("projects.manageTable.projectFallbackName", { id: shortId(poc.id) }));
         setIsAssessmentAuditOpen(true);
         return;
       case "plan":

@@ -17,7 +17,7 @@ import { AlignVerticalSpaceAround, ChevronRight } from "lucide-react";
 interface GapDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   projectName?: string;
   projectSolutions?: string[];
 }
@@ -57,7 +57,7 @@ export function GapDrawer({ open, onOpenChange, projectId, projectName, projectS
   const { data, isLoading } = useQuery<{
     projectGaps: Gap[];
     relatedAccountGaps: Gap[];
-    customerId: number | null;
+    customerId: string | null;
   }>({
     queryKey: [`/api/projects/${projectId}/gaps`],
     queryFn: async () => {
@@ -68,7 +68,7 @@ export function GapDrawer({ open, onOpenChange, projectId, projectName, projectS
     enabled: open,
   });
 
-  const { data: productsData } = useQuery<{ id: number; name: string; solutionIcon?: string | null }[]>({
+  const { data: productsData } = useQuery<{ id: string; name: string; solutionIcon?: string | null }[]>({
     queryKey: ["/api/products"],
     queryFn: async () => {
       const response = await fetch("/api/products");

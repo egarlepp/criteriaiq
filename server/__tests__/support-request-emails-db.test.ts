@@ -4,6 +4,7 @@
 // routes, storage layer and email builder. Only the mail server is a stand-in.
 // Real Postgres from DATABASE_URL; skipped without one.
 
+import { shortId } from "@shared/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import multer from "multer";
@@ -138,7 +139,7 @@ describe.skipIf(!process.env.DATABASE_URL)("support request emails", () => {
     it("reaches the active Admin, Engineer, ProServ and Support users, and nobody else", async () => {
       expect((await send("customer", "POST", "/api/support-requests", { ...request, customerId })).status).toBe(201);
       expect(await recipients()).toEqual((["admin", "engineer", "proserv", "support"] as const).map(address).sort());
-      expect(mailTo("admin")).toMatchObject({ subject: expect.stringMatching(/^New Support Request #\d+: Sync fails$/) });
+      expect(mailTo("admin")).toMatchObject({ subject: expect.stringMatching(/^New Support Request #[0-9a-f]{8}: Sync fails$/) });
       expect(mailTo("admin")?.text).toContain(`Customer: ${ACCOUNT}`);
       expect(mailTo("admin")?.text).toContain("customer Tester");
     });
@@ -170,7 +171,7 @@ describe.skipIf(!process.env.DATABASE_URL)("support request emails", () => {
       expect((await send("engineer", "PATCH", `/api/support-requests/${id}`, { status: "In Progress", internalNotes: "STAFF-NOTE", assignedToUserId: userId("support") })).status).toBe(200);
       expect(await recipients()).toEqual([address("support"), address(submitter)].sort());
       const toSubmitter = mailTo(submitter)!;
-      expect(toSubmitter.subject).toBe(`Request #${id} In Progress: Sync fails`);
+      expect(toSubmitter.subject).toBe(`Request #${shortId(id)} In Progress: Sync fails`);
       expect(toSubmitter.text).toContain(`Hello ${submitter} Tester`);
       expect(toSubmitter.text).toContain("Previous Status: Not Started");
       for (const part of [toSubmitter.text, toSubmitter.html]) {

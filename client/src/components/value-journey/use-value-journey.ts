@@ -25,7 +25,7 @@ export interface AgreementPerson {
 }
 
 export interface CriteriaAgreementView {
-  id: number;
+  id: string;
   requestedAt: string;
   requestedBy: AgreementPerson | null;
   recipients: AgreementPerson[];
@@ -55,13 +55,13 @@ export interface HandoffContact {
 
 /** A success criterion as the MAP drawer sees it (GET /api/projects/:id/map). */
 export interface MapCriterion {
-  id: number;
+  id: string;
   lineNumber: number | null;
   productName: string | null;
   criterion: string | null;
   status: string | null;
   priority: string;
-  mapPhaseId: number | null;
+  mapPhaseId: string | null;
   isActive: boolean | null;
 }
 
@@ -71,9 +71,9 @@ export interface JourneyStageWithUsage extends JourneyStage {
 }
 
 export const JOURNEY_STAGES_KEY = "/api/journey-stages";
-export const journeyKey = (projectId: number) => `/api/projects/${projectId}/journey`;
-export const agreementKey = (projectId: number) => `/api/projects/${projectId}/criteria-agreement`;
-export const handoffKey = (projectId: number) => `/api/projects/${projectId}/handoff-team`;
+export const journeyKey = (projectId: string) => `/api/projects/${projectId}/journey`;
+export const agreementKey = (projectId: string) => `/api/projects/${projectId}/criteria-agreement`;
+export const handoffKey = (projectId: string) => `/api/projects/${projectId}/handoff-team`;
 
 export function useJourneyStages(enabled = true) {
   return useQuery<JourneyStage[]>({ queryKey: [JOURNEY_STAGES_KEY], enabled, staleTime: 60_000 });
@@ -83,23 +83,23 @@ export function useJourneyStagesWithUsage(enabled = true) {
   return useQuery<JourneyStageWithUsage[]>({ queryKey: [`${JOURNEY_STAGES_KEY}?include=usage`], enabled });
 }
 
-export function useProjectJourney(projectId: number | null | undefined) {
+export function useProjectJourney(projectId: string | null | undefined) {
   return useQuery<ProjectJourney>({
-    queryKey: [journeyKey(projectId ?? 0)],
+    queryKey: [journeyKey(projectId ?? "")],
     enabled: !!projectId,
     staleTime: 30_000,
   });
 }
 
 /** Several projects' journeys at once (the Account Portal roadmap); shares the cache with useProjectJourney. */
-export function useProjectJourneys(projectIds: number[]) {
+export function useProjectJourneys(projectIds: string[]) {
   return useQueries({
     queries: projectIds.map((projectId) => ({
       queryKey: [journeyKey(projectId)],
       staleTime: 30_000,
     })),
     combine: (results) => {
-      const byProject = new Map<number, ProjectJourney>();
+      const byProject = new Map<string, ProjectJourney>();
       results.forEach((result, index) => {
         if (result.data) byProject.set(projectIds[index], result.data as ProjectJourney);
       });
@@ -108,20 +108,20 @@ export function useProjectJourneys(projectIds: number[]) {
   });
 }
 
-export function useCriteriaAgreement(projectId: number | null | undefined, enabled = true) {
+export function useCriteriaAgreement(projectId: string | null | undefined, enabled = true) {
   return useQuery<CriteriaAgreementState>({
-    queryKey: [agreementKey(projectId ?? 0)],
+    queryKey: [agreementKey(projectId ?? "")],
     enabled: enabled && !!projectId,
     staleTime: 30_000,
   });
 }
 
-export function useHandoffTeam(projectId: number | null | undefined, enabled = true) {
-  return useQuery<HandoffContact[]>({ queryKey: [handoffKey(projectId ?? 0)], enabled: enabled && !!projectId });
+export function useHandoffTeam(projectId: string | null | undefined, enabled = true) {
+  return useQuery<HandoffContact[]>({ queryKey: [handoffKey(projectId ?? "")], enabled: enabled && !!projectId });
 }
 
 /** Refreshes everything the journey reads after a criteria, plan or agreement change. */
-export function invalidateProjectJourney(queryClient: QueryClient, projectId: number) {
+export function invalidateProjectJourney(queryClient: QueryClient, projectId: string) {
   for (const key of [journeyKey(projectId), agreementKey(projectId), `/api/projects/${projectId}/map`]) {
     void queryClient.invalidateQueries({ queryKey: [key] });
   }

@@ -50,7 +50,7 @@ export default function Tags() {
   
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteTagId, setPendingDeleteTagId] = useState<number | null>(null);
+  const [pendingDeleteTagId, setPendingDeleteTagId] = useState<string | null>(null);
 
   const form = useForm<TagFormData>({
     resolver: zodResolver(tagFormSchema),
@@ -112,7 +112,7 @@ export default function Tags() {
 
   // Delete tag mutation
   const deleteMutation = useMutation({
-    mutationFn: async (tagId: number) => {
+    mutationFn: async (tagId: string) => {
       return await apiRequest("DELETE", `/api/tags/${tagId}`);
     },
     onSuccess: () => {
@@ -170,7 +170,7 @@ export default function Tags() {
     tagMutation.mutate(data);
   };
 
-  const handleDelete = (tagId: number) => {
+  const handleDelete = (tagId: string) => {
     setPendingDeleteTagId(tagId);
     setDeleteConfirmOpen(true);
   };

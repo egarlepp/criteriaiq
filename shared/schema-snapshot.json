@@ -1,11 +1,11 @@
 {
   "access_code_audit_log": {
     "columns": {
-      "access_code_id": "integer",
+      "access_code_id": "uuid",
       "action": "varchar(20) NOT NULL",
       "code": "varchar(50) NOT NULL",
       "details": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "performed_at": "timestamp DEFAULT",
       "performed_by": "varchar"
     },
@@ -14,8 +14,8 @@
   },
   "access_code_usage": {
     "columns": {
-      "access_code_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "access_code_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
       "used_at": "timestamp DEFAULT",
       "user_email": "varchar(255) NOT NULL",
       "user_id": "varchar NOT NULL"
@@ -26,7 +26,7 @@
   "access_codes": {
     "columns": {
       "assigned_role": "varchar(100)",
-      "associated_account_id": "integer",
+      "associated_account_id": "uuid",
       "associated_account_name": "varchar(255)",
       "bypass_limits": "boolean NOT NULL DEFAULT",
       "code": "varchar(50) NOT NULL",
@@ -35,7 +35,7 @@
       "description": "text",
       "domains": "text[]",
       "expires_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "max_uses": "integer NOT NULL DEFAULT",
       "updated_at": "timestamp DEFAULT",
@@ -48,18 +48,18 @@
     "columns": {
       "crm_account_id": "varchar(64) NOT NULL",
       "crm_provider": "varchar(32) NOT NULL",
-      "customer_id": "integer NOT NULL",
+      "customer_id": "uuid NOT NULL",
       "dismissed_at": "timestamp NOT NULL DEFAULT",
       "dismissed_by": "varchar",
-      "id": "serial NOT NULL DEFAULT PK"
+      "id": "uuid NOT NULL DEFAULT PK"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "account_holiday_calendars": {
     "columns": {
-      "account_id": "integer NOT NULL",
-      "calendar_id": "integer NOT NULL"
+      "account_id": "uuid NOT NULL",
+      "calendar_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": [
@@ -71,7 +71,7 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_all_solutions": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
@@ -88,10 +88,10 @@
       "action": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
       "details": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
-      "project_id": "integer NOT NULL",
-      "target_id": "integer",
+      "project_id": "uuid NOT NULL",
+      "target_id": "uuid",
       "target_type": "varchar",
       "user_id": "varchar NOT NULL"
     },
@@ -107,7 +107,7 @@
       "created_by": "varchar",
       "default_model": "varchar",
       "display_name": "varchar NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_default": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
@@ -125,12 +125,12 @@
   },
   "allowed_domains": {
     "columns": {
-      "account_id": "integer",
+      "account_id": "uuid",
       "added_by": "varchar",
       "auto_approve": "boolean NOT NULL DEFAULT",
       "created_at": "timestamp DEFAULT",
       "domain": "varchar(255) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "updated_at": "timestamp DEFAULT"
     },
@@ -139,8 +139,8 @@
   },
   "announcement_reads": {
     "columns": {
-      "announcement_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "announcement_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
       "read_at": "timestamp DEFAULT",
       "user_id": "varchar NOT NULL"
     },
@@ -154,7 +154,7 @@
       "created_at": "timestamp NOT NULL DEFAULT",
       "created_by": "varchar NOT NULL",
       "expires_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "key_hash": "varchar(255) NOT NULL",
       "key_prefix": "varchar(12) NOT NULL",
@@ -180,7 +180,7 @@
       "colors": "jsonb NOT NULL",
       "created_at": "timestamp NOT NULL DEFAULT",
       "created_by": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "logo_variant_dark": "varchar(20)",
       "logo_variant_light": "varchar(20)",
@@ -197,7 +197,7 @@
       "entity_id": "varchar NOT NULL",
       "entity_name": "varchar NOT NULL",
       "entity_type": "varchar NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "reason": "text",
       "user_email": "varchar"
     },
@@ -210,10 +210,10 @@
       "archived_at": "timestamp DEFAULT",
       "created_at": "timestamp DEFAULT",
       "details": "text",
-      "id": "integer NOT NULL PK",
+      "id": "uuid NOT NULL PK",
       "is_demo": "boolean NOT NULL DEFAULT",
-      "project_id": "integer NOT NULL",
-      "target_id": "integer",
+      "project_id": "uuid NOT NULL",
+      "target_id": "uuid",
       "target_type": "varchar",
       "user_id": "varchar NOT NULL"
     },
@@ -224,10 +224,10 @@
     "columns": {
       "archived_at": "timestamp DEFAULT",
       "created_at": "timestamp DEFAULT",
-      "id": "integer NOT NULL PK",
+      "id": "uuid NOT NULL PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "permission": "varchar(10) NOT NULL",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "updated_at": "timestamp DEFAULT",
       "user_email": "varchar NOT NULL"
     },
@@ -255,8 +255,8 @@
       "crm_provider": "varchar(32)",
       "crm_record_missing_at": "timestamp",
       "crm_synced_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
-      "industry_id": "integer",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "industry_id": "uuid",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_internal": "boolean NOT NULL DEFAULT",
@@ -278,10 +278,10 @@
       "change_type": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
       "field_name": "varchar NOT NULL",
-      "id": "integer NOT NULL PK",
+      "id": "uuid NOT NULL PK",
       "new_value": "text",
       "old_value": "text",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "user_email": "varchar NOT NULL",
       "user_id": "varchar NOT NULL",
       "user_name": "varchar NOT NULL"
@@ -299,7 +299,7 @@
       "archived_reason": "text",
       "business_problem": "text",
       "completed_date": "timestamp",
-      "compliance_regulations": "integer[]",
+      "compliance_regulations": "uuid[]",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "crm_account_id": "varchar(64)",
@@ -308,7 +308,7 @@
       "current_situation": "text",
       "customer_access_level": "varchar DEFAULT",
       "customer_artifacts": "jsonb",
-      "customer_id": "integer",
+      "customer_id": "uuid",
       "customer_logo": "text",
       "customer_name": "varchar NOT NULL",
       "customer_objective": "text",
@@ -323,12 +323,12 @@
       "environment": "varchar(100)",
       "feedback_comments": "text",
       "forecast_category": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "industry": "varchar(255)",
-      "infrastructure_profile_id": "integer",
+      "infrastructure_profile_id": "uuid",
       "is_demo": "boolean NOT NULL DEFAULT",
       "last_risk_analysis": "timestamp",
-      "map_template_id": "integer",
+      "map_template_id": "uuid",
       "map_template_name": "varchar(255)",
       "mgmt_notes": "text",
       "name": "varchar(100)",
@@ -351,7 +351,7 @@
       "specialist_engineer_id": "varchar",
       "start_date": "timestamp",
       "status": "varchar DEFAULT",
-      "subteam_id": "integer",
+      "subteam_id": "uuid",
       "supporting_engineers": "text[]",
       "tags": "text[]",
       "tap_tcc_approved": "boolean",
@@ -360,11 +360,11 @@
       "tcc_last_name": "varchar",
       "tcc_use_project_user": "boolean",
       "tcc_user_id": "varchar",
-      "team_id": "integer",
+      "team_id": "uuid",
       "template_id": "varchar",
       "type": "varchar(100)",
       "updated_at": "timestamp DEFAULT",
-      "validation_criteria_template_id": "integer"
+      "validation_criteria_template_id": "uuid"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -377,14 +377,14 @@
       "created_at": "timestamp DEFAULT",
       "criterion": "text",
       "expected_outcome": "text",
-      "id": "integer NOT NULL PK",
+      "id": "uuid NOT NULL PK",
       "is_active": "boolean DEFAULT",
       "line_number": "integer",
-      "map_phase_id": "integer",
+      "map_phase_id": "uuid",
       "notes": "text",
       "priority": "varchar(20) NOT NULL DEFAULT",
       "product_name": "varchar(255)",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "status": "varchar(50) DEFAULT",
       "updated_at": "timestamp DEFAULT",
       "value_mapping_name": "text"
@@ -394,7 +394,7 @@
   },
   "archived_users": {
     "columns": {
-      "account_id": "integer",
+      "account_id": "uuid",
       "all_accounts_access": "boolean DEFAULT",
       "allowed_login_methods": "varchar NOT NULL DEFAULT",
       "approved_at": "timestamp",
@@ -421,7 +421,7 @@
       "is_active": "boolean DEFAULT",
       "is_approved": "boolean DEFAULT",
       "is_protected": "boolean DEFAULT",
-      "last_accessed_project_id": "integer",
+      "last_accessed_project_id": "uuid",
       "last_login": "timestamp",
       "last_name": "varchar",
       "login_count": "integer DEFAULT",
@@ -467,13 +467,13 @@
       "created_at": "timestamp DEFAULT",
       "error_message": "text",
       "failed_count": "integer DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "project_ids": "jsonb",
       "results": "jsonb",
-      "ruleset_id": "integer",
+      "ruleset_id": "uuid",
       "ruleset_name": "varchar",
-      "schedule_id": "integer",
+      "schedule_id": "uuid",
       "started_at": "timestamp",
       "status": "varchar(20) NOT NULL DEFAULT",
       "success_count": "integer DEFAULT",
@@ -493,7 +493,7 @@
       "default_ai_model": "varchar",
       "default_ai_provider": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_default": "boolean DEFAULT",
       "last_used_at": "timestamp",
@@ -512,7 +512,7 @@
       "created_by": "varchar",
       "description": "text",
       "icon": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
       "name": "varchar(255) NOT NULL",
@@ -524,17 +524,17 @@
   },
   "assumptions": {
     "columns": {
-      "category_id": "integer",
+      "category_id": "uuid",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_system": "boolean DEFAULT",
       "notes": "text",
-      "solution_id": "integer",
-      "solution_ids": "integer[]",
+      "solution_id": "uuid",
+      "solution_ids": "uuid[]",
       "title": "varchar(500) NOT NULL",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar",
@@ -549,7 +549,7 @@
       "event_subject": "varchar",
       "event_type": "varchar NOT NULL DEFAULT",
       "failure_reason": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "ip_address": "varchar",
       "login_method": "varchar DEFAULT",
       "login_time": "timestamp DEFAULT",
@@ -588,10 +588,10 @@
       "action_type": "varchar NOT NULL",
       "completed_at": "timestamp",
       "duration_ms": "integer",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "message": "text",
       "raw_output": "jsonb",
-      "schedule_id": "integer NOT NULL",
+      "schedule_id": "uuid NOT NULL",
       "started_at": "timestamp NOT NULL DEFAULT",
       "status": "varchar NOT NULL",
       "triggered_by": "varchar NOT NULL DEFAULT"
@@ -601,7 +601,7 @@
   },
   "branding_assets": {
     "columns": {
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "mime": "varchar(64) NOT NULL",
       "mode": "varchar(8) NOT NULL",
       "opacity": "smallint",
@@ -623,7 +623,7 @@
       "error_hash": "varchar(64)",
       "error_id": "varchar(255) NOT NULL",
       "http_status": "integer",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "message": "text",
       "stack": "text",
       "timestamp": "timestamp DEFAULT",
@@ -636,19 +636,19 @@
   },
   "code_scripts": {
     "columns": {
-      "account_ids": "integer[]",
+      "account_ids": "uuid[]",
       "content": "text NOT NULL",
       "created_at": "timestamp DEFAULT",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
       "owner": "varchar(100) NOT NULL",
       "owner_id": "varchar NOT NULL",
-      "project_id": "integer",
+      "project_id": "uuid",
       "script_type": "varchar(100) NOT NULL",
-      "solution_ids": "integer[]",
+      "solution_ids": "uuid[]",
       "updated_at": "timestamp DEFAULT"
     },
     "uniqueConstraints": [],
@@ -659,14 +659,14 @@
       "author_user_id": "varchar",
       "body": "text NOT NULL",
       "created_at": "timestamp NOT NULL DEFAULT",
-      "criterion_id": "integer",
+      "criterion_id": "uuid",
       "deleted_at": "timestamp",
-      "gap_id": "integer",
-      "id": "serial NOT NULL DEFAULT PK",
-      "map_task_id": "integer",
+      "gap_id": "uuid",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "map_task_id": "uuid",
       "mentioned_user_ids": "text[] NOT NULL DEFAULT",
-      "parent_id": "integer",
-      "project_id": "integer NOT NULL"
+      "parent_id": "uuid",
+      "project_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -674,24 +674,24 @@
   "competitor_activity": {
     "columns": {
       "activity_type": "varchar(100)",
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
       "created_by_user_id": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "message": "text",
-      "project_id": "integer"
+      "project_id": "uuid"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "competitor_documents": {
     "columns": {
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
       "created_by_user_id": "varchar",
       "document_type": "varchar(100)",
       "file_url": "varchar(500)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "notes": "text",
       "title": "varchar(255) NOT NULL"
     },
@@ -700,9 +700,9 @@
   },
   "competitor_links": {
     "columns": {
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "link_type": "varchar(100)",
       "title": "varchar(255) NOT NULL",
       "url": "varchar(500) NOT NULL"
@@ -712,33 +712,33 @@
   },
   "competitor_solutions": {
     "columns": {
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "notes": "text",
-      "solution_id": "integer NOT NULL"
+      "solution_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "competitor_spaces": {
     "columns": {
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_primary": "boolean DEFAULT",
       "notes": "text",
-      "space_id": "integer NOT NULL"
+      "space_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "competitor_tags": {
     "columns": {
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
-      "tag_id": "integer NOT NULL"
+      "id": "uuid NOT NULL DEFAULT PK",
+      "tag_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -755,7 +755,7 @@
       "description": "text",
       "differentiators": "text",
       "hq_region": "varchar(255)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "last_reviewed_at": "timestamp",
@@ -782,7 +782,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "effective_date": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "industry": "varchar",
       "is_active": "boolean DEFAULT",
       "key_requirements": "text",
@@ -801,13 +801,13 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_all_solutions": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_system": "boolean DEFAULT",
       "name": "varchar(255) NOT NULL",
-      "solution_id": "integer",
+      "solution_id": "uuid",
       "updated_at": "timestamp",
       "updated_by": "varchar"
     },
@@ -822,8 +822,8 @@
       "agreed_by_user_id": "varchar",
       "created_at": "timestamp DEFAULT",
       "criteria_snapshot": "jsonb",
-      "id": "serial NOT NULL DEFAULT PK",
-      "project_id": "integer NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "project_id": "uuid NOT NULL",
       "recipient_user_ids": "jsonb NOT NULL DEFAULT",
       "requested_at": "timestamp NOT NULL DEFAULT",
       "requested_by_user_id": "varchar"
@@ -833,11 +833,11 @@
   },
   "criteria_library": {
     "columns": {
-      "component_id": "integer",
+      "component_id": "uuid",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_all_solutions": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
@@ -851,18 +851,18 @@
   },
   "criteria_outcomes": {
     "columns": {
-      "criteria_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "outcome_id": "integer NOT NULL"
+      "criteria_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "outcome_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "criteria_value_mappings": {
     "columns": {
-      "criteria_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "value_mapping_id": "integer NOT NULL"
+      "criteria_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "value_mapping_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -876,7 +876,7 @@
       "description": "text",
       "filters": "jsonb",
       "group_by": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_shared": "boolean DEFAULT",
       "name": "varchar(255) NOT NULL",
@@ -893,10 +893,10 @@
   "customer_access": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "permission": "varchar(10) NOT NULL",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "updated_at": "timestamp DEFAULT",
       "user_email": "varchar NOT NULL"
     },
@@ -905,12 +905,12 @@
   },
   "customer_competitors": {
     "columns": {
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "customer_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "customer_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
       "relationship": "varchar(50)",
-      "space_id": "integer"
+      "space_id": "uuid"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -921,7 +921,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "name": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -947,8 +947,8 @@
       "crm_provider": "varchar(32)",
       "crm_record_missing_at": "timestamp",
       "crm_synced_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
-      "industry_id": "integer",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "industry_id": "uuid",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_internal": "boolean NOT NULL DEFAULT",
@@ -969,7 +969,7 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_default": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_global": "boolean DEFAULT",
@@ -989,7 +989,7 @@
       "branch": "varchar(50) NOT NULL DEFAULT",
       "connection_url": "text NOT NULL",
       "created_at": "timestamp NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "is_default": "boolean NOT NULL DEFAULT",
       "is_system": "boolean NOT NULL DEFAULT",
@@ -1008,7 +1008,7 @@
       "action": "varchar(64) NOT NULL",
       "created_at": "timestamp NOT NULL DEFAULT",
       "details": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "user_id": "varchar"
     },
     "uniqueConstraints": [],
@@ -1027,7 +1027,7 @@
       "created_at": "timestamp NOT NULL DEFAULT",
       "created_by": "varchar",
       "expires_at": "timestamp NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "last_used_at": "timestamp",
       "name": "varchar(80) NOT NULL",
       "reviewer_id": "varchar(100)",
@@ -1041,18 +1041,18 @@
   },
   "dependencies": {
     "columns": {
-      "category_id": "integer",
+      "category_id": "uuid",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_all_solutions": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_system": "boolean DEFAULT",
       "notes": "text",
-      "solution_id": "integer",
-      "solution_ids": "integer[]",
+      "solution_id": "uuid",
+      "solution_ids": "uuid[]",
       "title": "varchar(500) NOT NULL",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar",
@@ -1067,7 +1067,7 @@
       "created_by": "varchar",
       "description": "text",
       "icon": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
       "name": "varchar(255) NOT NULL",
@@ -1084,10 +1084,10 @@
       "created_at": "timestamp DEFAULT",
       "fetched_at": "timestamp DEFAULT",
       "file_path": "varchar(500) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "last_commit_sha": "varchar(40)",
       "last_modified_at": "timestamp",
-      "repo_config_id": "integer NOT NULL",
+      "repo_config_id": "uuid NOT NULL",
       "title": "varchar(500)",
       "token_estimate": "integer DEFAULT",
       "updated_at": "timestamp DEFAULT"
@@ -1103,12 +1103,12 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "docs_path": "varchar(500) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "last_sync_at": "timestamp",
       "last_sync_message": "text",
       "last_sync_status": "varchar(50)",
-      "product_id": "integer NOT NULL",
+      "product_id": "uuid NOT NULL",
       "repo_name": "varchar(255) NOT NULL DEFAULT",
       "repo_owner": "varchar(255) NOT NULL DEFAULT",
       "sidebar_path": "varchar(500)",
@@ -1124,13 +1124,13 @@
       "created_at": "timestamp DEFAULT",
       "depth": "integer DEFAULT",
       "doc_path": "varchar(500)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "label": "varchar(500) NOT NULL",
       "node_key": "varchar(500) NOT NULL",
       "node_type": "varchar(50) NOT NULL DEFAULT",
       "parent_key": "varchar(500)",
       "position": "integer DEFAULT",
-      "repo_config_id": "integer NOT NULL"
+      "repo_config_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -1139,7 +1139,7 @@
     "columns": {
       "configured_by": "varchar",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_enabled": "boolean DEFAULT",
       "last_run_at": "timestamp",
       "last_run_message": "text",
@@ -1153,10 +1153,10 @@
   },
   "documents": {
     "columns": {
-      "account_ids": "integer[]",
-      "competitor_id": "integer",
+      "account_ids": "uuid[]",
+      "competitor_id": "uuid",
       "created_at": "timestamp DEFAULT",
-      "customer_id": "integer",
+      "customer_id": "uuid",
       "deleted_at": "timestamp",
       "description": "text",
       "document_type": "varchar(100)",
@@ -1166,19 +1166,19 @@
       "file_type": "varchar(100)",
       "gcs_path": "varchar(500)",
       "given_name": "varchar(255) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "mime_type": "varchar(100) NOT NULL",
       "original_name": "varchar(255) NOT NULL",
       "owner": "varchar(100)",
       "owner_id": "varchar",
-      "project_id": "integer",
+      "project_id": "uuid",
       "quarantine_reason": "text",
       "scan_status": "varchar(20) DEFAULT",
       "scanned_at": "timestamp",
       "sensitivity_label": "varchar(50) DEFAULT",
-      "solution_ids": "integer[]",
+      "solution_ids": "uuid[]",
       "stored_path": "varchar(500)",
       "updated_at": "timestamp DEFAULT",
       "uploaded_at": "timestamp DEFAULT",
@@ -1192,7 +1192,7 @@
       "action": "varchar(20) NOT NULL",
       "details": "text",
       "domain": "varchar(255) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "performed_at": "timestamp DEFAULT",
       "performed_by": "varchar"
     },
@@ -1232,7 +1232,7 @@
       "graph_credential_type": "varchar DEFAULT",
       "graph_sender_email": "varchar",
       "graph_tenant_id": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "max_retries": "integer DEFAULT",
       "password": "text",
       "port": "integer NOT NULL DEFAULT",
@@ -1257,7 +1257,7 @@
       "description": "text",
       "design_variables": "jsonb DEFAULT",
       "html_raw": "text NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_default": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
@@ -1282,10 +1282,10 @@
       "error": "text",
       "from_email": "varchar NOT NULL",
       "html_content": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "message_id": "varchar",
-      "project_id": "integer",
+      "project_id": "uuid",
       "sent_at": "timestamp DEFAULT",
       "subject": "varchar NOT NULL",
       "success": "boolean DEFAULT",
@@ -1300,10 +1300,10 @@
     "columns": {
       "action": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "order_index": "integer DEFAULT",
       "params": "jsonb NOT NULL",
-      "rule_id": "integer NOT NULL"
+      "rule_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -1312,15 +1312,15 @@
     "columns": {
       "created_at": "timestamp DEFAULT",
       "decision": "varchar NOT NULL",
-      "email_log_id": "integer",
+      "email_log_id": "uuid",
       "event_key": "varchar NOT NULL",
       "execution_time_ms": "integer",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "input": "jsonb NOT NULL",
       "is_demo": "boolean NOT NULL DEFAULT",
       "metadata": "jsonb",
       "reason": "text",
-      "rule_id": "integer"
+      "rule_id": "uuid"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -1328,11 +1328,11 @@
   "email_rule_conditions": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "kind": "varchar NOT NULL",
       "operator": "varchar NOT NULL",
       "order_index": "integer DEFAULT",
-      "rule_id": "integer NOT NULL",
+      "rule_id": "uuid NOT NULL",
       "value": "jsonb NOT NULL"
     },
     "uniqueConstraints": [],
@@ -1345,7 +1345,7 @@
       "created_by": "varchar",
       "description": "text",
       "enabled": "boolean DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar NOT NULL",
       "priority": "integer DEFAULT",
@@ -1363,13 +1363,13 @@
       "active": "boolean DEFAULT",
       "created_at": "timestamp DEFAULT",
       "cron": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "last_run_at": "timestamp",
       "metadata": "jsonb",
       "next_run_at": "timestamp",
       "rrule": "text",
-      "rule_id": "integer",
+      "rule_id": "uuid",
       "timezone": "varchar DEFAULT",
       "updated_at": "timestamp DEFAULT"
     },
@@ -1384,12 +1384,12 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "design_id": "integer",
+      "design_id": "uuid",
       "email_content": "text",
       "email_safe_mode": "boolean DEFAULT",
       "email_type": "varchar NOT NULL",
       "html_content": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "include_project_pdf": "boolean DEFAULT",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
@@ -1414,7 +1414,7 @@
       "created_at": "timestamp DEFAULT",
       "default_enabled": "boolean DEFAULT",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "key": "varchar NOT NULL",
       "metadata_schema": "jsonb",
       "origin": "varchar NOT NULL",
@@ -1433,7 +1433,7 @@
       "created_by": "varchar",
       "description": "text",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
       "name": "varchar NOT NULL",
@@ -1450,9 +1450,9 @@
   },
   "evaluation_request_products": {
     "columns": {
-      "evaluation_request_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "product_id": "integer NOT NULL"
+      "evaluation_request_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "product_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "unique_evaluation_request_product(evaluation_request_id,product_id)"
@@ -1463,10 +1463,10 @@
     "columns": {
       "compelling_event": "text NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "customer_id": "integer NOT NULL",
+      "customer_id": "uuid NOT NULL",
       "end_date": "timestamp NOT NULL",
       "external_ref": "varchar(200)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "start_date": "timestamp NOT NULL",
       "status": "varchar(50) NOT NULL DEFAULT",
       "top_reasons": "text NOT NULL",
@@ -1481,7 +1481,7 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_all_solutions": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
@@ -1504,7 +1504,7 @@
       "header_image_alignment": "varchar DEFAULT",
       "header_image_url": "text",
       "header_text": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_enabled": "boolean DEFAULT",
       "name": "text NOT NULL",
       "priority": "integer DEFAULT",
@@ -1526,7 +1526,7 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "display_order": "integer DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "tip_text": "text NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -1538,7 +1538,7 @@
     "columns": {
       "code": "varchar(40) NOT NULL",
       "created_at": "timestamp NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_default": "boolean NOT NULL DEFAULT",
       "last_refreshed_at": "timestamp",
       "name": "varchar(120) NOT NULL"
@@ -1548,9 +1548,9 @@
   },
   "holiday_dates": {
     "columns": {
-      "calendar_id": "integer NOT NULL",
+      "calendar_id": "uuid NOT NULL",
       "date": "date NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "name": "varchar(200) NOT NULL"
     },
     "uniqueConstraints": [
@@ -1605,7 +1605,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "name": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -1615,10 +1615,10 @@
   },
   "industry_compliance_regulations": {
     "columns": {
-      "compliance_regulation_id": "integer",
+      "compliance_regulation_id": "uuid",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
-      "industry_id": "integer NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "industry_id": "uuid NOT NULL",
       "is_all": "boolean DEFAULT",
       "updated_at": "timestamp DEFAULT"
     },
@@ -1631,9 +1631,9 @@
     "columns": {
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar NOT NULL",
-      "customer_id": "integer NOT NULL",
+      "customer_id": "uuid NOT NULL",
       "discovery_data": "jsonb",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_default": "boolean DEFAULT",
       "profile_name": "varchar(255) NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -1662,7 +1662,7 @@
     "columns": {
       "duration_ms": "integer NOT NULL",
       "finished_at": "timestamp NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "items_processed": "integer",
       "job_key": "varchar NOT NULL",
       "message": "text",
@@ -1681,7 +1681,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "icon_name": "varchar(100) NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "name": "varchar(100) NOT NULL",
       "order_index": "integer NOT NULL DEFAULT",
       "updated_at": "timestamp DEFAULT"
@@ -1696,10 +1696,10 @@
       "dimension": "varchar",
       "event_type": "varchar NOT NULL",
       "from_status": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "meta_patch": "jsonb",
       "ordered_ids": "jsonb",
-      "project_id": "integer",
+      "project_id": "uuid",
       "status_id": "varchar",
       "to_status": "varchar",
       "user_id": "varchar NOT NULL"
@@ -1709,19 +1709,19 @@
   },
   "links": {
     "columns": {
-      "account_ids": "integer[]",
-      "competitor_id": "integer",
+      "account_ids": "uuid[]",
+      "competitor_id": "uuid",
       "created_at": "timestamp DEFAULT",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "link_type": "varchar(100) NOT NULL",
       "name": "varchar(255) NOT NULL",
       "owner": "varchar(100) NOT NULL",
       "owner_id": "varchar NOT NULL",
-      "project_id": "integer",
-      "solution_ids": "integer[]",
+      "project_id": "uuid",
+      "solution_ids": "uuid[]",
       "updated_at": "timestamp DEFAULT",
       "url": "text NOT NULL"
     },
@@ -1730,13 +1730,13 @@
   },
   "map_assignment_overrides": {
     "columns": {
-      "entity_id": "integer NOT NULL",
+      "entity_id": "uuid NOT NULL",
       "entity_type": "varchar(50) NOT NULL",
       "field_name": "varchar(100) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "overridden_at": "timestamp DEFAULT",
       "overridden_by_user_id": "varchar",
-      "project_id": "integer NOT NULL"
+      "project_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "unique_map_assignment_override(entity_type,entity_id,field_name)"
@@ -1776,8 +1776,8 @@
       "cascade_team_owned_phases_to_steps": "boolean NOT NULL DEFAULT",
       "cascade_team_owned_steps_to_tasks": "boolean NOT NULL DEFAULT",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
-      "project_id": "integer",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "project_id": "uuid",
       "updated_at": "timestamp DEFAULT"
     },
     "uniqueConstraints": [],
@@ -1785,12 +1785,12 @@
   },
   "map_links": {
     "columns": {
-      "entity_id": "integer NOT NULL",
+      "entity_id": "uuid NOT NULL",
       "entity_type": "varchar(50) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "label": "varchar(255)",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "target_id_or_url": "text NOT NULL",
       "target_type": "varchar(50) NOT NULL"
     },
@@ -1801,19 +1801,19 @@
     "columns": {
       "additional_internal_user_id": "varchar",
       "assigned_to_customer_user_id": "varchar",
-      "assigned_to_team_id": "integer",
+      "assigned_to_team_id": "uuid",
       "assigned_to_user_id": "varchar",
       "completed_date": "timestamp",
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "due_date": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
       "order_index": "integer NOT NULL DEFAULT",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "send_external_emails": "boolean NOT NULL DEFAULT",
-      "stage_id": "integer",
+      "stage_id": "uuid",
       "start_date": "timestamp",
       "status": "varchar(50) NOT NULL DEFAULT",
       "team_owned": "varchar(100) DEFAULT",
@@ -1826,18 +1826,18 @@
     "columns": {
       "additional_internal_user_id": "varchar",
       "assigned_to_customer_user_id": "varchar",
-      "assigned_to_team_id": "integer",
+      "assigned_to_team_id": "uuid",
       "assigned_to_user_id": "varchar",
       "completed_date": "timestamp",
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "due_date": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
       "order_index": "integer NOT NULL DEFAULT",
-      "phase_id": "integer NOT NULL",
-      "project_id": "integer NOT NULL",
+      "phase_id": "uuid NOT NULL",
+      "project_id": "uuid NOT NULL",
       "send_external_emails": "boolean NOT NULL DEFAULT",
       "start_date": "timestamp",
       "status": "varchar(50) NOT NULL DEFAULT",
@@ -1850,10 +1850,10 @@
   "map_task_criteria": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "criterion_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "project_id": "integer NOT NULL",
-      "task_id": "integer NOT NULL"
+      "criterion_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "project_id": "uuid NOT NULL",
+      "task_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "uq_map_task_criterion(task_id,criterion_id)"
@@ -1864,23 +1864,23 @@
     "columns": {
       "additional_internal_user_id": "varchar",
       "assigned_to_customer_user_id": "varchar",
-      "assigned_to_team_id": "integer",
+      "assigned_to_team_id": "uuid",
       "assigned_to_user_id": "varchar",
       "completed_date": "timestamp",
       "created_at": "timestamp DEFAULT",
-      "depends_on_task_id": "integer",
+      "depends_on_task_id": "uuid",
       "description": "text",
       "due_date": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
       "order_index": "integer NOT NULL DEFAULT",
-      "phase_id": "integer NOT NULL",
-      "project_id": "integer NOT NULL",
+      "phase_id": "uuid NOT NULL",
+      "project_id": "uuid NOT NULL",
       "send_external_emails": "boolean NOT NULL DEFAULT",
       "start_date": "timestamp",
       "status": "varchar(50) NOT NULL DEFAULT",
-      "step_id": "integer NOT NULL",
+      "step_id": "uuid NOT NULL",
       "team_owned": "varchar(100) DEFAULT",
       "updated_at": "timestamp DEFAULT"
     },
@@ -1890,11 +1890,11 @@
   "map_template_applications": {
     "columns": {
       "applied_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "mode": "varchar(50) NOT NULL DEFAULT",
-      "project_id": "integer NOT NULL",
-      "template_id": "integer NOT NULL"
+      "project_id": "uuid NOT NULL",
+      "template_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -1905,14 +1905,14 @@
       "default_start_offset_days": "integer DEFAULT",
       "description": "text",
       "expected_days": "integer DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "local_key": "varchar(100) NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
       "order_index": "integer NOT NULL DEFAULT",
       "send_external_emails": "boolean NOT NULL DEFAULT",
-      "stage_id": "integer",
-      "template_id": "integer NOT NULL"
+      "stage_id": "uuid",
+      "template_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "uq_template_phase_local_key(template_id,local_key)"
@@ -1926,7 +1926,7 @@
       "default_status": "varchar(50) NOT NULL DEFAULT",
       "description": "text",
       "expected_days": "integer DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "local_key": "varchar(100) NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
@@ -1934,7 +1934,7 @@
       "phase_local_key": "varchar(100) NOT NULL",
       "send_external_emails": "boolean NOT NULL DEFAULT",
       "team_owned": "varchar(100) DEFAULT",
-      "template_id": "integer NOT NULL"
+      "template_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "uq_template_step_local_key(template_id,local_key)"
@@ -1948,7 +1948,7 @@
       "default_status": "varchar(50) NOT NULL DEFAULT",
       "description": "text",
       "expected_hours": "numeric(5, 2) DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
       "order_index": "integer NOT NULL DEFAULT",
@@ -1956,7 +1956,7 @@
       "send_external_emails": "boolean NOT NULL DEFAULT",
       "step_local_key": "varchar(100) NOT NULL",
       "team_owned": "varchar(100) DEFAULT",
-      "template_id": "integer NOT NULL"
+      "template_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -1965,10 +1965,10 @@
     "columns": {
       "created_at": "timestamp DEFAULT",
       "created_by_user_id": "varchar",
-      "customer_id": "integer",
+      "customer_id": "uuid",
       "description": "text",
       "icon": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_system": "boolean DEFAULT",
@@ -1984,11 +1984,11 @@
   },
   "mcp_tool_calls": {
     "columns": {
-      "api_key_id": "integer",
+      "api_key_id": "uuid",
       "args_hash": "varchar(64)",
       "called_at": "timestamp NOT NULL DEFAULT",
       "error": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "latency_ms": "integer",
       "status": "varchar(16) NOT NULL",
@@ -2000,7 +2000,7 @@
   "metric_snapshots": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "metadata": "jsonb",
       "metric_key": "varchar NOT NULL",
       "snapshot_date": "timestamp NOT NULL",
@@ -2036,7 +2036,7 @@
     "columns": {
       "api_key_enc": "text",
       "host_url": "varchar(500)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_enabled": "boolean NOT NULL DEFAULT",
       "last_test_error": "text",
       "last_test_result": "varchar(50)",
@@ -2049,9 +2049,9 @@
   },
   "outcome_actions": {
     "columns": {
-      "action_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "outcome_id": "integer NOT NULL"
+      "action_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "outcome_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -2067,7 +2067,7 @@
       "escalate_after_days": "integer",
       "frequency_interval": "integer",
       "grace_days": "integer NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "logic_mode": "varchar(30) NOT NULL DEFAULT",
       "lost_rule": "varchar(20) NOT NULL DEFAULT",
       "lost_statuses": "text[] NOT NULL DEFAULT",
@@ -2084,7 +2084,7 @@
     "columns": {
       "code": "varchar(100) NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "label": "varchar(100)",
       "outcome_type": "varchar(20) NOT NULL",
@@ -2102,9 +2102,9 @@
       "closed_at": "timestamp NOT NULL DEFAULT",
       "created_at": "timestamp DEFAULT",
       "escalated_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "outcome_type": "varchar(20) NOT NULL",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "reason": "text",
       "reminded_at": "timestamp",
       "required": "boolean NOT NULL DEFAULT",
@@ -2122,10 +2122,10 @@
     "columns": {
       "due_date": "varchar(10) NOT NULL",
       "graph_event_id": "text NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "item_id": "integer NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "item_id": "uuid NOT NULL",
       "item_type": "varchar(8) NOT NULL",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "subject": "text NOT NULL",
       "synced_at": "timestamp NOT NULL DEFAULT",
       "user_id": "varchar NOT NULL"
@@ -2170,7 +2170,7 @@
       "description": "text NOT NULL DEFAULT",
       "icon": "varchar(60) NOT NULL",
       "icon_color": "varchar(7) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_system": "boolean NOT NULL DEFAULT",
       "link_type": "varchar(10) NOT NULL",
@@ -2186,45 +2186,45 @@
   },
   "product_actions": {
     "columns": {
-      "action_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "product_id": "integer NOT NULL"
+      "action_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "product_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "product_components": {
     "columns": {
-      "component_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "product_id": "integer NOT NULL"
+      "component_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "product_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "product_criteria": {
     "columns": {
-      "criteria_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
-      "product_id": "integer NOT NULL"
+      "criteria_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "product_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "product_outcomes": {
     "columns": {
-      "id": "serial NOT NULL DEFAULT PK",
-      "outcome_id": "integer NOT NULL",
-      "product_id": "integer NOT NULL"
+      "id": "uuid NOT NULL DEFAULT PK",
+      "outcome_id": "uuid NOT NULL",
+      "product_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
   },
   "product_value_mappings": {
     "columns": {
-      "id": "serial NOT NULL DEFAULT PK",
-      "product_id": "integer NOT NULL",
-      "value_mapping_id": "integer NOT NULL"
+      "id": "uuid NOT NULL DEFAULT PK",
+      "product_id": "uuid NOT NULL",
+      "value_mapping_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -2235,9 +2235,9 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "docs_repo_config_id": "integer",
-      "documentation_link_id": "integer",
-      "id": "serial NOT NULL DEFAULT PK",
+      "docs_repo_config_id": "uuid",
+      "documentation_link_id": "uuid",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_system": "boolean DEFAULT",
@@ -2254,15 +2254,15 @@
   },
   "project_assumptions": {
     "columns": {
-      "assumption_id": "integer NOT NULL",
+      "assumption_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "notes": "text",
-      "project_id": "integer NOT NULL",
-      "solution_id": "integer",
-      "solution_ids": "integer[]",
+      "project_id": "uuid NOT NULL",
+      "solution_id": "uuid",
+      "solution_ids": "uuid[]",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar",
       "validation_check": "text"
@@ -2275,10 +2275,10 @@
       "change_type": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
       "field_name": "varchar NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "new_value": "text",
       "old_value": "text",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "user_email": "varchar NOT NULL",
       "user_id": "varchar NOT NULL",
       "user_name": "varchar NOT NULL"
@@ -2289,19 +2289,19 @@
   "project_competitors": {
     "columns": {
       "competitive_stage": "varchar(100)",
-      "competitor_id": "integer NOT NULL",
+      "competitor_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_customer_incumbent": "boolean DEFAULT",
       "is_replacement_target": "boolean DEFAULT",
       "notes": "text",
       "outcome_notes": "text",
       "owner_user_id": "varchar",
       "pricing_pressure": "varchar(100)",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "relationship_type": "varchar(100)",
-      "solution_id": "integer",
-      "space_id": "integer",
+      "solution_id": "uuid",
+      "space_id": "uuid",
       "threat_level": "varchar(50)",
       "updated_at": "timestamp DEFAULT"
     },
@@ -2314,7 +2314,7 @@
       "crm_provider": "varchar(32) NOT NULL",
       "is_closed": "boolean NOT NULL DEFAULT",
       "is_won": "boolean NOT NULL DEFAULT",
-      "project_id": "integer NOT NULL PK"
+      "project_id": "uuid NOT NULL PK"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -2326,19 +2326,19 @@
       "assigned_user_ids": "text[]",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
-      "dependency_id": "integer NOT NULL",
+      "dependency_id": "uuid NOT NULL",
       "description": "text",
       "due_date": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "notes": "text",
       "owner": "varchar(255)",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "show_on_success_criteria": "boolean DEFAULT",
-      "solution_id": "integer",
-      "solution_ids": "integer[]",
+      "solution_id": "uuid",
+      "solution_ids": "uuid[]",
       "status": "varchar(50) DEFAULT",
-      "success_criteria_id": "integer",
-      "success_criteria_ids": "integer[]",
+      "success_criteria_id": "uuid",
+      "success_criteria_ids": "uuid[]",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar",
       "validation_check": "text"
@@ -2348,11 +2348,11 @@
   },
   "project_gap_links": {
     "columns": {
-      "gap_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "gap_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
       "linked_at": "timestamp DEFAULT",
       "linked_by": "varchar",
-      "project_id": "integer NOT NULL"
+      "project_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "unique_gap_project_link(gap_id,project_id)"
@@ -2363,15 +2363,15 @@
     "columns": {
       "created_at": "timestamp DEFAULT",
       "criticality": "text NOT NULL",
-      "customer_id": "integer",
+      "customer_id": "uuid",
       "description": "text NOT NULL",
       "final_disposition_date": "timestamp",
       "gap_name": "text NOT NULL",
       "gap_type": "text NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "impacted_component": "text",
       "impacted_solution": "text NOT NULL",
-      "project_id": "integer",
+      "project_id": "uuid",
       "reported_by": "varchar",
       "resolution_owner": "text",
       "status": "text NOT NULL",
@@ -2384,9 +2384,9 @@
   "project_handoff_contacts": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "order_index": "integer NOT NULL DEFAULT",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "responsibility": "varchar(100)",
       "user_id": "varchar NOT NULL"
     },
@@ -2398,9 +2398,9 @@
   "project_map_notification_settings": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "phases_settings": "text[] DEFAULT",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "steps_settings": "text[] DEFAULT",
       "tasks_settings": "text[] DEFAULT",
       "updated_at": "timestamp DEFAULT",
@@ -2415,9 +2415,9 @@
     "columns": {
       "assignment_roles": "text[]",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "map_name": "varchar(500) NOT NULL",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "template_name": "varchar(255)",
       "updated_at": "timestamp DEFAULT"
     },
@@ -2426,9 +2426,9 @@
   },
   "project_message_reads": {
     "columns": {
-      "id": "serial NOT NULL DEFAULT PK",
-      "last_read_message_id": "integer NOT NULL",
-      "project_id": "integer NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "last_read_at": "timestamp NOT NULL DEFAULT",
+      "project_id": "uuid NOT NULL",
       "read_at": "timestamp NOT NULL DEFAULT",
       "user_id": "varchar NOT NULL"
     },
@@ -2443,8 +2443,8 @@
       "body": "text NOT NULL",
       "created_at": "timestamp NOT NULL DEFAULT",
       "deleted_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
-      "project_id": "integer NOT NULL"
+      "id": "uuid NOT NULL DEFAULT PK",
+      "project_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -2453,26 +2453,26 @@
     "columns": {
       "ai_assist": "jsonb",
       "close_snapshot": "jsonb",
-      "competitor_ids": "integer[]",
+      "competitor_ids": "uuid[]",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "executive_summary": "text",
       "external_system_id": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
-      "linked_criteria_ids": "integer[]",
-      "linked_gap_ids": "integer[]",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "linked_criteria_ids": "uuid[]",
+      "linked_gap_ids": "uuid[]",
       "outcome_type": "varchar(20) NOT NULL",
       "pain_rating": "integer",
       "political_alignment_score": "integer",
-      "primary_gap_id": "integer",
+      "primary_gap_id": "uuid",
       "primary_reason_code": "varchar(100) NOT NULL",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "secondary_reason_codes": "text[]",
       "tcc_approved": "boolean DEFAULT",
       "technical_fit_score": "integer",
       "updated_at": "timestamp DEFAULT",
       "validation_influence": "varchar(20)",
-      "winning_competitor_id": "integer"
+      "winning_competitor_id": "uuid"
     },
     "uniqueConstraints": [
       "unique_project_outcome(project_id)"
@@ -2488,14 +2488,14 @@
       "confidence": "numeric(3, 2)",
       "created_at": "timestamp DEFAULT",
       "criteria_scores": "jsonb",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "overall_risk_score": "numeric(5, 2) NOT NULL",
-      "project_id": "integer",
+      "project_id": "uuid",
       "raw_prompt": "text",
       "raw_response": "text",
       "recommendations": "text[]",
       "risk_level": "varchar NOT NULL",
-      "ruleset_id": "integer",
+      "ruleset_id": "uuid",
       "trigger_reasons": "text[]"
     },
     "uniqueConstraints": [],
@@ -2517,7 +2517,7 @@
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_starred": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
-      "map_template_id": "integer",
+      "map_template_id": "uuid",
       "map_template_name": "varchar(255)",
       "name": "varchar(255) NOT NULL",
       "policy_considerations": "text",
@@ -2533,7 +2533,7 @@
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar",
       "usage_count": "integer DEFAULT",
-      "validation_criteria_template_id": "integer",
+      "validation_criteria_template_id": "uuid",
       "validation_criteria_template_name": "varchar(255)"
     },
     "uniqueConstraints": [],
@@ -2546,7 +2546,7 @@
       "additional_supporting_team": "text[]",
       "business_problem": "text",
       "completed_date": "timestamp",
-      "compliance_regulations": "integer[]",
+      "compliance_regulations": "uuid[]",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "crm_account_id": "varchar(64)",
@@ -2555,7 +2555,7 @@
       "current_situation": "text",
       "customer_access_level": "varchar DEFAULT",
       "customer_artifacts": "jsonb",
-      "customer_id": "integer",
+      "customer_id": "uuid",
       "customer_logo": "text",
       "customer_name": "varchar NOT NULL",
       "customer_objective": "text",
@@ -2570,12 +2570,12 @@
       "environment": "varchar(100)",
       "feedback_comments": "text",
       "forecast_category": "varchar(100)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "industry": "varchar(255)",
-      "infrastructure_profile_id": "integer",
+      "infrastructure_profile_id": "uuid",
       "is_demo": "boolean NOT NULL DEFAULT",
       "last_risk_analysis": "timestamp",
-      "map_template_id": "integer",
+      "map_template_id": "uuid",
       "map_template_name": "varchar(255)",
       "mgmt_notes": "text",
       "name": "varchar(100)",
@@ -2598,7 +2598,7 @@
       "specialist_engineer_id": "varchar",
       "start_date": "timestamp",
       "status": "varchar DEFAULT",
-      "subteam_id": "integer",
+      "subteam_id": "uuid",
       "supporting_engineers": "text[]",
       "tags": "text[]",
       "tap_tcc_approved": "boolean",
@@ -2607,11 +2607,11 @@
       "tcc_last_name": "varchar",
       "tcc_use_project_user": "boolean",
       "tcc_user_id": "varchar",
-      "team_id": "integer",
+      "team_id": "uuid",
       "template_id": "varchar",
       "type": "varchar(100)",
       "updated_at": "timestamp DEFAULT",
-      "validation_criteria_template_id": "integer"
+      "validation_criteria_template_id": "uuid"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -2622,7 +2622,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "name": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -2636,11 +2636,11 @@
       "acknowledged_at": "timestamp",
       "acknowledged_by": "varchar",
       "alert_type": "varchar NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "message": "text NOT NULL",
-      "project_id": "integer",
+      "project_id": "uuid",
       "recipients": "text[]",
-      "risk_prediction_id": "integer",
+      "risk_prediction_id": "uuid",
       "sent_at": "timestamp DEFAULT",
       "severity": "varchar NOT NULL"
     },
@@ -2655,10 +2655,10 @@
       "data_sources": "jsonb",
       "description": "text",
       "doc_sections": "jsonb",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "name": "varchar NOT NULL",
-      "ruleset_id": "integer",
+      "ruleset_id": "uuid",
       "severity": "varchar DEFAULT",
       "trigger_conditions": "jsonb",
       "updated_at": "timestamp DEFAULT",
@@ -2673,7 +2673,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "name": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -2684,9 +2684,9 @@
   "role_permissions": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "permission": "varchar NOT NULL",
-      "role_id": "integer NOT NULL",
+      "role_id": "uuid NOT NULL",
       "section": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
     },
@@ -2700,7 +2700,7 @@
       "description": "text",
       "display_name": "varchar NOT NULL",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
       "name": "varchar NOT NULL",
@@ -2714,7 +2714,7 @@
       "created_at": "timestamp DEFAULT",
       "expires_at": "timestamp NOT NULL",
       "fields": "jsonb NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_custom_object": "boolean DEFAULT",
       "key_prefix": "varchar",
       "last_refreshed_at": "timestamp DEFAULT",
@@ -2735,7 +2735,7 @@
       "crm_provider": "varchar NOT NULL DEFAULT",
       "default_value": "text",
       "direction": "varchar NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_case_insensitive": "boolean DEFAULT",
       "is_required": "boolean DEFAULT",
@@ -2764,7 +2764,7 @@
       "custom_domain": "varchar",
       "environment": "varchar NOT NULL DEFAULT",
       "evaluation_object_api_name": "varchar DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_mock_mode": "boolean DEFAULT",
       "last_test_error": "text",
@@ -2783,7 +2783,7 @@
       "cqi_record_id": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
       "crm_provider": "varchar NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "last_inbound_sync": "timestamp",
       "last_outbound_sync": "timestamp",
       "link_status": "varchar NOT NULL DEFAULT",
@@ -2813,7 +2813,7 @@
       "debounce_seconds": "integer DEFAULT",
       "entity": "varchar NOT NULL",
       "event_enabled": "boolean DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "manual_enabled": "boolean DEFAULT",
       "notify_on_conflict": "boolean DEFAULT",
       "notify_on_error": "boolean DEFAULT",
@@ -2838,7 +2838,7 @@
       "created_at": "timestamp DEFAULT",
       "direction": "varchar NOT NULL",
       "error_message": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "priority": "integer DEFAULT",
       "process_after": "timestamp",
       "processed_at": "timestamp",
@@ -2861,11 +2861,11 @@
       "cqi_record_id": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
       "direction": "varchar NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "message": "text",
       "resolved_at": "timestamp",
       "resolved_by": "varchar",
-      "run_id": "integer NOT NULL",
+      "run_id": "uuid NOT NULL",
       "sf_object_type": "varchar",
       "sf_record_id": "varchar",
       "status": "varchar NOT NULL"
@@ -2885,7 +2885,7 @@
       "entity": "varchar NOT NULL",
       "error_count": "integer DEFAULT",
       "error_summary": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "metadata": "jsonb",
       "mode": "varchar NOT NULL",
       "oauth_mode": "varchar",
@@ -2904,11 +2904,11 @@
     "columns": {
       "cqi_value": "varchar NOT NULL",
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_default": "boolean DEFAULT",
       "is_primary_outbound": "boolean DEFAULT",
-      "mapping_id": "integer NOT NULL",
+      "mapping_id": "uuid NOT NULL",
       "sf_value": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
     },
@@ -2922,7 +2922,7 @@
       "applied_at": "timestamp with time zone NOT NULL DEFAULT",
       "error_message": "text",
       "filename": "text NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "sql_state": "varchar(16)",
       "success": "boolean NOT NULL",
       "user_email": "varchar(255)",
@@ -2945,7 +2945,7 @@
       "created_at": "timestamp DEFAULT",
       "display_name": "varchar(255)",
       "filename": "varchar(255) NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "updated_at": "timestamp DEFAULT"
     },
     "uniqueConstraints": [],
@@ -2987,7 +2987,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "icon": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "name": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT"
@@ -3010,7 +3010,7 @@
       "enabled": "boolean DEFAULT",
       "gcs_bucket_name": "text",
       "gcs_key_json": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "provider": "varchar NOT NULL DEFAULT",
       "singleton_key": "boolean NOT NULL DEFAULT",
       "updated_at": "timestamp DEFAULT",
@@ -3024,7 +3024,7 @@
       "created_at": "timestamp NOT NULL DEFAULT",
       "role": "varchar(10) NOT NULL DEFAULT",
       "source": "varchar(10) NOT NULL DEFAULT",
-      "subteam_id": "integer NOT NULL",
+      "subteam_id": "uuid NOT NULL",
       "user_id": "varchar NOT NULL"
     },
     "uniqueConstraints": [],
@@ -3036,12 +3036,12 @@
     "columns": {
       "created_at": "timestamp NOT NULL DEFAULT",
       "crm_departments": "text[] NOT NULL DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "kind": "varchar(20)",
       "name": "varchar(120) NOT NULL",
-      "parent_subteam_id": "integer",
-      "team_id": "integer NOT NULL",
+      "parent_subteam_id": "uuid",
+      "team_id": "uuid NOT NULL",
       "updated_at": "timestamp NOT NULL DEFAULT"
     },
     "uniqueConstraints": [],
@@ -3054,14 +3054,14 @@
       "created_at": "timestamp DEFAULT",
       "criterion": "text",
       "expected_outcome": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "line_number": "integer",
-      "map_phase_id": "integer",
+      "map_phase_id": "uuid",
       "notes": "text",
       "priority": "varchar(20) NOT NULL DEFAULT",
       "product_name": "varchar(255)",
-      "project_id": "integer NOT NULL",
+      "project_id": "uuid NOT NULL",
       "status": "varchar(50) DEFAULT",
       "updated_at": "timestamp DEFAULT",
       "value_mapping_name": "text"
@@ -3075,15 +3075,15 @@
       "alternatives_tried": "text",
       "application_page": "varchar NOT NULL",
       "assigned_to_user_id": "varchar",
-      "attachment_document_id": "integer",
+      "attachment_document_id": "uuid",
       "browser": "varchar",
       "created_at": "timestamp DEFAULT",
-      "customer_id": "integer",
+      "customer_id": "uuid",
       "description": "text NOT NULL",
       "desired_location": "varchar",
       "expected_behavior": "text",
       "frequency": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "internal_notes": "text",
       "is_blocking": "boolean",
       "os": "varchar",
@@ -3113,9 +3113,9 @@
       "content": "text NOT NULL",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar NOT NULL",
-      "email_template_id": "integer",
+      "email_template_id": "uuid",
       "end_date": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "send_email": "boolean DEFAULT",
@@ -3137,7 +3137,7 @@
     "columns": {
       "created_at": "timestamp DEFAULT",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "key": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar",
@@ -3152,7 +3152,7 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar NOT NULL",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(100) NOT NULL"
     },
@@ -3164,7 +3164,7 @@
       "created_at": "timestamp NOT NULL DEFAULT",
       "is_default": "boolean NOT NULL DEFAULT",
       "source": "varchar(10) NOT NULL DEFAULT",
-      "team_id": "integer NOT NULL",
+      "team_id": "uuid NOT NULL",
       "user_id": "varchar NOT NULL"
     },
     "uniqueConstraints": [],
@@ -3178,7 +3178,7 @@
       "crm_departments": "text[] NOT NULL DEFAULT",
       "description": "text",
       "icon": "varchar(60)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean NOT NULL DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "manager_user_id": "varchar",
@@ -3196,7 +3196,7 @@
       "created_at": "timestamp DEFAULT",
       "description": "text",
       "display_order": "integer DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "name": "varchar(255) NOT NULL",
@@ -3220,10 +3220,10 @@
   },
   "user_accounts": {
     "columns": {
-      "account_id": "integer NOT NULL",
+      "account_id": "uuid NOT NULL",
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "user_id": "varchar NOT NULL"
     },
     "uniqueConstraints": [
@@ -3236,7 +3236,7 @@
       "column_order": "jsonb NOT NULL",
       "created_at": "timestamp DEFAULT",
       "dimension": "varchar NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "updated_at": "timestamp DEFAULT",
       "user_id": "varchar NOT NULL"
     },
@@ -3248,7 +3248,7 @@
   "user_email_preferences": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "notification_digest": "varchar(16) NOT NULL DEFAULT",
       "overall_preference": "varchar DEFAULT",
       "phases_preference": "varchar DEFAULT",
@@ -3264,7 +3264,7 @@
   },
   "user_holiday_calendars": {
     "columns": {
-      "calendar_id": "integer NOT NULL",
+      "calendar_id": "uuid NOT NULL",
       "user_id": "varchar NOT NULL"
     },
     "uniqueConstraints": [],
@@ -3278,7 +3278,7 @@
       "account_label": "varchar(320)",
       "connected_at": "timestamp DEFAULT",
       "expires_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "instance_url": "text",
       "provider": "varchar NOT NULL",
       "refresh_token": "text",
@@ -3295,11 +3295,11 @@
       "actor_user_id": "varchar",
       "created_at": "timestamp NOT NULL DEFAULT",
       "emailed_at": "timestamp",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "kind": "varchar(64) NOT NULL",
       "link_path": "varchar(512)",
       "params": "jsonb NOT NULL DEFAULT",
-      "project_id": "integer",
+      "project_id": "uuid",
       "read_at": "timestamp",
       "user_id": "varchar NOT NULL"
     },
@@ -3309,7 +3309,7 @@
   "user_permissions": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "permission": "varchar NOT NULL",
       "section": "varchar NOT NULL",
       "updated_at": "timestamp DEFAULT",
@@ -3321,8 +3321,8 @@
   "user_report_favorites": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
-      "report_id": "integer NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
+      "report_id": "uuid NOT NULL",
       "report_type": "varchar(50) NOT NULL",
       "system_report_id": "varchar(100)",
       "user_id": "varchar NOT NULL"
@@ -3352,7 +3352,7 @@
       "created_by": "varchar",
       "end_date": "date NOT NULL",
       "external_id": "varchar(512)",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "note": "varchar(200)",
       "source": "varchar(20) NOT NULL DEFAULT",
       "start_date": "date NOT NULL",
@@ -3376,7 +3376,7 @@
   },
   "users": {
     "columns": {
-      "account_id": "integer",
+      "account_id": "uuid",
       "all_accounts_access": "boolean DEFAULT",
       "allowed_login_methods": "varchar NOT NULL DEFAULT",
       "approved_at": "timestamp",
@@ -3400,7 +3400,7 @@
       "is_active": "boolean DEFAULT",
       "is_approved": "boolean DEFAULT",
       "is_protected": "boolean DEFAULT",
-      "last_accessed_project_id": "integer",
+      "last_accessed_project_id": "uuid",
       "last_login": "timestamp",
       "last_name": "varchar",
       "login_count": "integer DEFAULT",
@@ -3443,11 +3443,11 @@
   "validation_criteria_template_links": {
     "columns": {
       "created_at": "timestamp DEFAULT",
-      "from_id": "integer NOT NULL",
-      "id": "serial NOT NULL DEFAULT PK",
+      "from_id": "uuid NOT NULL",
+      "id": "uuid NOT NULL DEFAULT PK",
       "link_type": "varchar(50) NOT NULL",
-      "template_id": "integer NOT NULL",
-      "to_id": "integer NOT NULL"
+      "template_id": "uuid NOT NULL",
+      "to_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [
       "unique_template_link(template_id,from_id,to_id,link_type)"
@@ -3460,14 +3460,14 @@
       "created_by": "varchar NOT NULL",
       "description": "text",
       "icon": "varchar(100) DEFAULT",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "instance_entities": "jsonb DEFAULT",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "is_starred": "boolean DEFAULT",
       "is_system": "boolean DEFAULT",
       "name": "varchar(255) NOT NULL",
-      "root_solution_id": "integer",
+      "root_solution_id": "uuid",
       "updated_at": "timestamp DEFAULT",
       "updated_by": "varchar"
     },
@@ -3479,7 +3479,7 @@
       "created_at": "timestamp DEFAULT",
       "created_by": "varchar",
       "description": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_all_solutions": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
@@ -3511,17 +3511,17 @@
       "created_at": "timestamp DEFAULT",
       "delivered_at": "timestamp",
       "error_message": "text",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_demo": "boolean NOT NULL DEFAULT",
       "payload_sent": "jsonb",
-      "project_id": "integer",
+      "project_id": "uuid",
       "response_body": "text",
       "response_time_ms": "integer",
-      "rule_id": "integer",
+      "rule_id": "uuid",
       "status_code": "integer",
       "success": "boolean DEFAULT",
       "trigger_key": "varchar NOT NULL",
-      "webhook_id": "integer NOT NULL"
+      "webhook_id": "uuid NOT NULL"
     },
     "uniqueConstraints": [],
     "primaryKeys": []
@@ -3533,7 +3533,7 @@
       "description": "text",
       "endpoint_url": "text NOT NULL",
       "headers": "jsonb",
-      "id": "serial NOT NULL DEFAULT PK",
+      "id": "uuid NOT NULL DEFAULT PK",
       "is_active": "boolean DEFAULT",
       "is_demo": "boolean NOT NULL DEFAULT",
       "max_retries": "integer DEFAULT",

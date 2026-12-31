@@ -5,6 +5,7 @@
 // account already linked to another account is refused with that account's
 // name. Anyone internal can ask the Admins for an exception.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -22,8 +23,8 @@ const state = vi.hoisted(() => ({
 const storageMock = vi.hoisted(() => ({
   getUserPermissions: vi.fn(async () => [{ section: "project.customers", permission: "edit" }]),
   getCustomer: vi.fn(async () => state.customer),
-  createCustomer: vi.fn(async (data: Record<string, unknown>) => ({ id: 9, ...data })),
-  updateCustomer: vi.fn(async (_id: number, data: Record<string, unknown>) => ({ id: 5, ...data })),
+  createCustomer: vi.fn(async (data: Record<string, unknown>) => ({ id: testId(9), ...data })),
+  updateCustomer: vi.fn(async (_id: number, data: Record<string, unknown>) => ({ id: testId(5), ...data })),
   findCustomerByCrmAccount: vi.fn(async () => state.holder),
   getAllowedDomainsByAccountId: vi.fn(async () => []),
   getAllowedDomainByDomain: vi.fn(async () => undefined),
@@ -69,7 +70,7 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 beforeEach(() => {
   state.user = { id: "u1", role: "Engineer", email: "e@example.com", firstName: "Eve", lastName: "Engineer" };
   state.crm = "salesforce";
-  state.customer = { id: 5, accountName: "Acme", salesforceAccountUrl: SF_URL, contactUsers: [] };
+  state.customer = { id: testId(5), accountName: "Acme", salesforceAccountUrl: SF_URL, contactUsers: [] };
   state.holder = undefined;
   vi.clearAllMocks();
 });
@@ -110,12 +111,12 @@ describe("create account with a CRM active", () => {
   });
 
   it("refuses a CRM account another account already holds, naming it", async () => {
-    state.holder = { id: 3, accountName: "Acme" };
+    state.holder = { id: testId(3), accountName: "Acme" };
     const res = await send("POST", "/api/customers", { ...NEW_ACCOUNT, salesforceAccountUrl: SF_URL });
     expect(res.status).toBe(409);
     const body = await res.json();
     expect(body.errorCode).toBe("crm_account_already_linked");
-    expect(body.existingAccount).toEqual({ id: 3, accountName: "Acme" });
+    expect(body.existingAccount).toEqual({ id: testId(3), accountName: "Acme" });
   });
 
   it("needs no link with no CRM", async () => {
@@ -127,26 +128,26 @@ describe("create account with a CRM active", () => {
 
 describe("update account with a CRM active", () => {
   it("makes removing a link Admin-only", async () => {
-    const res = await send("PUT", "/api/customers/5", { ...NEW_ACCOUNT, salesforceAccountUrl: "" });
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...NEW_ACCOUNT, salesforceAccountUrl: "" });
     expect(res.status).toBe(403);
     expect(storageMock.updateCustomer).not.toHaveBeenCalled();
 
     state.user = { ...state.user, id: "a1", role: "Admin" };
-    const ok = await send("PUT", "/api/customers/5", { ...NEW_ACCOUNT, salesforceAccountUrl: "", crmLinkExceptionReason: "Merged away" });
+    const ok = await send("PUT", `/api/customers/${testId(5)}`, { ...NEW_ACCOUNT, salesforceAccountUrl: "", crmLinkExceptionReason: "Merged away" });
     expect(ok.status).toBe(200);
   });
 
   it("keeps an account saved unlinked before the rule editable", async () => {
-    state.customer = { id: 5, accountName: "Legacy", salesforceAccountUrl: null, contactUsers: [] };
-    const res = await send("PUT", "/api/customers/5", { ...NEW_ACCOUNT, salesforceAccountUrl: "" });
+    state.customer = { id: testId(5), accountName: "Legacy", salesforceAccountUrl: null, contactUsers: [] };
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...NEW_ACCOUNT, salesforceAccountUrl: "" });
     expect(res.status).toBe(200);
   });
 
   it("clears a stored exception once the account is linked", async () => {
-    state.customer = { id: 5, accountName: "Legacy", salesforceAccountUrl: null, contactUsers: [] };
-    const res = await send("PUT", "/api/customers/5", { ...NEW_ACCOUNT, salesforceAccountUrl: SF_URL });
+    state.customer = { id: testId(5), accountName: "Legacy", salesforceAccountUrl: null, contactUsers: [] };
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...NEW_ACCOUNT, salesforceAccountUrl: SF_URL });
     expect(res.status).toBe(200);
-    expect(storageMock.updateCustomer).toHaveBeenCalledWith(5, expect.objectContaining({ crmLinkExceptionReason: null }));
+    expect(storageMock.updateCustomer).toHaveBeenCalledWith(testId(5), expect.objectContaining({ crmLinkExceptionReason: null }));
   });
 });
 

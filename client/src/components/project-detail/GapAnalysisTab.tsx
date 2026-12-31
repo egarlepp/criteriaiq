@@ -33,10 +33,10 @@ import type { Gap } from "@shared/schema";
 import { AlignVerticalSpaceAround, Plus, Edit, Trash2, Eye, Building2, LinkIcon, Unlink } from "lucide-react";
 
 interface GapAnalysisTabProps {
-  projectId: number;
-  customerId: number | null;
+  projectId: string;
+  customerId: string | null;
   solutions: string[];
-  availableProducts: { id: number; name: string; solutionIcon?: string | null }[];
+  availableProducts: { id: string; name: string; solutionIcon?: string | null }[];
   /** Customer, Partner and Guest users read the list but can't change it. */
   readOnly?: boolean;
 }
@@ -86,14 +86,14 @@ export function GapAnalysisTab({
   type GapWithMeta = Gap & { 
     reportedByName?: string; 
     isLinked?: boolean;
-    linkId?: number;
+    linkId?: string;
     sourceProjectName?: string;
   };
 
   const { data, isLoading } = useQuery<{
     projectGaps: GapWithMeta[];
     relatedAccountGaps: (Gap & { projectName?: string; reportedByName?: string })[];
-    customerId: number | null;
+    customerId: string | null;
   }>({
     queryKey: [`/api/projects/${projectId}/gaps`],
     queryFn: async () => {
@@ -104,7 +104,7 @@ export function GapAnalysisTab({
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (gapId: number) => {
+    mutationFn: async (gapId: string) => {
       return apiRequest("DELETE", `/api/gaps/${gapId}`);
     },
     onSuccess: () => {
@@ -119,7 +119,7 @@ export function GapAnalysisTab({
   });
 
   const unlinkMutation = useMutation({
-    mutationFn: async (linkId: number) => {
+    mutationFn: async (linkId: string) => {
       return apiRequest("DELETE", `/api/projects/${projectId}/unlink-gap/${linkId}`);
     },
     onSuccess: () => {

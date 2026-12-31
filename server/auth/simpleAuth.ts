@@ -1918,7 +1918,7 @@ export async function setupSimpleAuth(app: Express) {
       // targets specific domains, the email must match one of THOSE; otherwise
       // it must match any of the account's approved domains.
       if (accountId) {
-        const accountDomains = await storage.getAllowedDomainsByAccountId(Number(accountId));
+        const accountDomains = await storage.getAllowedDomainsByAccountId(accountId);
         if (accountDomains.length === 0) {
           return res.status(400).json({
             message: "This account has no approved email domains configured. Contact your administrator.",
@@ -1927,7 +1927,7 @@ export async function setupSimpleAuth(app: Express) {
         let allowedSet = accountDomains.map((d) => d.domain.toLowerCase());
         if (accessCodeId) {
           try {
-            const code = await storage.getAccessCodeById(Number(accessCodeId));
+            const code = await storage.getAccessCodeById(accessCodeId);
             if (code?.domains && code.domains.length > 0) {
               allowedSet = code.domains.map((d) => d.toLowerCase());
             }
@@ -1959,7 +1959,7 @@ export async function setupSimpleAuth(app: Express) {
       let effectiveRole: string = DEFAULT_REGISTRATION_ROLE;
       if (accessCodeId) {
         try {
-          const code = await storage.getAccessCodeById(Number(accessCodeId));
+          const code = await storage.getAccessCodeById(accessCodeId);
           if (code?.isActive && code.assignedRole) {
             // Whitelist: only honour roles that actually exist in the roles
             // table. A stale or hand-edited code targeting a deleted role
@@ -2019,7 +2019,7 @@ export async function setupSimpleAuth(app: Express) {
       // at the code-entry step, so a hiccup here must not fail registration.
       if (accessCodeId) {
         try {
-          const code = await storage.getAccessCodeById(Number(accessCodeId));
+          const code = await storage.getAccessCodeById(accessCodeId);
           if (code) {
             await storage.validateAndUseAccessCode(code.code, user.id, email);
           }

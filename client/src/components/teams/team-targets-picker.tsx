@@ -1,6 +1,7 @@
 // Pick teams and subteams as recipients (announcements, Workflow Automation
 // actions). Saves ids; the server resolves them to people when it sends, so
 // later membership changes apply without editing the announcement or rule.
+import { shortId } from "@shared/ids";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Network, UsersRound, X } from "lucide-react";
@@ -21,7 +22,7 @@ interface TeamTargetsPickerProps {
   className?: string;
 }
 
-function toggle(list: number[], id: number): number[] {
+function toggle(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 }
 
@@ -50,12 +51,12 @@ export function TeamTargetsPicker({ value, onChange, emptyLabel, className }: Te
   const pickedBadges = [
     ...value.teamIds.map((id) => {
       const team = teams.find((x) => x.id === id);
-      return { key: `team-${id}`, label: team?.name ?? `#${id}`, icon: team?.icon ?? null, remove: () => onChange({ ...value, teamIds: toggle(value.teamIds, id) }), subteam: false };
+      return { key: `team-${id}`, label: team?.name ?? `#${shortId(id)}`, icon: team?.icon ?? null, remove: () => onChange({ ...value, teamIds: toggle(value.teamIds, id) }), subteam: false };
     }),
     ...value.subteamIds.map((id) => {
       const team = teams.find((x) => x.subteams.some((s) => s.id === id));
       const subteam = team?.subteams.find((s) => s.id === id);
-      const label = subteam && team ? `${team.name} › ${subteam.name}` : `#${id}`;
+      const label = subteam && team ? `${team.name} › ${subteam.name}` : `#${shortId(id)}`;
       return { key: `subteam-${id}`, label, icon: null, remove: () => onChange({ ...value, subteamIds: toggle(value.subteamIds, id) }), subteam: true };
     }),
   ];

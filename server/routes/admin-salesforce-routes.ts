@@ -14,6 +14,7 @@
 // service singleton) and `salesforce/fuzzy-matcher.js`. Mechanical
 // sed extraction; subsequent cleanup pass converted `storage.schema.X`
 // accesses to direct `@shared/schema` imports.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { eq, and, or, desc } from "drizzle-orm";
 import { storage } from "../storage";
@@ -156,8 +157,8 @@ export function registerAdminSalesforceRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const mappingId = parseInt(req.params.id as string);
-      if (isNaN(mappingId)) {
+      const mappingId = req.params.id as string;
+      if (!isUuid(mappingId)) {
         return res.status(400).json({ message: "Invalid mapping ID" });
       }
 
@@ -375,7 +376,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
       const { id } = req.params;
       const { salesforceMappingService } = await import('../salesforce/index.js');
       if (req.body?.direction !== undefined || req.body?.cqiEntity !== undefined) {
-        const current = await salesforceMappingService.getMapping(parseInt(id, 10));
+        const current = await salesforceMappingService.getMapping(id);
         const directionProblem = accountMappingDirectionProblem(
           req.body?.cqiEntity ?? current?.cqiEntity,
           req.body?.direction ?? current?.direction,
@@ -383,7 +384,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
         if (directionProblem) return res.status(400).json({ message: directionProblem, errorCode: 'account_mapping_inbound_only' });
       }
       const mapping = await salesforceMappingService.updateMapping(
-        parseInt(id, 10),
+        id,
         req.body,
         req.session.user.id
       );
@@ -408,7 +409,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
 
       const { id } = req.params;
       const { salesforceMappingService } = await import('../salesforce/index.js');
-      const deleted = await salesforceMappingService.deleteMapping(parseInt(id, 10));
+      const deleted = await salesforceMappingService.deleteMapping(id);
       
       if (!deleted) {
         return res.status(404).json({ message: "Mapping not found" });
@@ -436,14 +437,14 @@ export function registerAdminSalesforceRoutes(app: Express) {
       }
 
       const { salesforceMappingService } = await import('../salesforce/index.js');
-      await salesforceMappingService.addValueMap(parseInt(id, 10), { 
+      await salesforceMappingService.addValueMap(id, { 
         cqiValue, 
         sfValue, 
         isDefault: isDefault ?? false,
         isPrimaryOutbound: isPrimaryOutbound ?? false
       });
       
-      const mapping = await salesforceMappingService.getMapping(parseInt(id, 10));
+      const mapping = await salesforceMappingService.getMapping(id);
       
       res.json({ mapping });
     } catch (error: any) {
@@ -463,7 +464,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
       const { cqiValue, sfValue, isDefault, isPrimaryOutbound } = req.body;
 
       const { salesforceMappingService } = await import('../salesforce/index.js');
-      await salesforceMappingService.updateValueMap(parseInt(id, 10), { 
+      await salesforceMappingService.updateValueMap(id, { 
         cqiValue, 
         sfValue, 
         isDefault,
@@ -486,7 +487,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
 
       const { id } = req.params;
       const { salesforceMappingService } = await import('../salesforce/index.js');
-      const deleted = await salesforceMappingService.deleteValueMap(parseInt(id, 10));
+      const deleted = await salesforceMappingService.deleteValueMap(id);
       
       if (!deleted) {
         return res.status(404).json({ message: "Value map not found" });
@@ -525,7 +526,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
       const { getBestSuggestions } = await import('../salesforce/fuzzy-matcher.js');
       
       // Get existing mappings for this field
-      const mapping = await salesforceMappingService.getMapping(parseInt(id, 10));
+      const mapping = await salesforceMappingService.getMapping(id);
       if (!mapping) {
         return res.status(404).json({ message: "Mapping not found" });
       }
@@ -771,7 +772,7 @@ export function registerAdminSalesforceRoutes(app: Express) {
       const { id } = req.params;
 
       const { salesforceSyncService } = await import('../salesforce/index.js');
-      const run = await salesforceSyncService.getSyncRunDetails(parseInt(id, 10));
+      const run = await salesforceSyncService.getSyncRunDetails(id);
       
       if (!run) {
         return res.status(404).json({ message: "Sync run not found" });
@@ -790,8 +791,8 @@ export function registerAdminSalesforceRoutes(app: Express) {
   app.get("/api/salesforce/sync/last/:projectId", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const { projectId } = req.params;
-      const id = Number(projectId);
-      if (!Number.isInteger(id) || id <= 0) {
+      const id = projectId;
+      if (!isUuid(id)) {
         return res.status(400).json({ message: "Invalid project id" });
       }
       const user = req.session.user;

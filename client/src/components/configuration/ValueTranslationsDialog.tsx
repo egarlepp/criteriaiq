@@ -78,7 +78,7 @@ import {
 import { ResponsiveTableActionsMenu } from "@/components/ui/table-actions-menu";
 
 interface ValueMap {
-  id: number;
+  id: string;
   cqiValue: string;
   sfValue: string;
   isDefault: boolean;
@@ -86,7 +86,7 @@ interface ValueMap {
 }
 
 interface FieldMapping {
-  id: number;
+  id: string;
   cqiEntity: string;
   cqiFieldKey: string;
   cqiFieldLabel: string;
@@ -230,7 +230,7 @@ export function ValueTranslationsDialog({
   });
 
   const updateValueMapMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: Partial<{ isDefault: boolean; isPrimaryOutbound: boolean }> }) => {
+    mutationFn: async ({ id, data }: { id: string; data: Partial<{ isDefault: boolean; isPrimaryOutbound: boolean }> }) => {
       return await apiRequest('PUT', `/api/admin/salesforce/value-maps/${id}`, data);
     },
     onSuccess: () => {
@@ -243,7 +243,7 @@ export function ValueTranslationsDialog({
   });
 
   const deleteValueMapMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest('DELETE', `/api/admin/salesforce/value-maps/${id}`);
     },
     onSuccess: () => {

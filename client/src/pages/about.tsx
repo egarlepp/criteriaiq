@@ -485,13 +485,6 @@ export default function AboutPage() {
           endpoint: "/api/docs/archive-management-system",
         },
         {
-          id: "db_schema_refactor",
-          name: "Database Schema Refactor",
-          icon: HardDrive,
-          description: "Full database audit and refactor guide covering UUID primary key migration for 80+ tables, data integrity constraints, B-Tree and GIN indexing strategy, query refactoring, and risks/trade-offs analysis.",
-          endpoint: "/api/docs/db-schema-refactor",
-        },
-        {
           id: "database_connection_manager",
           name: "Database Connection Manager",
           icon: Wifi,

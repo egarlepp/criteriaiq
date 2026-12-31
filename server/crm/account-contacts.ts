@@ -74,7 +74,7 @@ function displayName(user: Pick<User, "firstName" | "lastName" | "email">): stri
 }
 
 /** The account and its CRM link, or why there is nothing to read. */
-async function linkedAccount(customerId: number): Promise<{ customer: Customer; provider: "salesforce" | "hubspot"; crmAccountId: string } | { status: Refusal }> {
+async function linkedAccount(customerId: string): Promise<{ customer: Customer; provider: "salesforce" | "hubspot"; crmAccountId: string } | { status: Refusal }> {
   const customer = await storage.getCustomer(customerId);
   if (!customer) return { status: "not_found" };
   const provider = await getActiveCrmProvider();
@@ -135,7 +135,7 @@ async function classify(customer: Customer, provider: string, contacts: CrmConta
  * Brings the account's imported users in step with its contacts: name and
  * title copied, a different email recorded, a contact gone flagged.
  */
-export async function syncContactUsers(customerId: number, provider: string, contacts: CrmContact[]): Promise<{ synced: number; flagged: number }> {
+export async function syncContactUsers(customerId: string, provider: string, contacts: CrmContact[]): Promise<{ synced: number; flagged: number }> {
   const users = await storage.getCrmContactUsersForAccount(customerId, provider);
   const byId = new Map(contacts.map((c) => [c.id, c] as const));
   const now = new Date();
@@ -165,7 +165,7 @@ export async function syncContactUsers(customerId: number, provider: string, con
 }
 
 /** The account's CRM contacts with what each one is to CriteriaIQ. Refreshes imported users on the way. */
-export async function listAccountContacts(customerId: number, userId: string): Promise<ContactListResult> {
+export async function listAccountContacts(customerId: string, userId: string): Promise<ContactListResult> {
   const link = await linkedAccount(customerId);
   if ("status" in link) return link;
   let contacts: CrmContact[] | null;
@@ -218,7 +218,7 @@ function newUserId(): string {
  * rules the list shows.
  */
 export async function importAccountContacts(
-  customerId: number,
+  customerId: string,
   contactIds: string[],
   actor: { id: string; role: string | null | undefined },
 ): Promise<ImportResult> {
@@ -287,20 +287,20 @@ export async function importAccountContacts(
 }
 
 /** The user, when it is one of this account's CRM-imported users. */
-async function accountContactUser(customerId: number, userId: string): Promise<User | null> {
+async function accountContactUser(customerId: string, userId: string): Promise<User | null> {
   const user = await storage.getUser(userId);
   return user && user.accountId === customerId && user.crmContactId ? user : null;
 }
 
 /** Unticking: the user stays, as added in CriteriaIQ, and keeps their access. */
-export async function stopContactSync(customerId: number, userId: string): Promise<"stopped" | "not_found"> {
+export async function stopContactSync(customerId: string, userId: string): Promise<"stopped" | "not_found"> {
   if (!(await accountContactUser(customerId, userId))) return "not_found";
   await storage.updateUser(userId, { crmProvider: null, crmContactId: null, crmSyncedAt: null, crmEmail: null, crmContactMissingAt: null });
   return "stopped";
 }
 
 /** An Admin takes the CRM's new email as the login. */
-export async function acceptCrmEmail(customerId: number, userId: string): Promise<"accepted" | "not_found" | "no_change" | "email_taken"> {
+export async function acceptCrmEmail(customerId: string, userId: string): Promise<"accepted" | "not_found" | "no_change" | "email_taken"> {
   const user = await accountContactUser(customerId, userId);
   if (!user) return "not_found";
   const next = user.crmEmail?.trim();
@@ -312,7 +312,7 @@ export async function acceptCrmEmail(customerId: number, userId: string): Promis
 }
 
 /** Invite: login access for an imported user, and the welcome email. */
-export async function inviteContactUser(customerId: number, userId: string, actorId: string): Promise<"invited" | "not_found" | "already_active"> {
+export async function inviteContactUser(customerId: string, userId: string, actorId: string): Promise<"invited" | "not_found" | "already_active"> {
   const user = await accountContactUser(customerId, userId);
   if (!user) return "not_found";
   if (user.isActive !== false && user.isApproved) return "already_active";

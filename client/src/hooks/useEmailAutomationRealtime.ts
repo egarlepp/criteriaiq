@@ -10,7 +10,7 @@ interface EmailAutomationUpdateEvent {
   type: 'email_automation_update';
   action: 'execution_created' | 'rule_updated' | 'trigger_updated';
   targetType: 'email_rule_audit' | 'email_rule' | 'email_trigger';
-  targetId?: number;
+  targetId?: string;
   userId: string;
   data: any;
   timestamp: string;

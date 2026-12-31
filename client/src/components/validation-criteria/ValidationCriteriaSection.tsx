@@ -207,11 +207,11 @@ export default function ValidationCriteriaSection() {
 
   const userId = (user as any)?.id as string | undefined;
 
-  const [selectedSolution, setSelectedSolution] = useState<number | null>(null);
-  const [selectedSolutionForComponents, setSelectedSolutionForComponents] = useState<number | null>(null);
-  const [selectedSolutionForValueMappings, setSelectedSolutionForValueMappings] = useState<number | null>(null);
-  const [selectedSolutionForOutcomes, setSelectedSolutionForOutcomes] = useState<number | null>(null);
-  const [selectedSolutionForActions, setSelectedSolutionForActions] = useState<number | null>(null);
+  const [selectedSolution, setSelectedSolution] = useState<string | null>(null);
+  const [selectedSolutionForComponents, setSelectedSolutionForComponents] = useState<string | null>(null);
+  const [selectedSolutionForValueMappings, setSelectedSolutionForValueMappings] = useState<string | null>(null);
+  const [selectedSolutionForOutcomes, setSelectedSolutionForOutcomes] = useState<string | null>(null);
+  const [selectedSolutionForActions, setSelectedSolutionForActions] = useState<string | null>(null);
 
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
@@ -283,9 +283,9 @@ export default function ValidationCriteriaSection() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deactivateConfirmOpen, setDeactivateConfirmOpen] = useState(false);
-  const [pendingDeactivateItem, setPendingDeactivateItem] = useState<{id: number; type: string; warningMessage: string} | null>(null);
+  const [pendingDeactivateItem, setPendingDeactivateItem] = useState<{id: string; type: string; warningMessage: string} | null>(null);
   const [hardDeleteConfirmOpen, setHardDeleteConfirmOpen] = useState(false);
-  const [pendingHardDeleteItem, setPendingHardDeleteItem] = useState<{id: number; type: string} | null>(null);
+  const [pendingHardDeleteItem, setPendingHardDeleteItem] = useState<{id: string; type: string} | null>(null);
   const [dialogType, setDialogType] = useState<DialogType>("solution");
   const [editingItem, setEditingItem] = useState<any>(null);
   const [formData, setFormData] = useState<FormData>({
@@ -522,7 +522,7 @@ export default function ValidationCriteriaSection() {
     }
   }, [isDialogOpen, dialogType, refetchSolutionIcons]);
 
-  const handleAdd = (type: DialogType, parentId?: number) => {
+  const handleAdd = (type: DialogType, parentId?: string) => {
     setDialogType(type);
     setEditingItem(null);
     setFormData({ name: "", abbreviation: "", description: "", solutionIds: [], isAllSolutions: false, tags: [], isActive: true, isSystem: false, solutionIcon: "none", solutionIconName: "", documentationLinkId: null, docsRepoConfigId: null });
@@ -846,7 +846,7 @@ export default function ValidationCriteriaSection() {
     }
   };
 
-  const handleDelete = async (type: DialogType, id: number) => {
+  const handleDelete = async (type: DialogType, id: string) => {
     try {
       let isAlreadyInactive = false;
       if (type === "solution") {
@@ -1396,7 +1396,7 @@ export default function ValidationCriteriaSection() {
                     <Label htmlFor="documentationLinkId">Documentation URL</Label>
                     <Select
                       onValueChange={(value) =>
-                        setFormData({ ...formData, documentationLinkId: value === "none" ? null : parseInt(value) })
+                        setFormData({ ...formData, documentationLinkId: value === "none" ? null : value })
                       }
                       value={formData.documentationLinkId ? String(formData.documentationLinkId) : "none"}
                     >
@@ -1423,7 +1423,7 @@ export default function ValidationCriteriaSection() {
                     <Label htmlFor="docsRepoConfigId">Documentation AI Mapping</Label>
                     <Select
                       onValueChange={(value) =>
-                        setFormData({ ...formData, docsRepoConfigId: value === "none" ? null : parseInt(value) })
+                        setFormData({ ...formData, docsRepoConfigId: value === "none" ? null : value })
                       }
                       value={formData.docsRepoConfigId ? String(formData.docsRepoConfigId) : "none"}
                     >

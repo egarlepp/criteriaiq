@@ -1,31 +1,33 @@
 // The owning team and subteam on a project (docs/features/teams.md). Teams
 // only organize and filter projects; they never change who can open one.
 //
-// Forms send `teamId` / `subteamId` as a number, a numeric string, or
-// null / "" / "none" to clear. Changing the team clears a subteam that
+// Forms send `teamId` / `subteamId` as an id, or null / "" / "none" to clear. Changing the team clears a subteam that
 // doesn't belong to the new team. A team that is inactive can be kept but
 // not newly chosen.
 
+import { isUuid } from "@shared/ids";
 export interface ProjectTeamLookup {
-  getTeam(id: number): Promise<{ id: number; isActive: boolean } | null>;
-  getSubteam(id: number): Promise<{ id: number; teamId: number } | null>;
+  getTeam(id: string): Promise<{ id: string; isActive: boolean } | null>;
+  getSubteam(id: string): Promise<{ id: string; teamId: string } | null>;
 }
 
 export interface ProjectTeamValues {
-  teamId?: number | null;
-  subteamId?: number | null;
+  teamId?: string | null;
+  subteamId?: string | null;
 }
 
 export type ProjectTeamResult =
   | { ok: true; values: ProjectTeamValues }
   | { ok: false; code: "invalid_team" | "invalid_subteam"; message: string };
 
-/** undefined: not sent; null: clear; number: an id; NaN: not a valid value. */
-export function parseTeamRef(raw: unknown): number | null | undefined {
+const INVALID_REF = Symbol("invalid ref");
+
+/** undefined: not sent; null: clear; a string: an id; INVALID_REF: not a valid value. */
+export function parseTeamRef(raw: unknown): string | typeof INVALID_REF | null | undefined {
   if (raw === undefined) return undefined;
   if (raw === null || raw === "" || raw === "none") return null;
-  const n = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : NaN;
-  return Number.isSafeInteger(n) && n > 0 ? n : NaN;
+  const id = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  return isUuid(id) ? id : INVALID_REF;
 }
 
 /**
@@ -34,13 +36,13 @@ export function parseTeamRef(raw: unknown): number | null | undefined {
  */
 export async function resolveProjectTeam(
   body: Record<string, unknown>,
-  current: { teamId: number | null; subteamId: number | null } | null,
+  current: { teamId: string | null; subteamId: string | null } | null,
   lookup: ProjectTeamLookup,
 ): Promise<ProjectTeamResult> {
   const teamRef = parseTeamRef(body.teamId);
   const subteamRef = parseTeamRef(body.subteamId);
-  if (Number.isNaN(teamRef)) return { ok: false, code: "invalid_team", message: "Invalid team" };
-  if (Number.isNaN(subteamRef)) return { ok: false, code: "invalid_subteam", message: "Invalid subteam" };
+  if (teamRef === INVALID_REF) return { ok: false, code: "invalid_team", message: "Invalid team" };
+  if (subteamRef === INVALID_REF) return { ok: false, code: "invalid_subteam", message: "Invalid subteam" };
   if (teamRef === undefined && subteamRef === undefined) return { ok: true, values: {} };
 
   const values: ProjectTeamValues = {};

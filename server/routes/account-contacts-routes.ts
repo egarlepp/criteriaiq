@@ -15,6 +15,7 @@
 //     Admin only: the CRM's new email becomes the login.
 //
 // All internal-only.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -47,11 +48,9 @@ function sessionUser(req: Request): { id?: string; role?: string } | undefined {
   return (req as Request & { session?: { user?: { id?: string; role?: string } } }).session?.user;
 }
 
-function customerIdParam(req: Request): number | null {
-  const raw = String(req.params.id);
-  if (!/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function customerIdParam(req: Request): string | null {
+  const raw = req.params.id;
+  return isUuid(raw) ? raw : null;
 }
 
 function userIdParam(req: Request): string | null {
@@ -79,7 +78,7 @@ export function registerAccountContactsRoutes(app: Express): void {
         if (result.status !== "ok") return refuse(res, result.status);
         res.json(result);
       } catch (error) {
-        console.error(`[accounts] CRM contacts of account ${id} failed:`, error);
+        console.error("[accounts] CRM contacts of account %s failed:", id, error);
         res.status(502).json({ message: "The CRM could not be reached", errorCode: "crm_unreachable" });
       }
     },
@@ -102,7 +101,7 @@ export function registerAccountContactsRoutes(app: Express): void {
         if (result.status !== "ok") return refuse(res, result.status);
         res.json(result);
       } catch (error) {
-        console.error(`[accounts] importing CRM contacts into account ${id} failed:`, error);
+        console.error("[accounts] importing CRM contacts into account %s failed:", id, error);
         res.status(502).json({ message: "The contacts could not be imported", errorCode: "crm_unreachable" });
       }
     },

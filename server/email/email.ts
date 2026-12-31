@@ -59,6 +59,7 @@
  * - Test mode and routing
  */
 
+import { shortId } from "@shared/ids";
 import { nanoid } from 'nanoid';
 import { storage } from '../storage';
 import { decryptText } from '../auth/mfaUtils';
@@ -160,7 +161,7 @@ interface EmailParams {
   html?: string;
   emailType?: string;
   userId?: string;
-  projectId?: number;
+  projectId?: string;
   includeProjectPdf?: boolean;
   skipWrapper?: boolean; // Skip applying Email Design wrapper (use when template already has design wrapper)
   attachments?: Array<{
@@ -177,18 +178,22 @@ interface EmailResult {
 }
 
 // Function to generate PDF screenshot of project details page
-async function generateProjectPdf(projectId: number): Promise<Buffer | null> {
+async function generateProjectPdf(projectId: string): Promise<Buffer | null> {
   if (!projectId) return null;
 
   let browser;
   try {
+    // The URL takes the id from the stored project, never from the request.
+    const project = await storage.getPoc(projectId);
+    if (!project) return null;
+
     browser = await puppeteer.launch({
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
 
     const page = await browser.newPage();
-    const projectUrl = `${getPublicAppUrl()}/project/${projectId}`;
+    const projectUrl = `${getPublicAppUrl()}/project/${project.id}`;
 
     // Set viewport and navigate to project page
     await page.setViewport({ width: 1200, height: 800 });
@@ -763,7 +768,7 @@ export async function sendPasswordResetEmail(email: string, resetToken: string):
 
 export async function sendWelcomeEmail(
   userDetails: { email: string | null; firstName: string | null; lastName: string | null; role: string | null },
-  options?: { templateId?: number; accessCode?: string }
+  options?: { templateId?: string; accessCode?: string }
 ): Promise<boolean> {
   const loginUrl = getPublicAppUrl();
 
@@ -930,7 +935,7 @@ const requestTypeLabel = (type: string): string => (type === 'feature' ? 'Featur
 // Send notification email for new support request submission
 export async function sendNewSupportRequestNotification(
   requestDetails: {
-    id: number;
+    id: string;
     type: string;
     priority: string;
     subject: string;
@@ -970,7 +975,7 @@ export async function sendNewSupportRequestNotification(
           
           <div style="background-color: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 15px 0;">
             <h3 style="margin-top: 0; color: #333;">Request Details</h3>
-            <p style="margin: 5px 0;"><strong>ID:</strong> #${requestDetails.id}</p>
+            <p style="margin: 5px 0;"><strong>ID:</strong> #${shortId(requestDetails.id)}</p>
             <p style="margin: 5px 0;"><strong>Type:</strong> ${typeLabel}</p>
             <p style="margin: 5px 0;"><strong>Priority:</strong> <span style="display: inline-block; background-color: ${priorityColor}; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; text-transform: uppercase;">${escapeHtml(requestDetails.priority)}</span></p>
             <p style="margin: 5px 0;"><strong>Subject:</strong> ${escapeHtml(requestDetails.subject)}</p>
@@ -1026,7 +1031,7 @@ export async function sendNewSupportRequestNotification(
 
 A new ${typeLabel.toLowerCase()} request has been submitted:
 
-Request ID: #${requestDetails.id}
+Request ID: #${shortId(requestDetails.id)}
 Type: ${typeLabel}
 Priority: ${requestDetails.priority}
 Subject: ${requestDetails.subject}
@@ -1044,7 +1049,7 @@ Data Security that Starts with Identity™`;
   const result = await sendEmail({
     to: recipientEmail,
     from: process.env.GMAIL_USER || 'noreply@example.com',
-    subject: `New ${typeLabel} Request #${requestDetails.id}: ${requestDetails.subject}`,
+    subject: `New ${typeLabel} Request #${shortId(requestDetails.id)}: ${requestDetails.subject}`,
     text: textContent,
     html: htmlContent,
     emailType: 'support_request_new'
@@ -1056,7 +1061,7 @@ Data Security that Starts with Identity™`;
 // Send notification email for support request status update
 export async function sendSupportRequestUpdateNotification(
   requestDetails: {
-    id: number;
+    id: string;
     type: string;
     priority: string;
     subject: string;
@@ -1102,7 +1107,7 @@ export async function sendSupportRequestUpdateNotification(
       <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background-color: #212166; color: white; padding: 20px; text-align: center;">
           <h2 style="margin: 0; color: white;">CriteriaIQ Support & Features</h2>
-          <p style="margin: 10px 0 0 0; color: white;">${typeLabel} Request #${requestDetails.id} Updated</p>
+          <p style="margin: 10px 0 0 0; color: white;">${typeLabel} Request #${shortId(requestDetails.id)} Updated</p>
         </div>
         <div style="padding: 20px; background-color: #f9f9f9;">
           <p style="margin: 0 0 15px 0;">Hello ${escapeHtml(recipient.name)},</p>
@@ -1166,7 +1171,7 @@ export async function sendSupportRequestUpdateNotification(
     </html>
   `;
 
-  const textContent = `CriteriaIQ Support & Features - Request #${requestDetails.id} Updated
+  const textContent = `CriteriaIQ Support & Features - Request #${shortId(requestDetails.id)} Updated
 
 Hello ${recipient.name},
 
@@ -1189,7 +1194,7 @@ Data Security that Starts with Identity™`;
   const result = await sendEmail({
     to: recipient.email,
     from: process.env.GMAIL_USER || 'noreply@example.com',
-    subject: `Request #${requestDetails.id} ${requestDetails.newStatus}: ${requestDetails.subject}`,
+    subject: `Request #${shortId(requestDetails.id)} ${requestDetails.newStatus}: ${requestDetails.subject}`,
     text: textContent,
     html: htmlContent,
     emailType: 'support_request_update'

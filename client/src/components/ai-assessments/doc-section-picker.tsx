@@ -18,7 +18,7 @@ interface SidebarNode {
 }
 
 interface SolutionSidebar {
-  productId: number;
+  productId: string;
   productName: string;
   productAbbreviation: string;
   productSolutionIcon: string | null;

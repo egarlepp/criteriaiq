@@ -1,3 +1,4 @@
+import { testId } from "../../test/ids";
 import { describe, expect, it } from "vitest";
 import {
   REPORT_CALENDAR_MAX_RANGE_DAYS,
@@ -65,13 +66,12 @@ describe("reportCalendarQuerySchema", () => {
 describe("reportRefFromActionConfig", () => {
   it("reads what Schedule Report saves", () => {
     expect(reportRefFromActionConfig({ reportCategory: "system", reportId: "map-progress" })).toEqual({ category: "system", id: "map-progress" });
-    expect(reportRefFromActionConfig({ reportCategory: "custom", reportId: "12" })).toEqual({ category: "custom", id: "12" });
-    expect(reportRefFromActionConfig({ reportCategory: "custom", reportId: 12 })).toEqual({ category: "custom", id: "12" });
+    expect(reportRefFromActionConfig({ reportCategory: "custom", reportId: testId(12) })).toEqual({ category: "custom", id: testId(12) });
   });
 
   it("maps the older editor's report types to built-in ids", () => {
     expect(reportRefFromActionConfig({ reportType: "project_summary" })).toEqual({ category: "system", id: "project-status" });
-    expect(reportRefFromActionConfig({ reportType: "custom", customReportId: 7 })).toEqual({ category: "custom", id: "7" });
+    expect(reportRefFromActionConfig({ reportType: "custom", customReportId: testId(7) })).toEqual({ category: "custom", id: testId(7) });
   });
 
   it("returns null when no report is named", () => {

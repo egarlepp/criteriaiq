@@ -1,9 +1,10 @@
+import { testId } from "../../test/ids";
 import { describe, it, expect } from "vitest";
 import { createEvaluationRequestSchema, updateEvaluationRequestSchema } from "@shared/schema";
 
 const validCreate = {
-  customerId: 1,
-  solutionIds: [2, 3],
+  customerId: testId(1),
+  solutionIds: [testId(2), testId(3)],
   startDate: "2026-11-10",
   endDate: "2026-12-10",
   topReasons: "Audit failures",
@@ -14,7 +15,7 @@ describe("createEvaluationRequestSchema", () => {
   it("accepts the fields the request form sends", () => {
     const parsed = createEvaluationRequestSchema.parse(validCreate);
     expect(parsed.startDate).toBeInstanceOf(Date);
-    expect(parsed.solutionIds).toEqual([2, 3]);
+    expect(parsed.solutionIds).toEqual([testId(2), testId(3)]);
   });
 
   it("rejects a userId in the body (the requester comes from the session)", () => {
@@ -43,7 +44,7 @@ describe("updateEvaluationRequestSchema", () => {
   });
 
   it("rejects fields that must not change", () => {
-    for (const body of [{ customerId: 5 }, { userId: "x" }, { id: 9 }, { createdAt: "2020-01-01" }]) {
+    for (const body of [{ customerId: testId(5) }, { userId: "x" }, { id: testId(9) }, { createdAt: "2020-01-01" }]) {
       expect(updateEvaluationRequestSchema.safeParse(body).success).toBe(false);
     }
   });

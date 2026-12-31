@@ -41,7 +41,7 @@ export interface ProjectSummaryCounts {
 
 export interface ProjectSummaryV1 {
   version: typeof PROJECT_SUMMARY_VERSION;
-  id: number;
+  id: string;
   name: string | null;
   customerName: string;
   solutionName: string;
@@ -82,10 +82,10 @@ export interface ProjectSummaryV1 {
    * its optional subteam, or null. Added in v1, 2026-10.
    */
   owningTeam: {
-    id: number;
+    id: string;
     name: string;
     slug: string;
-    subteam: { id: number; name: string } | null;
+    subteam: { id: string; name: string } | null;
   } | null;
   /** Link to the project in CriteriaIQ. */
   url: string;

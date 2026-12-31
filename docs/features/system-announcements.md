@@ -26,7 +26,7 @@ The System Announcements Engine uses two primary tables:
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `title` | text | Announcement headline (required) |
 | `content` | text | MDX/rich text content body |
 | `severity` | varchar | `info`, `warning`, or `critical` |
@@ -40,7 +40,7 @@ The System Announcements Engine uses two primary tables:
 | `showInHeader` | boolean | Display in bell icon dropdown |
 | `showInFooter` | boolean | Display as bottom banner |
 | `sendEmail` | boolean | Trigger email notification |
-| `emailTemplateId` | integer | FK to email_templates table |
+| `emailTemplateId` | uuid | FK to email_templates table |
 | `createdBy` | varchar | FK to users table |
 | `createdAt` | timestamp | Creation timestamp |
 | `updatedAt` | timestamp | Last modification timestamp |
@@ -54,9 +54,9 @@ The System Announcements Engine uses two primary tables:
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `userId` | varchar | FK to users table (cascade delete) |
-| `announcementId` | integer | FK to system_announcements (cascade delete) |
+| `announcementId` | uuid | FK to system_announcements (cascade delete) |
 | `readAt` | timestamp | When user read the announcement |
 
 **Constraints:**
@@ -85,7 +85,7 @@ Retrieves active announcements for the authenticated user.
 ```json
 [
   {
-    "id": 1,
+    "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
     "title": "Scheduled Maintenance",
     "content": "The system will undergo maintenance...",
     "severity": "warning",
@@ -143,7 +143,7 @@ Creates a new announcement.
   "showInHeader": true,
   "showInFooter": false,
   "sendEmail": true,
-  "emailTemplateId": 5
+  "emailTemplateId": "3f2b8c1e-5d47-4a9b-9c06-000000000005"
 }
 ```
 

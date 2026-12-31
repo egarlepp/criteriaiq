@@ -136,7 +136,7 @@ export function ConfigPicker({ value, options, ariaLabel, disabled, onChange }: 
 // ─── Engineers ──────────────────────────────────────────────────────────────
 
 export interface EngineerRef {
-  id: number;
+  id: string;
   name: string;
   firstName?: string;
   lastName?: string;

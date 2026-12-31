@@ -16,6 +16,7 @@
 //   GET  /docs (+ per-doc HTML/MD pairs registered in a loop)
 //
 // Bundled because they share the same pool of file-handling helpers.
+import { isUuid, shortId } from "@shared/ids";
 import type { Express } from "express";
 import type { Multer } from "multer";
 import multer from "multer";
@@ -64,7 +65,7 @@ export async function registerMiscRoutes(
       }
 
       interface SearchResult {
-        id: string | number;
+        id: string;
         type: 'project' | 'customer' | 'map' | 'user' | 'document';
         label: string;
         description?: string;
@@ -147,7 +148,7 @@ export async function registerMiscRoutes(
           results.push({
             id: project.id,
             type: 'project',
-            label: project.solutionName || `Project #${project.id}`,
+            label: project.solutionName || `Project #${shortId(project.id)}`,
             description: `${project.customerName || 'No customer'} • ${project.status || 'Unknown status'}`,
             url: `/projects/${project.id}`,
             score: calculateScore(searchableFields, project.solutionName || '', isOwner, project.updatedAt),
@@ -737,13 +738,13 @@ export async function registerMiscRoutes(
       let solutionIds: any[] = [];
       try { solutionIds = JSON.parse(solutionIdsStr); } catch {}
 
-      let accountIds: number[] | null = null;
+      let accountIds: string[] | null = null;
       try {
         const parsed = JSON.parse(accountIdsStr);
         if (parsed === null) {
           accountIds = null;
         } else if (Array.isArray(parsed)) {
-          accountIds = parsed.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id));
+          accountIds = parsed.map((id: any) => id).filter((id: string) => isUuid(id));
         }
       } catch {}
 
@@ -795,7 +796,7 @@ export async function registerMiscRoutes(
   app.post('/api/customers/:customerId/documents', isAuthenticated, upload.single('file'), demoLoginUploadGuard, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
-      const customerId = parseInt(req.params.customerId as string);
+      const customerId = req.params.customerId as string;
 
       if (!await hasCustomerAccess(userId, req.session.user.role, customerId)) {
         discardQuarantinedUpload(req.file?.path);
@@ -824,7 +825,7 @@ export async function registerMiscRoutes(
       }
 
       // Parse accountIds
-      let accountIds: number[] | null = [customerId];
+      let accountIds: string[] | null = [customerId];
       if (req.body.accountIds !== undefined) {
         try {
           const parsed = typeof req.body.accountIds === 'string'
@@ -833,7 +834,7 @@ export async function registerMiscRoutes(
           if (parsed === null) {
             accountIds = null;
           } else if (Array.isArray(parsed)) {
-            accountIds = parsed.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id));
+            accountIds = parsed.map((id: any) => id).filter((id: string) => isUuid(id));
           }
         } catch {}
       }
@@ -857,7 +858,7 @@ export async function registerMiscRoutes(
         fileType: pf.mimeType,
         fileSize: pf.fileSize,
         uploadedByUserId: userId,
-        projectId: req.body.projectId ? parseInt(req.body.projectId) : null,
+        projectId: req.body.projectId ? req.body.projectId : null,
         customerId,
         gcsPath: pf.gcsPath,
         storedPath: pf.gcsPath,
@@ -884,7 +885,7 @@ export async function registerMiscRoutes(
   app.get('/api/customers/:customerId/documents', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
-      const customerId = parseInt(req.params.customerId as string);
+      const customerId = req.params.customerId as string;
       const limit = parseInt(req.query.limit as string) || 10;
       const offset = parseInt(req.query.offset as string) || 0;
 
@@ -911,7 +912,7 @@ export async function registerMiscRoutes(
   // Document download endpoint
   app.get('/api/documents/:id/download', isAuthenticated, async (req: any, res) => {
     try {
-      const documentId = parseInt(req.params.id as string);
+      const documentId = req.params.id as string;
       const document = await storage.getDocument(documentId);
 
       if (!document || !canViewLibraryItem(await getLibraryViewer(req), document)) {

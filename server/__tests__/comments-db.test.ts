@@ -19,6 +19,7 @@ import {
   activityLogs, comments, mapPhases, mapSteps, mapTasks, projectGaps, projects, successCriteria, userNotifications, users,
 } from "@shared/schema";
 import { storage } from "../storage";
+import { testId } from "../../test/ids";
 import type { CommentThreadView } from "@shared/comments";
 
 vi.mock("../auth/simpleAuth", () => ({ isAuthenticated: (_req: unknown, _res: unknown, next: () => void) => next() }));
@@ -34,9 +35,9 @@ let server: Server;
 let baseUrl = "";
 let viewer: Person = "author";
 let apiKey = false;
-let projectId = 0;
-let otherProjectId = 0;
-const target = { gap: 0, criterion: 0, map_task: 0 };
+let projectId = "";
+let otherProjectId = "";
+const target = { gap: "", criterion: "", map_task: "" };
 
 async function call(who: Person, method: string, path: string, body?: unknown) {
   viewer = who;
@@ -51,7 +52,7 @@ async function call(who: Person, method: string, path: string, body?: unknown) {
 
 const post = (who: Person, body: Record<string, unknown>, project = projectId) =>
   call(who, "POST", `${project}/comments`, { targetType: "project", targetId: project, body: "Hello", ...body });
-const thread = async (type: string, targetId: number): Promise<CommentThreadView> =>
+const thread = async (type: string, targetId: string): Promise<CommentThreadView> =>
   (await call("author", "GET", `${projectId}/comments?targetType=${type}&targetId=${targetId}`)).json;
 const told = async () =>
   (await db.select().from(userNotifications).where(inArray(userNotifications.projectId, [projectId, otherProjectId])))
@@ -91,7 +92,7 @@ describe.skipIf(!process.env.DATABASE_URL)("staff comments", () => {
     app.use((req, _res, next) => {
       Object.assign(req, {
         session: { user: { id: id(viewer), role: PEOPLE[viewer], email: `${id(viewer)}@example.invalid` } },
-        ...(apiKey ? { apiKeyContext: { keyId: 1 } } : {}),
+        ...(apiKey ? { apiKeyContext: { keyId: testId(1) } } : {}),
       });
       next();
     });
@@ -113,7 +114,7 @@ describe.skipIf(!process.env.DATABASE_URL)("staff comments", () => {
     await db.delete(users).where(inArray(users.id, Object.keys(PEOPLE).map(id)));
   });
 
-  const everyRoute = (who: Person, commentId: number) =>
+  const everyRoute = (who: Person, commentId: string) =>
     Promise.all([
       ["GET", `${projectId}/comments?targetType=project&targetId=${projectId}`],
       ["GET", `${projectId}/comments/counts`],

@@ -11,7 +11,7 @@ import { TeamTargetsPicker } from "@/components/teams/team-targets-picker";
 import { parseTargetIds } from "@shared/teams";
 
 interface RecipientUser {
-  id: string | number;
+  id: string;
   firstName?: string | null;
   lastName?: string | null;
   email?: string | null;
@@ -91,7 +91,7 @@ export function ActionTeamRecipientPicker({
   onChange,
 }: {
   params: Record<string, unknown> | null | undefined;
-  onChange: (teamParams: { recipientTeamIds: number[]; recipientSubteamIds: number[] }) => void;
+  onChange: (teamParams: { recipientTeamIds: string[]; recipientSubteamIds: string[] }) => void;
 }) {
   const { t } = useTranslation();
   const value = {

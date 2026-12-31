@@ -17,7 +17,7 @@ import { SESSION_COOKIE_NAME, recordFailedLogin, recordSuccessfulLogin } from ".
 
 export interface DemoVisitorSession {
   /** demo_visitors.id */
-  id: number;
+  id: string;
   name: string;
   /** Epoch ms of the sign-in. */
   startedAt: number;

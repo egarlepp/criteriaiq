@@ -1,3 +1,4 @@
+import { isUuid, shortId } from "@shared/ids";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
@@ -50,7 +51,7 @@ type ProjectFormData = InsertPoc & { projectCompetingWith?: ConnectedCompetitorI
  * links, map template id, etc.) alongside the canonical InsertPoc shape.
  */
 type ProjectUpdatePayload = ProjectFormSubmitData & {
-  id?: number;
+  id?: string;
 };
 
 /**
@@ -65,13 +66,13 @@ type ProjectWithExtras = PocWithRelations & {
   specialistSeId?: string | null;
   accountRepresentativeId?: string | null;
   opportunityEngineerId?: string | null;
-  supportingSes?: Array<string | { id: string | number }> | null;
+  supportingSes?: Array<string | { id: string }> | null;
   customer?: { name?: string | null } | null;
-  opportunityEngineer?: { id?: string | number } | null;
+  opportunityEngineer?: { id?: string } | null;
 };
 
 interface CustomerStatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
@@ -215,7 +216,7 @@ export default function EditProject({ params }: EditProjectProps) {
   const { toast } = useToast();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const projectId = parseInt(params.id);
+  const projectId = params.id;
   const [successCriteria, setSuccessCriteria] = useState<Partial<FormSuccessCriteria>[]>([]);
   const [currentSolutions, setCurrentSolutions] = useState<string[]>([]);
   
@@ -223,7 +224,7 @@ export default function EditProject({ params }: EditProjectProps) {
 
   // MAP Template Selector State
   const [isMapTemplateSelectorOpen, setIsMapTemplateSelectorOpen] = useState(false);
-  const [selectedMapTemplate, setSelectedMapTemplate] = useState<{ id: number; name: string; description?: string; phaseCount?: number; stepCount?: number; taskCount?: number } | null>(null);
+  const [selectedMapTemplate, setSelectedMapTemplate] = useState<{ id: string; name: string; description?: string; phaseCount?: number; stepCount?: number; taskCount?: number } | null>(null);
   
   // Validation section open/close state
   const [isValidationSectionOpen, setIsValidationSectionOpen] = useState(false);
@@ -350,14 +351,14 @@ export default function EditProject({ params }: EditProjectProps) {
   const { data: project, isLoading, error } = useQuery<ProjectWithExtras>({
     queryKey: [`/api/projects/${projectId}`],
     retry: false,
-    enabled: isAuthenticated && !isNaN(projectId),
+    enabled: isAuthenticated && isUuid(projectId),
   });
 
   // Fetch MAP data to determine if this is a MAP project
   const { data: mapData } = useQuery<{
     phases?: unknown[];
     templateInfo?: {
-      id: number;
+      id: string;
       name: string;
       description?: string;
       phaseCount?: number;
@@ -380,14 +381,14 @@ export default function EditProject({ params }: EditProjectProps) {
   });
 
   // Fetch project dependencies to show count on Validation Criteria section
-  const { data: projectDependencies = [] } = useQuery<{ id: number; showOnSuccessCriteria?: boolean; successCriteriaId?: number | null; successCriteriaIds?: number[] | null }[]>({
+  const { data: projectDependencies = [] } = useQuery<{ id: string; showOnSuccessCriteria?: boolean; successCriteriaId?: string | null; successCriteriaIds?: string[] | null }[]>({
     queryKey: [`/api/project-dependencies`, { projectId }],
     queryFn: async () => {
       const res = await fetch(`/api/project-dependencies?projectId=${projectId}`);
       if (!res.ok) return [];
       return res.json();
     },
-    enabled: isStaff && !isNaN(projectId),
+    enabled: isStaff && isUuid(projectId),
   });
   const validationDependencyCount = projectDependencies.filter(d =>
     (d.successCriteriaIds && d.successCriteriaIds.length > 0) || d.successCriteriaId != null
@@ -436,10 +437,9 @@ export default function EditProject({ params }: EditProjectProps) {
           lineNumber: sc.lineNumber,
           componentName: sc.componentName ?? "",
           valueMappingName: sc.valueMappingName ?? null,
-          // Map text values to IDs for the hierarchical component
-          criteriaId: sc.criterion ? 1 : null, // We'll need to improve this mapping
-          expectedOutcomeId: sc.expectedOutcome ? 1 : null,
-          actionItemId: sc.actionItem ? 1 : null,
+          criteriaId: null,
+          expectedOutcomeId: null,
+          actionItemId: null,
         })));
       } else {
         console.log("No success criteria found in Project data");
@@ -574,12 +574,8 @@ export default function EditProject({ params }: EditProjectProps) {
               const finalProjectId = updatedProject.id || projectId;
               console.log("Final projectId to use:", finalProjectId);
               
-              // Ensure projectId is a number
-              const numericProjectId = typeof finalProjectId === 'string' ? parseInt(finalProjectId) : finalProjectId;
-              console.log("Numeric projectId:", numericProjectId);
-              
               const requestData = {
-                projectId: numericProjectId,
+                projectId: finalProjectId,
                 criterion: criteria.criterion,
                 expectedOutcome: criteria.expectedOutcome,
                 actionItem: criteria.actionItem,
@@ -797,7 +793,7 @@ export default function EditProject({ params }: EditProjectProps) {
         }
       }
       
-      showSuccessToast("Project Duplicated", `New project created with ID ${newProject.id}`);
+      showSuccessToast("Project Duplicated", `New project created with ID ${shortId(newProject.id)}`);
       
       // Navigate to the new project's edit page
       setLocation(`/edit-project/${newProject.id}`);
@@ -918,7 +914,7 @@ export default function EditProject({ params }: EditProjectProps) {
                             onClick={() => setIsProjectNavigatorOpen(true)}
                             className="hover:text-blue-600 hover:underline transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
                           >
-                            Edit Project: ID# {projectId}
+                            Edit Project: ID# {shortId(projectId)}
                           </button>
                         </TooltipTrigger>
                         <TooltipContent side="right">
@@ -1402,7 +1398,7 @@ export default function EditProject({ params }: EditProjectProps) {
                   >
                     {(() => {
                       const rawProducts = Array.isArray(products)
-                        ? (products as { id: number; name: string; solutionIcon?: string | null }[])
+                        ? (products as { id: string; name: string; solutionIcon?: string | null }[])
                         : [];
                       const availableProds: DepProduct[] = rawProducts.map((p) => ({
                         id: p.id,
@@ -1418,7 +1414,7 @@ export default function EditProject({ params }: EditProjectProps) {
                         .filter((p) => solutionNames.includes(p.name))
                         .map((p) => p.id);
                       const mappedCriteria: DepSuccessCriterion[] = successCriteria
-                        .filter((sc): sc is SuccessCriteria & { id: number } => sc.id !== undefined)
+                        .filter((sc): sc is SuccessCriteria & { id: string } => sc.id !== undefined)
                         .map((sc) => ({
                           id: sc.id,
                           name: sc.criterion ?? "",

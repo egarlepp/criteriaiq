@@ -40,7 +40,7 @@ import { ChoiceChip, FormField, NoEvidenceNote, OutcomeSnapshotStrip, ScoreSteps
 interface ProjectOutcomeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   projectName: string;
   outcomeType: OutcomeType;
   existingOutcome?: ExistingOutcome | null;
@@ -50,11 +50,11 @@ interface FormValues {
   validationInfluence: string | null;
   primaryReasonCode: string;
   secondaryReasonCodes: string[];
-  competitorIds: number[];
-  winningCompetitorId: number | null;
-  linkedGapIds: number[];
-  primaryGapId: number | null;
-  linkedCriteriaIds: number[];
+  competitorIds: string[];
+  winningCompetitorId: string | null;
+  linkedGapIds: string[];
+  primaryGapId: string | null;
+  linkedCriteriaIds: string[];
   fitStep: number | null;
   tccApproved: boolean;
   alignmentStep: number | null;
@@ -472,7 +472,7 @@ export function ProjectOutcomeDialog({
                 <span className="text-xs text-muted-foreground">{t("outcomes.form.competitors.winner")}</span>
                 <Select
                   value={values.winningCompetitorId ? String(values.winningCompetitorId) : "none"}
-                  onValueChange={(v) => setField("winningCompetitorId", v === "none" ? null : Number(v))}
+                  onValueChange={(v) => setField("winningCompetitorId", v === "none" ? null : v)}
                 >
                   <SelectTrigger className="h-8 w-56">
                     <SelectValue />

@@ -17,6 +17,7 @@
 // Note: the standalone GET /api/compliance-regulations endpoint stays
 // in routes.ts for now — it belongs in a future compliance-routes.ts
 // extraction (see plan).
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -62,15 +63,14 @@ export function registerIndustriesRoutes(app: Express) {
       }
 
       // Validate and coerce compliance regulations
-      let parsedComplianceRegulations: number[] = [];
+      let parsedComplianceRegulations: string[] = [];
       if (Array.isArray(complianceRegulations)) {
-        const uniqueIds = new Set<number>();
+        const uniqueIds = new Set<string>();
         for (const id of complianceRegulations) {
-          const numberId = Number(id);
-          if (!Number.isFinite(numberId)) {
-            return res.status(400).json({ message: 'All compliance regulation IDs must be valid numbers' });
+          if (!isUuid(id)) {
+            return res.status(400).json({ message: 'All compliance regulation IDs must be valid' });
           }
-          uniqueIds.add(numberId);
+          uniqueIds.add(id);
         }
         parsedComplianceRegulations = Array.from(uniqueIds);
       } else if (complianceRegulations != null) {
@@ -96,8 +96,8 @@ export function registerIndustriesRoutes(app: Express) {
   // PUT /api/industries/:id — update industry (auth required)
   app.put('/api/industries/:id', isAuthenticated, INDUSTRIES_EDIT, async (req, res) => {
     try {
-      const industryId = parseInt(req.params.id as string);
-      if (isNaN(industryId)) {
+      const industryId = req.params.id as string;
+      if (!isUuid(industryId)) {
         return res.status(400).json({ message: 'Invalid industry ID' });
       }
 
@@ -120,15 +120,14 @@ export function registerIndustriesRoutes(app: Express) {
       }
 
       // Validate and coerce compliance regulations
-      let parsedComplianceRegulations: number[] = [];
+      let parsedComplianceRegulations: string[] = [];
       if (Array.isArray(complianceRegulations)) {
-        const uniqueIds = new Set<number>();
+        const uniqueIds = new Set<string>();
         for (const id of complianceRegulations) {
-          const numberId = Number(id);
-          if (!Number.isFinite(numberId)) {
-            return res.status(400).json({ message: 'All compliance regulation IDs must be valid numbers' });
+          if (!isUuid(id)) {
+            return res.status(400).json({ message: 'All compliance regulation IDs must be valid' });
           }
-          uniqueIds.add(numberId);
+          uniqueIds.add(id);
         }
         parsedComplianceRegulations = Array.from(uniqueIds);
       } else if (complianceRegulations != null) {
@@ -154,7 +153,7 @@ export function registerIndustriesRoutes(app: Express) {
   // DELETE /api/industries/:id — delete industry (auth required)
   app.delete('/api/industries/:id', isAuthenticated, INDUSTRIES_EDIT, async (req, res) => {
     try {
-      await storage.deleteIndustry(parseInt(req.params.id as string));
+      await storage.deleteIndustry(req.params.id as string);
       res.json({ message: 'Industry deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting industry:', error);
@@ -194,8 +193,8 @@ export function registerIndustriesRoutes(app: Express) {
   // GET /api/industries/:id/compliance-regulations — per-industry compliance lookup (public)
   app.get('/api/industries/:id/compliance-regulations', async (req, res) => {
     try {
-      const industryId = parseInt(req.params.id as string);
-      if (isNaN(industryId)) {
+      const industryId = req.params.id as string;
+      if (!isUuid(industryId)) {
         return res.status(400).json({ message: 'Invalid industry ID' });
       }
 

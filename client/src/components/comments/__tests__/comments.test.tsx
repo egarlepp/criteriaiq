@@ -3,6 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { commentLinkPath, parseCommentTargetKey, splitMentions } from "@shared/comments";
+import { testId } from "../../../../../test/ids";
 import { applyMention, findMentionQuery, matchPeople, mentionedIds } from "../mention-utils";
 
 const api = vi.hoisted(() => vi.fn());
@@ -11,6 +12,9 @@ vi.mock("@/lib/queryClient", () => ({ apiRequest: api }));
 const { CommentsProvider } = await import("../CommentsProvider");
 const { CommentButton } = await import("../CommentButton");
 
+const PROJECT = testId(4);
+const TASK = testId(9);
+const GAP = testId(12);
 const ANN = { id: "u1", name: "Ann Lee", detail: "Solutions Engineer" };
 const ANNA = { id: "u2", name: "Anna Leeds", detail: "Admin" };
 
@@ -38,9 +42,10 @@ describe("mention helpers", () => {
   });
 
   it("round-trips the link to an item", () => {
-    expect(commentLinkPath(4, { type: "map_task", id: 9 })).toBe("/project/4?tab=map&comments=map_task:9");
-    expect(parseCommentTargetKey("map_task:9")).toEqual({ type: "map_task", id: 9 });
-    expect(parseCommentTargetKey("user:9")).toBeNull();
+    expect(commentLinkPath(PROJECT, { type: "map_task", id: TASK })).toBe(`/project/${PROJECT}?tab=map&comments=map_task:${TASK}`);
+    expect(parseCommentTargetKey(`map_task:${TASK}`)).toEqual({ type: "map_task", id: TASK });
+    expect(parseCommentTargetKey(`user:${TASK}`)).toBeNull();
+    expect(parseCommentTargetKey("map_task:9")).toBeNull();
     expect(parseCommentTargetKey(null)).toBeNull();
   });
 });
@@ -57,8 +62,8 @@ async function page(enabled: boolean) {
   await act(async () =>
     root.render(
       <QueryClientProvider client={client}>
-        <CommentsProvider projectId={4} enabled={enabled}>
-          <CommentButton type="gap" id={12} name="SSO gap" />
+        <CommentsProvider projectId={PROJECT} enabled={enabled}>
+          <CommentButton type="gap" id={GAP} name="SSO gap" />
         </CommentsProvider>
       </QueryClientProvider>,
     ),
@@ -84,11 +89,11 @@ describe("comments on the page", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
-    window.history.replaceState(null, "", "/project/4");
+    window.history.replaceState(null, "", `/project/${PROJECT}`);
     api.mockReset();
     api.mockImplementation(async (method: string, url: string) => {
-      if (method !== "GET") return { id: 1 };
-      if (url.endsWith("/counts")) return { "gap:12": 3 };
+      if (method !== "GET") return { id: testId(1) };
+      if (url.endsWith("/counts")) return { [`gap:${GAP}`]: 3 };
       if (url.endsWith("/people")) return [ANN, ANNA];
       return { targetName: "SSO gap", comments: [] };
     });
@@ -100,17 +105,17 @@ describe("comments on the page", () => {
   });
 
   it("draws and asks for nothing when the viewer is not staff, even from a link", async () => {
-    window.history.replaceState(null, "", "/project/4?comments=gap:12");
+    window.history.replaceState(null, "", `/project/${PROJECT}?comments=gap:${GAP}`);
     await page(false);
-    expect(byTestId("comment-button-gap-12")).toBeNull();
+    expect(byTestId(`comment-button-gap-${GAP}`)).toBeNull();
     expect(byTestId("comments-drawer")).toBeNull();
     expect(api).not.toHaveBeenCalled();
   });
 
   it("posts a comment with the person picked from the list", async () => {
     await page(true);
-    await until(() => expect(byTestId("comment-button-gap-12")?.textContent).toBe("3"));
-    await act(async () => byTestId("comment-button-gap-12")!.click());
+    await until(() => expect(byTestId(`comment-button-gap-${GAP}`)?.textContent).toBe("3"));
+    await act(async () => byTestId(`comment-button-gap-${GAP}`)!.click());
     await until(() => expect(byTestId("comments-empty")).not.toBeNull());
     const input = byTestId("comment-input") as HTMLTextAreaElement;
     await type(input, "@lee");
@@ -120,14 +125,14 @@ describe("comments on the page", () => {
     await type(input, "@Ann Lee please check");
     await press(input, "Enter");
     await until(() =>
-      expect(api).toHaveBeenCalledWith("POST", "/api/projects/4/comments", {
-        targetType: "gap", targetId: 12, body: "@Ann Lee please check", parentId: undefined, mentionedUserIds: ["u1"],
+      expect(api).toHaveBeenCalledWith("POST", `/api/projects/${PROJECT}/comments`, {
+        targetType: "gap", targetId: GAP, body: "@Ann Lee please check", parentId: undefined, mentionedUserIds: ["u1"],
       }));
     expect(input.value).toBe("");
   });
 
   it("opens from a notification's link and clears it on close", async () => {
-    window.history.replaceState(null, "", "/project/4?tab=gaps&comments=gap:12");
+    window.history.replaceState(null, "", `/project/${PROJECT}?tab=gaps&comments=gap:${GAP}`);
     await page(true);
     await until(() => expect(byTestId("comments-drawer")).not.toBeNull());
     await press(byTestId("comment-input")!, "Escape");
@@ -136,7 +141,7 @@ describe("comments on the page", () => {
   });
 
   it("closes only the list of names on the first Escape", async () => {
-    window.history.replaceState(null, "", "/project/4?comments=gap:12");
+    window.history.replaceState(null, "", `/project/${PROJECT}?comments=gap:${GAP}`);
     await page(true);
     await until(() => expect(byTestId("comment-input")).not.toBeNull());
     const input = byTestId("comment-input") as HTMLTextAreaElement;

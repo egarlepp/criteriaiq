@@ -22,13 +22,13 @@ import { formatDistanceToNow, format } from 'date-fns';
 import { useMapActivityRealtime } from '@/hooks/useMapRealtime';
 
 interface ActivityLog {
-  id: number;
-  projectId: number;
+  id: string;
+  projectId: string;
   userId: string;
   action: string;
   details: string;
   targetType: string;
-  targetId: number;
+  targetId: string;
   createdAt: string;
   user?: {
     id: string;
@@ -39,7 +39,7 @@ interface ActivityLog {
 }
 
 interface MapActivityTimelineProps {
-  projectId: number;
+  projectId: string;
   className?: string;
   /** Tighter header and an icon-only filter button, for the MAP drawer's Timeline tab. */
   compact?: boolean;

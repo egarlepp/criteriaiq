@@ -44,7 +44,7 @@ export async function placeDemoLoginsOnDemoProjects(): Promise<DemoLoginPlacemen
     .select({ id: projects.id, supportingEngineers: projects.supportingEngineers })
     .from(projects)
     .where(eq(projects.isDemo, true))
-    .orderBy(asc(projects.id));
+    .orderBy(asc(projects.createdAt), asc(projects.id));
 
   for (let position = 0; position < demoProjects.length; position++) {
     const project = demoProjects[position];
@@ -63,7 +63,7 @@ export async function placeDemoLoginsOnDemoProjects(): Promise<DemoLoginPlacemen
 }
 
 /** Gives the login one copy of each distinct notification on the project. */
-async function copyProjectNotifications(projectId: number, userId: string): Promise<number> {
+async function copyProjectNotifications(projectId: string, userId: string): Promise<number> {
   const existing = await db
     .select({ id: userNotifications.id })
     .from(userNotifications)

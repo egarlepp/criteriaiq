@@ -9,6 +9,7 @@
 //   - everything else: through the file's documents row, with the same rule
 //     as GET /api/documents/:id (library-access.ts)
 // A key that matches none of these is refused.
+import { isUuid } from "@shared/ids";
 import path from "path";
 import { storage } from "../storage";
 import { canViewLibraryItem, getLibraryViewer, type LibraryViewer } from "./library-access";
@@ -50,7 +51,7 @@ export function isPublicStoredFile(key: string): boolean {
 type SignedInRequest = Parameters<typeof getLibraryViewer>[0];
 
 /** The viewer's accounts, plus the accounts of projects shared with them. */
-async function sharesAccount(viewer: LibraryViewer, accountIds: number[]): Promise<boolean> {
+async function sharesAccount(viewer: LibraryViewer, accountIds: string[]): Promise<boolean> {
   if (!viewer.external) return true;
   if (accountIds.length === 0) return false;
   if (accountIds.some((id) => viewer.accountIds.has(id))) return true;
@@ -65,8 +66,8 @@ export async function canOpenStoredFile(req: SignedInRequest, key: string): Prom
 
   const viewer = await getLibraryViewer(req);
 
-  const accountLogo = /^accounts\/(\d+)\/logo\//.exec(key);
-  if (accountLogo) return sharesAccount(viewer, [Number(accountLogo[1])]);
+  const accountLogo = /^accounts\/([0-9a-f-]{36})\/logo\//.exec(key);
+  if (accountLogo) return isUuid(accountLogo[1]) && sharesAccount(viewer, [accountLogo[1]]);
   // A logo uploaded while creating the account has no account id in its key.
   if (key.startsWith("accounts/logos/")) {
     return !viewer.external || sharesAccount(viewer, await storage.getAccountIdsByLogoKey(key));
@@ -77,7 +78,7 @@ export async function canOpenStoredFile(req: SignedInRequest, key: string): Prom
     return documents.some((doc) => !doc.deletedAt && canViewLibraryItem(viewer, doc));
   }
   // POST /api/support-requests/upload stores a file with no documents row.
-  const supportFile = /^accounts\/(\d+)\/support-attachments\//.exec(key);
-  if (supportFile) return !viewer.external || viewer.accountIds.has(Number(supportFile[1]));
+  const supportFile = /^accounts\/([0-9a-f-]{36})\/support-attachments\//.exec(key);
+  if (supportFile) return !viewer.external || viewer.accountIds.has(supportFile[1]);
   return !viewer.external && key.startsWith("system/support-attachments/");
 }

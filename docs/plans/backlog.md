@@ -64,7 +64,6 @@ is left. When an item becomes real work, give it its own plan in this folder.
 
 | Item | Notes |
 |---|---|
-| Database refactor (deferred) | Drafted in `migrations/db_refactor/` and never run: UUID primary keys, CHECK/NOT NULL/FK constraints, 35+ indexes. Read its `README.md` for risks before starting. The index script is the cheapest piece to take on its own. |
 | `useActionState` for complex forms | React 19 pattern for pending, error and result state on Create/Edit Project, Create User and Evaluation Request. |
 | Drizzle relational queries | Replace sequential queries plus JS merging (project detail, customer with projects, user with roles) with `db.query.*` `with:` calls. |
 | Zod 4 format validators | Seven fields still use the older `z.string().url()`, `.email()` and `.datetime()` forms, in `shared/account-portal-settings.ts`, `shared/map-status.ts`, `shared/schema/auth.ts` and `shared/schema/config.ts`. Switch them to `z.url()`, `z.email()` and `z.iso.datetime()`. |

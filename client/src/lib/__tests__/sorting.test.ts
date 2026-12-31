@@ -207,7 +207,7 @@ describe('Sorting Utilities', () => {
       expect(sorted[2].age).toBe(30);
     });
 
-    it('should sort by ID field using number comparator', () => {
+    it('should sort by ID field', () => {
       const comparator = makeComparator({ key: 'id', direction: 'asc' });
       const sorted = stableSort(testData, comparator);
       expect(sorted[0].id).toBe(1);

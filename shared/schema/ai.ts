@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   decimal,
@@ -17,7 +17,7 @@ import { users } from "./auth";
 import { projects } from "./projects";
 
 export const assessmentRulesets = pgTable("assessment_rulesets", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   category: varchar("category").notNull(),
   description: text("description"),
@@ -36,8 +36,8 @@ export const assessmentRulesets = pgTable("assessment_rulesets", {
 });
 
 export const riskCriteria = pgTable("risk_criteria", {
-  id: serial("id").primaryKey(),
-  rulesetId: integer("ruleset_id").references(() => assessmentRulesets.id),
+  id: uuid("id").primaryKey().defaultRandom(),
+  rulesetId: uuid("ruleset_id").references(() => assessmentRulesets.id),
   name: varchar("name").notNull(),
   description: text("description"),
   category: varchar("category").notNull(),
@@ -55,9 +55,9 @@ export const riskCriteria = pgTable("risk_criteria", {
 });
 
 export const projectRiskPredictions = pgTable("project_risk_predictions", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").references(() => projects.id),
-  rulesetId: integer("ruleset_id").references(() => assessmentRulesets.id),
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id").references(() => projects.id),
+  rulesetId: uuid("ruleset_id").references(() => assessmentRulesets.id),
   overallRiskScore: decimal("overall_risk_score", {
     precision: 5,
     scale: 2,
@@ -77,9 +77,9 @@ export const projectRiskPredictions = pgTable("project_risk_predictions", {
 });
 
 export const riskAlerts = pgTable("risk_alerts", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").references(() => projects.id),
-  riskPredictionId: integer("risk_prediction_id").references(
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id").references(() => projects.id),
+  riskPredictionId: uuid("risk_prediction_id").references(
     () => projectRiskPredictions.id,
   ),
   alertType: varchar("alert_type").notNull(),
@@ -111,7 +111,7 @@ export type AIProviderType = typeof AI_PROVIDERS[number];
 export const aiProviderConfigs = pgTable(
   "ai_provider_configs",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     provider: varchar("provider").notNull(),
     displayName: varchar("display_name").notNull(),
     apiKey: text("api_key").notNull(), // @encrypted AES-256-GCM via encryptText/decryptText (server/auth/mfaUtils.ts)
@@ -140,10 +140,10 @@ export const aiProviderConfigs = pgTable(
 );
 
 export const assessmentJobs = pgTable("assessment_jobs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   type: varchar("type", { length: 20 }).notNull().default("one_off"),
   status: varchar("status", { length: 20 }).notNull().default("pending"),
-  rulesetId: integer("ruleset_id").references(() => assessmentRulesets.id),
+  rulesetId: uuid("ruleset_id").references(() => assessmentRulesets.id),
   rulesetName: varchar("ruleset_name"),
   projectIds: jsonb("project_ids"),
   totalProjects: integer("total_projects").default(0),
@@ -151,7 +151,7 @@ export const assessmentJobs = pgTable("assessment_jobs", {
   failedCount: integer("failed_count").default(0),
   results: jsonb("results"),
   triggeredBy: varchar("triggered_by").references(() => users.id),
-  scheduleId: integer("schedule_id"),
+  scheduleId: uuid("schedule_id"),
   startedAt: timestamp("started_at"),
   completedAt: timestamp("completed_at"),
   errorMessage: text("error_message"),

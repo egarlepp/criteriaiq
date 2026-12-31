@@ -1,3 +1,4 @@
+import { isUuid } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,12 +17,12 @@ import { apiRequest } from "@/lib/queryClient";
 import { formatDateForDisplay } from "@/lib/date-utils";
 
 interface EditDocumentData {
-  id: number;
+  id: string;
   givenName: string;
   description?: string;
   documentType?: string;
-  solutionIds?: number[] | string[];
-  accountIds?: number[] | null;
+  solutionIds?: string[] | string[];
+  accountIds?: string[] | null;
   originalName?: string;
   storedPath?: string;
   createdAt?: string;
@@ -42,7 +43,7 @@ export function EditDocumentDialog({ document, open, onOpenChange, onEditSuccess
   const [file, setFile] = useState<File | null>(null);
   const [type, setType] = useState("");
   const [selectedSolutions, setSelectedSolutions] = useState<string[]>([]);
-  const [selectedAccounts, setSelectedAccounts] = useState<number[]>([]);
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
   const [isNASelected, setIsNASelected] = useState(true);
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -90,7 +91,7 @@ export function EditDocumentDialog({ document, open, onOpenChange, onEditSuccess
 
   const isAllAccountsSelected = selectedAccounts.length === 0 && !isNASelected;
 
-  const handleAccountToggle = (accountId: number) => {
+  const handleAccountToggle = (accountId: string) => {
     setIsNASelected(false);
     setSelectedAccounts((prev) => {
       const newSelection = prev.includes(accountId)
@@ -166,9 +167,9 @@ export function EditDocumentDialog({ document, open, onOpenChange, onEditSuccess
     formData.append("description", description);
     formData.append("documentType", type);
     formData.append("isActive", String(isActive));
-    formData.append("solutionIds", JSON.stringify(selectedSolutions.map(id => parseInt(id)).filter(id => !isNaN(id))));
+    formData.append("solutionIds", JSON.stringify(selectedSolutions.map(id => id).filter(id => isUuid(id))));
 
-    let accountIdsToSend: number[] | null;
+    let accountIdsToSend: string[] | null;
     if (isCustomerRole) {
       accountIdsToSend = document.accountIds !== undefined ? document.accountIds : null;
     } else if (isNASelected) {

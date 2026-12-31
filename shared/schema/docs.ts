@@ -1,10 +1,10 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   index,
-  serial,
   boolean,
   integer,
   unique,
@@ -15,8 +15,8 @@ import { users } from "./auth";
 import { products } from "./products";
 
 export const docsRepositoryConfigs = pgTable("docs_repository_configs", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id").references(() => products.id).notNull(),
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id").references(() => products.id).notNull(),
   repoOwner: varchar("repo_owner", { length: 255 }).notNull().default(""),
   repoName: varchar("repo_name", { length: 255 }).notNull().default("docs"),
   branch: varchar("branch", { length: 255 }).notNull().default("dev"),
@@ -54,8 +54,8 @@ export type DocsRepositoryConfig = typeof docsRepositoryConfigs.$inferSelect;
 export type InsertDocsRepositoryConfig = typeof docsRepositoryConfigs.$inferInsert;
 
 export const docsSidebarStructure = pgTable("docs_sidebar_structure", {
-  id: serial("id").primaryKey(),
-  repoConfigId: integer("repo_config_id").references(() => docsRepositoryConfigs.id, { onDelete: "cascade" }).notNull(),
+  id: uuid("id").primaryKey().defaultRandom(),
+  repoConfigId: uuid("repo_config_id").references(() => docsRepositoryConfigs.id, { onDelete: "cascade" }).notNull(),
   nodeKey: varchar("node_key", { length: 500 }).notNull(),
   label: varchar("label", { length: 500 }).notNull(),
   parentKey: varchar("parent_key", { length: 500 }),
@@ -76,8 +76,8 @@ export const docsSidebarStructureRelations = relations(docsSidebarStructure, ({ 
 export type DocsSidebarStructure = typeof docsSidebarStructure.$inferSelect;
 
 export const docsContentCache = pgTable("docs_content_cache", {
-  id: serial("id").primaryKey(),
-  repoConfigId: integer("repo_config_id").references(() => docsRepositoryConfigs.id, { onDelete: "cascade" }).notNull(),
+  id: uuid("id").primaryKey().defaultRandom(),
+  repoConfigId: uuid("repo_config_id").references(() => docsRepositoryConfigs.id, { onDelete: "cascade" }).notNull(),
   filePath: varchar("file_path", { length: 500 }).notNull(),
   title: varchar("title", { length: 500 }),
   content: text("content"),
@@ -103,7 +103,7 @@ export const docsContentCacheRelations = relations(docsContentCache, ({ one }) =
 export type DocsContentCache = typeof docsContentCache.$inferSelect;
 
 export const docsSyncSchedule = pgTable("docs_sync_schedule", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   syncIntervalHours: integer("sync_interval_hours").notNull().default(24),
   isEnabled: boolean("is_enabled").default(true),
   lastRunAt: timestamp("last_run_at"),

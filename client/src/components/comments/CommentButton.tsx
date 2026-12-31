@@ -7,7 +7,7 @@ import { useComments } from "./CommentsProvider";
 
 interface CommentButtonProps {
   type: CommentTargetType;
-  id: number;
+  id: string;
   /** The item's name, for screen readers. */
   name?: string | null;
   className?: string;

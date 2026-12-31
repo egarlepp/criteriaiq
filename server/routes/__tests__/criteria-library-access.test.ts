@@ -4,6 +4,7 @@
 // edit permission on the matching Validation Criteria tab or the Criteria
 // Builder. Before this, any signed-in user could change the library.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -17,7 +18,7 @@ const state = vi.hoisted(() => ({
 const storageMock = vi.hoisted(() => ({
   getUserPermissions: vi.fn(async () => state.perms),
   updateCriteria: vi.fn(async (id: number, u: Record<string, unknown>) => ({ id, ...u })),
-  createCriteria: vi.fn(async (d: Record<string, unknown>) => ({ id: 5, ...d })),
+  createCriteria: vi.fn(async (d: Record<string, unknown>) => ({ id: testId(5), ...d })),
   linkCriteriaToProduct: vi.fn(async () => undefined),
   linkOutcomesToCriteria: vi.fn(async () => undefined),
   linkActionsToOutcome: vi.fn(async () => undefined),
@@ -122,7 +123,7 @@ describe("requireSectionEdit", () => {
 describe("PUT /api/success-criteria/link", () => {
   it("refuses users without edit on either side of the link", async () => {
     state.perms = [{ section: "success-criteria", permission: "view" }];
-    const res = await send("PUT", "/api/success-criteria/link", { type: "outcomes", parentId: 1, childIds: [2] });
+    const res = await send("PUT", "/api/success-criteria/link", { type: "outcomes", parentId: testId(1), childIds: [testId(2)] });
     expect(res.status).toBe(403);
     expect(storageMock.linkOutcomesToCriteria).not.toHaveBeenCalled();
   });
@@ -132,8 +133,8 @@ describe("PUT /api/success-criteria/link", () => {
       { section: "success-criteria", permission: "view" },
       { section: "success-criteria.outcomes", permission: "edit" },
     ];
-    const res = await send("PUT", "/api/success-criteria/link", { type: "outcomes", parentId: 1, childIds: [2] });
+    const res = await send("PUT", "/api/success-criteria/link", { type: "outcomes", parentId: testId(1), childIds: [testId(2)] });
     expect(res.status).toBe(200);
-    expect(storageMock.linkOutcomesToCriteria).toHaveBeenCalledWith(1, [2]);
+    expect(storageMock.linkOutcomesToCriteria).toHaveBeenCalledWith(testId(1), [testId(2)]);
   });
 });

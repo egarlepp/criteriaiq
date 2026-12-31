@@ -19,7 +19,7 @@ const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 
 export interface DemoAutomationProject {
-  id: number;
+  id: string;
   name: string;
   /** Story stage from demo-story.ts (early, mid, late, won, lost, other). */
   stage: string;
@@ -29,9 +29,9 @@ export interface DemoAutomationContext {
   /** The Demo Staff lead, who gets escalations and welcome emails. */
   leadId: string;
   /** A demo email template for the email actions; null leaves them out. */
-  emailTemplate: { id: number; templateKey: string } | null;
+  emailTemplate: { id: string; templateKey: string } | null;
   /** The risk ruleset for the AI assessment action; null leaves it out. */
-  rulesetId: number | null;
+  rulesetId: string | null;
 }
 
 export type DemoRuleKey = "welcome" | "won" | "risk" | "taskDone" | "criteriaDone" | "stalled";
@@ -134,7 +134,7 @@ export type DemoRunStatus = "executed" | "skipped" | "failed";
 export interface DemoRunPlan {
   rule: DemoRuleKey;
   eventKey: EmittedEventKey;
-  projectId: number;
+  projectId: string;
   decision: "matched" | "no_match" | "error";
   reason: string;
   executionTimeMs: number;
@@ -210,10 +210,10 @@ export function planDemoRuleRuns(
 
 export interface DemoAssessmentJobPlan {
   status: "completed" | "failed";
-  projectIds: number[];
+  projectIds: string[];
   successCount: number;
   failedCount: number;
-  results: Array<{ projectId: number; success: boolean; error?: string }>;
+  results: Array<{ projectId: string; success: boolean; error?: string }>;
   startedAt: Date;
   completedAt: Date;
   errorMessage: string | null;
@@ -234,7 +234,7 @@ export function planDemoAssessmentJobs(
   const job = (
     list: readonly DemoAutomationProject[],
     daysAgo: number,
-    failing: ReadonlySet<number>,
+    failing: ReadonlySet<string>,
     error: string,
   ): DemoAssessmentJobPlan => {
     const startedAt = new Date(now.getTime() - daysAgo * DAY_MS);
@@ -274,8 +274,8 @@ export async function seedDemoAutomation(
   now: Date = new Date(),
 ): Promise<DemoAutomationSeedResult> {
   const plans = planDemoAutomationRules(ctx);
-  const ruleIds = new Map<DemoRuleKey, number>();
-  const actionIds = new Map<DemoRuleKey, number[]>();
+  const ruleIds = new Map<DemoRuleKey, string>();
+  const actionIds = new Map<DemoRuleKey, string[]>();
   for (const plan of plans) {
     const [rule] = await db
       .insert(emailRules)

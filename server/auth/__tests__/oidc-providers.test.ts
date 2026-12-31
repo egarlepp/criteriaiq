@@ -6,6 +6,7 @@
 // the security-relevant decisions; the OIDC exchange itself is
 // openid-client's job.
 
+import { testId } from "../../../test/ids";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SsoConfig } from "@shared/schema";
 
@@ -133,8 +134,8 @@ describe("issuerCandidates", () => {
 
 describe("SSO Group → Team table", () => {
   const teams = [
-    { id: 1, name: "SE", isActive: true, members: [], subteams: [{ id: 11 }] },
-    { id: 2, name: "Channel", isActive: true, members: [], subteams: [] },
+    { id: testId(1), name: "SE", isActive: true, members: [], subteams: [{ id: testId(11) }] },
+    { id: testId(2), name: "Channel", isActive: true, members: [], subteams: [] },
   ];
 
   afterEach(() => {
@@ -144,16 +145,16 @@ describe("SSO Group → Team table", () => {
 
   it("refuses unknown teams and subteams from another team", async () => {
     storage.listTeams = vi.fn(async () => teams);
-    expect(await checkTeamMapping([{ group: "g", teamId: 1, subteamId: 11 }])).toBeNull();
-    expect(await checkTeamMapping([{ group: "g", teamId: 9, subteamId: null }])).toMatch(/Unknown team/);
-    expect(await checkTeamMapping([{ group: "g", teamId: 2, subteamId: 11 }])).toMatch(/not part of Channel/);
+    expect(await checkTeamMapping([{ group: "g", teamId: testId(1), subteamId: testId(11) }])).toBeNull();
+    expect(await checkTeamMapping([{ group: "g", teamId: testId(9), subteamId: null }])).toMatch(/Unknown team/);
+    expect(await checkTeamMapping([{ group: "g", teamId: testId(2), subteamId: testId(11) }])).toMatch(/not part of Channel/);
   });
 
   it("syncs the mapped teams as SSO places, removing stale ones", async () => {
     const sync = vi.fn(async () => ({ added: 1, removed: 0 }));
     storage.syncSourcedTeams = sync;
-    await syncTeamsFromGroups("okta", "u1", ["SE-North", "x"], [{ group: "SE-North", teamId: 1, subteamId: 11 }]);
-    expect(sync).toHaveBeenCalledWith("u1", "sso", { teamIds: [1], subteamIds: [11] }, { removeStale: true });
+    await syncTeamsFromGroups("okta", "u1", ["SE-North", "x"], [{ group: "SE-North", teamId: testId(1), subteamId: testId(11) }]);
+    expect(sync).toHaveBeenCalledWith("u1", "sso", { teamIds: [testId(1)], subteamIds: [testId(11)] }, { removeStale: true });
   });
 
   it("never fails the sign-in when the sync throws", async () => {

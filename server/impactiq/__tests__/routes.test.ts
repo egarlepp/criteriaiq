@@ -3,6 +3,7 @@
 // GET /api/projects/:id/impactiq-effort and the Admin settings routes, mounted
 // on a bare express app with storage, project access and the ImpactIQ client
 // stubbed.
+import { testId } from "../../../test/ids";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import express, { type Express } from "express";
 import type { AddressInfo } from "node:net";
@@ -90,7 +91,7 @@ async function call(app: Express, method: string, path: string, body?: unknown) 
 }
 
 beforeEach(() => {
-  mocks.row = { id: 7, crmOpportunityId: "006Ab00000XyZ12AAB", opportunityName: "Acme & Co renewal" };
+  mocks.row = { id: testId(7), crmOpportunityId: "006Ab00000XyZ12AAB", opportunityName: "Acme & Co renewal" };
   mocks.perms = [];
   mocks.access = true;
   mocks.effort = { effort: { totalHours: 2 }, impactiqUrl: "https://iq.example.com" };
@@ -103,28 +104,28 @@ beforeEach(() => {
 describe("GET /api/projects/:id/impactiq-effort", () => {
   it("refuses outside users", async () => {
     for (const role of ["Customer", "Partner", "Guest"]) {
-      expect((await call(buildApp(role), "GET", "/api/projects/7/impactiq-effort")).status).toBe(403);
+      expect((await call(buildApp(role), "GET", `/api/projects/${testId(7)}/impactiq-effort`)).status).toBe(403);
     }
   });
 
   it("answers 404 for a missing project and for one the user can't open", async () => {
     mocks.row = null;
-    expect((await call(buildApp("Engineer"), "GET", "/api/projects/7/impactiq-effort")).status).toBe(404);
-    mocks.row = { id: 7, crmOpportunityId: "006Ab00000XyZ12AAB" };
+    expect((await call(buildApp("Engineer"), "GET", `/api/projects/${testId(7)}/impactiq-effort`)).status).toBe(404);
+    mocks.row = { id: testId(7), crmOpportunityId: "006Ab00000XyZ12AAB" };
     mocks.access = false;
-    expect((await call(buildApp("Engineer"), "GET", "/api/projects/7/impactiq-effort")).status).toBe(404);
+    expect((await call(buildApp("Engineer"), "GET", `/api/projects/${testId(7)}/impactiq-effort`)).status).toBe(404);
   });
 
   it("is hidden without a CRM Opportunity or a connection", async () => {
-    mocks.row = { id: 7, crmOpportunityId: null };
-    expect((await call(buildApp("Engineer"), "GET", "/api/projects/7/impactiq-effort")).body).toEqual({ status: "hidden" });
-    mocks.row = { id: 7, crmOpportunityId: "006Ab00000XyZ12AAB" };
+    mocks.row = { id: testId(7), crmOpportunityId: null };
+    expect((await call(buildApp("Engineer"), "GET", `/api/projects/${testId(7)}/impactiq-effort`)).body).toEqual({ status: "hidden" });
+    mocks.row = { id: testId(7), crmOpportunityId: "006Ab00000XyZ12AAB" };
     mocks.effort = null;
-    expect((await call(buildApp("Engineer"), "GET", "/api/projects/7/impactiq-effort")).body).toEqual({ status: "hidden" });
+    expect((await call(buildApp("Engineer"), "GET", `/api/projects/${testId(7)}/impactiq-effort`)).body).toEqual({ status: "hidden" });
   });
 
   it("returns the effort, or the reason it is unavailable", async () => {
-    const ok = await call(buildApp("Engineer"), "GET", "/api/projects/7/impactiq-effort");
+    const ok = await call(buildApp("Engineer"), "GET", `/api/projects/${testId(7)}/impactiq-effort`);
     expect(ok.body).toEqual({
       status: "ok",
       effort: { totalHours: 2 },
@@ -132,14 +133,14 @@ describe("GET /api/projects/:id/impactiq-effort", () => {
       activitiesUrl: "https://iq.example.com/?openOpportunity=006Ab00000XyZ12AAB&name=Acme+%26+Co+renewal",
     });
     mocks.effortError = new ImpactiqError("key_invalid");
-    const failed = await call(buildApp("Engineer"), "GET", "/api/projects/7/impactiq-effort");
+    const failed = await call(buildApp("Engineer"), "GET", `/api/projects/${testId(7)}/impactiq-effort`);
     expect(failed.body).toEqual({ status: "unavailable", errorCode: "key_invalid" });
   });
 
   it("sends the cost total only to Admin or a role granted SE Cost", async () => {
     const cost = { currency: "USD", totalCost: 725, laborCost: 675, directCost: 50, activitiesWithoutRate: 0 };
     mocks.effort = { effort: { totalHours: 2, cost }, impactiqUrl: "https://iq.example.com" };
-    const path = "/api/projects/7/impactiq-effort";
+    const path = `/api/projects/${testId(7)}/impactiq-effort`;
     const effortOf = async (role: string) => (await call(buildApp(role), "GET", path)).body.effort as Record<string, unknown>;
 
     expect(await effortOf("Engineer")).toEqual({ totalHours: 2 });

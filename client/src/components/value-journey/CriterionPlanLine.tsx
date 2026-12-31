@@ -5,15 +5,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const NO_PHASE = "none";
 
 interface CriterionPlanLineProps {
-  mapPhaseId: number | null | undefined;
+  mapPhaseId: string | null | undefined;
   /** The project's MAP phases, in plan order. */
-  phases: Array<{ id: number; name: string }>;
+  phases: Array<{ id: string; name: string }>;
   /** How many MAP tasks test this criterion. */
   taskCount: number;
   /** Set when the criterion differs from what the customer agreed to. */
   changedSinceAgreement?: "changed" | "added" | null;
   /** Omit for read only. */
-  onPhaseChange?: (phaseId: number | null) => void;
+  onPhaseChange?: (phaseId: string | null) => void;
   disabled?: boolean;
   testId?: string;
 }
@@ -45,7 +45,7 @@ export function CriterionPlanLine({
         onPhaseChange ? (
           <Select
             value={phase ? String(phase.id) : NO_PHASE}
-            onValueChange={(value) => onPhaseChange(value === NO_PHASE ? null : Number(value))}
+            onValueChange={(value) => onPhaseChange(value === NO_PHASE ? null : value)}
             disabled={disabled}
           >
             <SelectTrigger

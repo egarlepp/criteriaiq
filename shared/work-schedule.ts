@@ -52,7 +52,7 @@ export type TimeOffCreate = z.infer<typeof timeOffCreateSchema>;
 export type ScheduleSource = "manual" | "outlook";
 
 export interface TimeOffEntry {
-  id: number;
+  id: string;
   startDate: string;
   endDate: string;
   note: string | null;

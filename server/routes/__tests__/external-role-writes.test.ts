@@ -8,6 +8,7 @@
 //    Account Status through PATCH /api/projects/:id; full edits, internal
 //    status changes and archiving stay with staff.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -20,7 +21,7 @@ const state = vi.hoisted(() => ({
 
 const storageMock = vi.hoisted(() => ({
   getUserPermissions: vi.fn(async () => state.perms),
-  createCustomerStatusConfig: vi.fn(async (d: Record<string, unknown>) => ({ id: 9, ...d })),
+  createCustomerStatusConfig: vi.fn(async (d: Record<string, unknown>) => ({ id: testId(9), ...d })),
   deleteCustomerStatusConfig: vi.fn(async () => true),
   getPoc: vi.fn(async (id: number) => ({ id, name: "P", customerStatus: "On Time" })),
   updatePoc: vi.fn(async (id: number, u: Record<string, unknown>) => ({ id, ...u })),
@@ -83,7 +84,7 @@ describe("Field Settings list writes", () => {
     it(`refuses a ${role}`, async () => {
       state.user = { id: "x", role, email: "x@example.com" };
       expect((await send("POST", "/api/customer-status-configs", STATUS)).status).toBe(403);
-      expect((await send("DELETE", "/api/customer-status-configs/1")).status).toBe(403);
+      expect((await send("DELETE", `/api/customer-status-configs/${testId(1)}`)).status).toBe(403);
       expect((await send("POST", "/api/status-configs", STATUS)).status).toBe(403);
       expect(storageMock.createCustomerStatusConfig).not.toHaveBeenCalled();
       expect(storageMock.deleteCustomerStatusConfig).not.toHaveBeenCalled();
@@ -108,14 +109,14 @@ describe("Field Settings list writes", () => {
 
 describe("external users with project Edit access", () => {
   it("may change the Account Status", async () => {
-    const res = await send("PATCH", "/api/projects/1", { customerStatus: "Delayed" });
+    const res = await send("PATCH", `/api/projects/${testId(1)}`, { customerStatus: "Delayed" });
     expect(res.status).not.toBe(403);
     expect(storageMock.updatePoc).toHaveBeenCalled();
   });
 
   it("may not change other project fields", async () => {
     for (const body of [{ name: "x" }, { customerStatus: "Delayed", additionalAccess: [] }, { customerUsers: [] }]) {
-      expect((await send("PATCH", "/api/projects/1", body)).status).toBe(403);
+      expect((await send("PATCH", `/api/projects/${testId(1)}`, body)).status).toBe(403);
     }
     expect(storageMock.updatePoc).not.toHaveBeenCalled();
   });
@@ -123,14 +124,14 @@ describe("external users with project Edit access", () => {
   it("may not use the full edit, internal status or archive routes", async () => {
     for (const role of ["Customer", "Partner", "Guest"]) {
       state.user = { id: "x", role, email: "x@example.com" };
-      expect((await send("PUT", "/api/projects/1", { name: "x" })).status).toBe(403);
-      expect((await send("PATCH", "/api/projects/1/status", { dimension: "internal", statusId: "1" })).status).toBe(403);
-      expect((await send("DELETE", "/api/projects/1")).status).toBe(403);
+      expect((await send("PUT", `/api/projects/${testId(1)}`, { name: "x" })).status).toBe(403);
+      expect((await send("PATCH", `/api/projects/${testId(1)}/status`, { dimension: "internal", statusId: "1" })).status).toBe(403);
+      expect((await send("DELETE", `/api/projects/${testId(1)}`)).status).toBe(403);
     }
   });
 
   it("leaves staff PATCH unrestricted", async () => {
     state.user = { id: "e", role: "Engineer", email: "e@example.com" };
-    expect((await send("PATCH", "/api/projects/1", { notes: "n" })).status).not.toBe(403);
+    expect((await send("PATCH", `/api/projects/${testId(1)}`, { notes: "n" })).status).not.toBe(403);
   });
 });

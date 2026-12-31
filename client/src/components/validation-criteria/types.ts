@@ -1,5 +1,5 @@
 export interface Solution {
-  id: number;
+  id: string;
   name: string;
   abbreviation?: string;
   description?: string;
@@ -9,8 +9,8 @@ export interface Solution {
   solutionIcon?: string;
   /** A lucide icon name, shown when there is no graphic (solutionIcon). */
   solutionIconName?: string | null;
-  documentationLinkId?: number | null;
-  docsRepoConfigId?: number | null;
+  documentationLinkId?: string | null;
+  docsRepoConfigId?: string | null;
   createdBy?: string;
   createdAt?: string;
   updatedBy?: string;
@@ -34,10 +34,10 @@ export interface Solution {
 }
 
 export interface CriteriaLibrary {
-  id: number;
+  id: string;
   name: string;
   description?: string;
-  solutionIds?: number[];
+  solutionIds?: string[];
   isAllSolutions?: boolean;
   isActive?: boolean;
   isSystem?: boolean;
@@ -64,11 +64,11 @@ export interface CriteriaLibrary {
 }
 
 export interface ExpectedOutcome {
-  id: number;
+  id: string;
   name: string;
   description?: string;
-  criteriaIds?: number[];
-  solutionIds?: number[];
+  criteriaIds?: string[];
+  solutionIds?: string[];
   isAllSolutions?: boolean;
   isActive?: boolean;
   isSystem?: boolean;
@@ -95,11 +95,11 @@ export interface ExpectedOutcome {
 }
 
 export interface ActionItem {
-  id: number;
+  id: string;
   name: string;
   description?: string;
-  outcomeIds?: number[];
-  solutionIds?: number[];
+  outcomeIds?: string[];
+  solutionIds?: string[];
   isAllSolutions?: boolean;
   created_date?: string;
   created_by?: string;
@@ -128,10 +128,10 @@ export interface ActionItem {
 }
 
 export interface ComponentItem {
-  id: number;
+  id: string;
   name: string;
   description?: string;
-  solutionIds?: number[];
+  solutionIds?: string[];
   isAllSolutions?: boolean;
   isActive?: boolean;
   isSystem?: boolean;
@@ -159,10 +159,10 @@ export interface ComponentItem {
 }
 
 export interface ValueMapping {
-  id: number;
+  id: string;
   name: string;
   description?: string;
-  solutionIds?: number[];
+  solutionIds?: string[];
   isAllSolutions?: boolean;
   isActive?: boolean;
   isSystem?: boolean;
@@ -194,15 +194,15 @@ export interface FormData {
   name: string;
   abbreviation: string;
   description: string;
-  solutionIds: number[];
+  solutionIds: string[];
   isAllSolutions: boolean;
   tags: string[];
   isActive: boolean;
   isSystem: boolean;
   solutionIcon: string;
   solutionIconName: string;
-  documentationLinkId: number | null;
-  docsRepoConfigId: number | null;
+  documentationLinkId: string | null;
+  docsRepoConfigId: string | null;
 }
 
 export interface SortConfig {
@@ -218,9 +218,9 @@ export interface ValidationCriteriaTabProps {
   actionItems: ActionItem[];
   isAdmin: boolean;
   userId?: string;
-  onAdd: (type: DialogType, parentId?: number) => void;
+  onAdd: (type: DialogType, parentId?: string) => void;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
   getTagColor: (tagName: string) => string;
   getProjectCount: (solutionName: string) => number;
 }

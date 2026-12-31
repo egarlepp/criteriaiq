@@ -15,13 +15,13 @@ import { useDefaultWorkingCalendar } from "@/hooks/useDefaultWorkingCalendar";
 import { countWorkingDays } from "./utils";
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   solutionIcon?: string | null; solutionIconName?: string | null;
 }
 
 interface RiskLevelConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string | null;
@@ -46,17 +46,17 @@ interface GuidedOverviewBannerProps {
   projectName?: string;
   onProjectNameChange?: (name: string) => void;
   isProjectNameManuallyEdited?: boolean;
-  projectId?: number | null;
+  projectId?: string | null;
   competingWith?: ConnectedCompetitorItem[];
   templateName?: string;
   /** The MAP template the plan comes from; none means a Quick plan. */
   mapTemplateName?: string;
   validationCriteriaTemplateName?: string | null;
   showValidationCriteria?: boolean;
-  selectedCustomerId?: number | null;
+  selectedCustomerId?: string | null;
   accountLogoUrl?: string | null;
   /** The Infrastructure Discovery profile attached to the project. */
-  infrastructureProfileId?: number | null;
+  infrastructureProfileId?: string | null;
   /** Given by the project form: shows the attached profile and lets the drawer attach one. */
   onInfrastructureProfileChange?: (profile: AttachableInfrastructureProfile | null) => void;
 }
@@ -156,15 +156,15 @@ export function GuidedOverviewBanner({
   const { t } = useTranslation();
   const [infraDrawerOpen, setInfraDrawerOpen] = useState(false);
   // Profile the drawer shows first: the attached one when opened from its link.
-  const [infraDrawerProfileId, setInfraDrawerProfileId] = useState<number | null>(null);
+  const [infraDrawerProfileId, setInfraDrawerProfileId] = useState<string | null>(null);
   const showInfraProfile = !!onInfrastructureProfileChange && !!selectedCustomerId;
-  const { data: accountInfraProfiles, isSuccess: infraProfilesLoaded } = useQuery<Array<{ id: number; profileName: string }>>({
-    queryKey: infrastructureProfilesKey(selectedCustomerId ?? 0),
+  const { data: accountInfraProfiles, isSuccess: infraProfilesLoaded } = useQuery<Array<{ id: string; profileName: string }>>({
+    queryKey: infrastructureProfilesKey(selectedCustomerId ?? ""),
     enabled: showInfraProfile && infrastructureProfileId != null,
   });
   const attachedInfraProfile =
     infrastructureProfileId != null ? accountInfraProfiles?.find((p) => p.id === infrastructureProfileId) : undefined;
-  const openInfraDrawer = (profileId: number | null) => {
+  const openInfraDrawer = (profileId: string | null) => {
     setInfraDrawerProfileId(profileId);
     setInfraDrawerOpen(true);
   };

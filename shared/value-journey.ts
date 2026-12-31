@@ -57,7 +57,7 @@ export type JourneyStageInput = z.infer<typeof journeyStageInputSchema>;
 
 /** A new order for the stages: every stage id once (PUT /api/journey-stages/order). */
 export const journeyStageOrderSchema = z.object({
-  ids: z.array(z.number().int().positive()).min(1).max(50),
+  ids: z.array(z.uuid()).min(1).max(50),
 });
 
 /** Sending the criteria to customer contacts for their agreement. */
@@ -86,17 +86,17 @@ export const handoffTeamSchema = z.object({
 
 /** The criteria a MAP task tests, replaced as a whole (PUT /api/map/tasks/:id/criteria). */
 export const taskCriteriaSchema = z.object({
-  criterionIds: z.array(z.number().int().positive()).max(50),
+  criterionIds: z.array(z.uuid()).max(50),
 });
 
 /** Changing a criterion's priority or the phase that tests it (PATCH /api/success-criteria/:id). */
 export const criterionPlacementSchema = z.object({
   priority: criterionPrioritySchema.optional(),
-  mapPhaseId: z.number().int().positive().nullable().optional(),
+  mapPhaseId: z.uuid().nullable().optional(),
 });
 
 export interface JourneyStageDef {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   iconName: string;
@@ -106,28 +106,28 @@ export interface JourneyStageDef {
 }
 
 export interface JourneyPhaseInput {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   orderIndex: number;
   status: string | null;
-  stageId: number | null;
+  stageId: string | null;
   dueDate?: Date | string | null;
   completedDate?: Date | string | null;
 }
 
 export interface JourneyCriterionInput {
-  id: number;
+  id: string;
   lineNumber: number | null;
   criterion: string | null;
   status: string | null;
   priority: string | null;
-  mapPhaseId: number | null;
+  mapPhaseId: string | null;
   isActive: boolean | null;
 }
 
 export interface JourneyTaskCount {
-  phaseId: number;
+  phaseId: string;
   total: number;
   done: number;
 }
@@ -135,7 +135,7 @@ export interface JourneyTaskCount {
 export type JourneyStageState = "done" | "current" | "upcoming";
 
 export interface JourneyStageCriterion {
-  id: number;
+  id: string;
   lineNumber: number | null;
   criterion: string | null;
   status: string | null;
@@ -146,14 +146,14 @@ export interface JourneyStageCriterion {
 export interface ComputedJourneyStage {
   /** `stage-<id>`, or `phase-<id>` for a plan without stages. */
   key: string;
-  stageId: number | null;
+  stageId: string | null;
   name: string;
   description: string | null;
   iconName: string;
   color: string;
   state: JourneyStageState;
   agreementGate: boolean;
-  phases: Array<{ id: number; name: string; status: string | null }>;
+  phases: Array<{ id: string; name: string; status: string | null }>;
   tasks: { total: number; done: number };
   criteria: JourneyStageCriterion[];
   mustHaves: { total: number; met: number };
@@ -177,6 +177,9 @@ function latest(values: Array<string | null>): string | null {
   return values.filter((v): v is string => v !== null).sort().at(-1) ?? null;
 }
 
+/** Marks a stand-in stage made for a phase when no stages are configured. */
+const UNSTAGED_PREFIX = "phase-";
+
 /**
  * Groups a plan's phases under their stages. Phases without a stage join the
  * stage of the phase before them (or the next tagged one when they come
@@ -188,24 +191,24 @@ function groupByStage(
   phases: JourneyPhaseInput[],
 ): Array<{ stage: JourneyStageDef; phases: JourneyPhaseInput[] }> | null {
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
-  const ordered = [...phases].sort((a, b) => a.orderIndex - b.orderIndex || a.id - b.id);
+  const ordered = [...phases].sort((a, b) => a.orderIndex - b.orderIndex || a.id.localeCompare(b.id));
   const known = ordered.map((phase) => (phase.stageId != null && byId.has(phase.stageId) ? phase.stageId : null));
   if (known.every((id) => id === null)) return null;
 
-  const resolved: number[] = [];
-  let carry: number | null = known.find((id) => id !== null) ?? null;
+  const resolved: string[] = [];
+  let carry: string | null = known.find((id) => id !== null) ?? null;
   for (const id of known) {
     if (id !== null) carry = id;
-    resolved.push(carry as number);
+    resolved.push(carry as string);
   }
 
-  const groups = new Map<number, JourneyPhaseInput[]>();
+  const groups = new Map<string, JourneyPhaseInput[]>();
   ordered.forEach((phase, index) => {
     const stageId = resolved[index];
     groups.set(stageId, [...(groups.get(stageId) ?? []), phase]);
   });
   return [...stages]
-    .sort((a, b) => a.orderIndex - b.orderIndex || a.id - b.id)
+    .sort((a, b) => a.orderIndex - b.orderIndex || a.id.localeCompare(b.id))
     .filter((stage) => groups.has(stage.id))
     .map((stage) => ({ stage, phases: groups.get(stage.id) ?? [] }));
 }
@@ -217,10 +220,10 @@ function groupByStage(
  * So every plan shows the journey's own stages, icons and colors.
  */
 function placeByOrder(stages: JourneyStageDef[], phases: JourneyPhaseInput[]): JourneyPhaseInput[] {
-  const orderedStages = [...stages].sort((a, b) => a.orderIndex - b.orderIndex || a.id - b.id);
+  const orderedStages = [...stages].sort((a, b) => a.orderIndex - b.orderIndex || a.id.localeCompare(b.id));
   if (orderedStages.length === 0) return phases;
   return [...phases]
-    .sort((a, b) => a.orderIndex - b.orderIndex || a.id - b.id)
+    .sort((a, b) => a.orderIndex - b.orderIndex || a.id.localeCompare(b.id))
     .map((phase, index) => ({ ...phase, stageId: orderedStages[Math.min(index, orderedStages.length - 1)].id }));
 }
 
@@ -241,10 +244,10 @@ export function computeJourney(input: {
     groupByStage(input.stages, input.phases) ??
     groupByStage(input.stages, placeByOrder(input.stages, input.phases)) ??
     [...input.phases]
-      .sort((a, b) => a.orderIndex - b.orderIndex || a.id - b.id)
+      .sort((a, b) => a.orderIndex - b.orderIndex || a.id.localeCompare(b.id))
       .map((phase, index) => ({
         stage: {
-          id: -phase.id,
+          id: `${UNSTAGED_PREFIX}${phase.id}`,
           name: phase.name,
           description: phase.description ?? null,
           iconName: "Circle",
@@ -259,10 +262,11 @@ export function computeJourney(input: {
   const counted = input.criteria.filter(isCriterionCounted);
 
   const built = groups.map(({ stage, phases }) => {
+    const isStage = !stage.id.startsWith(UNSTAGED_PREFIX);
     const phaseIds = new Set(phases.map((phase) => phase.id));
     const criteria: JourneyStageCriterion[] = counted
       .filter((criterion) => criterion.mapPhaseId != null && phaseIds.has(criterion.mapPhaseId))
-      .sort((a, b) => (a.lineNumber ?? Number.MAX_SAFE_INTEGER) - (b.lineNumber ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
+      .sort((a, b) => (a.lineNumber ?? Number.MAX_SAFE_INTEGER) - (b.lineNumber ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id))
       .map((criterion) => ({
         id: criterion.id,
         lineNumber: criterion.lineNumber,
@@ -282,8 +286,8 @@ export function computeJourney(input: {
     );
     const done = phases.every((phase) => isPhaseEnded(phase.status)) && must.every((criterion) => criterion.met);
     return {
-      key: stage.id > 0 ? `stage-${stage.id}` : `phase-${-stage.id}`,
-      stageId: stage.id > 0 ? stage.id : null,
+      key: isStage ? `stage-${stage.id}` : stage.id,
+      stageId: isStage ? stage.id : null,
       name: stage.name,
       description: stage.description,
       iconName: stage.iconName,
@@ -307,7 +311,7 @@ export function computeJourney(input: {
 
 /** One criterion as it is stored, for the agreement snapshot and comparison. */
 export interface AgreementCriterionInput {
-  id: number;
+  id: string;
   lineNumber: number | null;
   productName: string | null;
   componentName: string | null;
@@ -319,7 +323,7 @@ export interface AgreementCriterionInput {
 }
 
 export interface AgreementSnapshotCriterion {
-  id: number;
+  id: string;
   lineNumber: number | null;
   productName: string | null;
   componentName: string | null;
@@ -332,7 +336,7 @@ export interface AgreementSnapshotCriterion {
 export function agreementSnapshot(criteria: AgreementCriterionInput[]): AgreementSnapshotCriterion[] {
   return criteria
     .filter(isCriterionCounted)
-    .sort((a, b) => (a.lineNumber ?? Number.MAX_SAFE_INTEGER) - (b.lineNumber ?? Number.MAX_SAFE_INTEGER) || a.id - b.id)
+    .sort((a, b) => (a.lineNumber ?? Number.MAX_SAFE_INTEGER) - (b.lineNumber ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id))
     .map((criterion) => ({
       id: criterion.id,
       lineNumber: criterion.lineNumber,
@@ -348,11 +352,11 @@ const clean = (value: string | null | undefined) => (value ?? "").trim();
 
 export interface AgreementChanges {
   /** Criteria the customer agreed to whose wording or priority changed since. */
-  changedIds: number[];
+  changedIds: string[];
   /** Criteria added after the agreement. */
-  addedIds: number[];
+  addedIds: string[];
   /** Criteria the customer agreed to that were removed or cancelled since. */
-  removedIds: number[];
+  removedIds: string[];
 }
 
 /** What changed in the criteria since the customer agreed to them. */
@@ -363,8 +367,8 @@ export function changesSinceAgreement(
   const now = agreementSnapshot(current);
   const before = new Map(snapshot.map((criterion) => [criterion.id, criterion]));
   const nowIds = new Set(now.map((criterion) => criterion.id));
-  const changedIds: number[] = [];
-  const addedIds: number[] = [];
+  const changedIds: string[] = [];
+  const addedIds: string[] = [];
   for (const criterion of now) {
     const agreed = before.get(criterion.id);
     if (!agreed) {

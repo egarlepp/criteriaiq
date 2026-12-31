@@ -32,7 +32,7 @@ import {
 interface SyncedPagesDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  configId: number;
+  configId: string;
   productName: string;
   productIcon?: string | null;
   productIconName?: string | null;
@@ -41,7 +41,7 @@ interface SyncedPagesDrawerProps {
 }
 
 interface CachedPage {
-  id: number;
+  id: string;
   filePath: string;
   title: string | null;
   tokenEstimate: number | null;
@@ -51,7 +51,7 @@ interface CachedPage {
 }
 
 interface TreePage {
-  id: number;
+  id: string;
   filePath: string;
   title: string | null;
   tokenEstimate: number | null;
@@ -60,7 +60,7 @@ interface TreePage {
 }
 
 interface PageContent {
-  id: number;
+  id: string;
   filePath: string;
   title: string | null;
   content: string | null;
@@ -158,7 +158,7 @@ function TreeNodeRow({
   depth: number;
   expandedPaths: Set<string>;
   toggleExpand: (path: string) => void;
-  onSelectPage: (id: number) => void;
+  onSelectPage: (id: string) => void;
   lastSyncAt: string | null | undefined;
   pageFilter: PageFilter;
 }) {
@@ -288,7 +288,7 @@ export function SyncedPagesDrawer({
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
+  const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"tree" | "list">("tree");
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
   const [pageFilter, setPageFilter] = useState<PageFilter>("all");

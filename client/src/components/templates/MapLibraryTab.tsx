@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -83,7 +84,7 @@ const getStepStatusBadgeStyle = (status: string): string => {
 };
 
 // Helper function to determine phase border color based on step statuses
-const getPhaseBorderColor = (steps: Array<{ id: number; name: string; description: string | null; orderIndex: number; tasks: any[]; }>): string => {
+const getPhaseBorderColor = (steps: Array<{ id: string; name: string; description: string | null; orderIndex: number; tasks: any[]; }>): string => {
   // For now, all steps have "Not Started" status, but this logic will work when statuses are dynamic
   const stepStatuses = steps.map(() => 'Not Started'); // This would be replaced with actual step status from DB
   
@@ -217,14 +218,14 @@ const calculateTemplateSummary = (phases: TemplatePhaseLike[] | undefined): { ph
 
 // Types for MAP templates
 interface MapTemplate {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   icon?: string | null;
   scope: string;
   visibility: string;
   solutionIds?: any;
-  customerId?: number | null;
+  customerId?: string | null;
   createdAt: string;
   updatedAt: string;
   createdByUserId: string;
@@ -255,7 +256,7 @@ interface MapTemplateUsageStats {
   usageCount: number;
   lastAppliedAt: string | null;
   usedBy: Array<{
-    projectId: number;
+    projectId: string;
     projectName: string;
     appliedAt: string;
     mode: string;
@@ -264,17 +265,17 @@ interface MapTemplateUsageStats {
 
 interface MapTemplateContent {
   phases: Array<{
-    id: number;
+    id: string;
     name: string;
     description: string | null;
     orderIndex: number;
     steps: Array<{
-      id: number;
+      id: string;
       name: string;
       description: string | null;
       orderIndex: number;
       tasks: Array<{
-        id: number;
+        id: string;
         name: string;
         description: string | null;
         defaultStatus: string;
@@ -352,7 +353,7 @@ export default function MapLibrarySection({
   const [showTemplateSheet, setShowTemplateSheet] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<MapTemplateWithUser | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [deleteTemplateId, setDeleteTemplateId] = useState<number | null>(null);
+  const [deleteTemplateId, setDeleteTemplateId] = useState<string | null>(null);
   const [deleteRequiresForce, setDeleteRequiresForce] = useState(false);
   type RightPanelTab = "overview" | "content" | "json";
   const [activeRightPanelTab, setActiveRightPanelTab] = useState<RightPanelTab>("overview");
@@ -415,7 +416,7 @@ export default function MapLibrarySection({
   };
 
   // Load template content for right panel
-  const loadTemplateDetails = async (templateId: number) => {
+  const loadTemplateDetails = async (templateId: string) => {
     try {
       const [contentResponse, statsResponse] = await Promise.all([
         fetch(`/api/map/templates/${templateId}/content?t=${Date.now()}`),
@@ -473,7 +474,7 @@ export default function MapLibrarySection({
   };
 
   // Inline toggle isActive / isSystem for admin only
-  const handleInlineToggle = async (templateId: number, field: 'isActive' | 'isSystem', value: boolean) => {
+  const handleInlineToggle = async (templateId: string, field: 'isActive' | 'isSystem', value: boolean) => {
     try {
       const response = await fetch(`/api/map/templates/${templateId}`, {
         method: 'PUT',
@@ -505,7 +506,7 @@ export default function MapLibrarySection({
   };
 
   // Handle duplicate template
-  const handleDuplicate = async (templateId: number) => {
+  const handleDuplicate = async (templateId: string) => {
     try {
       const response = await fetch(`/api/map/templates/${templateId}/duplicate`, {
         method: 'POST',
@@ -739,7 +740,7 @@ export default function MapLibrarySection({
                                     >
                                       <SortableTableCell>
                                         <div className="text-sm font-mono text-muted-foreground">
-                                          #{template.id}
+                                          #{shortId(template.id)}
                                         </div>
                                       </SortableTableCell>
                                       <SortableTableCell>
@@ -971,7 +972,7 @@ export default function MapLibrarySection({
                           </div>
                           <div>
                             <Label className="text-sm font-medium">Template ID</Label>
-                            <p className="text-sm text-muted-foreground mt-1">#{selectedTemplate.id}</p>
+                            <p className="text-sm text-muted-foreground mt-1">#{shortId(selectedTemplate.id)}</p>
                           </div>
                         </div>
                       )}

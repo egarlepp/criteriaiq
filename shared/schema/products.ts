@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   unique,
@@ -22,7 +22,7 @@ import { mapPhases, mapTasks } from "./map";
 import { CRITERION_PRIORITIES, type CriterionPriority } from "../value-journey";
 
 export const tags = pgTable("tags", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }).notNull().unique(),
   color: varchar("color", { length: 7 }).default("#3B82F6"),
   description: text("description"),
@@ -40,7 +40,7 @@ export const tags = pgTable("tags", {
 // Criteria → Solutions dropdown surfaces. Keyed by filename so it's
 // stable across cloud / files-DB / local-disk backings.
 export const solutionIconMetadata = pgTable("solution_icon_metadata", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   filename: varchar("filename", { length: 255 }).notNull().unique(),
   displayName: varchar("display_name", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow(),
@@ -56,7 +56,7 @@ export type SolutionIconMetadata = typeof solutionIconMetadata.$inferSelect;
 export type InsertSolutionIconMetadata = z.infer<typeof insertSolutionIconMetadataSchema>;
 
 export const products = pgTable("products", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   abbreviation: varchar("abbreviation", { length: 50 }).default(""),
   description: text("description"),
@@ -68,8 +68,8 @@ export const products = pgTable("products", {
   tags: text("tags").array(),
   isActive: boolean("is_active").default(true),
   isSystem: boolean("is_system").default(false),
-  documentationLinkId: integer("documentation_link_id").references((): AnyPgColumn => links.id),
-  docsRepoConfigId: integer("docs_repo_config_id").references((): AnyPgColumn => docsRepositoryConfigs.id),
+  documentationLinkId: uuid("documentation_link_id").references((): AnyPgColumn => links.id),
+  docsRepoConfigId: uuid("docs_repo_config_id").references((): AnyPgColumn => docsRepositoryConfigs.id),
   createdBy: varchar("created_by").references((): AnyPgColumn => users.id),
   updatedBy: varchar("updated_by").references((): AnyPgColumn => users.id),
   isDemo: boolean("is_demo").default(false).notNull(),
@@ -80,7 +80,7 @@ export const products = pgTable("products", {
 ]);
 
 export const components = pgTable("components", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   // DEPRECATED: replaced by the product_components link table. New components
@@ -89,7 +89,7 @@ export const components = pgTable("components", {
   // NOT NULL constraint was dropped in migration 065 so component creation
   // doesn't 500 on a NOT NULL violation. Column retained (nullable) until a
   // future migration drops it entirely.
-  solutionId: integer("solution_id").references(() => products.id),
+  solutionId: uuid("solution_id").references(() => products.id),
   isAllSolutions: boolean("is_all_solutions").default(false),
   isActive: boolean("is_active").default(true),
   isSystem: boolean("is_system").default(false),
@@ -104,10 +104,10 @@ export const components = pgTable("components", {
 ]);
 
 export const criteriaLibrary = pgTable("criteria_library", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
-  componentId: integer("component_id").references(() => components.id),
+  componentId: uuid("component_id").references(() => components.id),
   isAllSolutions: boolean("is_all_solutions").default(false),
   isActive: boolean("is_active").default(true),
   isSystem: boolean("is_system").default(false),
@@ -122,7 +122,7 @@ export const criteriaLibrary = pgTable("criteria_library", {
 ]);
 
 export const expectedOutcomes = pgTable("expected_outcomes", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   isAllSolutions: boolean("is_all_solutions").default(false),
@@ -139,7 +139,7 @@ export const expectedOutcomes = pgTable("expected_outcomes", {
 ]);
 
 export const actionItems = pgTable("action_items", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   isAllSolutions: boolean("is_all_solutions").default(false),
@@ -156,67 +156,67 @@ export const actionItems = pgTable("action_items", {
 ]);
 
 export const productCriteria = pgTable("product_criteria", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id")
     .references(() => products.id)
     .notNull(),
-  criteriaId: integer("criteria_id")
+  criteriaId: uuid("criteria_id")
     .references(() => criteriaLibrary.id)
     .notNull(),
 });
 
 export const productComponents = pgTable("product_components", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id")
     .references(() => products.id)
     .notNull(),
-  componentId: integer("component_id")
+  componentId: uuid("component_id")
     .references(() => components.id)
     .notNull(),
 });
 
 export const productOutcomes = pgTable("product_outcomes", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id")
     .references(() => products.id)
     .notNull(),
-  outcomeId: integer("outcome_id")
+  outcomeId: uuid("outcome_id")
     .references(() => expectedOutcomes.id)
     .notNull(),
 });
 
 export const productActions = pgTable("product_actions", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id")
     .references(() => products.id)
     .notNull(),
-  actionId: integer("action_id")
+  actionId: uuid("action_id")
     .references(() => actionItems.id)
     .notNull(),
 });
 
 export const criteriaOutcomes = pgTable("criteria_outcomes", {
-  id: serial("id").primaryKey(),
-  criteriaId: integer("criteria_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  criteriaId: uuid("criteria_id")
     .references(() => criteriaLibrary.id)
     .notNull(),
-  outcomeId: integer("outcome_id")
+  outcomeId: uuid("outcome_id")
     .references(() => expectedOutcomes.id)
     .notNull(),
 });
 
 export const outcomeActions = pgTable("outcome_actions", {
-  id: serial("id").primaryKey(),
-  outcomeId: integer("outcome_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  outcomeId: uuid("outcome_id")
     .references(() => expectedOutcomes.id)
     .notNull(),
-  actionId: integer("action_id")
+  actionId: uuid("action_id")
     .references(() => actionItems.id)
     .notNull(),
 });
 
 export const valueMappings = pgTable("value_mappings", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   isAllSolutions: boolean("is_all_solutions").default(false),
@@ -233,28 +233,28 @@ export const valueMappings = pgTable("value_mappings", {
 ]);
 
 export const productValueMappings = pgTable("product_value_mappings", {
-  id: serial("id").primaryKey(),
-  productId: integer("product_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  productId: uuid("product_id")
     .references(() => products.id)
     .notNull(),
-  valueMappingId: integer("value_mapping_id")
+  valueMappingId: uuid("value_mapping_id")
     .references(() => valueMappings.id)
     .notNull(),
 });
 
 export const criteriaValueMappings = pgTable("criteria_value_mappings", {
-  id: serial("id").primaryKey(),
-  criteriaId: integer("criteria_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  criteriaId: uuid("criteria_id")
     .references(() => criteriaLibrary.id)
     .notNull(),
-  valueMappingId: integer("value_mapping_id")
+  valueMappingId: uuid("value_mapping_id")
     .references(() => valueMappings.id)
     .notNull(),
 });
 
 export const successCriteria = pgTable("success_criteria", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
     .references(() => projects.id, { onDelete: "cascade" })
     .notNull(),
   productName: varchar("product_name", { length: 255 }),
@@ -272,7 +272,7 @@ export const successCriteria = pgTable("success_criteria", {
   priority: varchar("priority", { length: 20 }).$type<CriterionPriority>().notNull().default("must_have"),
   // The MAP phase that tests this criterion; its stage lights on the value
   // journey only once this criterion is Complete (when it is a must-have).
-  mapPhaseId: integer("map_phase_id").references((): AnyPgColumn => mapPhases.id, { onDelete: "set null" }),
+  mapPhaseId: uuid("map_phase_id").references((): AnyPgColumn => mapPhases.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -286,14 +286,14 @@ export const successCriteria = pgTable("success_criteria", {
 export const mapTaskCriteria = pgTable(
   "map_task_criteria",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
-    taskId: integer("task_id")
+    taskId: uuid("task_id")
       .references((): AnyPgColumn => mapTasks.id, { onDelete: "cascade" })
       .notNull(),
-    criterionId: integer("criterion_id")
+    criterionId: uuid("criterion_id")
       .references((): AnyPgColumn => successCriteria.id, { onDelete: "cascade" })
       .notNull(),
     createdAt: timestamp("created_at").defaultNow(),
@@ -307,7 +307,7 @@ export const mapTaskCriteria = pgTable(
 
 /** One criterion as the customer agreed to it (criteria_agreements.criteria_snapshot). */
 export interface AgreedCriterion {
-  id: number;
+  id: string;
   lineNumber: number | null;
   productName: string | null;
   componentName: string | null;
@@ -325,8 +325,8 @@ export interface AgreedCriterion {
 export const criteriaAgreements = pgTable(
   "criteria_agreements",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     requestedByUserId: varchar("requested_by_user_id"),
@@ -345,11 +345,11 @@ export const criteriaAgreements = pgTable(
 export const validationCriteriaTemplates = pgTable(
   "validation_criteria_templates",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     icon: varchar("icon", { length: 100 }).default("LayoutTemplate"),
-    rootSolutionId: integer("root_solution_id").references((): AnyPgColumn => products.id, {
+    rootSolutionId: uuid("root_solution_id").references((): AnyPgColumn => products.id, {
       onDelete: "set null",
     }),
     instanceEntities: jsonb("instance_entities")
@@ -381,12 +381,12 @@ export const validationCriteriaTemplates = pgTable(
 export const validationCriteriaTemplateLinks = pgTable(
   "validation_criteria_template_links",
   {
-    id: serial("id").primaryKey(),
-    templateId: integer("template_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: uuid("template_id")
       .references(() => validationCriteriaTemplates.id, { onDelete: "cascade" })
       .notNull(),
-    fromId: integer("from_id").notNull(),
-    toId: integer("to_id").notNull(),
+    fromId: uuid("from_id").notNull(),
+    toId: uuid("to_id").notNull(),
     linkType: varchar("link_type", { length: 50 }).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
@@ -440,7 +440,7 @@ export const insertValidationCriteriaTemplateSchema = createInsertSchema(
   .extend({
     description: z.string().optional(),
     icon: z.string().optional(),
-    rootSolutionId: z.number().optional().nullable(),
+    rootSolutionId: z.uuid().optional().nullable(),
     isStarred: z.boolean().optional(),
   });
 
@@ -496,11 +496,11 @@ export type ValidationCriteriaTemplate =
   typeof validationCriteriaTemplates.$inferSelect & {
     solutionName?: string[];
     links?: Array<{
-      productId: number | null;
-      componentId: number | null;
-      criteriaId: number | null;
-      expectedOutcomeId: number | null;
-      actionItemId: number | null;
+      productId: string | null;
+      componentId: string | null;
+      criteriaId: string | null;
+      expectedOutcomeId: string | null;
+      actionItemId: string | null;
     }>;
   };
 export type InsertValidationCriteriaTemplateLink = z.infer<

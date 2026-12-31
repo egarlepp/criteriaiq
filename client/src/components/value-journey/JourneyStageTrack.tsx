@@ -8,7 +8,7 @@ import type { ComputedJourneyStage } from "@shared/value-journey";
 import { hexToRgba, journeyStageSubline, journeyStateText, useProjectJourney, type ProjectJourney } from "./use-value-journey";
 
 interface JourneyStageTrackProps {
-  projectId: number;
+  projectId: string;
   /**
    * compact: small stage pills (project cards, the project page tab bar).
    * icons: one round icon per stage in the stage's own color (Account

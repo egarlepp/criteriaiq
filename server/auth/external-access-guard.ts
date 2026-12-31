@@ -18,6 +18,7 @@
 // viewed, so an Admin gets the same answers that person would.
 // See docs/features/outside-user-access.md.
 
+import { UUID_PATTERN } from "@shared/ids";
 import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { trimTrailingChar } from "@shared/trim-edge";
@@ -181,14 +182,14 @@ export const EXTERNAL_ROUTES: readonly string[] = [
 ];
 
 /**
- * Parameters that hold text. Every other one is a record number, so an
+ * Parameters that hold text. Every other one is a record id, so an
  * approved "/api/projects/:id" doesn't also open "/api/projects/<word>".
  */
 const TEXT_PARAMS: ReadonlySet<string> = new Set(["userId", "credentialId"]);
 
 function segmentPattern(segment: string): string {
   if (segment.startsWith("*")) return ".+";
-  if (segment.startsWith(":")) return TEXT_PARAMS.has(segment.slice(1)) ? "[^/]+" : "\\d+";
+  if (segment.startsWith(":")) return TEXT_PARAMS.has(segment.slice(1)) ? "[^/]+" : UUID_PATTERN;
   return segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 

@@ -206,7 +206,7 @@ export function KPIDetailDrawer({ config, onClose, projects, customers = [], sta
     );
   };
 
-  const getIndustryName = (industryId: number | undefined) => {
+  const getIndustryName = (industryId: string | undefined) => {
     if (!industryId) return "—";
     const industry = industries.find((i: any) => i.id === industryId);
     return industry?.name || "—";
@@ -334,17 +334,17 @@ export function KPIDetailDrawer({ config, onClose, projects, customers = [], sta
     return filteredData.data.reduce((sum: number, p: any) => sum + parseACV(p), 0);
   }, [filteredData, hasACVColumn]);
 
-  const handleViewProject = (projectId: number) => {
+  const handleViewProject = (projectId: string) => {
     navigate(`/project/${projectId}?source=dashboard`);
     onClose();
   };
 
-  const handleViewMAP = (projectId: number) => {
+  const handleViewMAP = (projectId: string) => {
     navigate(`/project/${projectId}?tab=map`);
     onClose();
   };
 
-  const handleViewAccount = (customerId: number) => {
+  const handleViewAccount = (customerId: string) => {
     navigate(`/customers?selected=${customerId}`);
     onClose();
   };

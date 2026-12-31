@@ -571,7 +571,7 @@ const EmailTemplateDialog = ({
 
   // Handle design selection - just update the designId, wrapping happens at preview/send time
   const handleDesignChange = (designId: string) => {
-    const newDesignId = designId && designId !== "none" ? parseInt(designId) : null;
+    const newDesignId = designId && designId !== "none" ? designId : null;
     setFormData(prev => ({
       ...prev,
       designId: newDesignId
@@ -923,7 +923,7 @@ export default function EmailTemplatesSection({ activeTab }: EmailTemplatesSecti
   const [filterRecipientType, setFilterRecipientType] = useState<string>("all");
   const [filterIncludePdf, setFilterIncludePdf] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [expandedCardId, setExpandedCardId] = useState<number | null>(null);
+  const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   // Category sub-accordions are OPEN by default; we track only the ones the user
   // has explicitly COLLAPSED. Previously this defaulted closed, so a template
   // that moved into a section (e.g. toggling a template out of "System") landed
@@ -1021,7 +1021,7 @@ export default function EmailTemplatesSection({ activeTab }: EmailTemplatesSecti
   });
 
   const updateTemplateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: any }) =>
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
       apiRequest('PUT', `/api/email-templates/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-templates'] });
@@ -1035,7 +1035,7 @@ export default function EmailTemplatesSection({ activeTab }: EmailTemplatesSecti
   });
 
   const deleteTemplateMutation = useMutation({
-    mutationFn: (id: number) => apiRequest('DELETE', `/api/email-templates/${id}`),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/email-templates/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-templates'] });
       showSuccessToast("Success", "Email template deleted successfully");
@@ -1046,7 +1046,7 @@ export default function EmailTemplatesSection({ activeTab }: EmailTemplatesSecti
   });
 
   const sendTestEmailMutation = useMutation({
-    mutationFn: ({ templateId, emailAddress }: { templateId: number; emailAddress: string }) =>
+    mutationFn: ({ templateId, emailAddress }: { templateId: string; emailAddress: string }) =>
       apiRequest('POST', `/api/email-templates/${templateId}/send-test`, { emailAddress }),
     onSuccess: () => {
       setIsTestEmailDialogOpen(false);

@@ -37,10 +37,10 @@ export interface MapPlanTableProps extends PlanRowHandlers {
   people: MapPeople;
   today: Date;
   canEdit: boolean;
-  expandedPhases: ReadonlySet<number>;
-  expandedSteps: ReadonlySet<number>;
-  onTogglePhase: (id: number) => void;
-  onToggleStep: (id: number) => void;
+  expandedPhases: ReadonlySet<string>;
+  expandedSteps: ReadonlySet<string>;
+  onTogglePhase: (id: string) => void;
+  onToggleStep: (id: string) => void;
 }
 
 const GRID = "grid grid-cols-[minmax(0,1fr)_92px_116px_104px_124px_28px] items-center gap-x-3";
@@ -60,7 +60,7 @@ function ProgressBar({ done, total, status }: { done: number; total: number; sta
 
 interface RowProps {
   kind: MapItemKind;
-  id: number;
+  id: string;
   name: string;
   selected: boolean;
   canEdit: boolean;

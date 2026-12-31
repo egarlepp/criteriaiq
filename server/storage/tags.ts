@@ -38,7 +38,7 @@ export class TagsStorageMixin {
     return newTag;
   }
 
-  async updateTag(id: number, updates: Partial<InsertTag>): Promise<Tag> {
+  async updateTag(id: string, updates: Partial<InsertTag>): Promise<Tag> {
     const [updatedTag] = await db
       .update(tags)
       .set(updates)
@@ -47,7 +47,7 @@ export class TagsStorageMixin {
     return updatedTag;
   }
 
-  async deleteTag(id: number): Promise<void> {
+  async deleteTag(id: string): Promise<void> {
     // First, get the tag name before deletion
     const tag = await db.select().from(tags).where(eq(tags.id, id)).limit(1);
     if (tag.length === 0) {
@@ -105,7 +105,7 @@ export class TagsStorageMixin {
     return allTags;
   }
 
-  async getTag(id: number): Promise<Tag | undefined> {
+  async getTag(id: string): Promise<Tag | undefined> {
     // Task #723 — gate by demo context.
     const [tag] = await db.select().from(tags).where(and(eq(tags.id, id), applyDemoFilter(tags)));
     return tag;

@@ -52,7 +52,7 @@ export class ApiKeysStorageMixin {
    * Soft-revokes a key by setting is_active = false.
    * The row is retained for audit; bcrypt lookup will skip inactive keys.
    */
-  async revokeApiKey(id: number): Promise<void> {
+  async revokeApiKey(id: string): Promise<void> {
     await db
       .update(apiKeys)
       .set({ isActive: false, updatedAt: new Date() })

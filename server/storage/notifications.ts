@@ -79,7 +79,7 @@ export class NotificationsStorageMixin {
   }
 
   /** Marks one of the user's own notifications read. False when it isn't theirs. */
-  async markUserNotificationRead(userId: string, id: number): Promise<boolean> {
+  async markUserNotificationRead(userId: string, id: string): Promise<boolean> {
     const rows = await db
       .update(userNotifications)
       .set({ readAt: new Date() })
@@ -156,7 +156,7 @@ export class NotificationsStorageMixin {
       .limit(limit);
   }
 
-  async markUserNotificationsEmailed(ids: number[]): Promise<void> {
+  async markUserNotificationsEmailed(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     await db.update(userNotifications).set({ emailedAt: new Date() }).where(inArray(userNotifications.id, ids));
   }

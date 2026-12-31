@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   primaryKey,
@@ -21,10 +21,10 @@ import { holidayCalendars, industries } from "./config";
 import { competitors, technologySpaces } from "./competitors";
 
 export const customers = pgTable("customers", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   accountName: text("account_name").notNull(),
   abbreviation: varchar("abbreviation", { length: 20 }),
-  industryId: integer("industry_id").references(() => industries.id),
+  industryId: uuid("industry_id").references(() => industries.id),
   region: text("region"),
   productInterests: text("product_interests").array(),
   contactUsers: jsonb("contact_users").default([]).$type<
@@ -80,8 +80,8 @@ export const customers = pgTable("customers", {
 export const accountCrmDismissals = pgTable(
   "account_crm_dismissals",
   {
-    id: serial("id").primaryKey(),
-    customerId: integer("customer_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id, { onDelete: "cascade" }),
     crmProvider: varchar("crm_provider", { length: 32 }).notNull(),
@@ -100,8 +100,8 @@ export type AccountCrmDismissal = typeof accountCrmDismissals.$inferSelect;
 export const infrastructureProfiles = pgTable(
   "infrastructure_profiles",
   {
-    id: serial("id").primaryKey(),
-    customerId: integer("customer_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id, { onDelete: "cascade" }),
     profileName: varchar("profile_name", { length: 255 }).notNull(),
@@ -201,7 +201,7 @@ export interface InfrastructureDiscoveryData {
 }
 
 export const documents = pgTable("documents", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   originalName: varchar("original_name", { length: 255 }).notNull(),
   givenName: varchar("given_name", { length: 255 }).notNull(),
   fileName: varchar("file_name", { length: 255 }).notNull(),
@@ -211,15 +211,15 @@ export const documents = pgTable("documents", {
   uploadedAt: timestamp("uploaded_at").defaultNow(),
   // Soft ref to users.id (FK dropped in migration 036).
   uploadedByUserId: varchar("uploaded_by_user_id").notNull(),
-  projectId: integer("project_id").references(() => projects.id),
-  customerId: integer("customer_id")
+  projectId: uuid("project_id").references(() => projects.id),
+  customerId: uuid("customer_id")
     .references(() => customers.id),
   storedPath: varchar("stored_path", { length: 500 }),
   gcsPath: varchar("gcs_path", { length: 500 }),
   description: text("description"),
   documentType: varchar("document_type", { length: 100 }),
-  solutionIds: integer("solution_ids").array(),
-  accountIds: integer("account_ids").array(),
+  solutionIds: uuid("solution_ids").array(),
+  accountIds: uuid("account_ids").array(),
   owner: varchar("owner", { length: 100 }),
   // Soft ref to users.id (FK dropped in migration 036).
   ownerId: varchar("owner_id"),
@@ -229,7 +229,7 @@ export const documents = pgTable("documents", {
   quarantineReason: text("quarantine_reason"),
   scannedAt: timestamp("scanned_at"),
   deletedAt: timestamp("deleted_at"),
-  competitorId: integer("competitor_id"),
+  competitorId: uuid("competitor_id"),
   isActive: boolean("is_active").default(true),
   // Demo Mode row (migration 126): shown only in Demo Mode, removed by the wipe.
   isDemo: boolean("is_demo").default(false).notNull(),
@@ -238,18 +238,18 @@ export const documents = pgTable("documents", {
 });
 
 export const links = pgTable("links", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   linkType: varchar("link_type", { length: 100 }).notNull(),
   url: text("url").notNull(),
-  solutionIds: integer("solution_ids").array(),
-  accountIds: integer("account_ids").array(),
+  solutionIds: uuid("solution_ids").array(),
+  accountIds: uuid("account_ids").array(),
   owner: varchar("owner", { length: 100 }).notNull(),
   // Soft ref to users.id (FK dropped in migration 036).
   ownerId: varchar("owner_id").notNull(),
-  projectId: integer("project_id").references((): AnyPgColumn => projects.id),
-  competitorId: integer("competitor_id"),
+  projectId: uuid("project_id").references((): AnyPgColumn => projects.id),
+  competitorId: uuid("competitor_id"),
   isActive: boolean("is_active").default(true),
   // Demo Mode row (migration 126): shown only in Demo Mode, removed by the wipe.
   isDemo: boolean("is_demo").default(false).notNull(),
@@ -258,17 +258,17 @@ export const links = pgTable("links", {
 });
 
 export const codeScripts = pgTable("code_scripts", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   scriptType: varchar("script_type", { length: 100 }).notNull(),
   content: text("content").notNull(),
-  solutionIds: integer("solution_ids").array(),
-  accountIds: integer("account_ids").array(),
+  solutionIds: uuid("solution_ids").array(),
+  accountIds: uuid("account_ids").array(),
   owner: varchar("owner", { length: 100 }).notNull(),
   // Soft ref to users.id (FK dropped in migration 036).
   ownerId: varchar("owner_id").notNull(),
-  projectId: integer("project_id").references(() => projects.id),
+  projectId: uuid("project_id").references(() => projects.id),
   isActive: boolean("is_active").default(true),
   // Demo Mode row (migration 126): shown only in Demo Mode, removed by the wipe.
   isDemo: boolean("is_demo").default(false).notNull(),
@@ -281,7 +281,7 @@ export const codeScripts = pgTable("code_scripts", {
 // ship with the app (system_key); portal_position orders the at most four
 // a card shows (null = not on the card). See shared/portal-resources.ts.
 export const portalResources = pgTable("portal_resources", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   card: varchar("card", { length: 20 }).notNull(),
   title: varchar("title", { length: 120 }).notNull(),
   description: text("description").notNull().default(""),
@@ -305,8 +305,8 @@ export const portalResources = pgTable("portal_resources", {
 export type PortalResource = typeof portalResources.$inferSelect;
 
 export const customerAccess = pgTable("customer_access", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id")
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id")
     .references(() => projects.id, { onDelete: "cascade" })
     .notNull(),
   userEmail: varchar("user_email").notNull(),
@@ -492,7 +492,7 @@ export const insertInfrastructureProfileSchema = createInsertSchema(infrastructu
   });
 
 export const updateInfrastructureProfileSchema = insertInfrastructureProfileSchema.partial().extend({
-  id: z.number(),
+  id: z.uuid(),
 });
 
 export const insertDocumentSchema = createInsertSchema(documents)
@@ -504,7 +504,7 @@ export const insertDocumentSchema = createInsertSchema(documents)
   })
   .extend({
     isActive: z.boolean().optional(),
-    solutionIds: z.array(z.number()).optional(),
+    solutionIds: z.array(z.uuid()).optional(),
   });
 
 export const insertLinkSchema = createInsertSchema(links)
@@ -516,8 +516,8 @@ export const insertLinkSchema = createInsertSchema(links)
   })
   .extend({
     isActive: z.boolean().optional(),
-    solutionIds: z.array(z.number()).optional(),
-    accountIds: z.array(z.number()).optional().nullable(),
+    solutionIds: z.array(z.uuid()).optional(),
+    accountIds: z.array(z.uuid()).optional().nullable(),
   });
 
 export const insertCodeScriptSchema = createInsertSchema(codeScripts)
@@ -529,8 +529,8 @@ export const insertCodeScriptSchema = createInsertSchema(codeScripts)
   })
   .extend({
     isActive: z.boolean().optional(),
-    solutionIds: z.array(z.number()).optional(),
-    accountIds: z.array(z.number()).optional().nullable(),
+    solutionIds: z.array(z.uuid()).optional(),
+    accountIds: z.array(z.uuid()).optional().nullable(),
   });
 
 export const insertCustomerAccessSchema = createInsertSchema(
@@ -542,9 +542,9 @@ export const insertCustomerAccessSchema = createInsertSchema(
 });
 
 export interface Customer {
-  id: number;
+  id: string;
   accountName: string;
-  industryId?: number | null;
+  industryId?: string | null;
   region?: string;
   productInterests?: string[];
   contactUsers?: Array<{
@@ -588,10 +588,10 @@ export type InsertCodeScript = z.infer<typeof insertCodeScriptSchema>;
 export type CodeScript = typeof codeScripts.$inferSelect;
 
 export const customerCompetitors = pgTable("customer_competitors", {
-  id: serial("id").primaryKey(),
-  customerId: integer("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
-  competitorId: integer("competitor_id").notNull().references(() => competitors.id, { onDelete: "cascade" }),
-  spaceId: integer("space_id").references(() => technologySpaces.id, { onDelete: "set null" }),
+  id: uuid("id").primaryKey().defaultRandom(),
+  customerId: uuid("customer_id").notNull().references(() => customers.id, { onDelete: "cascade" }),
+  competitorId: uuid("competitor_id").notNull().references(() => competitors.id, { onDelete: "cascade" }),
+  spaceId: uuid("space_id").references(() => technologySpaces.id, { onDelete: "set null" }),
   relationship: varchar("relationship", { length: 50 }),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -607,10 +607,10 @@ export type CustomerCompetitor = typeof customerCompetitors.$inferSelect;
 export const accountHolidayCalendars = pgTable(
   "account_holiday_calendars",
   {
-    accountId: integer("account_id")
+    accountId: uuid("account_id")
       .notNull()
       .references(() => customers.id, { onDelete: "cascade" }),
-    calendarId: integer("calendar_id")
+    calendarId: uuid("calendar_id")
       .notNull()
       .references(() => holidayCalendars.id, { onDelete: "cascade" }),
   },

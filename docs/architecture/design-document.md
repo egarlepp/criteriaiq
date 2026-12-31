@@ -159,7 +159,7 @@ interface User {
 #### Projects
 ```typescript
 interface Project {
-  id: number;
+  id: string;
   customerName: string;
   businessUnit: string;
   primaryEngineer: string;
@@ -171,15 +171,15 @@ interface Project {
   actualCompletionDate?: Date;
   customerLogo?: string;
   tags: number[];
-  industryId?: number;
+  industryId?: string;
 }
 ```
 
 #### Success Criteria
 ```typescript
 interface SuccessCriteria {
-  id: number;
-  projectId: number;
+  id: string;
+  projectId: string;
   title: string;
   description: string;
   outcomes: Outcome[];

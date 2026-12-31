@@ -19,6 +19,7 @@
 //
 // Mechanical sed extraction — no behavior changes, schema imports
 // preserved.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { eq, and, or, desc, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -50,8 +51,8 @@ const DEPENDENCIES_SECTION = "project.dependencies";
  * Why this staff user may not list a project's assumptions or dependencies, or
  * null: it takes access to the project and the section permission.
  */
-async function projectListRefusal(req: any, projectId: number, section: string): Promise<{ status: number; message: string } | null> {
-  if (!Number.isInteger(projectId) || projectId <= 0) return { status: 400, message: "Invalid project ID" };
+async function projectListRefusal(req: any, projectId: string, section: string): Promise<{ status: number; message: string } | null> {
+  if (!isUuid(projectId)) return { status: 400, message: "Invalid project ID" };
   if (!(await canOpenProject(req, projectId))) return { status: 403, message: "Access denied" };
   return (await userCanViewSection(req, section)) ? null : { status: 403, message: "You do not have permission to view this section" };
 }
@@ -103,7 +104,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       if (userRole !== "Admin") {
         return res.status(403).json({ message: "Only Admins can update assumption categories" });
       }
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const userId = req.session.user?.id;
       const { name, description, isActive, icon, isSystem } = req.body;
       const [updated] = await db
@@ -134,7 +135,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       if (userRole !== "Admin") {
         return res.status(403).json({ message: "Only Admins can delete assumption categories" });
       }
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [existing] = await db.select().from(assumptionCategories).where(eq(assumptionCategories.id, id));
       if (!existing) return res.status(404).json({ message: "Category not found" });
       await db.delete(assumptionCategories).where(eq(assumptionCategories.id, id));
@@ -212,7 +213,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       if (userRole !== "Admin") {
         return res.status(403).json({ message: "Only Admins can update dependency categories" });
       }
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const userId = req.session.user?.id;
       const { name, description, isActive, icon, isSystem } = req.body;
       const [updated] = await db
@@ -243,7 +244,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       if (userRole !== "Admin") {
         return res.status(403).json({ message: "Only Admins can delete dependency categories" });
       }
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [existing] = await db.select().from(dependencyCategories).where(eq(dependencyCategories.id, id));
       if (!existing) return res.status(404).json({ message: "Category not found" });
       await db.delete(dependencyCategories).where(eq(dependencyCategories.id, id));
@@ -295,8 +296,8 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       if (includeInactive !== "true") {
         conditions.push(eq(assumptions.isActive, true));
       }
-      if (categoryId) conditions.push(eq(assumptions.categoryId, parseInt(categoryId as string)));
-      if (solutionId) conditions.push(eq(assumptions.solutionId, parseInt(solutionId as string)));
+      if (categoryId) conditions.push(eq(assumptions.categoryId, (categoryId as string)));
+      if (solutionId) conditions.push(eq(assumptions.solutionId, (solutionId as string)));
       if (isSystem !== undefined) conditions.push(eq(assumptions.isSystem, isSystem === "true"));
 
       const createdByUserAlias = alias(users, 'createdByUser');
@@ -357,9 +358,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
           description,
           notes,
           validationCheck,
-          categoryId: categoryId ? parseInt(categoryId) : null,
-          solutionId: solutionId ? parseInt(solutionId) : null,
-          solutionIds: Array.isArray(solutionIds) ? solutionIds.map(Number) : null,
+          categoryId: categoryId ? categoryId : null,
+          solutionId: solutionId ? solutionId : null,
+          solutionIds: Array.isArray(solutionIds) ? solutionIds : null,
           isSystem: isSystem ?? false,
           isActive: true,
           createdBy: userId,
@@ -377,7 +378,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
 
       const [existing] = await db.select().from(assumptions).where(eq(assumptions.id, id));
       if (!existing) return res.status(404).json({ message: "Assumption not found" });
@@ -406,9 +407,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
           description: description !== undefined ? description : existing.description,
           notes: notes !== undefined ? notes : existing.notes,
           validationCheck: validationCheck !== undefined ? validationCheck : existing.validationCheck,
-          categoryId: categoryId !== undefined ? (categoryId ? parseInt(categoryId) : null) : existing.categoryId,
-          solutionId: solutionIds !== undefined ? null : (solutionId !== undefined ? (solutionId ? parseInt(solutionId) : null) : existing.solutionId),
-          solutionIds: solutionIds !== undefined ? (Array.isArray(solutionIds) ? solutionIds.map(Number) : null) : existing.solutionIds,
+          categoryId: categoryId !== undefined ? (categoryId ? categoryId : null) : existing.categoryId,
+          solutionId: solutionIds !== undefined ? null : (solutionId !== undefined ? (solutionId ? solutionId : null) : existing.solutionId),
+          solutionIds: solutionIds !== undefined ? (Array.isArray(solutionIds) ? solutionIds : null) : existing.solutionIds,
           isSystem: resolvedIsSystem,
           isActive: isActive !== undefined ? isActive : existing.isActive,
           updatedBy: userId,
@@ -428,7 +429,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
 
       const [existing] = await db.select().from(assumptions).where(eq(assumptions.id, id));
       if (!existing) return res.status(404).json({ message: "Assumption not found" });
@@ -513,7 +514,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const { projectId } = req.query;
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
-      const refusal = await projectListRefusal(req, Number(projectId), ASSUMPTIONS_SECTION);
+      const refusal = await projectListRefusal(req, projectId, ASSUMPTIONS_SECTION);
       if (refusal) return res.status(refusal.status).json({ message: refusal.message });
 
       const rows = await db
@@ -525,7 +526,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         .from(projectAssumptions)
         .innerJoin(assumptions, eq(projectAssumptions.assumptionId, assumptions.id))
         .leftJoin(assumptionCategories, eq(assumptions.categoryId, assumptionCategories.id))
-        .where(eq(projectAssumptions.projectId, parseInt(projectId as string)))
+        .where(eq(projectAssumptions.projectId, (projectId as string)))
         .orderBy(desc(projectAssumptions.createdAt));
 
       res.json(rows.map((r) => ({
@@ -557,22 +558,22 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       if (!assumptionId) return res.status(400).json({ message: "assumptionId is required" });
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
 
-      const [lib] = await db.select().from(assumptions).where(eq(assumptions.id, parseInt(assumptionId)));
+      const [lib] = await db.select().from(assumptions).where(eq(assumptions.id, assumptionId));
       if (!lib) return res.status(404).json({ message: "Library assumption not found" });
 
       const resolvedSolutionIds = Array.isArray(solutionIds)
-        ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+        ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id))
         : [];
 
       const [created] = await db
         .insert(projectAssumptions)
         .values({
-          assumptionId: parseInt(assumptionId),
-          projectId: parseInt(projectId),
+          assumptionId: assumptionId,
+          projectId: projectId,
           description,
           notes,
           validationCheck,
-          solutionId: solutionId ? parseInt(solutionId) : (resolvedSolutionIds[0] ?? null),
+          solutionId: solutionId ? solutionId : (resolvedSolutionIds[0] ?? null),
           solutionIds: resolvedSolutionIds,
           createdBy: userId,
         })
@@ -589,7 +590,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const isAdmin = userRole === "Admin";
 
       const [existing] = await db.select().from(projectAssumptions).where(eq(projectAssumptions.id, id));
@@ -606,7 +607,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       const { description, notes, validationCheck, solutionId, solutionIds } = req.body;
 
       const resolvedSolutionIds = solutionIds !== undefined
-        ? (Array.isArray(solutionIds) ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id)) : [])
+        ? (Array.isArray(solutionIds) ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id)) : [])
         : existing.solutionIds ?? [];
 
       const [updated] = await db
@@ -615,7 +616,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
           description: description !== undefined ? description : existing.description,
           notes: notes !== undefined ? notes : existing.notes,
           validationCheck: validationCheck !== undefined ? validationCheck : existing.validationCheck,
-          solutionId: solutionId !== undefined ? (solutionId ? parseInt(solutionId) : null) : (resolvedSolutionIds[0] ?? existing.solutionId),
+          solutionId: solutionId !== undefined ? (solutionId ? solutionId : null) : (resolvedSolutionIds[0] ?? existing.solutionId),
           solutionIds: resolvedSolutionIds,
           updatedBy: userId,
           updatedAt: new Date(),
@@ -634,7 +635,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const isAdmin = userRole === "Admin";
 
       const [existing] = await db.select().from(projectAssumptions).where(eq(projectAssumptions.id, id));
@@ -659,7 +660,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // GET /api/projects/:id/assumptions - Get assumption instances for a project (compat route)
   app.get("/api/projects/:id/assumptions", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const refusal = await projectListRefusal(req, projectId, ASSUMPTIONS_SECTION);
       if (refusal) return res.status(refusal.status).json({ message: refusal.message });
 
@@ -746,8 +747,8 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       // Task #723 — demo isolation
       conditions.push(applyDemoFilter(dependencies));
       if (includeInactive !== "true") conditions.push(eq(dependencies.isActive, true));
-      if (categoryId) conditions.push(eq(dependencies.categoryId, parseInt(categoryId as string)));
-      if (solutionId) conditions.push(eq(dependencies.solutionId, parseInt(solutionId as string)));
+      if (categoryId) conditions.push(eq(dependencies.categoryId, (categoryId as string)));
+      if (solutionId) conditions.push(eq(dependencies.solutionId, (solutionId as string)));
       if (isSystem !== undefined) conditions.push(eq(dependencies.isSystem, isSystem === "true"));
 
       const depCreatedByUserAlias = alias(users, 'depCreatedByUser');
@@ -809,9 +810,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
           description,
           notes,
           validationCheck,
-          categoryId: categoryId ? parseInt(categoryId) : null,
-          solutionId: solutionId ? parseInt(solutionId) : null,
-          solutionIds: Array.isArray(solutionIds) ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id)) : [],
+          categoryId: categoryId ? categoryId : null,
+          solutionId: solutionId ? solutionId : null,
+          solutionIds: Array.isArray(solutionIds) ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id)) : [],
           isAllSolutions: isAllSolutions !== false,
           isSystem: isAdmin ? (isSystem ?? false) : false,
           isActive: true,
@@ -830,7 +831,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
 
       const [existing] = await db.select().from(dependencies).where(eq(dependencies.id, id));
       if (!existing) return res.status(404).json({ message: "Dependency not found" });
@@ -858,9 +859,9 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
           description: description !== undefined ? description : existing.description,
           notes: notes !== undefined ? notes : existing.notes,
           validationCheck: validationCheck !== undefined ? validationCheck : existing.validationCheck,
-          categoryId: categoryId !== undefined ? (categoryId ? parseInt(categoryId) : null) : existing.categoryId,
-          solutionId: solutionId !== undefined ? (solutionId ? parseInt(solutionId) : null) : existing.solutionId,
-          solutionIds: solutionIds !== undefined ? (Array.isArray(solutionIds) ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id)) : []) : existing.solutionIds ?? [],
+          categoryId: categoryId !== undefined ? (categoryId ? categoryId : null) : existing.categoryId,
+          solutionId: solutionId !== undefined ? (solutionId ? solutionId : null) : existing.solutionId,
+          solutionIds: solutionIds !== undefined ? (Array.isArray(solutionIds) ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id)) : []) : existing.solutionIds ?? [],
           isAllSolutions: isAllSolutions !== undefined ? isAllSolutions : existing.isAllSolutions ?? true,
           isActive: isActive !== undefined ? isActive : existing.isActive,
           isSystem: (isSystemUpdate !== undefined && isAdmin) ? isSystemUpdate : existing.isSystem,
@@ -881,7 +882,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
 
       const [existing] = await db.select().from(dependencies).where(eq(dependencies.id, id));
       if (!existing) return res.status(404).json({ message: "Dependency not found" });
@@ -968,10 +969,10 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const { projectId, status } = req.query;
       if (!projectId) return res.status(400).json({ message: "projectId is required" });
-      const refusal = await projectListRefusal(req, Number(projectId), DEPENDENCIES_SECTION);
+      const refusal = await projectListRefusal(req, projectId, DEPENDENCIES_SECTION);
       if (refusal) return res.status(refusal.status).json({ message: refusal.message });
 
-      const conditions: any[] = [eq(projectDependencies.projectId, parseInt(projectId as string))];
+      const conditions: any[] = [eq(projectDependencies.projectId, (projectId as string))];
       if (status) conditions.push(eq(projectDependencies.status, status as string));
 
       const rows = await db
@@ -1021,32 +1022,32 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
         return res.status(400).json({ message: `status must be one of: ${VALID_STATUSES.join(", ")}` });
       }
 
-      const [lib] = await db.select().from(dependencies).where(eq(dependencies.id, parseInt(dependencyId)));
+      const [lib] = await db.select().from(dependencies).where(eq(dependencies.id, dependencyId));
       if (!lib) return res.status(404).json({ message: "Library dependency not found" });
 
       const resolvedSolutionIds = Array.isArray(solutionIds)
-        ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+        ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id))
         : [];
 
       const resolvedSuccessCriteriaIds = Array.isArray(successCriteriaIds)
-        ? successCriteriaIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+        ? successCriteriaIds.map((id: any) => id).filter((id: string) => isUuid(id))
         : successCriteriaId
-        ? [parseInt(successCriteriaId)]
+        ? [successCriteriaId]
         : [];
       const resolvedSuccessCriteriaId = resolvedSuccessCriteriaIds[0] ?? null;
 
       const [created] = await db
         .insert(projectDependencies)
         .values({
-          dependencyId: parseInt(dependencyId),
-          projectId: parseInt(projectId),
+          dependencyId: dependencyId,
+          projectId: projectId,
           status: resolvedStatus,
           owner,
           dueDate: dueDate ? new Date(dueDate) : null,
           description,
           notes,
           validationCheck,
-          solutionId: solutionId ? parseInt(solutionId) : (resolvedSolutionIds[0] ?? null),
+          solutionId: solutionId ? solutionId : (resolvedSolutionIds[0] ?? null),
           solutionIds: resolvedSolutionIds,
           successCriteriaId: resolvedSuccessCriteriaId,
           successCriteriaIds: resolvedSuccessCriteriaIds,
@@ -1068,7 +1069,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const isAdmin = userRole === "Admin";
 
       const [existing] = await db.select().from(projectDependencies).where(eq(projectDependencies.id, id));
@@ -1098,20 +1099,20 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
       }
 
       const resolvedSolutionIds = solutionIds !== undefined
-        ? (Array.isArray(solutionIds) ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id)) : [])
+        ? (Array.isArray(solutionIds) ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id)) : [])
         : existing.solutionIds ?? [];
 
       const resolvedSuccessCriteriaIds = (() => {
         if (successCriteriaIds !== undefined) {
           const arr = Array.isArray(successCriteriaIds)
-            ? successCriteriaIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+            ? successCriteriaIds.map((id: any) => id).filter((id: string) => isUuid(id))
             : [];
           if (arr.length > 0) return arr;
-          if (successCriteriaId) return [parseInt(successCriteriaId)];
+          if (successCriteriaId) return [successCriteriaId];
           return arr;
         }
         if (successCriteriaId !== undefined) {
-          return successCriteriaId ? [parseInt(successCriteriaId)] : (existing.successCriteriaIds ?? []);
+          return successCriteriaId ? [successCriteriaId] : (existing.successCriteriaIds ?? []);
         }
         return existing.successCriteriaIds ?? [];
       })();
@@ -1126,7 +1127,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
           description: description !== undefined ? description : existing.description,
           notes: notes !== undefined ? notes : existing.notes,
           validationCheck: validationCheck !== undefined ? validationCheck : existing.validationCheck,
-          solutionId: solutionId !== undefined ? (solutionId ? parseInt(solutionId) : null) : (resolvedSolutionIds[0] ?? existing.solutionId),
+          solutionId: solutionId !== undefined ? (solutionId ? solutionId : null) : (resolvedSolutionIds[0] ?? existing.solutionId),
           solutionIds: resolvedSolutionIds,
           successCriteriaId: resolvedSuccessCriteriaId,
           successCriteriaIds: resolvedSuccessCriteriaIds,
@@ -1151,7 +1152,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
     try {
       const userId = req.session.user?.id;
       const userRole = req.session.user?.role;
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const isAdmin = userRole === "Admin";
 
       const [existing] = await db.select().from(projectDependencies).where(eq(projectDependencies.id, id));
@@ -1176,7 +1177,7 @@ export function registerAssumptionsDependenciesRoutes(app: Express) {
   // GET /api/projects/:id/dependencies - Get dependency instances for a project (compat route)
   app.get("/api/projects/:id/dependencies", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const refusal = await projectListRefusal(req, projectId, DEPENDENCIES_SECTION);
       if (refusal) return res.status(refusal.status).json({ message: refusal.message });
       const { status } = req.query;

@@ -12,7 +12,7 @@ const SHOULD_RUN = Boolean(process.env.DATABASE_URL) && dbReady;
 const TAG = `calendar-test-${Date.now()}`;
 
 describe.skipIf(!SHOULD_RUN)("Scheduled reports calendar (integration)", () => {
-  const ids: number[] = [];
+  const ids: string[] = [];
   const now = new Date("2026-11-10T12:00:00Z");
   const start = new Date("2026-11-01T00:00:00Z");
   const end = new Date("2026-12-01T00:00:00Z");
@@ -21,10 +21,10 @@ describe.skipIf(!SHOULD_RUN)("Scheduled reports calendar (integration)", () => {
     const rows = await db
       .insert(emailSchedules)
       .values([
-        { actionType: "report_generation", cron: "0 9 * * 1", timezone: "UTC", active: true, metadata: { reportName: `${TAG} real` }, actionConfig: { selectedRecipients: ["a@x.com"] } },
-        { actionType: "report_generation", cron: "0 9 * * 1", timezone: "UTC", active: false, metadata: { reportName: `${TAG} paused` } },
-        { actionType: "report_generation", cron: "0 9 * * 1", timezone: "UTC", active: true, isDemo: true, metadata: { reportName: `${TAG} demo` } },
-        { actionType: "database_cleanup", cron: "0 9 * * 1", timezone: "UTC", active: true, metadata: { reportName: `${TAG} cleanup` } },
+        { createdAt: new Date("2026-10-01T00:00:00Z"), actionType: "report_generation", cron: "0 9 * * 1", timezone: "UTC", active: true, metadata: { reportName: `${TAG} real` }, actionConfig: { selectedRecipients: ["a@x.com"] } },
+        { createdAt: new Date("2026-10-02T00:00:00Z"), actionType: "report_generation", cron: "0 9 * * 1", timezone: "UTC", active: false, metadata: { reportName: `${TAG} paused` } },
+        { createdAt: new Date("2026-10-03T00:00:00Z"), actionType: "report_generation", cron: "0 9 * * 1", timezone: "UTC", active: true, isDemo: true, metadata: { reportName: `${TAG} demo` } },
+        { createdAt: new Date("2026-10-04T00:00:00Z"), actionType: "database_cleanup", cron: "0 9 * * 1", timezone: "UTC", active: true, metadata: { reportName: `${TAG} cleanup` } },
       ])
       .returning({ id: emailSchedules.id });
     ids.push(...rows.map((r) => r.id));
@@ -40,7 +40,7 @@ describe.skipIf(!SHOULD_RUN)("Scheduled reports calendar (integration)", () => {
     if (ids.length) await db.delete(emailSchedules).where(inArray(emailSchedules.id, ids));
   });
 
-  const mine = <T extends { scheduleId?: number; id?: number }>(list: T[]) =>
+  const mine = <T extends { scheduleId?: string; id?: string }>(list: T[]) =>
     list.filter((x) => ids.includes((x.scheduleId ?? x.id)!));
 
   it("returns real report schedules, their runs in range and upcoming runs", async () => {

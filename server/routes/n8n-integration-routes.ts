@@ -37,7 +37,7 @@ import { getSystemTrigger } from "../email/email-trigger-registry";
 
 const n8nTriggerBodySchema = z.object({
   triggerKey: z.string().trim().min(1, "triggerKey is required").max(200),
-  projectId: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]).optional(),
+  projectId: z.uuid().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -73,7 +73,7 @@ export function registerN8nIntegrationRoutes(app: Express) {
    *
    * Body: {
    *   triggerKey: string,      // e.g. "project.status_changed"
-   *   projectId?: number,
+   *   projectId?: string,
    *   metadata?: Record<string, any>
    * }
    *

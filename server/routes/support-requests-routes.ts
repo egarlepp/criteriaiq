@@ -24,6 +24,7 @@
 // legacy download endpoint uses it, and only for the "support_*"
 // attachments still on local disk from before the cloud-storage
 // migration. Re-deriving here is simpler than threading it through DI.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import type { Multer } from "multer";
 import fs from "fs";
@@ -107,7 +108,7 @@ export function registerSupportRequestsRoutes(
         description: req.body.description,
         priority: req.body.priority,
         applicationPage: req.body.applicationPage,
-        customerId: req.body.customerId ? parseInt(req.body.customerId) : undefined,
+        customerId: req.body.customerId ? req.body.customerId : undefined,
         browser: req.body.browser,
         // Support Request specific fields
         os: req.body.os,
@@ -200,7 +201,7 @@ export function registerSupportRequestsRoutes(
       } = req.query;
 
       // Parse numeric query parameters
-      const customerIdFilter = filterCustomerId && !isNaN(parseInt(filterCustomerId)) ? parseInt(filterCustomerId) : undefined;
+      const customerIdFilter = filterCustomerId && isUuid(filterCustomerId) ? filterCustomerId : undefined;
 
       let requests;
 
@@ -243,8 +244,8 @@ export function registerSupportRequestsRoutes(
   // GET /api/support-requests/:id — single request with access check
   app.get('/api/support-requests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const requestId = parseInt(req.params.id as string);
-      if (isNaN(requestId)) {
+      const requestId = req.params.id as string;
+      if (!isUuid(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
       }
       const userId = req.session.user.id;
@@ -272,8 +273,8 @@ export function registerSupportRequestsRoutes(
   // PATCH /api/support-requests/:id — update + status-change emails
   app.patch('/api/support-requests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const requestId = parseInt(req.params.id as string);
-      if (isNaN(requestId)) {
+      const requestId = req.params.id as string;
+      if (!isUuid(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
       }
       const userId = req.session.user.id;
@@ -328,8 +329,8 @@ export function registerSupportRequestsRoutes(
   // DELETE /api/support-requests/:id — Admin only
   app.delete('/api/support-requests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const requestId = parseInt(req.params.id as string);
-      if (isNaN(requestId)) {
+      const requestId = req.params.id as string;
+      if (!isUuid(requestId)) {
         return res.status(400).json({ message: "Invalid request ID" });
       }
       const userId = req.session.user.id;
@@ -374,7 +375,7 @@ export function registerSupportRequestsRoutes(
       } = req.query;
 
       // Parse numeric query parameters
-      const customerIdFilter = filterCustomerId && !isNaN(parseInt(filterCustomerId)) ? parseInt(filterCustomerId) : undefined;
+      const customerIdFilter = filterCustomerId && isUuid(filterCustomerId) ? filterCustomerId : undefined;
 
       let count;
 
@@ -456,12 +457,11 @@ export function registerSupportRequestsRoutes(
 
         // Resolve customerId from linked support request or from request body directly
         const supportRequestId = req.body.supportRequestId;
-        let resolvedCustomerId: number | null = null;
+        let resolvedCustomerId: string | null = null;
         if (supportRequestId) {
-          const requestIdNum = parseInt(supportRequestId);
-          if (!isNaN(requestIdNum)) {
+          if (isUuid(supportRequestId)) {
             // Validate access to the support request
-            const existingRequest = await storage.getSupportRequestById(requestIdNum);
+            const existingRequest = await storage.getSupportRequestById(supportRequestId);
             if (existingRequest && !await hasCustomerAccess(userId, userRole, existingRequest.customerId)) {
               // Delete uploaded file since access is denied
               discardQuarantinedUpload(req.file.path);
@@ -471,8 +471,8 @@ export function registerSupportRequestsRoutes(
           }
         } else if (req.body.customerId) {
           // Initial upload before a request exists: use customerId from body for correct path routing
-          const bodyCustomerId = parseInt(req.body.customerId);
-          if (!isNaN(bodyCustomerId)) {
+          const bodyCustomerId = req.body.customerId;
+          if (isUuid(bodyCustomerId)) {
             if (!await hasCustomerAccess(userId, userRole, bodyCustomerId)) {
               discardQuarantinedUpload(req.file.path);
               return res.status(403).json({ message: "Access denied to this customer" });

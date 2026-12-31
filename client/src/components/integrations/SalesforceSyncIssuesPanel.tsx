@@ -7,6 +7,7 @@
  * attempt failed. A later success clears it; Resolve marks it handled
  * without retrying, and a newer failure reopens it.
  */
+import { shortId } from "@shared/ids";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -35,8 +36,8 @@ import {
 type IssueStatus = "open" | "resolved" | "all";
 
 interface SyncIssue {
-  itemId: number;
-  runId: number;
+  itemId: string;
+  runId: string;
   cqiEntityType: string;
   cqiRecordId: string;
   recordName: string | null;
@@ -106,7 +107,7 @@ export function SalesforceSyncIssuesPanel({ showLinkCheck = true }: { showLinkCh
   };
 
   const resolveMutation = useMutation({
-    mutationFn: (itemId: number) => apiRequest("POST", `/api/admin/salesforce/sync/issues/${itemId}/resolve`),
+    mutationFn: (itemId: string) => apiRequest("POST", `/api/admin/salesforce/sync/issues/${itemId}/resolve`),
     onSuccess: () => {
       showSuccessToast(t("integrations.salesforce.syncIssues.resolvedToastTitle"), t("integrations.salesforce.syncIssues.resolvedToastBody"));
       invalidate();
@@ -115,7 +116,7 @@ export function SalesforceSyncIssuesPanel({ showLinkCheck = true }: { showLinkCh
   });
 
   const retryMutation = useMutation({
-    mutationFn: (itemId: number) => apiRequest("POST", `/api/admin/salesforce/sync/issues/${itemId}/retry`),
+    mutationFn: (itemId: string) => apiRequest("POST", `/api/admin/salesforce/sync/issues/${itemId}/retry`),
     onSuccess: () => {
       showSuccessToast(t("integrations.salesforce.syncIssues.retriedToastTitle"), t("integrations.salesforce.syncIssues.retriedToastBody"));
       invalidate();
@@ -141,7 +142,7 @@ export function SalesforceSyncIssuesPanel({ showLinkCheck = true }: { showLinkCh
 
   const health = healthData?.health;
   const issues = sortRows(issuesData?.issues ?? [], sortConfig, {
-    record: (i) => i.recordName || `${i.cqiEntityType} #${i.cqiRecordId}`,
+    record: (i) => i.recordName || `${i.cqiEntityType} #${shortId(i.cqiRecordId)}`,
     direction: (i) => i.direction,
     message: (i) => i.message,
     failedAt: (i) => (i.failedAt ? new Date(i.failedAt) : null),
@@ -266,7 +267,7 @@ export function SalesforceSyncIssuesPanel({ showLinkCheck = true }: { showLinkCh
                     <TableRow key={issue.itemId} className={resolved ? "opacity-60" : undefined}>
                       <TableCell>
                         <div className="font-medium text-gray-900 dark:text-gray-100">
-                          {issue.recordName || `${issue.cqiEntityType} #${issue.cqiRecordId}`}
+                          {issue.recordName || `${issue.cqiEntityType} #${shortId(issue.cqiRecordId)}`}
                         </div>
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                           <span className="capitalize">{t(`integrations.salesforce.syncIssues.entity.${issue.cqiEntityType}`, { defaultValue: issue.cqiEntityType })}</span>

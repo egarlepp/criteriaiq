@@ -97,7 +97,7 @@ export function pastRunTimes(cron: string, timezone: string, now: Date, days = H
  */
 export async function seedDemoReportSchedules(
   staff: DemoStaff,
-  customReports: ReadonlyArray<{ id: number; name: string }>,
+  customReports: ReadonlyArray<{ id: string; name: string }>,
   now: Date = new Date(),
 ): Promise<number> {
   const staffRows = await db

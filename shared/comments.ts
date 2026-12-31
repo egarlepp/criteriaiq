@@ -10,7 +10,7 @@ export type CommentTargetType = (typeof COMMENT_TARGET_TYPES)[number];
 /** What a comment is about. For "project", the id is the project's. */
 export interface CommentTarget {
   type: CommentTargetType;
-  id: number;
+  id: string;
 }
 
 /** Longest comment, in characters. */
@@ -21,15 +21,15 @@ export const COMMENT_MAX_MENTIONS = 20;
 
 export const commentTargetSchema = z.object({
   targetType: z.enum(COMMENT_TARGET_TYPES),
-  targetId: z.coerce.number().int().positive(),
+  targetId: z.uuid(),
 });
 
 export const commentInputSchema = z.object({
   targetType: z.enum(COMMENT_TARGET_TYPES),
-  targetId: z.number().int().positive(),
+  targetId: z.uuid(),
   body: z.string().trim().min(1).max(COMMENT_MAX_LENGTH),
   /** The top-level comment this one answers. */
-  parentId: z.number().int().positive().optional(),
+  parentId: z.uuid().optional(),
   mentionedUserIds: z.array(z.string().min(1).max(255)).max(COMMENT_MAX_MENTIONS).default([]),
 });
 
@@ -44,8 +44,8 @@ export interface CommentPerson {
 }
 
 export interface CommentView {
-  id: number;
-  parentId: number | null;
+  id: string;
+  parentId: string | null;
   /** Empty once deleted. */
   body: string;
   authorId: string | null;
@@ -68,7 +68,7 @@ export interface CommentThreadView {
 /** GET /api/projects/:projectId/comments/counts: comments not deleted, by `commentTargetKey`. */
 export type CommentCounts = Record<string, number>;
 
-/** "gap:12". Also the value of the page's `comments` URL parameter. */
+/** "gap:<id>". Also the value of the page's `comments` URL parameter. */
 export function commentTargetKey(target: CommentTarget): string {
   return `${target.type}:${target.id}`;
 }
@@ -88,7 +88,7 @@ const TARGET_TAB: Record<CommentTargetType, string | null> = {
 };
 
 /** The project page with this item's comments open. */
-export function commentLinkPath(projectId: number, target: CommentTarget): string {
+export function commentLinkPath(projectId: string, target: CommentTarget): string {
   const tab = TARGET_TAB[target.type];
   return `/project/${projectId}?${tab ? `tab=${tab}&` : ""}comments=${commentTargetKey(target)}`;
 }

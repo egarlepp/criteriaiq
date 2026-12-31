@@ -7,7 +7,7 @@ export interface MapItemCounts {
 }
 
 export interface MapProjectSummary {
-  projectId: number;
+  projectId: string;
   /** Null when the plan was never named. */
   mapName: string | null;
   customerName: string;

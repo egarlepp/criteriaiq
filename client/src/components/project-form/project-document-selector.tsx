@@ -7,17 +7,17 @@ import { SolutionBadge } from "@/components/ui/solution-badge";
 import { File } from "lucide-react";
 
 interface Document {
-  id: number;
+  id: string;
   givenName: string;
   fileName: string;
   fileSize: number;
   description: string;
   fileType: string;
   documentType: string;
-  solutionIds: number[];
+  solutionIds: string[];
   owner: string;
   ownerId: string;
-  projectId?: number;
+  projectId?: string;
   fileData: string;
   filePath?: string;
   isActive: boolean;
@@ -28,7 +28,7 @@ interface Document {
 interface ProjectDocumentSelectorProps {
   selectedSolutions: string[];
   onDocumentSelect: (document: Document) => void;
-  excludeDocumentIds?: number[];
+  excludeDocumentIds?: string[];
   disableSolutionFilter?: boolean;
 }
 
@@ -41,7 +41,7 @@ export function ProjectDocumentSelector({ selectedSolutions, onDocumentSelect, e
     staleTime: 0,
   });
 
-  const { data: products = [] } = useQuery<Array<{id: number, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
+  const { data: products = [] } = useQuery<Array<{id: string, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
     queryKey: ["/api/products"],
     staleTime: 0,
   });

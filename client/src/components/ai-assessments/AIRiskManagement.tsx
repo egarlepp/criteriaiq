@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useEffect, useMemo } from "react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
@@ -93,7 +94,7 @@ export default function AIRisk() {
   
   // Project selection dialog state
   const [analyzeDialogOpen, setAnalyzeDialogOpen] = useState(false);
-  const [selectedProjectIds, setSelectedProjectIds] = useState<number[]>([]);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
   const [projectSearchQuery, setProjectSearchQuery] = useState("");
   const [dialogProjectFilter, setDialogProjectFilter] = useState<"all" | "active" | "closed">("all");
   const [analyzeMode, setAnalyzeMode] = useState<'run_now' | 'schedule'>('run_now');
@@ -107,31 +108,31 @@ export default function AIRisk() {
   const [riskLevelFilter, setRiskLevelFilter] = useState<RiskLevel | null>(null);
   
   // Assessment job filter state
-  const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
-  const [jobProjectFilter, setJobProjectFilter] = useState<number[] | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [jobProjectFilter, setJobProjectFilter] = useState<string[] | null>(null);
   
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteCriteriaId, setPendingDeleteCriteriaId] = useState<number | null>(null);
+  const [pendingDeleteCriteriaId, setPendingDeleteCriteriaId] = useState<string | null>(null);
 
   // Ruleset state
-  const [selectedRulesetId, setSelectedRulesetId] = useState<number | null>(null);
+  const [selectedRulesetId, setSelectedRulesetId] = useState<string | null>(null);
   const [deleteRulesetConfirmOpen, setDeleteRulesetConfirmOpen] = useState(false);
-  const [pendingDeleteRulesetId, setPendingDeleteRulesetId] = useState<number | null>(null);
+  const [pendingDeleteRulesetId, setPendingDeleteRulesetId] = useState<string | null>(null);
 
   // Analysis ruleset selection state
-  const [selectedAnalysisRulesetId, setSelectedAnalysisRulesetId] = useState<number | null>(null);
+  const [selectedAnalysisRulesetId, setSelectedAnalysisRulesetId] = useState<string | null>(null);
 
   // Audit drawer state
   const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
-  const [selectedAuditProjectId, setSelectedAuditProjectId] = useState<number | null>(null);
+  const [selectedAuditProjectId, setSelectedAuditProjectId] = useState<string | null>(null);
   const [selectedAuditProject, setSelectedAuditProject] = useState<any>(null);
   const [showRawPrompt, setShowRawPrompt] = useState(false);
   const [showRawResponse, setShowRawResponse] = useState(false);
-  const [expandedHistoryRaw, setExpandedHistoryRaw] = useState<Record<number, 'prompt' | 'response' | null>>({});
+  const [expandedHistoryRaw, setExpandedHistoryRaw] = useState<Record<string, 'prompt' | 'response' | null>>({});
   const [historyPage, setHistoryPage] = useState(0);
-  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Set<number>>(new Set());
-  const [selectedReportPredictionId, setSelectedReportPredictionId] = useState<number | null>(null);
+  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Set<string>>(new Set());
+  const [selectedReportPredictionId, setSelectedReportPredictionId] = useState<string | null>(null);
   const historyPageSize = 5;
 
   // Extract tab from URL parameters
@@ -314,7 +315,7 @@ export default function AIRisk() {
 
   // Delete risk criteria mutation
   const deleteCriteriaMutation = useMutation({
-    mutationFn: async (criteriaId: number) => {
+    mutationFn: async (criteriaId: string) => {
       const response = await fetch(`/api/risk/criteria/${criteriaId}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
@@ -385,7 +386,7 @@ export default function AIRisk() {
 
   // Delete ruleset mutation
   const deleteRulesetMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/assessment/rulesets/${id}`, { method: 'DELETE', credentials: 'include' });
       if (!response.ok) throw new Error('Failed to delete ruleset');
       return response.json();
@@ -402,7 +403,7 @@ export default function AIRisk() {
 
   // Clone ruleset mutation
   const cloneRulesetMutation = useMutation({
-    mutationFn: async ({ id, name }: { id: number; name: string }) => {
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
       const response = await fetch(`/api/assessment/rulesets/${id}/clone`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -455,7 +456,7 @@ export default function AIRisk() {
 
   // Bulk analyze mutation with enhanced error handling
   const bulkAnalyzeMutation = useMutation({
-    mutationFn: async (projectIds?: number[]) => {
+    mutationFn: async (projectIds?: string[]) => {
       try {
         const response = await fetch('/api/risk/analyze-all', {
           method: 'POST',
@@ -545,7 +546,7 @@ export default function AIRisk() {
 
   const allFilteredSelected = filteredDialogProjects.length > 0 && filteredDialogProjects.every((p: any) => selectedProjectIds.includes(p.id));
 
-  const handleToggleProject = (projectId: number) => {
+  const handleToggleProject = (projectId: string) => {
     setSelectedProjectIds(prev =>
       prev.includes(projectId) ? prev.filter(id => id !== projectId) : [...prev, projectId]
     );
@@ -1161,7 +1162,7 @@ export default function AIRisk() {
                                 })()}
                                 <div>
                                   <h4 className="font-medium text-gray-900 dark:text-gray-100">
-                                    <span className="text-gray-500 dark:text-gray-400 mr-1 text-sm">#{project.id}</span>
+                                    <span className="text-gray-500 dark:text-gray-400 mr-1 text-sm">#{shortId(project.id)}</span>
                                     {project.name || project.customerName}
                                   </h4>
                                   <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -1285,7 +1286,7 @@ export default function AIRisk() {
                             >
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs text-gray-400 dark:text-gray-500">#{ruleset.id}</span>
+                                  <span className="text-xs text-gray-400 dark:text-gray-500">#{shortId(ruleset.id)}</span>
                                   <span className="font-medium text-sm text-gray-900 dark:text-gray-100 truncate">{ruleset.name}</span>
                                   {ruleset.isDefault && (
                                     <Badge className="text-[10px] px-1.5 py-0 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Default</Badge>
@@ -1598,7 +1599,7 @@ export default function AIRisk() {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Assessment Ruleset</label>
               <Select
                 value={selectedAnalysisRulesetId?.toString() || ""}
-                onValueChange={(val) => setSelectedAnalysisRulesetId(Number(val))}
+                onValueChange={(val) => setSelectedAnalysisRulesetId(val)}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select a ruleset..." />
@@ -1724,7 +1725,7 @@ export default function AIRisk() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                              <span className="text-gray-500 dark:text-gray-400 mr-1">#{project.id}</span>
+                              <span className="text-gray-500 dark:text-gray-400 mr-1">#{shortId(project.id)}</span>
                               {project.name || project.solutionName}
                             </p>
                             {project.status && (() => {
@@ -2024,7 +2025,7 @@ export default function AIRisk() {
                                       <span>·</span>
                                       <Layers className="h-3 w-3 text-purple-500" />
                                       <span className="text-purple-600 dark:text-purple-400">
-                                        {rulesets.find((r: any) => r.id === prediction.rulesetId)?.name || `Ruleset #${prediction.rulesetId}`}
+                                        {rulesets.find((r: any) => r.id === prediction.rulesetId)?.name || `Ruleset #${shortId(prediction.rulesetId)}`}
                                       </span>
                                     </>
                                   )}
@@ -2211,7 +2212,7 @@ export default function AIRisk() {
                         <Layers className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                         <span className="text-sm text-purple-700 dark:text-purple-300">
                           Ruleset: <span className="font-medium">
-                            {rulesets?.find((r: any) => r.id === reportData.rulesetId)?.name || `ID #${reportData.rulesetId}`}
+                            {rulesets?.find((r: any) => r.id === reportData.rulesetId)?.name || `ID #${shortId(reportData.rulesetId)}`}
                           </span>
                         </span>
                       </div>
@@ -2248,7 +2249,7 @@ export default function AIRisk() {
                             <Layers className="h-3.5 w-3.5 text-purple-500" />
                             <span>Ruleset:</span>
                             <span className="font-medium text-purple-600 dark:text-purple-400">
-                              {rulesets.find((r: any) => r.id === reportData.rulesetId)?.name || `Ruleset #${reportData.rulesetId}`}
+                              {rulesets.find((r: any) => r.id === reportData.rulesetId)?.name || `Ruleset #${shortId(reportData.rulesetId)}`}
                             </span>
                           </div>
                         )}

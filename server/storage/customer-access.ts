@@ -21,7 +21,7 @@ export class CustomerAccessStorageMixin {
     return newAccess;
   }
 
-  async updateCustomerAccess(id: number, updates: Partial<InsertCustomerAccess>): Promise<CustomerAccess> {
+  async updateCustomerAccess(id: string, updates: Partial<InsertCustomerAccess>): Promise<CustomerAccess> {
     const [updatedAccess] = await db
       .update(customerAccess)
       .set({ ...updates, updatedAt: new Date() })
@@ -30,11 +30,11 @@ export class CustomerAccessStorageMixin {
     return updatedAccess;
   }
 
-  async deleteCustomerAccess(id: number): Promise<void> {
+  async deleteCustomerAccess(id: string): Promise<void> {
     await db.delete(customerAccess).where(eq(customerAccess.id, id));
   }
 
-  async getCustomerAccessByPoc(projectId: number): Promise<CustomerAccess[]> {
+  async getCustomerAccessByPoc(projectId: string): Promise<CustomerAccess[]> {
     // Task #723 — gate by demo context.
     return await db.select().from(customerAccess).where(and(eq(customerAccess.projectId, projectId), applyDemoFilter(customerAccess)));
   }
@@ -44,7 +44,7 @@ export class CustomerAccessStorageMixin {
     return await db.select().from(customerAccess).where(and(eq(customerAccess.userEmail, email), applyDemoFilter(customerAccess)));
   }
 
-  async setCustomerAccessForPoc(projectId: number, userPermissions: Array<{ email: string; permission: string }>): Promise<void> {
+  async setCustomerAccessForPoc(projectId: string, userPermissions: Array<{ email: string; permission: string }>): Promise<void> {
     // First, delete existing access for this Project
     await db.delete(customerAccess).where(eq(customerAccess.projectId, projectId));
 

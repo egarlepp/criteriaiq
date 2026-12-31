@@ -80,7 +80,7 @@ export function registerAdminFlightDeckTipsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const tipId = parseInt(req.params.id as string);
+      const tipId = req.params.id as string;
       const { tipText, isActive, displayOrder } = req.body;
 
       const [updatedTip] = await storage.db
@@ -113,7 +113,7 @@ export function registerAdminFlightDeckTipsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const tipId = parseInt(req.params.id as string);
+      const tipId = req.params.id as string;
 
       const [deletedTip] = await storage.db
         .delete(flightDeckTips)

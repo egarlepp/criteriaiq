@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import type { TFunction } from "i18next";
 import React, { useEffect, useMemo, useState, useCallback } from "react";
@@ -267,7 +268,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
   const focus = useMemo(() => stack[stack.length - 1] || null, [stack]);
 
   // Track focused solution's library ID for filtering Library panel
-  const [focusedSolutionLibraryId, setFocusedSolutionLibraryId] = useState<number | null>(null);
+  const [focusedSolutionLibraryId, setFocusedSolutionLibraryId] = useState<string | null>(null);
 
   // Staging state for Conveyor (lifted to parent to share with RightPalette)
   const [staging, setStaging] = useState<any[]>([]);
@@ -475,7 +476,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
         if (rootSolutionInstance && rootSolutionInstance.libraryId) {
           // Instance-based template: extract library ID
           dbTemplate.rootSolutionId = rootSolutionInstance.libraryId;
-        } else if (typeof dbTemplate.rootSolutionId === 'number') {
+        } else if (typeof dbTemplate.rootSolutionId === 'string') {
           // Legacy template: preserve numeric library ID
           // Keep dbTemplate.rootSolutionId as is
         } else {
@@ -526,7 +527,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
         if (rootSolutionInstance && rootSolutionInstance.libraryId) {
           // Instance-based template: extract library ID
           dbTemplate.rootSolutionId = rootSolutionInstance.libraryId;
-        } else if (typeof dbTemplate.rootSolutionId === 'number') {
+        } else if (typeof dbTemplate.rootSolutionId === 'string') {
           // Legacy template: preserve numeric library ID
           // Keep dbTemplate.rootSolutionId as is
         } else {
@@ -559,7 +560,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
 
   // Delete template mutation
   const deleteTemplateMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return apiRequest("DELETE", `/api/validation-criteria-templates/${id}`);
     },
     onSuccess: () => {
@@ -576,7 +577,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
 
   // Toggle star mutation
   const toggleStarMutation = useMutation({
-    mutationFn: async ({ id, isStarred }: { id: number; isStarred: boolean }) => {
+    mutationFn: async ({ id, isStarred }: { id: string; isStarred: boolean }) => {
       return apiRequest("PATCH", `/api/validation-criteria-templates/${id}/star`, { isStarred });
     },
     onMutate: async ({ id, isStarred }) => {
@@ -602,7 +603,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
   });
 
   // Sidebar inline toggle for active/system status (admin only)
-  const handleSidebarToggle = async (templateId: number, field: 'isActive' | 'isSystem', value: boolean) => {
+  const handleSidebarToggle = async (templateId: string, field: 'isActive' | 'isSystem', value: boolean) => {
     try {
       await apiRequest("PATCH", `/api/validation-criteria-templates/${templateId}`, { [field]: value });
       queryClient.setQueryData(["/api/validation-criteria-templates"], (old: any) => {
@@ -662,7 +663,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
     }
   }, [templateDetails]);
 
-  const handleSelectTemplate = async (id: number) => {
+  const handleSelectTemplate = async (id: string) => {
     setCurrentTemplate({ id });
     setTemplate(null); // Clear working draft while loading
   };
@@ -759,7 +760,7 @@ export default function ValidationCriteriaTemplateBuilder({ globalLibrary: rawGl
     toggleStarMutation.mutate({ id: template.id, isStarred: !template.isStarred });
   };
 
-  const handleDeleteTemplateFromList = (templateId: number, onSuccess?: () => void) => {
+  const handleDeleteTemplateFromList = (templateId: string, onSuccess?: () => void) => {
     deleteTemplateMutation.mutate(templateId, {
       onSuccess: () => {
         // Only clear selection after successful deletion
@@ -1214,7 +1215,7 @@ function TemplateListItem({ template, onSelect, onDuplicate, onToggleStar, onDel
               ) : (
                 <Grid2x2Plus size={14} className={`${iconColor} shrink-0`} />
               )}
-              <span className="truncate">ID#{template.id}: {template.name}</span>
+              <span className="truncate">ID#{shortId(template.id)}: {template.name}</span>
             </button>
             {template.isActive === false && (
               <div className="flex items-center gap-2 mt-1 ml-5">
@@ -1513,7 +1514,7 @@ function LeftAccordion({ template, setTemplate, allLibraryEntitiesById, byId, st
   }, [entities.solution, focusedSolutionLibraryId, setFocusedSolutionLibraryId]);
 
   const templateDisplayName = template.id 
-    ? `ID#${template.id}: ${template.name}` 
+    ? `ID#${shortId(template.id)}: ${template.name}` 
     : "NEW Template - NOT Saved Yet";
 
   // Calculate solution count and determine icon color (same as TemplateListItem)
@@ -2647,11 +2648,11 @@ function RightPalette({ template, setTemplate, globalLibrary, focus, stack, setS
   // Build global link maps (same as Matrix view)
   const globalLinkMaps = useMemo(() => {
     const maps = {
-      solutionToComponent: {} as Record<number, Set<number>>,
-      solutionToCriteria: {} as Record<number, Set<number>>,
-      componentToCriteria: {} as Record<number, Set<number>>,
-      criteriaToOutcome: {} as Record<number, Set<number>>,
-      outcomeToAction: {} as Record<number, Set<number>>
+      solutionToComponent: {} as Record<string, Set<string>>,
+      solutionToCriteria: {} as Record<string, Set<string>>,
+      componentToCriteria: {} as Record<string, Set<string>>,
+      criteriaToOutcome: {} as Record<string, Set<string>>,
+      outcomeToAction: {} as Record<string, Set<string>>
     };
 
     if (!globalLibrary.links || !Array.isArray(globalLibrary.links)) return maps;
@@ -2740,7 +2741,7 @@ function RightPalette({ template, setTemplate, globalLibrary, focus, stack, setS
           }
         } else if (rightType === TYPES.outcome) {
           // Find all criteria linked to focused solution
-          const linkedCriteria = new Set<number>();
+          const linkedCriteria = new Set<string>();
           const directCrit = globalLinkMaps.solutionToCriteria[effectiveSolutionId] ?? new Set();
           directCrit.forEach(c => linkedCriteria.add(c));
 
@@ -2756,7 +2757,7 @@ function RightPalette({ template, setTemplate, globalLibrary, focus, stack, setS
           );
         } else if (rightType === TYPES.action) {
           // Similar to outcome logic, but one level deeper
-          const linkedCriteria = new Set<number>();
+          const linkedCriteria = new Set<string>();
           const directCrit = globalLinkMaps.solutionToCriteria[effectiveSolutionId] ?? new Set();
           directCrit.forEach(c => linkedCriteria.add(c));
 
@@ -2766,7 +2767,7 @@ function RightPalette({ template, setTemplate, globalLibrary, focus, stack, setS
             compCrit.forEach(c => linkedCriteria.add(c));
           });
 
-          const linkedOutcomes = new Set<number>();
+          const linkedOutcomes = new Set<string>();
           linkedCriteria.forEach(critId => {
             const outcomes = globalLinkMaps.criteriaToOutcome[critId] ?? new Set();
             outcomes.forEach(o => linkedOutcomes.add(o));

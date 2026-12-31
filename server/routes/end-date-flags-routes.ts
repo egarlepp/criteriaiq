@@ -82,7 +82,7 @@ export function registerEndDateFlagsRoutes(app: Express) {
         return res.status(403).json({ message: 'Only administrators can update end date flags' });
       }
 
-      const flag = await storage.updateEndDateFlag(parseInt(rawId), req.body);
+      const flag = await storage.updateEndDateFlag(rawId, req.body);
       res.json(flag);
     } catch (error: any) {
       console.error("Error updating end date flag:", error);
@@ -123,7 +123,7 @@ export function registerEndDateFlagsRoutes(app: Express) {
         return res.status(403).json({ message: 'Only administrators can delete end date flags' });
       }
 
-      await storage.deleteEndDateFlag(parseInt(req.params.id as string));
+      await storage.deleteEndDateFlag(req.params.id as string);
       res.json({ message: 'End date flag deleted successfully' });
     } catch (error: any) {
       console.error('Error deleting end date flag:', error);

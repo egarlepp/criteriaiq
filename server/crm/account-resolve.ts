@@ -16,7 +16,7 @@ import { loadCrmFieldLookups } from "./account-refresh";
 import { matchCandidate, MAX_SUGGESTIONS, type MatchReason, type MatchStrength } from "./account-matching";
 
 export interface CrmLookalike {
-  id: number;
+  id: string;
   accountName: string;
   isActive: boolean;
   strength: MatchStrength;
@@ -24,7 +24,7 @@ export interface CrmLookalike {
 }
 
 export type CrmAccountResolution =
-  | { ok: true; status: "linked"; customer: { id: number; accountName: string } }
+  | { ok: true; status: "linked"; customer: { id: string; accountName: string } }
   | {
       ok: true;
       status: "new";
@@ -43,7 +43,7 @@ const STRENGTH_RANK: Record<MatchStrength, number> = { strong: 0, likely: 1, pos
 /** CriteriaIQ accounts that look like this CRM account, strongest first. */
 export function rankLookalikes(
   crm: { id: string; name: string; website: string | null },
-  accounts: Array<{ id: number; accountName: string; approvedEmailDomains: string[] | null; isActive: boolean }>,
+  accounts: Array<{ id: string; accountName: string; approvedEmailDomains: string[] | null; isActive: boolean }>,
   limit = MAX_SUGGESTIONS,
 ): CrmLookalike[] {
   const out: Array<CrmLookalike & { score: number }> = [];

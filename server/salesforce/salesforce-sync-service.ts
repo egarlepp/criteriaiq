@@ -20,7 +20,7 @@ import {
 } from './salesforce-sync-runner.js';
 
 interface SyncResult {
-  runId: number;
+  runId: string;
   status: 'success' | 'failed' | 'partial';
   totalRecords: number;
   successCount: number;
@@ -47,7 +47,7 @@ interface ConflictInfo {
 }
 
 interface QueueItem {
-  id: number;
+  id: string;
   cqiEntityType: string;
   cqiRecordId: string;
   direction: string;
@@ -498,7 +498,7 @@ class SalesforceSyncService {
       if (mappings.length === 0) return;
       await this.queueSync(entity, cqiRecordId, 'outbound', userId);
     } catch (error) {
-      console.error(`[Salesforce Sync] Failed to queue outbound sync for ${entity} ${cqiRecordId}:`, error);
+      console.error('[Salesforce Sync] Failed to queue outbound sync for %s %s:', entity, cqiRecordId, error);
     }
   }
 
@@ -802,13 +802,13 @@ class SalesforceSyncService {
         await storage.db
           .update(storage.schema.projects)
           .set({ ...data, updatedAt: new Date() })
-          .where(eq(storage.schema.projects.id, parseInt(recordId, 10)));
+          .where(eq(storage.schema.projects.id, recordId));
         break;
       case 'customer':
         await storage.db
           .update(storage.schema.customers)
           .set({ ...data, updatedAt: new Date() })
-          .where(eq(storage.schema.customers.id, parseInt(recordId, 10)));
+          .where(eq(storage.schema.customers.id, recordId));
         break;
       case 'user':
         await storage.db
@@ -824,7 +824,7 @@ class SalesforceSyncService {
     limit?: number;
     offset?: number;
   }): Promise<Array<{
-    id: number;
+    id: string;
     entity: string;
     mode: string;
     direction: string;
@@ -867,7 +867,7 @@ class SalesforceSyncService {
     return results as any;
   }
 
-  public async getSyncRunDetails(runId: number) {
+  public async getSyncRunDetails(runId: string) {
     const [run] = await storage.db
       .select()
       .from(storage.schema.salesforceSyncRuns)
@@ -891,7 +891,7 @@ class SalesforceSyncService {
     };
   }
 
-  public async acknowledgeConflict(itemId: number, userId: string): Promise<void> {
+  public async acknowledgeConflict(itemId: string, userId: string): Promise<void> {
     await storage.db
       .update(storage.schema.salesforceSyncRunItems)
       .set({
@@ -903,7 +903,7 @@ class SalesforceSyncService {
   }
 
   public async getUnacknowledgedConflicts(userId?: string): Promise<Array<{
-    id: number;
+    id: string;
     cqiEntityType: string;
     cqiRecordId: string;
     conflictSnapshot: unknown;

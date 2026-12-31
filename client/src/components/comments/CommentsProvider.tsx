@@ -8,7 +8,7 @@ import { CommentsDrawer } from "./CommentsDrawer";
 import { useCommentCounts } from "./use-comments";
 
 interface CommentsValue {
-  projectId: number;
+  projectId: string;
   counts: CommentCounts;
   open: (target: CommentTarget) => void;
 }
@@ -21,7 +21,7 @@ export function useComments(): CommentsValue | null {
 }
 
 interface CommentsProviderProps {
-  projectId: number;
+  projectId: string;
   /** Staff viewers only. */
   enabled: boolean;
   timezone?: string | null;

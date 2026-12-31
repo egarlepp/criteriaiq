@@ -421,12 +421,6 @@ export const docsManifest: DocsManifestEntry[] = [
     source: "docs/guides/native-install/README.md",
     apiRoutes: ["/api/docs/native-install"],
   },
-
-  // ── Migrations (lives outside docs/, but served by the same machinery) ──
-  {
-    source: "migrations/db_refactor/README.md",
-    apiRoutes: ["/api/docs/db-schema-refactor"],
-  },
 ];
 
 /** Unique source paths referenced by the manifest, used by the build script. */

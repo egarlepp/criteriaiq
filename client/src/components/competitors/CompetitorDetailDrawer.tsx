@@ -71,7 +71,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
 interface CompetitorDetailDrawerProps {
-  competitorId: number | null;
+  competitorId: string | null;
   onClose: () => void;
 }
 
@@ -247,7 +247,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
   });
 
   const addSolutionMutation = useMutation({
-    mutationFn: (solutionId: number) =>
+    mutationFn: (solutionId: string) =>
       apiRequest("POST", `/api/competitors/${competitorId}/solutions`, { solutionId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/competitors", competitorId] });
@@ -258,7 +258,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
   });
 
   const removeSolutionMutation = useMutation({
-    mutationFn: (solutionId: number) =>
+    mutationFn: (solutionId: string) =>
       apiRequest("DELETE", `/api/competitors/${competitorId}/solutions/${solutionId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/competitors", competitorId] });
@@ -268,7 +268,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
     onError: () => showErrorToast("Failed to remove solution"),
   });
 
-  function toggleSolution(solutionId: number) {
+  function toggleSolution(solutionId: string) {
     const isSelected = competitor?.solutions?.some((s: any) => s.solutionId === solutionId);
     if (isSelected) {
       removeSolutionMutation.mutate(solutionId);
@@ -292,7 +292,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
   }
 
   const unlinkDocMutation = useMutation({
-    mutationFn: (docId: number) =>
+    mutationFn: (docId: string) =>
       apiRequest("PUT", `/api/documents/${docId}`, { competitorId: null }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/documents", { competitorId }] });
@@ -302,7 +302,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
   });
 
   const unlinkLinkMutation = useMutation({
-    mutationFn: (linkId: number) =>
+    mutationFn: (linkId: string) =>
       apiRequest("PUT", `/api/links/${linkId}`, { competitorId: null }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/links", { competitorId }] });
@@ -312,7 +312,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
   });
 
   const associateDocMutation = useMutation({
-    mutationFn: (docId: number) =>
+    mutationFn: (docId: string) =>
       apiRequest("PUT", `/api/documents/${docId}`, { competitorId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/documents", { competitorId }] });
@@ -324,7 +324,7 @@ export default function CompetitorDetailDrawer({ competitorId, onClose }: Compet
   });
 
   const associateLinkMutation = useMutation({
-    mutationFn: (linkId: number) =>
+    mutationFn: (linkId: string) =>
       apiRequest("PUT", `/api/links/${linkId}`, { competitorId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/links", { competitorId }] });

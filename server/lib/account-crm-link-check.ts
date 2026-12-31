@@ -15,7 +15,7 @@ export async function checkAccountLink(input: {
   userId: string;
   nextUrl: string | null | undefined;
   /** Undefined on create. */
-  stored?: { id: number; salesforceAccountUrl: string | null };
+  stored?: { id: string; salesforceAccountUrl: string | null };
   exceptionReason: string | null | undefined;
 }): Promise<AccountLinkCheck> {
   const rule = accountLinkRule({

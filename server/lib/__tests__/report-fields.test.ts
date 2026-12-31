@@ -1,3 +1,4 @@
+import { testId } from "../../../test/ids";
 import { describe, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 import {
@@ -101,7 +102,7 @@ describe("report-fields registry", () => {
 describe("projectReportRow", () => {
   const row = {
     projects: {
-      id: 42,
+      id: testId(42),
       status: "active",
       customerName: "Acme Corp",
       riskScore: "7.50",
@@ -347,13 +348,13 @@ describe("buildReportFilterCondition", () => {
     expect(q.params).toEqual(["Smith, John", "Doe, Jane"]);
   });
 
-  it("supports not_in with a real number-as-string array", async () => {
-    const decision = buildReportFilterCondition("id", "not_in", ["1", "2", "3"]);
+  it("supports not_in with an array of ids", async () => {
+    const decision = buildReportFilterCondition("id", "not_in", [testId(1), testId(2), testId(3)]);
     expect(decision.kind).toBe("condition");
     if (decision.kind !== "condition") return;
     const q = await compile(decision.condition);
     expect(q.sql.toLowerCase()).toContain("not in (");
-    expect(q.params).toEqual([1, 2, 3]);
+    expect(q.params).toEqual([testId(1), testId(2), testId(3)]);
   });
 
   it("skips in when no array entry can be coerced to the field type", () => {
@@ -364,7 +365,11 @@ describe("buildReportFilterCondition", () => {
     }
   });
 
-  it("skips a number filter whose value can't be parsed", () => {
+  it("skips contains on an id field", () => {
+    expect(buildReportFilterCondition("id", "contains", testId(1)).kind).toBe("skip");
+  });
+
+  it("skips an id filter whose value isn't an id", () => {
     const decision = buildReportFilterCondition("id", "equals", "not-a-number");
     expect(decision.kind).toBe("skip");
     if (decision.kind === "skip") {
@@ -422,8 +427,8 @@ describe("buildReportFilterConditions", () => {
     const conditions = buildReportFilterConditions([
       { field: "status", operator: "not_equals", value: "Complete" },
       { field: "riskScore", operator: "greater_than", value: "7.5" },
-      { field: "id", operator: "in", value: ["1", "2", "3"] },
-      { field: "id", operator: "not_in", value: ["9", "10"] },
+      { field: "id", operator: "in", value: [testId(1), testId(2), testId(3)] },
+      { field: "id", operator: "not_in", value: [testId(9), testId(10)] },
     ]);
     expect(conditions).toHaveLength(4);
   });

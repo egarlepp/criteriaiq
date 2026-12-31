@@ -19,7 +19,7 @@ export function escapeSoqlLike(value: string): string {
 }
 
 interface RecordLink {
-  id: number;
+  id: string;
   cqiEntityType: 'project' | 'customer' | 'user';
   cqiRecordId: string;
   crmProvider: string;

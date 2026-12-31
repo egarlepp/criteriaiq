@@ -20,7 +20,7 @@ export interface AgreementContact {
 }
 
 interface CriteriaAgreementBarProps {
-  projectId: number;
+  projectId: string;
   /** Staff with edit access may send the criteria. */
   canSend: boolean;
   /** Customer, Partner or Guest: may agree when a request is open. */
@@ -247,7 +247,7 @@ function SendForAgreementDialog({
   contacts,
   preselected,
 }: {
-  projectId: number;
+  projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contacts: AgreementContact[];

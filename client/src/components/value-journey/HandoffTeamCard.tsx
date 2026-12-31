@@ -43,7 +43,7 @@ export function HandoffTeamCard({
   canEdit,
   users,
 }: {
-  projectId: number;
+  projectId: string;
   canEdit: boolean;
   users: HandoffCandidate[];
 }) {
@@ -110,7 +110,7 @@ function HandoffTeamDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   users: HandoffCandidate[];
   initial: Array<{ userId: string; responsibility: string }>;
 }) {

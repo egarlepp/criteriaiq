@@ -4,6 +4,7 @@
 // app, and what the approved routes send, are checked in
 // server/__tests__/external-access-db.test.ts.
 
+import { testId } from "../../../test/ids";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextFunction, Request, Response } from "express";
 
@@ -31,26 +32,26 @@ afterEach(() => {
 
 describe("isApprovedForExternalUsers", () => {
   it("matches routes the way Express does", () => {
-    expect(isApprovedForExternalUsers("GET", "/api/projects/12")).toBe(true);
-    expect(isApprovedForExternalUsers("get", "/api/Projects/12/")).toBe(true);
+    expect(isApprovedForExternalUsers("GET", `/api/projects/${testId(12)}`)).toBe(true);
+    expect(isApprovedForExternalUsers("get", `/api/Projects/${testId(12)}/`)).toBe(true);
     expect(isApprovedForExternalUsers("HEAD", "/api/projects")).toBe(true);
-    expect(isApprovedForExternalUsers("GET", "/api/files/accounts/3/a.png")).toBe(true);
+    expect(isApprovedForExternalUsers("GET", `/api/files/accounts/${testId(3)}/a.png`)).toBe(true);
     expect(isApprovedForExternalUsers("GET", "/api/user-permissions/user_1")).toBe(true);
   });
 
   it("goes by method", () => {
-    expect(isApprovedForExternalUsers("DELETE", "/api/projects/12")).toBe(false);
+    expect(isApprovedForExternalUsers("DELETE", `/api/projects/${testId(12)}`)).toBe(false);
     expect(isApprovedForExternalUsers("POST", "/api/projects")).toBe(false);
   });
 
-  it("takes only a number where a record's id goes", () => {
-    for (const id of ["kanban", "12a", "12%2Faudit", "-1", ""]) {
+  it("takes only an id where a record's id goes", () => {
+    for (const id of ["kanban", "12", `${testId(12)}a`, `${testId(12)}%2Faudit`, testId(12).replaceAll("-", ""), ""]) {
       expect(isApprovedForExternalUsers("GET", `/api/projects/${id}/map`), id).toBe(false);
     }
   });
 
   it("refuses anything it doesn't know", () => {
-    for (const path of ["/api/status-configs", "/api/projects/12/audit", "/api/brand-new", "/api", "/api//projects", "/api/projects/12/map/x"]) {
+    for (const path of ["/api/status-configs", `/api/projects/${testId(12)}/audit`, "/api/brand-new", "/api", "/api//projects", `/api/projects/${testId(12)}/map/x`]) {
       expect(isApprovedForExternalUsers("GET", path), path).toBe(false);
     }
   });
@@ -78,8 +79,8 @@ describe("externalAccessGuard", () => {
 
   it("only logs by default, without saying who or which record", async () => {
     vi.stubEnv("EXTERNAL_ACCESS_GUARD", "");
-    expect(run("Customer", "GET", "/api/projects/4821/audit").passed).toBe(true);
-    expect(run("Customer", "GET", "/api/projects/77/audit").passed).toBe(true);
+    expect(run("Customer", "GET", `/api/projects/${testId(4821)}/audit`).passed).toBe(true);
+    expect(run("Customer", "GET", `/api/projects/${testId(77)}/audit`).passed).toBe(true);
     const notices = () => recordExternalAccessNotice.mock.calls.map(([notice]) => notice).filter((notice) => notice.route.endsWith("/audit"));
     await vi.waitFor(() => expect(notices()).toHaveLength(1));
     expect(notices()[0]).toMatchObject({
@@ -104,7 +105,7 @@ describe("notices", () => {
   });
 
   it("keeps route words and hides the rest", () => {
-    expect(routeShape("/api/v1/Projects/12")).toBe("/api/v1/projects/:id");
+    expect(routeShape(`/api/v1/Projects/${testId(12)}`)).toBe("/api/v1/projects/:id");
     expect(routeShape("/api/users/user_1778517437101_p/role")).toBe("/api/users/:id/role");
     expect(routeShape("/api/x/jane@example.invalid")).toBe("/api/x/:id");
   });

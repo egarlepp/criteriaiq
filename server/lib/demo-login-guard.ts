@@ -18,6 +18,7 @@
 // asked for by id is a 404, as if it didn't exist.
 // See docs/admin/demo-mode.md "Demo logins".
 
+import { isUuid } from "@shared/ids";
 import type { NextFunction, Request, Response } from "express";
 import { sql } from "drizzle-orm";
 import { DEMO_LOGIN_BLOCKED_CODE, isDemoLoginKind } from "@shared/demo-login";
@@ -164,7 +165,7 @@ const OWN_PREFERENCE_KEYS: ReadonlySet<string> = new Set(["timezone", "preferred
 export interface DemoIdCheck {
   table: string;
   /** A number for data rows; a user id or a passkey's credential id (text) for "users" and "webauthn_credentials". */
-  id: number | string;
+  id: string;
   /** For "webauthn_credentials": the user the passkey must belong to. */
   ownerId?: string;
   /** Set when the row has no is_demo of its own: the parent it belongs to. */
@@ -243,23 +244,20 @@ const CUSTOMER_LIST_KEYS = ["customerIds", "accountIds"] as const;
 const MAX_IDS_PER_REQUEST = 500;
 
 /**
- * An id as the routes will read it. They use parseInt, Number or a Zod coerce,
- * which all accept more than plain digits, so a value that any of them turns
- * into an id but isn't written as one is "invalid" and the request is refused.
+ * An id as the database will read it. Postgres also accepts a UUID in upper
+ * case, in braces or without hyphens, so a value it would turn into an id but
+ * that isn't written as one is "invalid" and the request is refused.
  * null: not an id at all ("me", "by-solution", empty).
  */
-function readId(value: unknown): number | "invalid" | null {
+function readId(value: unknown): string | "invalid" | null {
   if (value === null || value === undefined || typeof value === "boolean") return null;
   const text = String(value);
-  if (/^[1-9]\d*$/.test(text)) {
-    const n = Number(text);
-    return Number.isSafeInteger(n) ? n : "invalid";
-  }
-  return Number.parseInt(text, 10) > 0 || Number.parseInt(text) > 0 || Number(text) > 0 ? "invalid" : null;
+  if (isUuid(text) && text === text.toLowerCase()) return text;
+  return /^[0-9a-f]{32}$/i.test(text.replace(/[\s{}-]/g, "")) ? "invalid" : null;
 }
 
 /** Every id in a list, whether it came as an array, JSON text or "1,2". */
-function readIdList(value: unknown): Array<number | "invalid" | null> {
+function readIdList(value: unknown): Array<string | "invalid" | null> {
   if (Array.isArray(value)) return value.flatMap(readIdList);
   if (typeof value !== "string") return [readId(value)];
   const text = value.trim();
@@ -283,12 +281,12 @@ function decodeSegment(segment: string): string | null {
 }
 
 /** Files a demo login may open: demo uploads, branding and its own documents. */
-function fileKeyAllowed(key: string, userId: string): { ok: boolean; customerId?: number } {
+function fileKeyAllowed(key: string, userId: string): { ok: boolean; customerId?: string } {
   if (key.startsWith("demo/") || key.startsWith("system/branding/") || key.startsWith("system/email-assets/")) return { ok: true };
   if (key.startsWith("system/rich-text/")) return { ok: true };
   if (key.startsWith(`system/documents/${userId}/`)) return { ok: true };
-  const account = /^accounts\/(\d+)\//.exec(key);
-  if (account) return { ok: true, customerId: Number(account[1]) };
+  const account = /^accounts\/([0-9a-f-]{36})\//.exec(key);
+  if (isUuid(account?.[1])) return { ok: true, customerId: account![1] };
   return { ok: false };
 }
 
