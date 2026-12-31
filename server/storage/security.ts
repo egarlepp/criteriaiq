@@ -13,7 +13,7 @@
 //
 // Behavior preserved verbatim. No demo isolation here — security
 // reference data is global across all tenants.
-import { randomInt } from "crypto";
+import { randomInt, randomUUID } from "crypto";
 import { db } from "../db";
 import { eq, and, or, desc, count, sql, lt } from "drizzle-orm";
 import {
@@ -24,6 +24,7 @@ import {
   accessCodes,
   accessCodeAuditLog,
   accessCodeUsage,
+  clientErrorLogs,
   assumptionCategories,
   dependencyCategories,
   assumptions,
@@ -52,6 +53,29 @@ interface UserCrudShape {
 
 export interface SecurityStorageMixin extends UserCrudShape {}
 export class SecurityStorageMixin {
+  /**
+   * A route outside users called that isn't on their approved list
+   * (server/auth/external-access-guard.ts), shown in Admin › Error Log.
+   * Holds the role and route only, never who called it.
+   */
+  async recordExternalAccessNotice(notice: {
+    message: string;
+    route: string;
+    errorHash: string;
+    httpStatus: number | null;
+    appVersion: string;
+  }): Promise<void> {
+    await db.insert(clientErrorLogs).values({
+      errorId: `external-access-${randomUUID()}`,
+      context: "Outside user access",
+      message: notice.message,
+      url: notice.route,
+      errorHash: notice.errorHash,
+      httpStatus: notice.httpStatus,
+      appVersion: notice.appVersion,
+    });
+  }
+
   // DEFENSE IN DEPTH - ALLOWED DOMAINS METHODS
   // =============================================================================
 

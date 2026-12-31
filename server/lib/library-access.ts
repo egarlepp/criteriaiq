@@ -1,12 +1,13 @@
 // Who may see and change the shared Artifacts library: documents, links and
 // code scripts. Internal staff see and edit everything. External users
 // (Customer, Guest, Partner) only read active items that are not tied to
-// another account, a competitor, or an internal-only type (nor someone
+// another account, a project they can't open, a competitor, or an internal-only type (nor someone
 // else's rich-text pictures and support attachments), and may only
 // delete documents they uploaded themselves.
 import { storage } from "../storage";
 import { isExternalRole } from "./internal-access";
 import { getExternalUserAccountIds } from "./customer-access";
+import { filterProjectsForViewer } from "./project-list-access";
 
 // Item types written for staff (competitive and deal notes). Never shown to
 // external users, whatever the item's account scope says.
@@ -21,7 +22,7 @@ export interface LibraryItem {
   accountIds?: number[] | null;
   customerId?: number | null;
   competitorId?: number | null;
-  /** The project a document was uploaded to, when there is one. */
+  /** The project an item was added to, when there is one. */
   projectId?: number | null;
   documentType?: string | null;
   linkType?: string | null;
@@ -42,6 +43,8 @@ export interface LibraryViewer {
   accountIds: ReadonlySet<number>;
   /** Projects whose Artifacts tab is not shared. Empty for internal viewers. */
   hiddenArtifactProjectIds: ReadonlySet<number>;
+  /** Projects an external viewer may open. Empty for internal viewers. */
+  openProjectIds: ReadonlySet<number>;
 }
 
 interface SessionRequest {
@@ -52,10 +55,17 @@ export async function getLibraryViewer(req: SessionRequest): Promise<LibraryView
   const user = req.session?.user;
   const userId = user?.id ?? "";
   const external = !user?.role || isExternalRole(user.role);
-  if (!external) return { userId, external, accountIds: new Set(), hiddenArtifactProjectIds: new Set() };
+  if (!external) return { userId, external, accountIds: new Set(), hiddenArtifactProjectIds: new Set(), openProjectIds: new Set() };
   const accountIds = userId ? await getExternalUserAccountIds(userId, user?.email) : [];
   const hiddenArtifactProjectIds = new Set(await storage.getProjectIdsWithHiddenArtifacts());
-  return { userId, external, accountIds: new Set(accountIds), hiddenArtifactProjectIds };
+  const projects = userId ? filterProjectsForViewer(await storage.getProjectAccessRows(), userId, user?.role, user?.email) : [];
+  return {
+    userId,
+    external,
+    accountIds: new Set(accountIds),
+    hiddenArtifactProjectIds,
+    openProjectIds: new Set(projects.map((project) => project.id)),
+  };
 }
 
 export function canViewLibraryItem(viewer: LibraryViewer, item: LibraryItem): boolean {
@@ -72,6 +82,8 @@ export function canViewLibraryItem(viewer: LibraryViewer, item: LibraryItem): bo
   if (Array.isArray(item.accountIds) && item.accountIds.length > 0) {
     return item.accountIds.some((id) => viewer.accountIds.has(id));
   }
+  // Tied to a project but to no account: only for people on that project.
+  if (item.projectId != null && item.customerId == null) return viewer.openProjectIds.has(item.projectId);
   return true;
 }
 

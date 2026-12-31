@@ -29,6 +29,7 @@ import { eq } from "drizzle-orm";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { mapTemplateApplications } from "@shared/schema";
+import { mapTemplateFilter } from "../lib/map-template-access";
 import { hasProjectAccess } from "../lib/project-access";
 import { canSeeProjectTab, hasTabEditAccess, requireSharedTab } from "../lib/project-tab-access";
 import { getBroadcaster } from "../services/websocket-broadcaster";
@@ -442,6 +443,11 @@ export function registerMapProjectRoutes(app: Express) {
         return res.status(403).json({ message: "Access denied - edit permissions required to create MAP" });
       }
 
+      const template = await storage.getMapTemplate(parseInt(templateId));
+      if (!template || !(await mapTemplateFilter(req))(template)) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+
       const success = await storage.createProjectMapFromTemplate(
         projectId,
         parseInt(templateId),
@@ -449,9 +455,7 @@ export function registerMapProjectRoutes(app: Express) {
       );
 
       if (success) {
-        // Get template name for better logging
-        const template = await storage.getMapTemplate(parseInt(templateId));
-        const templateName = template?.name || `Template ${templateId}`;
+        const templateName = template.name || `Template ${templateId}`;
 
         // Log activity with enhanced details
         await storage.createActivityLog({

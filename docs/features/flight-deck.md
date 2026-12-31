@@ -16,6 +16,7 @@ The Flight Deck Engine is a role-based welcome modal system that provides person
 - **Configurable Tips System**: Display motivational tips in header or philosophy card
 - **Visual Customization**: Header/footer images with flexible alignment options
 - **Preview Functionality**: Test configurations before enabling
+- **Outside Users**: Customers, Partners and Guests only get the Philosophy widget, whatever the rule enables; the other widgets show staff data
 
 ---
 

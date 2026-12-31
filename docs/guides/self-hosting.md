@@ -250,6 +250,12 @@ of the original 504 — a noisier failure mode, but not a fixed one.
 See [`dokploy-traefik-timeouts.md`](./dokploy-traefik-timeouts.md) Step 3 for
 the full diagnostic procedure that points at this knob.
 
+## Outside user access
+
+| Variable | Default | What it does |
+| -------- | ------- | ------------ |
+| `EXTERNAL_ACCESS_GUARD` | `log` | Customers, Partners and Guests may call only an approved list of API routes. `log` records any other route they call in Admin › Error Log and lets it through; `enforce` refuses it with a 403. See [`outside-user-access.md`](../features/outside-user-access.md). |
+
 ## Debug logging
 
 Two opt-in environment variables turn on extra log lines that are useful when

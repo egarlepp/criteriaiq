@@ -115,6 +115,7 @@ All UI components MUST include dark mode support. Follow these patterns:
 - **MFA Implementation:** TOTP, WebAuthn (passkeys), encrypted recovery codes
 - **User Management:** Role-based access control: one None / View / Edit value per sidebar page (Account Portal has scoped levels), no inheritance; keys in `shared/permissions.ts`, see `docs/features/role-permissions.md`
 - **View As (Dev Persona Switcher):** an Admin's session temporarily becomes the viewed user (`session.viewAs.realUser` keeps the Admin), read only for every route; code that needs the person actually signed in uses `realSessionUser()` from `server/auth/view-as.ts`, see `docs/features/view-as.md`
+- **Outside user access:** Customers, Partners and Guests may call only the routes in `EXTERNAL_ROUTES` (`server/auth/external-access-guard.ts`). Classify every new API route there or in `server/auth/__tests__/staff-only-routes.txt`; `npm run test:db` fails until you do. See `docs/features/outside-user-access.md`
 - **Device Trust:** Trusted device tokens
 - **Rate Limiting:** Configurable for authentication
 
@@ -482,7 +483,7 @@ Every data table in CriteriaIQ follows the same visual and behavioural pattern. 
    - `server/storage/` — Domain-specific storage mixins (Phase 7 split — one file per domain)
    - `server/webhooks/` — Webhook delivery, templates, retry logic
 
-2. **API routes live in the domain route files under `server/routes/`** (`*-routes.ts`), registered from `server/routes.ts`. Add a route to the matching domain file; create a new one only for a new domain.
+2. **API routes live in the domain route files under `server/routes/`** (`*-routes.ts`), registered from `server/routes.ts`. Add a route to the matching domain file; create a new one only for a new domain. Then classify it for outside users (see "Outside user access" above).
 
 3. **Data access stays in the storage mixins** (`server/storage/<domain>.ts`) — this is the data access layer. Add new query methods to the matching mixin rather than putting raw SQL in route handlers, and never put new method bodies in `server/storage.ts` itself (which is now a thin composition shell).
 

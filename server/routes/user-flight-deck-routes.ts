@@ -19,12 +19,19 @@ import { eq, or, desc, sql } from "drizzle-orm";
 import { storage } from "../storage";
 import { flightDeckConfigs, projects, users } from "@shared/schema";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { isExternalRole } from "../lib/internal-access";
 import { getRandomTip } from "../lib/flight-deck-tips";
 import {
   assembleHealthPulseData,
   assembleRiskRadarData,
   assembleResumeWidget,
 } from "../lib/flight-deck-widgets";
+
+/**
+ * Widgets an outside user can get. The others report on projects across the
+ * team or link to staff pages, and a rule with no target role matches everyone.
+ */
+const EXTERNAL_WIDGETS: ReadonlySet<string> = new Set(["philosophy"]);
 
 export function registerUserFlightDeckRoutes(app: Express) {
   // GET /api/user/flight-deck-data - Get Flight Deck data for current user
@@ -110,7 +117,13 @@ export function registerUserFlightDeckRoutes(app: Express) {
       }
 
       // Fetch widget data based on enabled widgets
-      const enabledWidgets = (matchingConfig.enabledWidgets as string[]) || [];
+      const configuredWidgets = (matchingConfig.enabledWidgets as string[]) || [];
+      const enabledWidgets = isExternalRole(userRole)
+        ? configuredWidgets.filter((widget) => EXTERNAL_WIDGETS.has(widget))
+        : configuredWidgets;
+      if (configuredWidgets.length > 0 && enabledWidgets.length === 0) {
+        return res.json({ show: false, reason: "No widgets for this role" });
+      }
       const widgetData: Record<string, any> = {};
 
       // Health Pulse Widget

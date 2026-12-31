@@ -24,6 +24,7 @@ vi.mock("../../storage", () => ({
     ],
     getUserAccounts: async () => [],
     getProjectIdsWithHiddenArtifacts: async () => [],
+    getProjectAccessRows: async () => [],
     getUser: async () => undefined,
     // A partner who was given one project of account 7.
     getAccessibleCustomerIds: async (userId: string) => (userId === "partner" ? [7] : []),

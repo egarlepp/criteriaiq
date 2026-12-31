@@ -552,10 +552,10 @@ export default function CustomerDashboard() {
     enabled: isAuthenticated,
   });
 
-  // Fetch status configurations
+  // Internal statuses, for staff only: outside users never see them
   const { data: statusConfigs = [] } = useQuery<StatusConfig[]>({
     queryKey: ["/api/status-configs"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && !!user && !isExternalViewer,
   });
 
   // Fetch customer status configurations for color mapping

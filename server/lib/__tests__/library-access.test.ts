@@ -5,8 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { canDeleteDocument, canViewLibraryItem, filterLibraryItems, type LibraryViewer } from "../library-access";
 
-const internal: LibraryViewer = { userId: "staff", external: false, accountIds: new Set() };
-const customer: LibraryViewer = { userId: "cust-1", external: true, accountIds: new Set([7]) };
+const internal: LibraryViewer = { userId: "staff", external: false, accountIds: new Set(), hiddenArtifactProjectIds: new Set(), openProjectIds: new Set() };
+const customer: LibraryViewer = { userId: "cust-1", external: true, accountIds: new Set([7]), hiddenArtifactProjectIds: new Set(), openProjectIds: new Set([70]) };
 
 describe("canViewLibraryItem", () => {
   it("lets internal users see everything", () => {
@@ -25,6 +25,14 @@ describe("canViewLibraryItem", () => {
   it("hides another account's items", () => {
     expect(canViewLibraryItem(customer, { accountIds: [3] })).toBe(false);
     expect(canViewLibraryItem(customer, { customerId: 3 })).toBe(false);
+  });
+
+  it("hides an item of a project the outside user can't open, unless their account owns it", () => {
+    expect(canViewLibraryItem(customer, { projectId: 71 })).toBe(false);
+    expect(canViewLibraryItem(customer, { projectId: 71, accountIds: [] })).toBe(false);
+    expect(canViewLibraryItem(customer, { projectId: 70 })).toBe(true);
+    expect(canViewLibraryItem(customer, { projectId: 71, customerId: 7 })).toBe(true);
+    expect(canViewLibraryItem(internal, { projectId: 71 })).toBe(true);
   });
 
   it("hides inactive, competitor and internal-only items", () => {
