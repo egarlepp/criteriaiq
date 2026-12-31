@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.18",
+  "version": "v0.13.19",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T20:38:27Z",
-  "gitCommit": "d330ead",
+  "buildDate": "2026-12-31T20:57:28Z",
+  "gitCommit": "25a3e54",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.19",
+      "date": "2026-12-31",
+      "pr": 62,
+      "title": "Fix four security issues in the live updates connection",
+      "category": "security"
+    },
     {
       "version": "v0.13.18",
       "date": "2026-12-31",
