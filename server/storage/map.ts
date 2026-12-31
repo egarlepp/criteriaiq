@@ -17,11 +17,13 @@
 import { db, type Database } from "../db";
 import { eq, and, or, desc, count, sql, getTableColumns, isNull, lt, gte, exists, notInArray, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { applyDemoFilterByProject, applyDemoFilterPreserveSystem, applyDemoFlag } from "../lib/demo-storage";
+import { applyDemoFilter, applyDemoFilterByProject, applyDemoFilterPreserveSystem, applyDemoFlag } from "../lib/demo-storage";
 import { getBroadcaster } from "../services/websocket-broadcaster";
 import * as schema from "@shared/schema";
 import { planOffsetDates, scheduledDate, toIsoDate, type WorkingCalendar } from "@shared/working-calendar";
 import { compareCustomerActions, customerActionsFromMap, type CustomerAction } from "@shared/customer-actions";
+import { MAP_COMPLETE_STATUSES } from "@shared/map-status";
+import type { MapItemCounts } from "@shared/map-summary";
 import type {
   MapTemplate,
   InsertMapTemplate,
@@ -79,6 +81,15 @@ export interface MapDueItem {
   customerName: string | null;
   dueDate: Date;
   ownerId: string;
+}
+
+/** How many phases, steps and tasks a plan has, and how many are complete. */
+export interface MapCounts {
+  phases: MapItemCounts;
+  steps: MapItemCounts;
+  tasks: MapItemCounts;
+  overdueTasks: number;
+  tasksWithDueDates: number;
 }
 
 /** Statuses that mean an item needs no more work. */
@@ -1114,6 +1125,75 @@ export class MapStorageMixin {
     return actions
       .map((a) => ({ ...a, ownerName: a.ownerUserId ? ownerNames.get(a.ownerUserId) ?? null : null }))
       .sort(compareCustomerActions);
+  }
+
+  /**
+   * Projects that have a plan, newest change first, with the plan's name and
+   * the fields that decide who may open each one. Callers filter by viewer.
+   */
+  async listProjectsWithMap() {
+    return this.db
+      .select({
+        id: projects.id,
+        customerName: projects.customerName,
+        solutionName: projects.solutionName,
+        status: projects.status,
+        startDate: projects.startDate,
+        endDate: projects.endDate,
+        mapName: projectMaps.mapName,
+        primaryEngineerId: projects.primaryEngineerId,
+        primaryEngineerFirstName: users.firstName,
+        primaryEngineerLastName: users.lastName,
+        specialistEngineerId: projects.specialistEngineerId,
+        supportingEngineers: projects.supportingEngineers,
+        customerUsers: projects.customerUsers,
+        additionalAccess: projects.additionalAccess,
+      })
+      .from(projects)
+      .leftJoin(projectMaps, eq(projectMaps.projectId, projects.id))
+      .leftJoin(users, eq(users.id, projects.primaryEngineerId))
+      .where(
+        and(
+          applyDemoFilter(projects),
+          exists(this.db.select({ id: mapPhases.id }).from(mapPhases).where(eq(mapPhases.projectId, projects.id))),
+        ),
+      )
+      .orderBy(desc(projects.updatedAt));
+  }
+
+  /** Phase, step and task counts per project, in one query per item type. */
+  async getMapCounts(projectIds: number[], now: Date): Promise<Map<number, MapCounts>> {
+    const counts = new Map<number, MapCounts>(
+      projectIds.map((id) => [
+        id,
+        { phases: { total: 0, completed: 0 }, steps: { total: 0, completed: 0 }, tasks: { total: 0, completed: 0 }, overdueTasks: 0, tasksWithDueDates: 0 },
+      ]),
+    );
+    if (projectIds.length === 0) return counts;
+
+    const tally = (table: typeof mapPhases | typeof mapSteps | typeof mapTasks) =>
+      this.db
+        .select({
+          projectId: table.projectId,
+          total: count(),
+          completed: sql<number>`count(*) filter (where ${inArray(table.status, [...MAP_COMPLETE_STATUSES])})`.mapWith(Number),
+          overdue: sql<number>`count(*) filter (where ${and(lt(table.dueDate, now), notInArray(table.status, [...MAP_COMPLETE_STATUSES]))})`.mapWith(Number),
+          withDueDate: count(table.dueDate),
+        })
+        .from(table)
+        .where(inArray(table.projectId, projectIds))
+        .groupBy(table.projectId);
+
+    const [phaseRows, stepRows, taskRows] = await Promise.all([tally(mapPhases), tally(mapSteps), tally(mapTasks)]);
+    for (const row of phaseRows) counts.get(row.projectId)!.phases = { total: row.total, completed: row.completed };
+    for (const row of stepRows) counts.get(row.projectId)!.steps = { total: row.total, completed: row.completed };
+    for (const row of taskRows) {
+      const entry = counts.get(row.projectId)!;
+      entry.tasks = { total: row.total, completed: row.completed };
+      entry.overdueTasks = row.overdue;
+      entry.tasksWithDueDates = row.withDueDate;
+    }
+    return counts;
   }
 
   /** Display names for projects (name, else the account name), for lists that span projects. */

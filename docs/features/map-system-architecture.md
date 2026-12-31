@@ -230,6 +230,7 @@ Tests: `server/__tests__/map-live-updates-db.test.ts`, `server/services/__tests_
 - `DELETE /api/map/phases/:id`, `DELETE /api/map/steps/:id`, `DELETE /api/map/tasks/:id` - Delete
 
 **Activity & Analytics:**
+- `GET /api/map/projects-summary` - MAP Management's list, in one request: every project with a plan that the viewer may open, with its phase, step and task counts, overdue tasks and overall progress (`shared/map-summary.ts`). Internal users only.
 - `GET /api/projects/:id/map/activity` - Get activity log
 - `GET /api/projects/:id/map/summary` - Get summary statistics
 

@@ -20,9 +20,12 @@ export const MAP_ITEM_STATUSES = [
 
 export type MapItemStatus = (typeof MAP_ITEM_STATUSES)[number];
 
+/** Both stored spellings of a finished phase, step or task. */
+export const MAP_COMPLETE_STATUSES = [MAP_COMPLETE_STATUS, "completed"] as const;
+
 /** Whether a MAP phase, step or task is finished. */
 export function isMapItemComplete(status: string | null | undefined): boolean {
-  return status === MAP_COMPLETE_STATUS || status === "completed";
+  return (MAP_COMPLETE_STATUSES as readonly (string | null | undefined)[]).includes(status);
 }
 
 /** A status from a request or a CSV row, with the old "completed" spelling saved as "complete". */

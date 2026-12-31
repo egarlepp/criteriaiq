@@ -526,7 +526,7 @@ PUT /api/map-automation-config
 GET /api/map/dashboard-metrics
 GET /api/map/dashboard-projects
 POST /api/map/initialize
-GET /api/map/management
+GET /api/map/projects-summary
 PUT /api/map/tasks/:taskId/criteria
 POST /api/map/templates
 DELETE /api/map/templates/:id

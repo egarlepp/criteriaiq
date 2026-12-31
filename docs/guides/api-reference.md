@@ -346,7 +346,7 @@ Value Mappings define why a validation is being conducted and help choose the ri
 | GET | `/api/projects/:projectId/map-automation-config` | Get project config | Yes |
 | PUT | `/api/projects/:projectId/map-automation-config` | Update project config | Yes |
 | DELETE | `/api/projects/:projectId/map-automation-config` | Delete project config | Yes |
-| GET | `/api/map/management` | MAP management data | Yes |
+| GET | `/api/map/projects-summary` | MAP Management: plans with counts and progress | Yes (Staff) |
 | POST | `/api/map/initialize` | Initialize MAP system | Yes |
 
 ### 11. Workflow Automation

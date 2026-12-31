@@ -28,7 +28,6 @@ work, give it its own plan in this folder.
 | Error state cards | One reusable inline card for failed fetches, empty results, no permission, offline and not found. Extends `ErrorBoundary`, does not replace it. |
 | In-component loading skeletons | Table/Card/Form/List/Chart skeleton variants, then replace about 51 spinner or "Loading..." states. Page-level `PageSkeleton` is done. |
 | Organize created content | My / Other / System / Inactive grouping plus created/updated by and when, for Validation Criteria, Artifacts and AI Assessments (Reports is being redesigned without it). Show criteria and every template list grouped by category. |
-| MAP Management summary requests | `MapManagementSection.tsx` fetches `/map` and `/map/analytics` per project. Every project can have a MAP, so it runs for all projects and drops those with no phases. Replace with one server-side summary endpoint. |
 | Value Journey: template criteria links | Task ↔ criterion links are set per project in the MAP drawer. Let MAP and validation criteria templates carry the links so a new project starts with them. See [`../features/value-journey.md`](../features/value-journey.md). |
 | Value Journey: hard agreement gate | The agreement gate only warns. Decide whether to block starting the gate stage's MAP work (or the Build phase status change) until the customer has agreed. |
 | MAP: stored roll-up status | Phases and steps show a status rolled up from their children but store their own. Decide whether to save the rolled-up status automatically (and what automation triggers that fires). |

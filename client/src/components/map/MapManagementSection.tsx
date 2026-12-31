@@ -44,6 +44,7 @@ import { MapDrawer } from "@/components/project-form/MapDrawer";
 import { FilterLabel } from "@/components/ui/search-filters-section";
 import { useAuth } from "@/hooks/useAuth";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
+import type { MapProjectSummary } from "@shared/map-summary";
 
 // Extended Project with MAP data interface
 interface ProjectWithMap {
@@ -53,12 +54,11 @@ interface ProjectWithMap {
   projectName: string;
   customerName: string;
   solutionName?: string;
-  primaryEngineerId: string;
+  primaryEngineerId: string | null;
   primaryEngineerName?: string;
   status: string;
   startDate: string | null;
   endDate: string | null;
-  mapId: number | null;
   phasesCount: number;
   stepsCount: number;
   tasksCount: number;
@@ -154,6 +154,42 @@ function getProgressColor(percent: number, isOverdue: boolean): string {
   if (percent >= 50) return 'bg-blue-500 dark:bg-blue-600';
   if (percent >= 25) return 'bg-yellow-500 dark:bg-yellow-600';
   return 'bg-gray-400 dark:bg-gray-600';
+}
+
+const NO_PROJECTS: ProjectWithMap[] = [];
+
+function toProjectWithMap(summary: MapProjectSummary): ProjectWithMap {
+  const { startDate, endDate, primaryEngineer, phases, steps, tasks, overdueTasks } = summary;
+  const progressPercent = summary.overallProgress;
+  const daysRemaining = endDate ? differenceInDays(parseISO(endDate), new Date()) : null;
+  const mapName = summary.mapName || 'Unnamed MAP';
+  return {
+    id: summary.projectId,
+    name: mapName,
+    mapName,
+    projectName: '',
+    customerName: summary.customerName,
+    solutionName: summary.solutionName ?? undefined,
+    primaryEngineerId: primaryEngineer?.id ?? null,
+    primaryEngineerName: primaryEngineer
+      ? formatFullName(primaryEngineer.firstName, primaryEngineer.lastName)
+      : 'Unassigned',
+    status: summary.status || 'planning',
+    startDate,
+    endDate,
+    phasesCount: phases.total,
+    stepsCount: steps.total,
+    tasksCount: tasks.total,
+    phasesCompleted: phases.completed,
+    stepsCompleted: steps.completed,
+    tasksCompleted: tasks.completed,
+    overdueTasks,
+    tasksWithDueDates: summary.tasksWithDueDates,
+    progressPercent,
+    healthScore: calculateHealthScore(progressPercent, startDate, endDate, overdueTasks, tasks.total),
+    daysRemaining,
+    isOverdue: daysRemaining !== null && daysRemaining < 0 && progressPercent < 100,
+  };
 }
 
 interface MapCollapsibleSectionProps {
@@ -296,126 +332,15 @@ export default function MapManagementSection({ filterContainerRef, onFilterState
     return `${project.customerName}-ID${project.id}${abbreviations ? `-${abbreviations}` : ''}`;
   };
 
-  // Fetch all projects with MAP data including enhanced analytics
-  const { data: projectsData = [], isLoading: projectsLoading } = useQuery({
+  // Every project that has a plan, with its counts and progress. Health and
+  // days remaining are worked out here, against the viewer's own clock.
+  const { data: projectsData = NO_PROJECTS, isLoading: projectsLoading } = useQuery({
     queryKey: ['/api/map/projects-summary'],
-    queryFn: async () => {
-      // Get all projects
-      const projects = await apiRequest('GET', '/api/projects');
-      
-      // Every project's plan is a MAP; projects that have no plan yet are
-      // left out below (no phases).
-      const mapProjects = projects;
-      
-      const projectsWithAnalytics = await Promise.all(
-        mapProjects.map(async (project: any) => {
-          try {
-            const [analytics, mapData] = await Promise.all([
-              apiRequest('GET', `/api/projects/${project.id}/map/analytics`),
-              apiRequest('GET', `/api/projects/${project.id}/map`)
-            ]);
-            
-            const mapName = mapData?.metadata?.mapName || 'Unnamed MAP';
-            const now = new Date();
-            
-            // Extract completion data
-            const phasesTotal = analytics.completion?.phases?.total || 0;
-            const phasesCompleted = analytics.completion?.phases?.completed || 0;
-            const stepsTotal = analytics.completion?.steps?.total || 0;
-            const stepsCompleted = analytics.completion?.steps?.completed || 0;
-            const tasksTotal = analytics.completion?.tasks?.total || 0;
-            const tasksCompleted = analytics.completion?.tasks?.completed || 0;
-            const overdueTasks = analytics.timeline?.overdueTasks || 0;
-            const tasksWithDueDates = analytics.timeline?.tasksWithDueDates || 0;
-            
-            // Calculate progress percentage (weighted)
-            const progressPercent = analytics.overallProgress || 0;
-            
-            // Calculate days remaining
-            let daysRemaining: number | null = null;
-            let isOverdue = false;
-            if (project.endDate) {
-              const endDate = parseISO(project.endDate);
-              daysRemaining = differenceInDays(endDate, now);
-              isOverdue = daysRemaining < 0 && progressPercent < 100;
-            }
-            
-            // Calculate health score
-            const healthScore = calculateHealthScore(
-              progressPercent,
-              project.startDate,
-              project.endDate,
-              overdueTasks,
-              tasksTotal
-            );
-            
-            return {
-              id: project.id,
-              name: mapName,
-              mapName,
-              projectName: '',
-              customerName: project.customerName,
-              solutionName: project.solutionName,
-              primaryEngineerId: project.primaryEngineerId,
-              primaryEngineerName: project.primarySe 
-                ? formatFullName(project.primarySe.firstName, project.primarySe.lastName) 
-                : 'Unassigned',
-              status: project.status || 'planning',
-              startDate: project.startDate,
-              endDate: project.endDate,
-              mapId: project.id,
-              phasesCount: phasesTotal,
-              stepsCount: stepsTotal,
-              tasksCount: tasksTotal,
-              phasesCompleted,
-              stepsCompleted,
-              tasksCompleted,
-              overdueTasks,
-              tasksWithDueDates,
-              progressPercent,
-              healthScore,
-              daysRemaining,
-              isOverdue,
-            };
-          } catch (error) {
-            console.error(`Error fetching data for project ${project.id}:`, error);
-            
-            return {
-              id: project.id,
-              name: 'Unnamed MAP',
-              mapName: 'Unnamed MAP',
-              projectName: '',
-              customerName: project.customerName,
-              solutionName: project.solutionName,
-              primaryEngineerId: project.primaryEngineerId,
-              primaryEngineerName: project.primarySe 
-                ? formatFullName(project.primarySe.firstName, project.primarySe.lastName) 
-                : 'Unassigned',
-              status: project.status || 'planning',
-              startDate: project.startDate,
-              endDate: project.endDate,
-              mapId: project.id,
-              phasesCount: 0,
-              stepsCount: 0,
-              tasksCount: 0,
-              phasesCompleted: 0,
-              stepsCompleted: 0,
-              tasksCompleted: 0,
-              overdueTasks: 0,
-              tasksWithDueDates: 0,
-              progressPercent: 0,
-              healthScore: 50,
-              daysRemaining: null,
-              isOverdue: false,
-            };
-          }
-        })
-      );
-
-      return projectsWithAnalytics.filter((project) => project.phasesCount > 0);
+    queryFn: async (): Promise<ProjectWithMap[]> => {
+      const summaries: MapProjectSummary[] = await apiRequest('GET', '/api/map/projects-summary');
+      return summaries.map(toProjectWithMap);
     }
   });
-
 
   // Compute project names with abbreviations at render time (after products are loaded)
   const projectsWithFormattedNames = useMemo(() => {
