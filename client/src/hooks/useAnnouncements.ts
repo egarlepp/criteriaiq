@@ -3,7 +3,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { showErrorToast } from '@/lib/toast-helper';
 
 export interface UserAnnouncement {
-  id: number;
+  id: string;
   title: string;
   content: string;
   severity: 'info' | 'warning' | 'critical';
@@ -33,7 +33,7 @@ export function useAnnouncements(enabled: boolean = true) {
   });
 
   const markAsReadMutation = useMutation({
-    mutationFn: async (announcementId: number) => {
+    mutationFn: async (announcementId: string) => {
       return await apiRequest('POST', `/api/announcements/${announcementId}/read`);
     },
     onSuccess: () => {
@@ -61,7 +61,7 @@ export function useAnnouncements(enabled: boolean = true) {
     unreadHeaderCount,
     isLoading,
     error,
-    markAsRead: (id: number) => markAsReadMutation.mutate(id),
+    markAsRead: (id: string) => markAsReadMutation.mutate(id),
     isMarkingAsRead: markAsReadMutation.isPending,
     markAsReadError: markAsReadMutation.error,
   };

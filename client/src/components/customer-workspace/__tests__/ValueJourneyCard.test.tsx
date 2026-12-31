@@ -1,3 +1,4 @@
+import { testId } from "../../../../../test/ids";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,23 +22,23 @@ import { ValueJourneyCard } from "../ValueJourneyCard";
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const stages = [
-  { id: 1, name: "Plan", description: "Agree scope.", iconName: "Search", color: "#1e40af", orderIndex: 0, agreementGate: false },
-  { id: 2, name: "Build", description: "Install it.", iconName: "Hammer", color: "#0891b2", orderIndex: 1, agreementGate: true },
-  { id: 3, name: "Validate", description: "Run the agreed tests.", iconName: "FlaskConical", color: "#d97706", orderIndex: 2, agreementGate: false },
+  { id: testId(1), name: "Plan", description: "Agree scope.", iconName: "Search", color: "#1e40af", orderIndex: 0, agreementGate: false },
+  { id: testId(2), name: "Build", description: "Install it.", iconName: "Hammer", color: "#0891b2", orderIndex: 1, agreementGate: true },
+  { id: testId(3), name: "Validate", description: "Run the agreed tests.", iconName: "FlaskConical", color: "#d97706", orderIndex: 2, agreementGate: false },
 ];
 
-const phase = (id: number, orderIndex: number, stageId: number, status: string): JourneyPhaseInput => ({
-  id,
-  name: `Phase ${id}`,
+const phase = (n: number, orderIndex: number, stageId: string, status: string): JourneyPhaseInput => ({
+  id: testId(n),
+  name: `Phase ${n}`,
   orderIndex,
   stageId,
   status,
 });
 
-const criterion = (id: number, status: string, priority: string, mapPhaseId: number): JourneyCriterionInput => ({
-  id,
-  lineNumber: id,
-  criterion: `Criterion ${id}`,
+const criterion = (n: number, status: string, priority: string, mapPhaseId: string): JourneyCriterionInput => ({
+  id: testId(n),
+  lineNumber: n,
+  criterion: `Criterion ${n}`,
   status,
   priority,
   mapPhaseId,
@@ -48,9 +49,9 @@ function setJourney(agreementStatus: "none" | "sent" | "agreed" | "changed" = "a
   journey.data = {
     stages: computeJourney({
       stages,
-      phases: [phase(10, 0, 1, "complete"), phase(20, 1, 2, "in_progress"), phase(30, 2, 3, "not_started")],
-      criteria: [criterion(1, "complete", "must_have", 30), criterion(2, "in_progress", "must_have", 30), criterion(3, "complete", "nice_to_have", 30)],
-      taskCounts: [{ phaseId: 20, total: 4, done: 1 }],
+      phases: [phase(10, 0, testId(1), "complete"), phase(20, 1, testId(2), "in_progress"), phase(30, 2, testId(3), "not_started")],
+      criteria: [criterion(1, "complete", "must_have", testId(30)), criterion(2, "in_progress", "must_have", testId(30)), criterion(3, "complete", "nice_to_have", testId(30))],
+      taskCounts: [{ phaseId: testId(20), total: 4, done: 1 }],
     }),
     agreement: { status: agreementStatus, agreedAt: agreementStatus === "agreed" ? "2026-10-22T14:14:00Z" : null, agreedByName: "Dana", requestedAt: null },
   };
@@ -61,11 +62,11 @@ let root: Root;
 
 function render(props: { isExternalViewer?: boolean; onOpenCriteria?: () => void } = {}) {
   act(() => {
-    root.render(<ValueJourneyCard projectId={5} isExternalViewer={props.isExternalViewer ?? false} locale="en-US" onOpenCriteria={props.onOpenCriteria} />);
+    root.render(<ValueJourneyCard projectId={testId(5)} isExternalViewer={props.isExternalViewer ?? false} locale="en-US" onOpenCriteria={props.onOpenCriteria} />);
   });
 }
 
-const q = (testId: string) => container.querySelector(`[data-testid="${testId}"]`);
+const q = (name: string) => container.querySelector(`[data-testid="${name}"]`);
 
 describe("ValueJourneyCard", () => {
   beforeEach(() => {
@@ -83,8 +84,8 @@ describe("ValueJourneyCard", () => {
 
   it("draws one step per stage and marks the first stage not done as current", () => {
     render();
-    expect(q("workspace-journey-stage-stage-1")?.getAttribute("aria-current")).toBeNull();
-    expect(q("workspace-journey-stage-stage-2")?.getAttribute("aria-current")).toBe("step");
+    expect(q(`workspace-journey-stage-stage-${testId(1)}`)?.getAttribute("aria-current")).toBeNull();
+    expect(q(`workspace-journey-stage-stage-${testId(2)}`)?.getAttribute("aria-current")).toBe("step");
     expect(q("workspace-journey-count")?.textContent).toBe('valueJourney.card.doneCount:{"done":1,"total":3}');
   });
 
@@ -102,7 +103,7 @@ describe("ValueJourneyCard", () => {
     render();
     act(() => (q("workspace-journey-toggle") as HTMLButtonElement).click());
     expect(q("workspace-journey-detail")?.textContent).toContain("Install it.");
-    act(() => (q("workspace-journey-stage-stage-3") as HTMLButtonElement).click());
+    act(() => (q(`workspace-journey-stage-stage-${testId(3)}`) as HTMLButtonElement).click());
     expect(q("workspace-journey-detail")?.textContent).toContain("Run the agreed tests.");
     expect(q("workspace-journey-detail")?.textContent).toContain("Criterion 2");
   });

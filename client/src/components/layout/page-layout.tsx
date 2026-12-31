@@ -1,3 +1,4 @@
+import { isUuid, shortId } from "@shared/ids";
 import React from "react";
 import { useLocation, useRoute, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export function PageLayout({ children }: PageLayoutProps) {
   const auditProjectId = isAuditRoute ? auditParams.id : null;
   const { data: auditProject } = useQuery<{ customerName?: string }>({
     queryKey: [`/api/projects/${auditProjectId}`],
-    enabled: auditProjectId !== null && !isNaN(parseInt(auditProjectId)),
+    enabled: auditProjectId !== null && isUuid(auditProjectId),
   });
   const customerName = auditProject?.customerName;
 
@@ -280,11 +281,11 @@ export function PageLayout({ children }: PageLayoutProps) {
       default:
         if (location.startsWith("/project-detail/") || location.startsWith("/project/")) {
           // Check if this is an audit route
-          if (location.match(/\/project\/\d+\/audit$/)) {
+          if (location.match(/\/project\/[0-9a-f-]+\/audit$/)) {
             const projectId = location.split('/')[2];
                         const title = customerName
-              ? t("layout.pageLayout.auditOfProjectWithCustomer", { projectId, customerName })
-              : t("layout.pageLayout.auditOfProject", { projectId });
+              ? t("layout.pageLayout.auditOfProjectWithCustomer", { projectId: shortId(projectId), customerName })
+              : t("layout.pageLayout.auditOfProject", { projectId: shortId(projectId) });
             return {
               title: title,
               subtitle: "",

@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export default function EvaluationRequestDetails({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
           <Building className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-          {request.customerName || t('requests.drawer.customerFallback', { id: request.customerId })}
+          {request.customerName || t('requests.drawer.customerFallback', { id: shortId(request.customerId) })}
         </div>
         <Badge variant="outline" className={requestStatusBadgeClass(request.status)}>
           {t(`requests.status.${request.status.toLowerCase()}`, { defaultValue: request.status }).toUpperCase()}

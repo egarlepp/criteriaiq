@@ -42,6 +42,7 @@
 //   - `getAutomationEngine`, `evaluateAndExecute`, and
 //     `scheduledActionService` keep their dynamic imports to avoid the
 //     same top-level cycle they were avoiding before.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { eq, and, desc, gte, lt, inArray, sql, type SQL } from "drizzle-orm";
 import { storage } from "../storage";
@@ -80,8 +81,8 @@ const testModeConfigSchema = z.object({
 export function registerEmailAutomationRoutes(app: Express) {
   // Names of the projects a page of runs is about, for the Execution Feed.
   // Only projects of the current mode are named.
-  async function withProjectNames<T extends { projectId: number | null }>(audits: T[]): Promise<Array<T & { projectName: string | null }>> {
-    const ids = [...new Set(audits.map((a) => a.projectId).filter((id): id is number => typeof id === "number"))];
+  async function withProjectNames<T extends { projectId: string | null }>(audits: T[]): Promise<Array<T & { projectName: string | null }>> {
+    const ids = [...new Set(audits.map((a) => a.projectId).filter((id): id is string => typeof id === "string"))];
     const rows = ids.length > 0
       ? await storage.db
           .select({ id: projects.id, name: projects.name })
@@ -94,8 +95,8 @@ export function registerEmailAutomationRoutes(app: Express) {
 
   // Whether an automation rule exists in the current mode (is_demo).
   async function ruleVisibleInMode(ruleId: unknown): Promise<boolean> {
-    const id = Number(ruleId);
-    if (!Number.isInteger(id)) return false;
+    const id = ruleId;
+    if (!isUuid(id)) return false;
     const [rule] = await storage.db
       .select({ id: emailRules.id })
       .from(emailRules)
@@ -290,7 +291,7 @@ export function registerEmailAutomationRoutes(app: Express) {
   // GET /api/email-automation/rules/:id - Get single rule with conditions and actions
   app.get("/api/email-automation/rules/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const ruleId = parseInt(req.params.id as string);
+      const ruleId = req.params.id as string;
 
       // Get rule
       const [rule] = await storage.db
@@ -404,7 +405,7 @@ export function registerEmailAutomationRoutes(app: Express) {
         return res.status(403).json({ message: "Only administrators can update email automation rules" });
       }
 
-      const ruleId = parseInt(req.params.id as string);
+      const ruleId = req.params.id as string;
       const { name, description, triggerKeys, priority, enabled, continueOnMatch, conditions, actions } = req.body;
 
       // Update rule in transaction
@@ -479,7 +480,7 @@ export function registerEmailAutomationRoutes(app: Express) {
         return res.status(403).json({ message: "Only administrators can toggle email automation rules" });
       }
 
-      const ruleId = parseInt(req.params.id as string);
+      const ruleId = req.params.id as string;
 
       // Get current status
       const [currentRule] = await storage.db
@@ -518,7 +519,7 @@ export function registerEmailAutomationRoutes(app: Express) {
         return res.status(403).json({ message: "Only administrators can delete email automation rules" });
       }
 
-      const ruleId = parseInt(req.params.id as string);
+      const ruleId = req.params.id as string;
 
       // Delete rule (conditions and actions will cascade delete)
       await storage.db
@@ -741,7 +742,7 @@ export function registerEmailAutomationRoutes(app: Express) {
       const startDate = req.query.startDate ? new Date(req.query.startDate as string) : null;
       const endDate = req.query.endDate ? new Date(req.query.endDate as string) : null;
       const triggerFilter = req.query.triggers ? (req.query.triggers as string).split(',') : [];
-      const ruleFilter = req.query.rules ? (req.query.rules as string).split(',').map(Number) : [];
+      const ruleFilter = req.query.rules ? (req.query.rules as string).split(',').filter(isUuid) : [];
       const statusFilter = req.query.statuses ? (req.query.statuses as string).split(',') : [];
 
       // Validate sort field
@@ -896,14 +897,14 @@ export function registerEmailAutomationRoutes(app: Express) {
           ? await storage.db
               .select()
               .from(emailRules)
-              .where(inArray(emailRules.id, ruleIds as number[]))
+              .where(inArray(emailRules.id, ruleIds as string[]))
           : [];
         
         const ruleMap = new Map(rules.map(r => [r.id, r]));
 
         // Calculate duration and format
         const auditsWithDuration = allAudits.map(audit => {
-          const rule = ruleMap.get(audit.ruleId as number);
+          const rule = ruleMap.get(audit.ruleId as string);
           const metadata = (audit as any).metadata as any;
           const input = (audit as any).input as any;
           const executionResults = metadata?.executionResults || [];
@@ -1015,14 +1016,14 @@ export function registerEmailAutomationRoutes(app: Express) {
         ? await storage.db
             .select()
             .from(emailRules)
-            .where(inArray(emailRules.id, ruleIds as number[]))
+            .where(inArray(emailRules.id, ruleIds as string[]))
         : [];
 
       const ruleMap = new Map(rules.map(r => [r.id, r]));
 
       // Format response
       let formattedAudits = audits.map(audit => {
-        const rule = ruleMap.get(audit.ruleId as number);
+        const rule = ruleMap.get(audit.ruleId as string);
         const metadata = (audit as any).metadata as any;
         const input = (audit as any).input as any;
 
@@ -1134,12 +1135,12 @@ export function registerEmailAutomationRoutes(app: Express) {
           emailRules,
           eq(emailSchedules.ruleId, emailRules.id)
         )
-        .orderBy(emailSchedules.id);
+        .orderBy(emailSchedules.createdAt, emailSchedules.id);
 
       const lastRunStatuses = await storage.db.execute(
         sql`SELECT DISTINCT ON (schedule_id) schedule_id, status FROM automation_run_logs ORDER BY schedule_id, started_at DESC`
       );
-      const statusMap: Record<number, string> = {};
+      const statusMap: Record<string, string> = {};
       for (const row of lastRunStatuses.rows as any[]) {
         statusMap[row.schedule_id] = row.status;
       }
@@ -1264,10 +1265,10 @@ export function registerEmailAutomationRoutes(app: Express) {
   // PUT /api/email-automation/schedules/:id - Update an automation schedule
   app.put("/api/email-automation/schedules/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const scheduleId = parseInt(req.params.id as string);
+      const scheduleId = req.params.id as string;
       const { actionType, ruleId, actionConfig, rrule, cron, timezone, active, metadata } = req.body;
 
-      if (isNaN(scheduleId)) {
+      if (!isUuid(scheduleId)) {
         return res.status(400).json({ message: 'Invalid schedule ID' });
       }
 
@@ -1361,9 +1362,9 @@ export function registerEmailAutomationRoutes(app: Express) {
   // DELETE /api/email-automation/schedules/:id - Delete an email schedule
   app.delete("/api/email-automation/schedules/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const scheduleId = parseInt(req.params.id as string);
+      const scheduleId = req.params.id as string;
 
-      if (isNaN(scheduleId)) {
+      if (!isUuid(scheduleId)) {
         return res.status(400).json({ message: 'Invalid schedule ID' });
       }
 
@@ -1399,8 +1400,8 @@ export function registerEmailAutomationRoutes(app: Express) {
   // GET /api/email-automation/schedules/:id/runs - Get run history for a schedule
   app.get("/api/email-automation/schedules/:id/runs", isAuthenticated, async (req: any, res) => {
     try {
-      const scheduleId = parseInt(req.params.id as string);
-      if (isNaN(scheduleId)) {
+      const scheduleId = req.params.id as string;
+      if (!isUuid(scheduleId)) {
         return res.status(400).json({ message: 'Invalid schedule ID' });
       }
 
@@ -1444,8 +1445,8 @@ export function registerEmailAutomationRoutes(app: Express) {
   // POST /api/email-automation/schedules/:id/trigger - Manually trigger a schedule
   app.post("/api/email-automation/schedules/:id/trigger", isAuthenticated, async (req: any, res) => {
     try {
-      const scheduleId = parseInt(req.params.id as string);
-      if (isNaN(scheduleId)) {
+      const scheduleId = req.params.id as string;
+      if (!isUuid(scheduleId)) {
         return res.status(400).json({ message: 'Invalid schedule ID' });
       }
 

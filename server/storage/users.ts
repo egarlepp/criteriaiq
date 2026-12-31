@@ -49,7 +49,7 @@ export class UsersStorageMixin {
     return newPermission;
   }
 
-  async updateUserPermission(id: number, updates: Partial<InsertUserPermission>): Promise<UserPermission> {
+  async updateUserPermission(id: string, updates: Partial<InsertUserPermission>): Promise<UserPermission> {
     const [updatedPermission] = await db
       .update(userPermissions)
       .set({ ...updates, updatedAt: new Date() })
@@ -58,7 +58,7 @@ export class UsersStorageMixin {
     return updatedPermission;
   }
 
-  async deleteUserPermission(id: number): Promise<void> {
+  async deleteUserPermission(id: string): Promise<void> {
     await db.delete(userPermissions).where(eq(userPermissions.id, id));
   }
 
@@ -217,7 +217,7 @@ export class UsersStorageMixin {
   // whole users table over the wire just to keep the admin subset.
   // Architect security review finding #8.
   //
-  // The similarly-named `getUsersByRole(roleId: number)` on
+  // The similarly-named `getUsersByRole(roleId: string)` on
   // RolesStorageMixin is a different shape (joins through
   // `user_roles` for the multi-role model and keys on role ID
   // rather than the string column).
@@ -427,7 +427,7 @@ export class UsersStorageMixin {
   }
 
   // User-Account junction table operations (multi-account access for Partner role)
-  async setUserAccounts(userId: string, accountIds: number[], createdBy?: string): Promise<void> {
+  async setUserAccounts(userId: string, accountIds: string[], createdBy?: string): Promise<void> {
     // First, delete all existing user-account associations
     await db.delete(userAccounts).where(eq(userAccounts.userId, userId));
     
@@ -443,7 +443,7 @@ export class UsersStorageMixin {
     }
   }
   
-  async getUserAccounts(userId: string): Promise<number[]> {
+  async getUserAccounts(userId: string): Promise<string[]> {
     const results = await db
       .select({ accountId: userAccounts.accountId })
       .from(userAccounts)
@@ -471,7 +471,7 @@ export class UsersStorageMixin {
   }
 
   /** An account's users that came from a contact of this CRM. */
-  async getCrmContactUsersForAccount(accountId: number, crmProvider: string): Promise<User[]> {
+  async getCrmContactUsersForAccount(accountId: string, crmProvider: string): Promise<User[]> {
     return await db
       .select()
       .from(users)
@@ -479,11 +479,11 @@ export class UsersStorageMixin {
   }
 
   /** Accounts with at least one user imported from this CRM (the nightly contact refresh). */
-  async getAccountIdsWithCrmContactUsers(crmProvider: string): Promise<number[]> {
+  async getAccountIdsWithCrmContactUsers(crmProvider: string): Promise<string[]> {
     const rows = await db
       .selectDistinct({ accountId: users.accountId })
       .from(users)
       .where(and(eq(users.crmProvider, crmProvider), isNotNull(users.crmContactId), isNotNull(users.accountId)));
-    return rows.map((r) => r.accountId).filter((id): id is number => typeof id === "number");
+    return rows.map((r) => r.accountId).filter((id): id is string => typeof id === "string");
   }
 }

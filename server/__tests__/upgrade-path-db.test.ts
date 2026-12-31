@@ -24,6 +24,23 @@ async function countRows(pool: pg.Pool): Promise<Record<string, number>> {
   return counts;
 }
 
+/** Which record each link leads to, by name, since the ids themselves may change. */
+const LINKS: Record<string, string> = {
+  "project to account": `SELECT p.name AS a, c.account_name AS b FROM projects p JOIN customers c ON c.id = p.customer_id`,
+  "step to phase": `SELECT s.name AS a, p.name AS b FROM map_steps s JOIN map_phases p ON p.id = s.phase_id`,
+  "task to step": `SELECT t.name AS a, s.name AS b FROM map_tasks t JOIN map_steps s ON s.id = t.step_id`,
+  "criterion to project": `SELECT sc.criterion AS a, p.name AS b FROM success_criteria sc JOIN projects p ON p.id = sc.project_id`,
+};
+
+async function readLinks(pool: pg.Pool): Promise<Record<string, string[]>> {
+  const links: Record<string, string[]> = {};
+  for (const [name, query] of Object.entries(LINKS)) {
+    const { rows } = await pool.query<{ a: string; b: string }>(query);
+    links[name] = rows.map((row) => `${row.a} -> ${row.b}`).sort();
+  }
+  return links;
+}
+
 async function structureOf(url: string): Promise<string[]> {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
@@ -39,6 +56,7 @@ describe.skipIf(!dbReady)("upgrading an install from the first public release", 
   let pool: pg.Pool;
   let alreadyApplied: string[];
   let rowsBefore: Record<string, number>;
+  let linksBefore: Record<string, string[]>;
   let firstRun: RunMigrationsResult;
 
   beforeAll(async () => {
@@ -51,6 +69,7 @@ describe.skipIf(!dbReady)("upgrading an install from the first public release", 
     const { rows } = await pool.query<{ filename: string }>("SELECT filename FROM schema_migrations");
     alreadyApplied = rows.map((row) => row.filename);
     rowsBefore = await countRows(pool);
+    linksBefore = await readLinks(pool);
     firstRun = await runPendingMigrations(pool);
   });
 
@@ -75,6 +94,11 @@ describe.skipIf(!dbReady)("upgrading an install from the first public release", 
   it("keeps the existing records", async () => {
     expect(Object.values(rowsBefore).every((count) => count > 0)).toBe(true);
     expect(await countRows(pool)).toEqual(rowsBefore);
+  });
+
+  it("keeps the links between records", async () => {
+    for (const [name, links] of Object.entries(linksBefore)) expect(links.length, name).toBeGreaterThan(0);
+    expect(await readLinks(pool)).toEqual(linksBefore);
   });
 
   it("changes nothing when it runs again", async () => {

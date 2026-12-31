@@ -212,7 +212,7 @@ export function registerArchiveRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const currentUserId = req.session.user.id;
 
       await storage.restoreProject(projectId, currentUserId);
@@ -231,7 +231,7 @@ export function registerArchiveRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const customerId = parseInt(req.params.customerId as string);
+      const customerId = req.params.customerId as string;
       const currentUserId = req.session.user.id;
 
       await storage.restoreCustomer(customerId, currentUserId);
@@ -283,7 +283,7 @@ export function registerArchiveRoutes(app: Express) {
       if (userRole !== 'admin') {
         return res.status(403).json({ message: "Admin access required" });
       }
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const dependencies = await storage.getDependenciesForArchivedProject(projectId);
       res.json(dependencies);
     } catch (error: any) {
@@ -299,7 +299,7 @@ export function registerArchiveRoutes(app: Express) {
       if (userRole !== 'admin') {
         return res.status(403).json({ message: "Admin access required" });
       }
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       await storage.permanentlyDeleteArchivedProject(projectId);
       res.json({ success: true, message: "Archived project permanently deleted" });
     } catch (error: any) {
@@ -315,7 +315,7 @@ export function registerArchiveRoutes(app: Express) {
       if (userRole !== 'admin') {
         return res.status(403).json({ message: "Admin access required" });
       }
-      const customerId = parseInt(req.params.customerId as string);
+      const customerId = req.params.customerId as string;
       const dependencies = await storage.getDependenciesForArchivedCustomer(customerId);
       res.json(dependencies);
     } catch (error: any) {
@@ -331,7 +331,7 @@ export function registerArchiveRoutes(app: Express) {
       if (userRole !== 'admin') {
         return res.status(403).json({ message: "Admin access required" });
       }
-      const customerId = parseInt(req.params.customerId as string);
+      const customerId = req.params.customerId as string;
       await storage.permanentlyDeleteArchivedCustomer(customerId);
       res.json({ success: true, message: "Archived customer permanently deleted" });
     } catch (error: any) {

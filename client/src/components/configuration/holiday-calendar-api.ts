@@ -7,12 +7,12 @@ export const HOLIDAY_COUNTRIES_KEY = ["/api/admin/holiday-calendars/countries"] 
 export const HOLIDAY_ASSIGNMENTS_KEY = ["/api/admin/holiday-calendars/assignments"] as const;
 export const HOLIDAY_ACCOUNT_ASSIGNMENTS_KEY = ["/api/admin/holiday-calendars/account-assignments"] as const;
 
-export function holidayDatesKey(calendarId: number) {
+export function holidayDatesKey(calendarId: string) {
   return [`/api/admin/holiday-calendars/${calendarId}/dates`] as const;
 }
 
 /** Refetch the calendar list (counts, next holiday) and, optionally, one calendar's dates. */
-export function invalidateHolidayCalendars(calendarId?: number): void {
+export function invalidateHolidayCalendars(calendarId?: string): void {
   void queryClient.invalidateQueries({ queryKey: HOLIDAY_CALENDARS_KEY });
   if (calendarId !== undefined) void queryClient.invalidateQueries({ queryKey: holidayDatesKey(calendarId) });
 }

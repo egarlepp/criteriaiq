@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -59,7 +60,7 @@ interface SolutionsTabProps {
   onCsvImport: () => void;
   onAdd: (type: DialogType) => void;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
   getTagColor: (tagName: string) => string;
   getProjectCount: (solutionName: string) => number;
 }
@@ -131,7 +132,7 @@ function SolutionTable({
   isAdmin: boolean;
   userId?: string;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
   getTagColor: (tagName: string) => string;
   getProjectCount: (solutionName: string) => number;
   readOnly?: boolean;
@@ -160,7 +161,7 @@ function SolutionTable({
           const canDelete = solution.isActive === false ? isAdmin : (isAdmin || (!solution.isSystem && solution.createdBy === userId));
           return (
             <SortableTableRow key={solution.id} className={!solution.isActive ? "opacity-60" : undefined}>
-              <SortableTableCell className="text-sm text-gray-500">{solution.id}</SortableTableCell>
+              <SortableTableCell className="text-sm text-gray-500">{shortId(solution.id)}</SortableTableCell>
               <SortableTableCell className="font-medium">
                 <div className="flex items-center gap-2">
                   <SolutionGraphic graphic={solution.solutionIcon} icon={solution.solutionIconName} name={solution.name} className="h-5 w-5" />

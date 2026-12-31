@@ -108,7 +108,7 @@ flowchart TD
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `name` | text | Admin-friendly name |
 | `targetRole` | varchar | Target role (NULL = all roles) |
 | `scenario` | varchar | Display mode: 'onboarding', 'daily', 'every_login', 'weekly' |
@@ -133,7 +133,7 @@ flowchart TD
 
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | serial | Primary key |
+| `id` | uuid | Primary key |
 | `tipText` | text | The tip content |
 | `isActive` | boolean | Whether tip is available for display |
 | `displayOrder` | integer | Order for rotation |

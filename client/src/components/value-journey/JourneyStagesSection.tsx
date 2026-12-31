@@ -49,7 +49,7 @@ export function JourneyStagesSection() {
   const refresh = () => queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith(JOURNEY_STAGES_KEY) });
 
   const save = useMutation({
-    mutationFn: ({ id, input }: { id: number | null; input: JourneyStageInput }) =>
+    mutationFn: ({ id, input }: { id: string | null; input: JourneyStageInput }) =>
       id === null ? apiRequest("POST", JOURNEY_STAGES_KEY, input) : apiRequest("PUT", `${JOURNEY_STAGES_KEY}/${id}`, input),
     onSuccess: () => {
       void refresh();
@@ -60,13 +60,13 @@ export function JourneyStagesSection() {
   });
 
   const reorder = useMutation({
-    mutationFn: (ids: number[]) => apiRequest("PUT", `${JOURNEY_STAGES_KEY}/order`, { ids }),
+    mutationFn: (ids: string[]) => apiRequest("PUT", `${JOURNEY_STAGES_KEY}/order`, { ids }),
     onSuccess: () => void refresh(),
     onError: () => showErrorToast("common.error", "valueJourney.admin.saveFailed"),
   });
 
   const remove = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `${JOURNEY_STAGES_KEY}/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `${JOURNEY_STAGES_KEY}/${id}`),
     onSuccess: () => {
       void refresh();
       showSuccessToast("valueJourney.admin.deletedTitle");

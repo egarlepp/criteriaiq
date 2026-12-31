@@ -10,8 +10,8 @@ export interface MapUpdateEvent {
   type: 'map_update';
   action: 'created' | 'updated' | 'deleted' | 'status_changed' | 'cascade_complete';
   targetType: 'map_phase' | 'map_step' | 'map_task' | 'map_project';
-  targetId: number;
-  projectId: number;
+  targetId: string;
+  projectId: string;
   userId: string;
   data: any;
   timestamp: string;
@@ -21,7 +21,7 @@ export interface ConfigUpdateEvent {
   type: 'config_update';
   action: 'created' | 'updated' | 'deleted';
   configType: 'customer_status' | 'project_status' | 'end_date_flag' | 'industry' | 'tag';
-  configId?: number;
+  configId?: string;
   userId: string;
   data: any;
   timestamp: string;
@@ -38,7 +38,7 @@ export interface EmailAutomationUpdateEvent {
   type: 'email_automation_update';
   action: 'execution_created' | 'rule_updated' | 'trigger_updated';
   targetType: 'email_rule_audit' | 'email_rule' | 'email_trigger';
-  targetId?: number;
+  targetId?: string;
   userId: string;
   data: any;
   timestamp: string;
@@ -55,7 +55,7 @@ interface AuthenticatedWebSocket extends WebSocket {
  * current role. Passed in from routes.ts: the storage layer imports this file,
  * so importing the lookup here would be a cycle.
  */
-export type MapAudienceLookup = (projectId: number, viewers: LiveViewer[]) => Promise<Map<string, string>>;
+export type MapAudienceLookup = (projectId: string, viewers: LiveViewer[]) => Promise<Map<string, string>>;
 
 export class WebSocketBroadcaster {
   private wss: WebSocketServer;
@@ -246,7 +246,7 @@ export class WebSocketBroadcaster {
   /**
    * Broadcast project MAP updates (when entire MAP is created/updated)
    */
-  broadcastProjectMapUpdate(action: MapUpdateEvent['action'], projectId: number, userId: string, data: any): void {
+  broadcastProjectMapUpdate(action: MapUpdateEvent['action'], projectId: string, userId: string, data: any): void {
     void this.broadcastMapUpdate({
       type: 'map_update',
       action,

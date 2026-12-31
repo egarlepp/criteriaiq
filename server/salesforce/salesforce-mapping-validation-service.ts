@@ -15,6 +15,7 @@
 // live Salesforce API call on every validation run, only on a cache
 // miss/expiry, the same cost profile as any other Describe-backed action
 // in this app.
+import { shortId } from "@shared/ids";
 import { salesforceMappingService } from './salesforce-mapping-service.js';
 import { salesforceMetadataService } from './salesforce-metadata-service.js';
 import { salesforceLinkageService } from './salesforce-linkage-service.js';
@@ -48,7 +49,7 @@ export type ValidationIssueCode =
 
 export interface ValidationIssue {
   severity: 'error' | 'warning';
-  mappingId: number | null;
+  mappingId: string | null;
   cqiEntity: string;
   cqiFieldKey: string;
   sfObjectApiName: string;
@@ -309,7 +310,7 @@ class SalesforceMappingValidationService {
   ): Promise<PreviewResult> {
     const link = await salesforceLinkageService.getLink(entity, cqiRecordId);
     if (!link) {
-      throw new Error(`${entity} #${cqiRecordId} is not linked to a Salesforce record.`);
+      throw new Error(`${entity} #${shortId(cqiRecordId)} is not linked to a Salesforce record.`);
     }
 
     const mappings = await salesforceMappingService.getMappingsForSync(entity, direction);
@@ -320,7 +321,7 @@ class SalesforceMappingValidationService {
     const policy = await salesforceSyncService.getSyncPolicy(entity);
     const cqiRecord = await getCQIRecord(entity, cqiRecordId);
     if (!cqiRecord) {
-      throw new Error(`CriteriaIQ record ${entity} #${cqiRecordId} was not found.`);
+      throw new Error(`CriteriaIQ record ${entity} #${shortId(cqiRecordId)} was not found.`);
     }
 
     // Read-only retrieve — the same call syncRecord() makes before

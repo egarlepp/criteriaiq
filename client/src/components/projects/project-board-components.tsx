@@ -53,6 +53,7 @@ import {
   sum,
   copyToClipboard,
 } from "./project-board-utils";
+import { shortId } from "@shared/ids";
 
 export function DirtyDot({ show }: { show: boolean }) {
   return <span className={`inline-block w-2 h-2 rounded-full transition-colors duration-300 ${show ? "bg-amber-500 shadow-[0_0_6px_2px_rgba(245,158,11,0.4)]" : "bg-transparent"}`} />;
@@ -606,7 +607,7 @@ export function ProjectCard({
           <span className="shrink-0 text-slate-300 dark:text-slate-600 cursor-grab active:cursor-grabbing">
             <GripVertical className="w-4 h-4" />
           </span>
-          <div className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate leading-tight" title={`ID: ${project.id} ${project.productAbbreviations && project.productAbbreviations.length > 0 ? `(${project.productAbbreviations.join('|')})` : ''}`}>
+          <div className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate leading-tight" title={`ID: ${shortId(project.id)} ${project.productAbbreviations && project.productAbbreviations.length > 0 ? `(${project.productAbbreviations.join('|')})` : ''}`}>
             ID: {project.id} {project.productAbbreviations && project.productAbbreviations.length > 0 && `(${project.productAbbreviations.join('|')})`}
           </div>
         </div>

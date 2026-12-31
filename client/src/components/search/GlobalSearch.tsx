@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 import { useCrmProvider } from "@/hooks/use-crm-provider";
 
 export interface GlobalSearchResult {
-  id: string | number;
+  id: string;
   type: "project" | "customer" | "map" | "user" | "document" | "page" | "guide";
   label: string;
   description?: string;

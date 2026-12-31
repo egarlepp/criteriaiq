@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -419,7 +420,7 @@ export default function EmailLogsSection({ activeTab }: EmailLogsSectionProps) {
                 <SortableTableBody>
                   {paginatedEmailLogs.map((email: EmailLog) => (
                     <SortableTableRow key={email.id}>
-                      <SortableTableCell>{email.id}</SortableTableCell>
+                      <SortableTableCell>{shortId(email.id)}</SortableTableCell>
                       <SortableTableCell>{email.toEmail}</SortableTableCell>
                       <SortableTableCell>{email.subject}</SortableTableCell>
                       <SortableTableCell>

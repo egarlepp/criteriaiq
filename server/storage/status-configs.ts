@@ -44,7 +44,7 @@ export class StatusConfigsStorageMixin {
     return newStatus;
   }
 
-  async updateStatusConfig(id: number, updates: Partial<InsertStatusConfig>): Promise<StatusConfig> {
+  async updateStatusConfig(id: string, updates: Partial<InsertStatusConfig>): Promise<StatusConfig> {
     const [updatedStatus] = await db
       .update(statusConfigs)
       .set({ ...updates, updatedAt: new Date() })
@@ -53,7 +53,7 @@ export class StatusConfigsStorageMixin {
     return updatedStatus;
   }
 
-  async deleteStatusConfig(id: number): Promise<void> {
+  async deleteStatusConfig(id: string): Promise<void> {
     await db.delete(statusConfigs).where(eq(statusConfigs.id, id));
   }
 
@@ -89,7 +89,7 @@ export class StatusConfigsStorageMixin {
     });
   }
 
-  async getStatusConfig(id: number): Promise<StatusConfig | undefined> {
+  async getStatusConfig(id: string): Promise<StatusConfig | undefined> {
     const [status] = await db.select().from(statusConfigs).where(eq(statusConfigs.id, id));
     return status;
   }
@@ -109,7 +109,7 @@ export class StatusConfigsStorageMixin {
     return newConfig;
   }
 
-  async updateRiskLevelConfig(id: number, updates: Partial<InsertRiskLevelConfig>): Promise<RiskLevelConfig> {
+  async updateRiskLevelConfig(id: string, updates: Partial<InsertRiskLevelConfig>): Promise<RiskLevelConfig> {
     const [updatedConfig] = await db
       .update(riskLevelConfigs)
       .set({ ...updates, updatedAt: new Date() })
@@ -118,7 +118,7 @@ export class StatusConfigsStorageMixin {
     return updatedConfig;
   }
 
-  async deleteRiskLevelConfig(id: number): Promise<void> {
+  async deleteRiskLevelConfig(id: string): Promise<void> {
     await db.delete(riskLevelConfigs).where(eq(riskLevelConfigs.id, id));
   }
 
@@ -148,7 +148,7 @@ export class StatusConfigsStorageMixin {
     });
   }
 
-  async getRiskLevelConfig(id: number): Promise<RiskLevelConfig | undefined> {
+  async getRiskLevelConfig(id: string): Promise<RiskLevelConfig | undefined> {
     const [config] = await db.select().from(riskLevelConfigs).where(eq(riskLevelConfigs.id, id));
     return config;
   }
@@ -168,7 +168,7 @@ export class StatusConfigsStorageMixin {
     return newConfig;
   }
 
-  async updateRankingConfig(id: number, updates: Partial<InsertRankingConfig>): Promise<RankingConfig> {
+  async updateRankingConfig(id: string, updates: Partial<InsertRankingConfig>): Promise<RankingConfig> {
     const [updatedConfig] = await db
       .update(rankingConfigs)
       .set({ ...updates, updatedAt: new Date() })
@@ -177,7 +177,7 @@ export class StatusConfigsStorageMixin {
     return updatedConfig;
   }
 
-  async deleteRankingConfig(id: number): Promise<void> {
+  async deleteRankingConfig(id: string): Promise<void> {
     await db.delete(rankingConfigs).where(eq(rankingConfigs.id, id));
   }
 
@@ -209,7 +209,7 @@ export class StatusConfigsStorageMixin {
     });
   }
 
-  async getRankingConfig(id: number): Promise<RankingConfig | undefined> {
+  async getRankingConfig(id: string): Promise<RankingConfig | undefined> {
     const [config] = await db.select().from(rankingConfigs).where(eq(rankingConfigs.id, id));
     return config;
   }
@@ -235,12 +235,12 @@ export class StatusConfigsStorageMixin {
     return result;
   }
 
-  async updateCustomerStatusConfig(id: number, updates: Partial<InsertCustomerStatusConfig>): Promise<CustomerStatusConfig> {
+  async updateCustomerStatusConfig(id: string, updates: Partial<InsertCustomerStatusConfig>): Promise<CustomerStatusConfig> {
     const [result] = await db.update(customerStatusConfigs).set({ ...updates, updatedAt: new Date() }).where(eq(customerStatusConfigs.id, id)).returning();
     return result;
   }
 
-  async deleteCustomerStatusConfig(id: number): Promise<void> {
+  async deleteCustomerStatusConfig(id: string): Promise<void> {
     await db.delete(customerStatusConfigs).where(eq(customerStatusConfigs.id, id));
   }
 

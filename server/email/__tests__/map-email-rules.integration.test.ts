@@ -2,6 +2,7 @@
 // (DATABASE_URL): the recipient's Profile and project MAP choices apply,
 // "Do Not Send Any Emails" spares sign-in emails, and the one-hour
 // duplicate check is per item.
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 
@@ -27,15 +28,15 @@ const TEMPLATES = { notify: "map_email_test_notify", signIn: "map_email_test_sig
 
 describe.skipIf(!process.env.DATABASE_URL)("MAP emails from Workflow Automation (database)", () => {
   let projectId = 0;
-  let ruleId = 0;
+  let ruleId = "";
 
   function send(templateKey: string, triggerKey: string, metadata: Record<string, unknown> = {}) {
     const engine = getAutomationEngine() as unknown as {
       executeSendEmail: (a: unknown, c: unknown, t: Date) => Promise<{ status: string; reason?: string }>;
     };
     return engine.executeSendEmail(
-      { id: 1, action: "send_email", params: { templateKey, recipientId: "item_assignee" } },
-      { ruleId: 0, ruleName: "test", triggerKey, projectId: String(projectId), metadata: { assignedTo: USER, ...metadata } },
+      { id: testId(1), action: "send_email", params: { templateKey, recipientId: "item_assignee" } },
+      { ruleId, ruleName: "test", triggerKey, projectId: String(projectId), metadata: { assignedTo: USER, ...metadata } },
       new Date(),
     );
   }

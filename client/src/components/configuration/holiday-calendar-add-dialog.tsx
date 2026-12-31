@@ -15,7 +15,7 @@ import { HOLIDAY_COUNTRIES_KEY, holidayErrorKey, invalidateHolidayCalendars } fr
 export type AddCalendarMode = "country" | "custom";
 
 interface CreateResponse {
-  calendar: { id: number; name: string };
+  calendar: { id: string; name: string };
   download: HolidayRefreshResult | null;
   downloadFailed: boolean;
 }

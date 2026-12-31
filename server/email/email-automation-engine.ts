@@ -1,3 +1,4 @@
+import { isUuid } from "@shared/ids";
 import { eq, and, gte, inArray, sql } from 'drizzle-orm';
 import { storage } from '../storage.js';
 import {
@@ -44,7 +45,7 @@ export interface TriggerContext {
 }
 
 export interface EvaluationResult {
-  ruleId: number;
+  ruleId: string;
   ruleName: string;
   priority: number;
   matched: boolean;
@@ -55,7 +56,7 @@ export interface EvaluationResult {
 }
 
 export interface ConditionResult {
-  id: number;
+  id: string;
   kind: string;
   operator: string;
   expectedValue: any;
@@ -64,14 +65,14 @@ export interface ConditionResult {
 }
 
 export interface ActionToExecute {
-  id: number;
+  id: string;
   action: string;
   params: any;
   orderIndex: number;
 }
 
 export interface ExecutionResult {
-  actionId: number;
+  actionId: string;
   action: string;
   status: 'executed' | 'skipped' | 'delayed' | 'suppressed' | 'failed';
   reason?: string;
@@ -83,7 +84,7 @@ export interface ExecutionResult {
 }
 
 export interface ExecutionContext {
-  ruleId: number;
+  ruleId: string;
   ruleName: string;
   projectId?: string;
   userId?: string;
@@ -112,13 +113,13 @@ export class EmailAutomationEngine {
   }): Promise<ExecutionResult> {
     return this.executeSendEmail(
       {
-        id: 0,
+        id: "",
         action: 'send_email',
         params: { recipientId: input.userId, templateKey: input.templateKey, customData: {} },
         orderIndex: 0,
       },
       {
-        ruleId: 0,
+        ruleId: "",
         ruleName: input.jobName,
         triggerKey: input.triggerKey,
         userId: input.userId,
@@ -403,7 +404,7 @@ export class EmailAutomationEngine {
   private async getMapStatusValue(
     projectId: string | undefined,
     entityType: 'phase' | 'step' | 'task',
-    entityId: number
+    entityId: string
   ): Promise<string | null> {
     if (!projectId) return null;
 
@@ -525,7 +526,7 @@ export class EmailAutomationEngine {
   // practice because the corresponding write was also broken and produced no
   // rows. Now that the write actually works, the dedup needs to too.
   private async checkDeduplication(
-    ruleId: number,
+    ruleId: string,
     projectId: string | null,
     eventKey: string,
     dedupKey?: string,
@@ -573,13 +574,13 @@ export class EmailAutomationEngine {
   // which is why the Automation Feed UI showed 0 / --% even though rules
   // were firing and emails were going out.
   private async recordAudit(params: {
-    ruleId: number;
+    ruleId: string;
     eventKey: string;
     input: any;
     decision: 'matched' | 'no_match' | 'duplicate' | 'error';
     reason: string;
     metadata?: any;
-    emailLogId?: number | null;
+    emailLogId?: string | null;
     executionTimeMs?: number | null;
     userId?: string;
   }): Promise<void> {
@@ -664,7 +665,7 @@ export class EmailAutomationEngine {
     const decision: 'matched' | 'error' = anyFailed && !anyExecuted ? 'error' : 'matched';
     const emailLogId = results
       .map(r => (r as any).emailLogId)
-      .find((id: unknown): id is number => typeof id === 'number') ?? null;
+      .find((id: unknown): id is string => typeof id === 'string') ?? null;
 
     await this.recordAudit({
       ruleId: context.ruleId,
@@ -912,9 +913,6 @@ export class EmailAutomationEngine {
       // Import email service and send email
       const { sendEmail } = await import('./email.js');
       
-      // Convert projectId from string to number for email service
-      const projectIdNum = context.projectId ? parseInt(context.projectId, 10) : undefined;
-
       // Send to all test recipients (or single real recipient). Each email
       // takes one slot of the hourly limit; over it, the rest are skipped.
       let sentCount = 0;
@@ -929,7 +927,7 @@ export class EmailAutomationEngine {
           text: textBody,
           emailType: template.category,
           userId: recipientId,
-          projectId: projectIdNum,
+          projectId: context.projectId,
         });
       }
 
@@ -1180,7 +1178,7 @@ export class EmailAutomationEngine {
       
       const result = await webhookService.triggerWebhook(webhookId, {
         triggerKey: context.triggerKey,
-        projectId: context.projectId ? parseInt(context.projectId) : undefined,
+        projectId: context.projectId ? context.projectId : undefined,
         ruleId: context.ruleId,
         metadata: context.metadata,
         timestamp,
@@ -1439,7 +1437,7 @@ export class EmailAutomationEngine {
       await this.storage.db
         .update(this.storage.schema.projects)
         .set({ status, updatedAt: timestamp })
-        .where(eq(this.storage.schema.projects.id, Number(projectId)));
+        .where(eq(this.storage.schema.projects.id, projectId));
 
       console.log(`[Workflow Automation] Updated project ${projectId} status to "${status}"`);
       return { actionId: action.id, action: 'update_project_status', status: 'executed', reason: `Project status updated to "${status}"`, executedAt: timestamp };
@@ -1469,7 +1467,7 @@ export class EmailAutomationEngine {
       await this.storage.db
         .update(this.storage.schema.projects)
         .set({ risk: riskLevel, updatedAt: timestamp })
-        .where(eq(this.storage.schema.projects.id, Number(projectId)));
+        .where(eq(this.storage.schema.projects.id, projectId));
 
       console.log(`[Workflow Automation] Updated project ${projectId} risk level to "${riskLevel}"`);
       return { actionId: action.id, action: 'update_risk_level', status: 'executed', reason: `Risk level updated to "${riskLevel}"`, executedAt: timestamp };
@@ -1499,7 +1497,7 @@ export class EmailAutomationEngine {
       await this.storage.db
         .update(this.storage.schema.projects)
         .set({ primaryEngineerId: userId, updatedAt: timestamp })
-        .where(eq(this.storage.schema.projects.id, Number(projectId)));
+        .where(eq(this.storage.schema.projects.id, projectId));
 
       console.log(`[Workflow Automation] Assigned user ${userId} to project ${projectId}`);
       return { actionId: action.id, action: 'assign_user', status: 'executed', reason: `User ${userId} assigned to project`, executedAt: timestamp };
@@ -1530,7 +1528,7 @@ export class EmailAutomationEngine {
         .select({ id: this.storage.schema.mapSteps.id })
         .from(this.storage.schema.mapSteps)
         .innerJoin(this.storage.schema.mapPhases, eq(this.storage.schema.mapSteps.phaseId, this.storage.schema.mapPhases.id))
-        .where(eq(this.storage.schema.mapPhases.projectId, Number(projectId)))
+        .where(eq(this.storage.schema.mapPhases.projectId, projectId))
         .limit(1);
 
       if (!firstStep) {
@@ -1540,13 +1538,13 @@ export class EmailAutomationEngine {
       const [firstPhase] = await this.storage.db
         .select({ id: this.storage.schema.mapPhases.id, isDemo: this.storage.schema.mapPhases.isDemo })
         .from(this.storage.schema.mapPhases)
-        .where(eq(this.storage.schema.mapPhases.projectId, Number(projectId)))
+        .where(eq(this.storage.schema.mapPhases.projectId, projectId))
         .limit(1);
 
       await this.storage.db.insert(this.storage.schema.mapTasks).values({
         stepId: firstStep.id,
         phaseId: firstPhase?.id || firstStep.id,
-        projectId: Number(projectId),
+        projectId: projectId,
         name: title,
         status: 'not_started',
         orderIndex: 999,
@@ -1585,12 +1583,12 @@ export class EmailAutomationEngine {
         await this.storage.db
           .update(this.storage.schema.mapPhases)
           .set({ status: newStatus, updatedAt: timestamp })
-          .where(eq(this.storage.schema.mapPhases.projectId, Number(projectId)));
+          .where(eq(this.storage.schema.mapPhases.projectId, projectId));
       } else if (level === 'step') {
         const phaseIds = await this.storage.db
           .select({ id: this.storage.schema.mapPhases.id })
           .from(this.storage.schema.mapPhases)
-          .where(eq(this.storage.schema.mapPhases.projectId, Number(projectId)));
+          .where(eq(this.storage.schema.mapPhases.projectId, projectId));
         if (phaseIds.length > 0) {
           await this.storage.db
             .update(this.storage.schema.mapSteps)
@@ -1601,7 +1599,7 @@ export class EmailAutomationEngine {
         await this.storage.db
           .update(this.storage.schema.mapTasks)
           .set({ status: newStatus, updatedAt: timestamp })
-          .where(eq(this.storage.schema.mapTasks.projectId, Number(projectId)));
+          .where(eq(this.storage.schema.mapTasks.projectId, projectId));
       }
 
       console.log(`[Workflow Automation] Updated MAP ${level} status to "${newStatus}" for project ${projectId}`);
@@ -1630,9 +1628,9 @@ export class EmailAutomationEngine {
 
     try {
       await this.storage.db.insert(this.storage.schema.assessmentJobs).values({
-        projectIds: [Number(projectId)],
+        projectIds: [projectId],
         totalProjects: 1,
-        rulesetId: Number(rulesetId),
+        rulesetId: rulesetId,
         status: 'pending',
         createdAt: timestamp,
       });
@@ -1803,7 +1801,7 @@ export class EmailAutomationEngine {
     prefs?: { phasesPreference?: string | null; stepsPreference?: string | null; tasksPreference?: string | null } | null,
   ): Promise<{ allowed: boolean; reason?: string }> {
     if (!parseMapEventKey(context.triggerKey)) return { allowed: true };
-    const projectId = context.projectId ? Number(context.projectId) : NaN;
+    const projectId = context.projectId ? context.projectId : NaN;
     const userPrefs =
       prefs !== undefined
         ? prefs
@@ -1814,7 +1812,7 @@ export class EmailAutomationEngine {
               .where(eq(this.storage.schema.userEmailPreferences.userId, recipientId))
               .limit(1)
           )[0] ?? null;
-    const [projectSettings] = Number.isSafeInteger(projectId)
+    const [projectSettings] = isUuid(projectId)
       ? await this.storage.db
           .select()
           .from(this.storage.schema.projectMapNotificationSettings)
@@ -2014,7 +2012,7 @@ export class EmailAutomationEngine {
   // ============================================================================
 
   async processDigestSend(
-    ruleId: number,
+    ruleId: string,
     scheduleMetadata?: any,
     actionConfig?: Record<string, unknown> | null,
   ): Promise<{

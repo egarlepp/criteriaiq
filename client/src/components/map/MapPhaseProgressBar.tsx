@@ -11,10 +11,10 @@ import { Check, Clock, AlertTriangle, XCircle, Target, ClipboardPenLine } from "
 
 interface MapPhaseProgressBarProps {
   phases: MapPhase[];
-  selectedPhaseId: number | null;
-  onPhaseClick: (phaseId: number | null) => void;
-  getStepCounts: (phaseId: number) => { completed: number; total: number };
-  calculatePhaseProgress: (phaseId: number) => number;
+  selectedPhaseId: string | null;
+  onPhaseClick: (phaseId: string | null) => void;
+  getStepCounts: (phaseId: string) => { completed: number; total: number };
+  calculatePhaseProgress: (phaseId: string) => number;
 }
 
 // `ringColor` is the soft outer ring of the phase circle (light tint
@@ -40,7 +40,7 @@ export function MapPhaseProgressBar({
   getStepCounts,
   calculatePhaseProgress
 }: MapPhaseProgressBarProps) {
-  const [hoveredPhaseId, setHoveredPhaseId] = useState<number | null>(null);
+  const [hoveredPhaseId, setHoveredPhaseId] = useState<string | null>(null);
 
   const formatDate = (date: Date | string | null | undefined) => {
     if (!date) return 'Not set';

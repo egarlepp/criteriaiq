@@ -22,7 +22,7 @@ import { ColorPicker } from '@/components/ui/color-picker';
 import { normalizeColor } from '@/lib/color-utils';
 
 interface EndDateFlag {
-  id: number;
+  id: string;
   name: string;
   description?: string;
   badgeText: string;
@@ -112,7 +112,7 @@ export default function EndDateFlagsSection() {
 
   // Update flag mutation
   const updateFlagMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: any }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
       return await apiRequest('PUT', `/api/end-date-flags/${id}`, updates);
     },
     onSuccess: () => {
@@ -129,7 +129,7 @@ export default function EndDateFlagsSection() {
 
   // Delete flag mutation
   const deleteFlagMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest('DELETE', `/api/end-date-flags/${id}`);
     },
     onSuccess: () => {

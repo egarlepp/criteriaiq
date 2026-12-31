@@ -171,7 +171,7 @@ Triggers for collaboration and file sharing events.
 **Metadata Schema Example (mention.user):**
 ```json
 {
-  "projectId": "number",
+  "projectId": "string",
   "mentionedUserId": "string",
   "mentionedBy": "string",
   "context": "string",
@@ -274,7 +274,7 @@ Triggers for report generation and sharing.
 **Metadata Schema Example (report.shared):**
 ```json
 {
-  "reportId": "number",
+  "reportId": "string",
   "sharedBy": "string",
   "sharedWith": "array",
   "timestamp": "ISO8601 datetime"
@@ -315,7 +315,7 @@ Triggers for Salesforce sync events, record linking, and integration monitoring.
 **Metadata Schema Example (salesforce.sync_completed):**
 ```json
 {
-  "syncRunId": "number",
+  "syncRunId": "string",
   "syncType": "string",
   "entity": "string",
   "recordsProcessed": "number",
@@ -330,7 +330,7 @@ Triggers for Salesforce sync events, record linking, and integration monitoring.
 **Metadata Schema Example (salesforce.update_failed):**
 ```json
 {
-  "ruleId": "number",
+  "ruleId": "string",
   "ruleName": "string",
   "objectType": "string",
   "salesforceId": "string",
@@ -360,12 +360,12 @@ Triggers for webhook delivery monitoring, retry tracking, and lifecycle events.
 **Metadata Schema Example (webhook.delivery_succeeded):**
 ```json
 {
-  "webhookId": "number",
+  "webhookId": "string",
   "webhookName": "string",
   "endpointUrl": "string",
   "httpStatus": "number",
   "responseTime": "number",
-  "ruleId": "number",
+  "ruleId": "string",
   "projectId": "string",
   "timestamp": "ISO8601 datetime"
 }
@@ -374,14 +374,14 @@ Triggers for webhook delivery monitoring, retry tracking, and lifecycle events.
 **Metadata Schema Example (webhook.retry_exhausted):**
 ```json
 {
-  "webhookId": "number",
+  "webhookId": "string",
   "webhookName": "string",
   "endpointUrl": "string",
   "totalAttempts": "number",
   "lastErrorMessage": "string",
   "firstAttemptAt": "ISO8601 datetime",
   "lastAttemptAt": "ISO8601 datetime",
-  "ruleId": "number",
+  "ruleId": "string",
   "projectId": "string",
   "timestamp": "ISO8601 datetime"
 }
@@ -505,7 +505,7 @@ The `email_triggers` table stores all triggers:
 
 | Column | Type | Description |
 |--------|------|-------------|
-| id | serial | Primary key |
+| id | uuid | Primary key |
 | key | varchar | Unique trigger identifier |
 | category | varchar | Grouping category |
 | type | varchar | Trigger type |

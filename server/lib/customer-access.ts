@@ -18,7 +18,7 @@ import { isExternalRole } from "./internal-access";
 export async function hasCustomerAccess(
   userId: string,
   userRole: string | null | undefined,
-  customerId: number | null | undefined,
+  customerId: string | null | undefined,
 ): Promise<boolean> {
   // Internal roles have access to all customers
   if (userRole && !isExternalRole(userRole)) {
@@ -50,9 +50,9 @@ export async function hasCustomerAccess(
 export async function getUserAccessibleCustomers(
   userId: string,
   _userEmail: string | null | undefined,
-): Promise<number[]> {
+): Promise<string[]> {
   const customers = await storage.getAllCustomersIncludingInactive();
-  const accessibleCustomers: number[] = [];
+  const accessibleCustomers: string[] = [];
 
   for (const customer of customers) {
     if (customer.contactUsers && Array.isArray(customer.contactUsers)) {
@@ -77,12 +77,12 @@ export async function getUserAccessibleCustomers(
 export async function getExternalUserAccountIds(
   userId: string,
   userEmail: string | null | undefined,
-): Promise<number[]> {
+): Promise<string[]> {
   const [contactAccounts, assignedAccounts, user] = await Promise.all([
     getUserAccessibleCustomers(userId, userEmail),
     storage.getUserAccounts(userId),
     storage.getUser(userId),
   ]);
-  const accountId = (user as { accountId?: number | null } | undefined)?.accountId;
+  const accountId = (user as { accountId?: string | null } | undefined)?.accountId;
   return Array.from(new Set([...contactAccounts, ...assignedAccounts, ...(accountId != null ? [accountId] : [])]));
 }

@@ -6,7 +6,7 @@ import type { OutcomeSnapshot, AiDraftField } from "@shared/outcome-form";
 export type OutcomeType = "won" | "lost" | "cancelled";
 
 export interface OutcomeReasonCodeRow {
-  id: number;
+  id: string;
   outcomeType: OutcomeType;
   code: string;
   /** Null for a built-in code, whose name the app translates. */
@@ -18,25 +18,25 @@ export interface OutcomeReasonCodeRow {
 /** GET /api/projects/:id/outcome-form */
 export interface OutcomeFormData {
   snapshot: OutcomeSnapshot | null;
-  competitors: Array<{ id: number; name: string }>;
-  criteria: Array<{ id: number; criterion: string; status: string | null; priority: string }>;
-  gaps: Array<{ id: number; gapName: string; status: string; criticality: string }>;
+  competitors: Array<{ id: string; name: string }>;
+  criteria: Array<{ id: string; criterion: string; status: string | null; priority: string }>;
+  gaps: Array<{ id: string; gapName: string; status: string; criticality: string }>;
   reasonCodes: OutcomeReasonCodeRow[];
   aiAvailable: boolean;
 }
 
 /** The outcome as the form reads it back (GET /api/project-outcomes/project/:id). */
 export interface ExistingOutcome {
-  id: number;
+  id: string;
   outcomeType: OutcomeType;
   validationInfluence: string | null;
   primaryReasonCode: string;
   secondaryReasonCodes: string[] | null;
-  competitorIds: number[] | null;
-  winningCompetitorId: number | null;
-  linkedGapIds: number[] | null;
-  primaryGapId: number | null;
-  linkedCriteriaIds: number[] | null;
+  competitorIds: string[] | null;
+  winningCompetitorId: string | null;
+  linkedGapIds: string[] | null;
+  primaryGapId: string | null;
+  linkedCriteriaIds: string[] | null;
   technicalFitScore: number | null;
   tccApproved: boolean | null;
   politicalAlignmentScore: number | null;

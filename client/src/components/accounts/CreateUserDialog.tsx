@@ -64,8 +64,8 @@ export default function CreateUserDialog({ isOpen, onClose, mode = 'create', use
     firstName: "",
     lastName: "",
     email: "",
-    accountId: null as number | null, // For Customer/Guest single account
-    selectedAccountIds: [] as number[], // For Partner multi-account
+    accountId: null as string | null, // For Customer/Guest single account
+    selectedAccountIds: [] as string[], // For Partner multi-account
     allAccountsAccess: false, // For internal roles (CX, Engineer, Support, Services, Sales, Product)
     password: "",
     title: "",
@@ -98,7 +98,7 @@ export default function CreateUserDialog({ isOpen, onClose, mode = 'create', use
     [internalAccounts],
   );
   const internalAccountIds = useMemo(
-    () => new Set<number>((internalAccounts as any[]).map((a) => a.id)),
+    () => new Set<string>((internalAccounts as any[]).map((a) => a.id)),
     [internalAccounts],
   );
   const { data: allowedDomainsData = [] } = useQuery<any[]>({
@@ -1103,7 +1103,7 @@ export default function CreateUserDialog({ isOpen, onClose, mode = 'create', use
                       {!isInternalUser && accountSelectionMode === 'all' && activeInternalAccounts.length > 0 && (
                         <Select
                           value={formData.accountId != null && internalAccountIds.has(formData.accountId) ? String(formData.accountId) : "none"}
-                          onValueChange={(value) => setFormData(prev => ({ ...prev, accountId: value === "none" ? null : Number(value) }))}
+                          onValueChange={(value) => setFormData(prev => ({ ...prev, accountId: value === "none" ? null : value }))}
                         >
                           <SelectTrigger data-testid="select-internal-account">
                             <SelectValue />

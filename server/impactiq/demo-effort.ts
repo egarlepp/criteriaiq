@@ -3,6 +3,7 @@
 // here instead: the same project always gets the same numbers, more work
 // the further along it is, spread over the people on the project. Nothing
 // is sent to ImpactIQ in Demo Mode.
+import { idSeed } from "@shared/ids";
 import { inArray } from "drizzle-orm";
 import { users } from "@shared/schema";
 import type { ImpactiqEffort, ImpactiqEffortPerson, ImpactiqProjectActivity, ImpactiqProjectActivityCount } from "@shared/impactiq";
@@ -36,7 +37,7 @@ const DEMO_HOURLY_RATE = 165;
 const DAY_MS = 86_400_000;
 
 export interface DemoEffortProject {
-  id: number;
+  id: string;
   status: string | null;
   crmOpportunityId?: string | null;
   startDate: Date | string | null;
@@ -88,7 +89,7 @@ function splitByWeight(total: number, weights: readonly number[]): number[] {
  * people the project shows no activity.
  */
 export function demoImpactiqEffort(project: DemoEffortProject, people: readonly DemoEffortPerson[], now: Date = new Date()): ImpactiqEffort {
-  const rand = seeded(project.id);
+  const rand = seeded(idSeed(project.id));
   const stage = stageForStatus(project.status ?? "");
   const start = toDate(project.startDate) ?? new Date(now.getTime() - 30 * DAY_MS);
   const end = toDate(project.completedDate) ?? toDate(project.endDate) ?? new Date(now.getTime() + 30 * DAY_MS);
@@ -168,13 +169,13 @@ export function demoImpactiqActivityCount(effort: ImpactiqEffort, activityTypes:
  * person on the project (weighted by their share of the hours) and dated
  * between the first and last activity, newest first.
  */
-export function demoImpactiqActivities(projectId: number, effort: ImpactiqEffort, activityTypes: readonly string[]): ImpactiqProjectActivity[] {
+export function demoImpactiqActivities(projectId: string, effort: ImpactiqEffort, activityTypes: readonly string[]): ImpactiqProjectActivity[] {
   const chosen = new Set(activityTypes.map((t) => t.toLowerCase()));
   const types = chosen.size === 0 ? effort.byType : effort.byType.filter((t) => chosen.has(t.name.toLowerCase()));
   const first = toDate(effort.firstActivityAt);
   const last = toDate(effort.lastActivityAt);
   if (!first || !last || effort.byPerson.length === 0) return [];
-  const rand = seeded(projectId * 31 + 7);
+  const rand = seeded(idSeed(projectId) + 7);
   const people = effort.byPerson;
   const totalPersonHours = people.reduce((sum, p) => sum + p.hours, 0) || 1;
   const pickPerson = () => {

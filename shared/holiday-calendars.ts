@@ -47,11 +47,11 @@ export const holidayRefreshSchema = z.object({
 });
 
 export const holidayAssignmentSchema = z.object({
-  calendarIds: z.array(z.number().int().positive()).max(MAX_USER_CALENDARS),
+  calendarIds: z.array(z.uuid()).max(MAX_USER_CALENDARS),
 });
 
 export interface HolidayCalendarSummary {
-  id: number;
+  id: string;
   code: string;
   name: string;
   isCountry: boolean;
@@ -70,7 +70,7 @@ export interface MyHolidayCalendars {
    */
   source: "user" | "account" | "default" | "none";
   calendars: Array<{
-    id: number;
+    id: string;
     code: string;
     name: string;
     isCountry: boolean;
@@ -83,8 +83,8 @@ export interface MyHolidayCalendars {
 export const MY_UPCOMING_HOLIDAYS = 3;
 
 export interface HolidayDate {
-  id: number;
-  calendarId: number;
+  id: string;
+  calendarId: string;
   date: string;
   name: string;
 }
@@ -95,7 +95,7 @@ export interface HolidayCountry {
 }
 
 export interface HolidayRefreshResult {
-  calendarId: number;
+  calendarId: string;
   code: string;
   added: number;
   removed: number;
@@ -106,11 +106,11 @@ export interface HolidayRefreshResult {
 
 export interface HolidayAssignment {
   userId: string;
-  calendarIds: number[];
+  calendarIds: string[];
 }
 
 /** An account's holiday calendars (Admin › System Settings › Calendar › Accounts). */
 export interface AccountHolidayAssignment {
-  accountId: number;
-  calendarIds: number[];
+  accountId: string;
+  calendarIds: string[];
 }

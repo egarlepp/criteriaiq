@@ -57,7 +57,7 @@ export interface DueSyncDeps {
  */
 export type DueSyncResult = "synced" | "skipped" | "reconnect" | "no_write" | "failed";
 
-function itemKey(itemType: string, itemId: number): string {
+function itemKey(itemType: string, itemId: string): string {
   return `${itemType}:${itemId}`;
 }
 
@@ -184,7 +184,7 @@ export function queueOutlookMapDueDateSync(userIds: ReadonlyArray<string | null 
 }
 
 /** After MAP items were deleted: syncs everyone who had a due-date event in the project. */
-export function queueOutlookMapDueDateSyncForProject(projectId: number): void {
+export function queueOutlookMapDueDateSyncForProject(projectId: string): void {
   void storage
     .listOutlookMapEventUserIdsForProject(projectId)
     .then((ids) => queueOutlookMapDueDateSync(ids))

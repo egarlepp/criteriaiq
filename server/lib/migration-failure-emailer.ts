@@ -229,7 +229,7 @@ async function loadSmtpFromDb(): Promise<ResolvedSmtp | null> {
     const result = await db.execute(sql`
       SELECT enabled, server, port, from_address, username, password, tls
       FROM email_configuration
-      ORDER BY id ASC
+      ORDER BY created_at ASC
       LIMIT 1
     `);
     const rows = (result as { rows?: Array<Record<string, unknown>> }).rows

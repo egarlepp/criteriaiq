@@ -11,7 +11,7 @@ import { BarChart3 } from "lucide-react";
 export type RiskLevel = "low" | "medium" | "high" | "critical";
 
 interface ProjectWithRisk {
-  id: number;
+  id: string;
   riskScore: string | number;
   [key: string]: any;
 }

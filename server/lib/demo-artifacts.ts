@@ -20,11 +20,11 @@ import { demoStaffName } from "./demo-story";
 export const DEMO_DOCUMENT_PREFIX = "demo/documents/";
 
 export interface DemoArtifactProject {
-  id: number;
+  id: string;
   name: string;
-  customerId: number;
+  customerId: string;
   accountName: string;
-  solutionIds: number[];
+  solutionIds: string[];
   solutionNames: string[];
   type: string;
   /** Story stage from demo-story.ts (early, mid, late, won, lost, other). */
@@ -34,7 +34,7 @@ export interface DemoArtifactProject {
 }
 
 export interface DemoArtifactAccount {
-  id: number;
+  id: string;
   accountName: string;
   ownerId: string;
 }
@@ -163,10 +163,10 @@ async function insertDemoDocument(input: {
   doc: PlannedDocument;
   subtitle: string;
   ownerId: string;
-  projectId?: number | null;
-  customerId?: number | null;
-  accountIds?: number[];
-  solutionIds: number[];
+  projectId?: string | null;
+  customerId?: string | null;
+  accountIds?: string[];
+  solutionIds: string[];
   uploadedAt: Date;
 }): Promise<typeof documents.$inferSelect> {
   const fileName = safeFileName(input.doc.givenName);

@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { Cron } from 'croner';
 import { eq, and, lte } from 'drizzle-orm';
 import type { storage } from '../storage';
@@ -332,7 +333,7 @@ export class EmailScheduler {
         reason: runMessage,
         metadata: {
           type: 'digest_schedule',
-          scheduleName: `Schedule #${schedule.id}`,
+          scheduleName: `Schedule #${shortId(schedule.id)}`,
           emailSent,
           itemCount: digestResult?.itemCount || 0,
           recipientCount: digestResult?.recipientCount || 0,
@@ -507,7 +508,7 @@ export class EmailScheduler {
   /**
    * Update a schedule's next run time (called when schedule is created/updated)
    */
-  async updateScheduleNextRun(scheduleId: number): Promise<void> {
+  async updateScheduleNextRun(scheduleId: string): Promise<void> {
     try {
       const [schedule] = await this.storage.db
         .select()

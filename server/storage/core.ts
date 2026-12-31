@@ -50,7 +50,7 @@ import type {
 // `this.<method>` against the composed DatabaseStorage at runtime
 // without forcing a circular import on `../storage`.
 interface AuditCountShape {
-  getProjectAuditCount(projectId: number): Promise<number>;
+  getProjectAuditCount(projectId: string): Promise<number>;
 }
 
 export interface CoreStorageMixin extends AuditCountShape {}
@@ -97,7 +97,7 @@ export class CoreStorageMixin {
     return newProject;
   }
 
-  async updatePoc(id: number, updates: Partial<InsertPoc>): Promise<Poc> {
+  async updatePoc(id: string, updates: Partial<InsertPoc>): Promise<Poc> {
     // The form sends customerName on every save. Re-link only when the name
     // actually changed, so an unresolved (NULL) or explicitly set id isn't
     // touched by an unrelated edit.
@@ -119,7 +119,7 @@ export class CoreStorageMixin {
     return updatedPoc;
   }
 
-  async deletePoc(id: number): Promise<void> {
+  async deletePoc(id: string): Promise<void> {
     // First delete all related data to avoid foreign key constraints
 
     // Delete activity logs first
@@ -149,7 +149,7 @@ export class CoreStorageMixin {
   }
 
   /** The fields that decide who may open one project and see its MAP. */
-  async getProjectMapAccessRow(projectId: number) {
+  async getProjectMapAccessRow(projectId: string) {
     const [row] = await db
       .select({
         id: projects.id,
@@ -167,7 +167,7 @@ export class CoreStorageMixin {
   }
 
   /** Projects whose Artifacts tab is not shared with outside users. */
-  async getProjectIdsWithHiddenArtifacts(): Promise<number[]> {
+  async getProjectIdsWithHiddenArtifacts(): Promise<string[]> {
     const rows = await db
       .select({ id: projects.id, visibility: projects.deliverablesVisibility })
       .from(projects)
@@ -177,11 +177,11 @@ export class CoreStorageMixin {
       .map((row) => row.id);
   }
 
-  async getPoc(id: number): Promise<PocWithRelations | undefined> {
+  async getPoc(id: string): Promise<PocWithRelations | undefined> {
     return this.getProjectById(id);
   }
 
-  async getProjectById(id: number): Promise<PocWithRelations | undefined> {
+  async getProjectById(id: string): Promise<PocWithRelations | undefined> {
     // Create aliases for multiple user joins
     const primaryEngineer = alias(users, 'primaryEngineer') as unknown as typeof users;
     const accountRepresentative = alias(users, 'accountRepresentative') as unknown as typeof users;
@@ -425,9 +425,9 @@ export class CoreStorageMixin {
       JOIN competitors c ON c.id = pc.competitor_id
       ORDER BY pc.project_id, c.name
     `);
-    const competitorNamesMap = new Map<number, string[]>();
+    const competitorNamesMap = new Map<string, string[]>();
     for (const row of competitorRows.rows) {
-      const projectId = Number(row.project_id);
+      const projectId = String(row.project_id);
       const names = competitorNamesMap.get(projectId) ?? [];
       names.push(String(row.name));
       competitorNamesMap.set(projectId, names);
@@ -447,7 +447,7 @@ export class CoreStorageMixin {
     const statusChangeMap = new Map<string, ProjectStatusChange>();
     for (const row of statusChangeRows.rows) {
       const at = row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at ? String(row.created_at) : null;
-      statusChangeMap.set(`${Number(row.project_id)}:${String(row.field_name)}`, {
+      statusChangeMap.set(`${String(row.project_id)}:${String(row.field_name)}`, {
         by: row.user_name ? String(row.user_name) : null,
         at,
       });
@@ -554,7 +554,7 @@ export class CoreStorageMixin {
       }
 
       // Get actual products based on solutionName
-      let projectProducts: { id: number; name: string }[] = [];
+      let projectProducts: { id: string; name: string }[] = [];
       if (result.poc.solutionName) {
         try {
           // Parse solutionName - it could be JSON array or comma-separated string

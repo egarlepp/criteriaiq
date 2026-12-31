@@ -24,14 +24,14 @@ interface ArtifactsSectionProps {
     givenName: string;
     description: string;
     documentType: string;
-    solutionIds: number[];
+    solutionIds: string[];
     file: File | null;
   };
   setUploadFormData: React.Dispatch<React.SetStateAction<{
     givenName: string;
     description: string;
     documentType: string;
-    solutionIds: number[];
+    solutionIds: string[];
     file: File | null;
   }>>;
   handleUploadSubmit: () => void;
@@ -263,8 +263,8 @@ export function ArtifactsSection({
               <ProjectLinkSelector
                 selectedSolutions={form.watch("solutionName") || []}
                 excludeLinkIds={projectLinks
-                  .map(link => (link.linkId != null ? Number(link.linkId) : NaN))
-                  .filter((id): id is number => Number.isFinite(id))}
+                  .map(link => link.linkId)
+                  .filter((id): id is string => id != null)}
                 onLinkSelect={(link) => {
                   setProjectLinks([...projectLinks, {
                     linkType: link.linkType,

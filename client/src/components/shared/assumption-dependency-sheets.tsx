@@ -73,7 +73,7 @@ import { DEPARTMENTS } from "@/config/departments";
 // ─── Shared Types ─────────────────────────────────────────────────────────────
 
 export interface Category {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   icon?: string | null;
@@ -82,13 +82,13 @@ export interface Category {
 }
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   solutionIcon?: string | null; solutionIconName?: string | null;
 }
 
 export interface SuccessCriterion {
-  id: number;
+  id: string;
   name: string;
   productName?: string | null;
   solutionIcon?: string | null; solutionIconName?: string | null;
@@ -106,15 +106,15 @@ interface AuditUser {
 }
 
 export interface LibraryAssumptionRecord {
-  id: number;
+  id: string;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
   isSystem: boolean;
   isActive: boolean;
   createdBy?: string | null;
@@ -125,15 +125,15 @@ export interface LibraryAssumptionRecord {
 }
 
 export interface LibraryDependencyRecord {
-  id: number;
+  id: string;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
   isAllSolutions?: boolean | null;
   isSystem: boolean;
   isActive: boolean;
@@ -145,16 +145,16 @@ export interface LibraryDependencyRecord {
 }
 
 export interface ProjectAssumptionRecord {
-  id: number;
-  assumptionId?: number | null;
+  id: string;
+  assumptionId?: string | null;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  projectSolutionIds?: number[] | null;
+  solutionId?: string | null;
+  projectSolutionIds?: string[] | null;
   isSystem: boolean;
   isActive: boolean;
   createdBy?: string | null;
@@ -166,21 +166,21 @@ export interface ProjectAssumptionRecord {
 }
 
 export interface ProjectDependencyRecord {
-  id: number;
-  dependencyId?: number | null;
+  id: string;
+  dependencyId?: string | null;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  projectSolutionIds?: number[] | null;
+  solutionId?: string | null;
+  projectSolutionIds?: string[] | null;
   owner?: string | null;
   dueDate?: string | null;
   status?: "open" | "in_review" | "blocking" | "resolved" | "fail" | "blocked" | "inconclusive" | null;
-  successCriteriaId?: number | null;
-  successCriteriaIds?: number[] | null;
+  successCriteriaId?: string | null;
+  successCriteriaIds?: string[] | null;
   assignedUserIds?: string[] | null;
   assignedCustomerEmails?: string[] | null;
   assignedTeams?: string[] | null;
@@ -205,10 +205,10 @@ export interface AssumptionSheetProps {
   onOpenChange: (open: boolean) => void;
   mode: "library" | "project";
   editingItem?: LibraryAssumptionRecord | ProjectAssumptionRecord | null;
-  projectId?: number;
+  projectId?: string;
   categories?: Category[];
   products?: Product[];
-  projectProductIds?: number[];
+  projectProductIds?: string[];
   onSuccess?: () => void;
 }
 
@@ -232,7 +232,7 @@ export function AssumptionSheet({
   // ── Library-mode fields ───────────────────────────────────────────────────
   const [title, setTitle] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [selectedSolutionIds, setSelectedSolutionIds] = useState<number[]>([]);
+  const [selectedSolutionIds, setSelectedSolutionIds] = useState<string[]>([]);
   const [isAllSolutions, setIsAllSolutions] = useState(true);
   const [isSystem, setIsSystem] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -343,7 +343,7 @@ export function AssumptionSheet({
   });
 
   const updateLibMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: object }) =>
+    mutationFn: ({ id, data }: { id: string; data: object }) =>
       apiRequest("PATCH", `/api/assumptions/${id}`, data),
     onSuccess: () => {
       onSuccess?.();
@@ -365,7 +365,7 @@ export function AssumptionSheet({
         description: description || null,
         notes: notes || null,
         validationCheck: validationCheck || null,
-        categoryId: categoryId ? parseInt(categoryId) : null,
+        categoryId: categoryId ? categoryId : null,
         solutionIds: isAllSolutions ? null : selectedSolutionIds,
         isSystem,
         isActive,
@@ -395,7 +395,7 @@ export function AssumptionSheet({
             return;
           }
           await apiRequest("POST", "/api/project-assumptions", {
-            assumptionId: parseInt(selectedLibraryId),
+            assumptionId: selectedLibraryId,
             projectId,
             ...instanceFields,
           });
@@ -416,7 +416,7 @@ export function AssumptionSheet({
 
   const canSave = mode === "library" ? !!title.trim() : isEditing || !!selectedLibraryId;
 
-  const toggleSolution = (id: number, checked: boolean) => {
+  const toggleSolution = (id: string, checked: boolean) => {
     setSelectedSolutionIds((prev) =>
       checked ? [...prev, id] : prev.filter((s) => s !== id)
     );
@@ -991,10 +991,10 @@ export interface DependencySheetProps {
   onOpenChange: (open: boolean) => void;
   mode: "library" | "project";
   editingItem?: LibraryDependencyRecord | ProjectDependencyRecord | null;
-  projectId?: number;
+  projectId?: string;
   categories?: Category[];
   products?: Product[];
-  projectProductIds?: number[];
+  projectProductIds?: string[];
   projectSuccessCriteria?: SuccessCriterion[];
   onSuccess?: () => void;
 }
@@ -1020,7 +1020,7 @@ export function DependencySheet({
   // ── Library-mode fields ───────────────────────────────────────────────────
   const [title, setTitle] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [selectedSolutionIds, setSelectedSolutionIds] = useState<number[]>([]);
+  const [selectedSolutionIds, setSelectedSolutionIds] = useState<string[]>([]);
   const [isAllSolutions, setIsAllSolutions] = useState(true);
   const [isSystem, setIsSystem] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -1101,7 +1101,7 @@ export function DependencySheet({
   });
 
   const { data: customerAccess = [] } = useQuery<{
-    id: number;
+    id: string;
     userEmail: string;
     permission: string;
   }[]>({
@@ -1251,7 +1251,7 @@ export function DependencySheet({
   });
 
   const updateLibMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: object }) =>
+    mutationFn: ({ id, data }: { id: string; data: object }) =>
       apiRequest("PATCH", `/api/dependencies/${id}`, data),
     onSuccess: () => {
       onSuccess?.();
@@ -1273,7 +1273,7 @@ export function DependencySheet({
         description: description || null,
         notes: notes || null,
         validationCheck: validationCheck || null,
-        categoryId: categoryId ? parseInt(categoryId) : null,
+        categoryId: categoryId ? categoryId : null,
         solutionIds: isAllSolutions ? [] : selectedSolutionIds,
         isAllSolutions,
         solutionId: null,
@@ -1310,8 +1310,8 @@ export function DependencySheet({
           status,
           owner: computedOwner,
           dueDate: dueDate || null,
-          successCriteriaIds: successCriteriaIds.map(Number),
-          successCriteriaId: successCriteriaIds.length > 0 ? parseInt(successCriteriaIds[0]) : null,
+          successCriteriaIds,
+          successCriteriaId: successCriteriaIds.length > 0 ? successCriteriaIds[0] : null,
           assignedUserIds,
           assignedCustomerEmails,
           assignedTeams,
@@ -1325,7 +1325,7 @@ export function DependencySheet({
             return;
           }
           await apiRequest("POST", "/api/project-dependencies", {
-            dependencyId: parseInt(selectedLibraryId),
+            dependencyId: selectedLibraryId,
             projectId,
             ...instanceFields,
           });
@@ -1346,7 +1346,7 @@ export function DependencySheet({
 
   const canSave = mode === "library" ? !!title.trim() : isEditing || !!selectedLibraryId;
 
-  const toggleSolution = (id: number, checked: boolean) => {
+  const toggleSolution = (id: string, checked: boolean) => {
     setSelectedSolutionIds((prev) =>
       checked ? [...prev, id] : prev.filter((s) => s !== id)
     );

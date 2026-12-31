@@ -15,6 +15,7 @@
 //     Admin only: the CRM's new email becomes the login.
 //
 // All internal-only.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -47,11 +48,9 @@ function sessionUser(req: Request): { id?: string; role?: string } | undefined {
   return (req as Request & { session?: { user?: { id?: string; role?: string } } }).session?.user;
 }
 
-function customerIdParam(req: Request): number | null {
-  const raw = String(req.params.id);
-  if (!/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function customerIdParam(req: Request): string | null {
+  const raw = req.params.id;
+  return isUuid(raw) ? raw : null;
 }
 
 function userIdParam(req: Request): string | null {

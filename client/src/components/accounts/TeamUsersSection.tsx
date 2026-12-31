@@ -71,7 +71,7 @@ import { DynamicIcon } from "@/components/ui/dynamic-icon";
 import { useRoleConfigRealtime } from "@/hooks/useConfigRealtime";
 
 // User View Dialog Component (Read-only)
-function UserViewDialog({ isOpen, onClose, user, customers }: { isOpen: boolean; onClose: () => void; user: User; customers: Array<{id: number; accountName: string}> }) {
+function UserViewDialog({ isOpen, onClose, user, customers }: { isOpen: boolean; onClose: () => void; user: User; customers: Array<{id: string; accountName: string}> }) {
   const { t } = useTranslation();
   const accountName = user.accountId 
     ? customers.find(c => c.id === user.accountId)?.accountName || "Unknown Account"
@@ -143,7 +143,7 @@ interface User {
   firstName: string;
   lastName: string;
   email: string;
-  accountId?: number | null;
+  accountId?: string | null;
   role: string;
   department?: string;
   title?: string;
@@ -170,14 +170,14 @@ interface User {
 }
 
 interface UserPermission {
-  id: number;
+  id: string;
   userId: string;
   sectionName: string;
   accessLevel: string;
 }
 
 interface Role {
-  id: number;
+  id: string;
   name: string;
   displayName: string;
   description?: string | null;
@@ -371,13 +371,13 @@ export default function TeamUsersSection() {
   });
 
   // Fetch customers data for account name lookup
-  const { data: customers = [] } = useQuery<Array<{id: number; accountName: string}>>({
+  const { data: customers = [] } = useQuery<Array<{id: string; accountName: string}>>({
     queryKey: ["/api/customers"],
     enabled: isAuthenticated,
   });
 
   // Helper to get account name from accountId
-  const getAccountName = (accountId: number | null | undefined): string => {
+  const getAccountName = (accountId: string | null | undefined): string => {
     if (!accountId) return "Not specified";
     const customer = customers.find(c => c.id === accountId);
     return customer?.accountName || "Unknown Account";

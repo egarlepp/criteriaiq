@@ -14,11 +14,11 @@ export interface InfrastructureProfileViewer {
   email?: string | null;
 }
 
-export type ExternalAccountIdsLookup = (userId: string, email: string | null | undefined) => Promise<number[]>;
+export type ExternalAccountIdsLookup = (userId: string, email: string | null | undefined) => Promise<string[]>;
 
 export async function canUseInfrastructureProfiles(
   viewer: InfrastructureProfileViewer | null | undefined,
-  customerId: number,
+  customerId: string,
   externalAccountIds: ExternalAccountIdsLookup = getExternalUserAccountIds,
 ): Promise<boolean> {
   if (!viewer?.id || !viewer.role) return false;

@@ -59,7 +59,7 @@ export function UploadCodeDialog({ open, onOpenChange, onUploadSuccess }: Upload
   const [content, setContent] = useState("");
   const [description, setDescription] = useState("");
   const [selectedSolutions, setSelectedSolutions] = useState<string[]>([]);
-  const [selectedAccounts, setSelectedAccounts] = useState<number[]>([]);
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
   const [isNASelected, setIsNASelected] = useState(true);
   const [isActive, setIsActive] = useState(true);
   
@@ -129,7 +129,7 @@ export function UploadCodeDialog({ open, onOpenChange, onUploadSuccess }: Upload
       return;
     }
 
-    let accountIdsToSend: number[] | null;
+    let accountIdsToSend: string[] | null;
     if (isCustomerRole) {
       accountIdsToSend = null;
     } else if (isNASelected) {
@@ -143,7 +143,7 @@ export function UploadCodeDialog({ open, onOpenChange, onUploadSuccess }: Upload
       scriptType,
       content: content,
       description: description.trim(),
-      solutionIds: selectedSolutions.map(id => parseInt(id)),
+      solutionIds: selectedSolutions.map(id => id),
       accountIds: accountIdsToSend,
       isActive,
       owner: user?.role || "Unknown",
@@ -169,7 +169,7 @@ export function UploadCodeDialog({ open, onOpenChange, onUploadSuccess }: Upload
     }
   };
 
-  const handleAccountToggle = (accountId: number) => {
+  const handleAccountToggle = (accountId: string) => {
     setIsNASelected(false);
     setSelectedAccounts(prev => {
       const newSelection = prev.includes(accountId)

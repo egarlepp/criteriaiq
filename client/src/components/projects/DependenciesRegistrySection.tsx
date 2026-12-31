@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic, hasSolutionMark } from "@/components/ui/solution-graphic";
 import { useState, useMemo, useCallback, useEffect, RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -111,7 +112,7 @@ import { MetricCard } from "@/components/shared/MetricCard";
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 interface DependencyCategory {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   icon?: string | null;
@@ -120,25 +121,25 @@ interface DependencyCategory {
 }
 
 interface DependencyRecord {
-  id: number;
+  id: string;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: DependencyCategory | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
   isAllSolutions?: boolean | null;
-  librarySolutionIds?: number[] | null;
+  librarySolutionIds?: string[] | null;
   libraryIsAllSolutions?: boolean | null;
-  projectId?: number | null;
-  dependencyId?: number | null;
+  projectId?: string | null;
+  dependencyId?: string | null;
   owner?: string | null;
   dueDate?: string | null;
   status?: "open" | "in_review" | "blocking" | "resolved" | "fail" | "blocked" | "inconclusive" | null;
-  projectSolutionIds?: number[] | null;
-  successCriteriaIds?: number[] | null;
+  projectSolutionIds?: string[] | null;
+  successCriteriaIds?: string[] | null;
   assignedUserIds?: string[] | null;
   assignedCustomerEmails?: string[] | null;
   assignedTeams?: string[] | null;
@@ -156,7 +157,7 @@ interface DependencyRecord {
 }
 
 interface ProjectInfo {
-  id: number;
+  id: string;
   projectName?: string | null;
   name?: string | null;
   customerName?: string | null;
@@ -171,7 +172,7 @@ interface ProjectInfo {
 }
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   solutionIcon?: string | null; solutionIconName?: string | null;
 }
@@ -180,7 +181,7 @@ interface Product {
 
 function getProjectDisplayName(project?: ProjectInfo | null): string {
   if (!project) return "—";
-  return project.projectName || project.name || `Project #${project.id}`;
+  return project.projectName || project.name || `Project #${shortId(project.id)}`;
 }
 
 function formatUserName(
@@ -305,7 +306,7 @@ export default function DependenciesRegistrySection({
   const [mgmtSheetOpen, setMgmtSheetOpen] = useState(false);
   const [mgmtEditingItem, setMgmtEditingItem] = useState<DependencyRecord | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [viewProjectsItem, setViewProjectsItem] = useState<DependencyRecord | null>(null);
 
   // ── Section expand state — Library view ───────────────────────────────────────
@@ -367,13 +368,13 @@ export default function DependenciesRegistrySection({
   });
 
   const projectCountByDepId = useMemo(() => {
-    const seenMap = new Map<number, Set<number>>();
+    const seenMap = new Map<string, Set<string>>();
     allProjectDeps.forEach((d) => {
       if (!d.dependencyId || !d.projectId) return;
       if (!seenMap.has(d.dependencyId)) seenMap.set(d.dependencyId, new Set());
       seenMap.get(d.dependencyId)!.add(d.projectId);
     });
-    const countMap = new Map<number, number>();
+    const countMap = new Map<string, number>();
     seenMap.forEach((projectIds, depId) => {
       countMap.set(depId, projectIds.size);
     });
@@ -382,7 +383,7 @@ export default function DependenciesRegistrySection({
 
   // ── Delete mutation ───────────────────────────────────────────────────────────
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/dependencies/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/dependencies/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/dependencies/library"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dependencies/stats"] });
@@ -419,7 +420,7 @@ export default function DependenciesRegistrySection({
     return dependencies.filter((dep) => {
       if (solutionFilter !== "all") {
         const hasSolutionIds = dep.solutionIds && dep.solutionIds.length > 0;
-        const matchesNew = hasSolutionIds && dep.solutionIds!.includes(parseInt(solutionFilter));
+        const matchesNew = hasSolutionIds && dep.solutionIds!.includes(solutionFilter);
         const matchesLegacy = !hasSolutionIds && String(dep.solutionId) === solutionFilter;
         if (!matchesNew && !matchesLegacy) return false;
       }
@@ -451,7 +452,7 @@ export default function DependenciesRegistrySection({
       }
       if (solutionFilter !== "all") {
         const hasSolutionIds = dep.solutionIds && dep.solutionIds.length > 0;
-        const matchesNew = hasSolutionIds && dep.solutionIds!.includes(parseInt(solutionFilter));
+        const matchesNew = hasSolutionIds && dep.solutionIds!.includes(solutionFilter);
         const matchesLegacy = !hasSolutionIds && String(dep.solutionId) === solutionFilter;
         if (!matchesNew && !matchesLegacy) return false;
       }
@@ -473,8 +474,8 @@ export default function DependenciesRegistrySection({
   // ── My project IDs (projects where the current user is attached) ──────────────
   const myProjectIds = useMemo(() => {
     const uid = user?.id;
-    if (!uid) return new Set<number>();
-    const ids = new Set<number>();
+    if (!uid) return new Set<string>();
+    const ids = new Set<string>();
     projects.forEach((p) => {
       if (
         p.createdBy === uid ||
@@ -1108,9 +1109,9 @@ interface DependencyTableProps {
   isAdmin: boolean;
   userId?: string;
   adminOnly?: boolean;
-  projectCountByDepId?: Map<number, number>;
+  projectCountByDepId?: Map<string, number>;
   onEdit: (dep: DependencyRecord) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
   onViewProjects: (dep: DependencyRecord) => void;
 }
 
@@ -1286,7 +1287,7 @@ interface ManagementDependencyTableProps {
   isAdmin: boolean;
   userId?: string;
   onEdit: (dep: DependencyRecord) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
   onViewProjects: (dep: DependencyRecord) => void;
 }
 
@@ -1379,7 +1380,7 @@ function ManagementDependencyTable({
               return (
                 <SortableTableRow key={dep.id} className={!dep.isActive ? "opacity-60" : undefined}>
                   <SortableTableCell className="text-xs text-muted-foreground font-mono">
-                    #{dep.id}
+                    #{shortId(dep.id)}
                   </SortableTableCell>
                   <SortableTableCell>
                     <div className="font-medium">{dep.title}</div>

@@ -15,7 +15,7 @@ const HOUR_MS = 3_600_000;
 const DEMO_SENDER = "criteriaiq@demo.criteriaiq.invalid";
 
 export interface DemoHistoryProject {
-  id: number;
+  id: string;
   name: string;
   accountName: string;
   status: string;
@@ -33,7 +33,7 @@ export interface DemoEmailLogPlan {
   emailType: string;
   textContent: string;
   userId: string;
-  projectId: number | null;
+  projectId: string | null;
   success: boolean;
   error: string | null;
   sentAt: Date;
@@ -48,7 +48,7 @@ export interface DemoWebhookPlan {
   template: Record<string, unknown>;
   deliveries: Array<{
     triggerKey: string;
-    projectId: number | null;
+    projectId: string | null;
     statusCode: number | null;
     responseTimeMs: number;
     success: boolean;

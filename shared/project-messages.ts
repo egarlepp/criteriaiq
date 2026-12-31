@@ -17,8 +17,8 @@ export type ProjectMessageInput = z.infer<typeof projectMessageInputSchema>;
 
 /** A message as GET /api/projects/:projectId/messages returns it. */
 export interface ProjectMessageView {
-  id: number;
-  projectId: number;
+  id: string;
+  projectId: string;
   /** Empty once deleted. */
   body: string;
   authorId: string | null;
@@ -38,7 +38,7 @@ export const PROJECT_MESSAGES_MAX_PROJECTS = 100;
 export const PROJECT_MESSAGES_RECENT_LIMIT = 30;
 
 export const projectMessageReadSchema = z.object({
-  messageId: z.number().int().positive(),
+  messageId: z.uuid(),
 });
 
 /**
@@ -47,7 +47,7 @@ export const projectMessageReadSchema = z.object({
  * someone else after the newest one the user has seen (deleted ones left out).
  */
 export interface ProjectMessageUnread {
-  projectId: number;
+  projectId: string;
   unread: number;
   /** ISO time of the project's newest message. */
   lastMessageAt: string | null;

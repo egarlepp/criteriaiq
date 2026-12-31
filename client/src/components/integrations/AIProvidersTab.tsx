@@ -41,7 +41,7 @@ import {
 import { AI_PROVIDER_ICONS, AI_PROVIDER_COLORS } from "@/components/icons/ai-provider-icons";
 
 interface AIProviderConfig {
-  id: number;
+  id: string;
   provider: string;
   displayName: string;
   apiKeyMasked: string;
@@ -78,7 +78,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingConfig, setEditingConfig] = useState<AIProviderConfig | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [showApiKey, setShowApiKey] = useState(false);
   const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
   const [modelQuery, setModelQuery] = useState('');
@@ -168,7 +168,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
       const response = await fetch(`/api/admin/ai-providers/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -192,7 +192,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/admin/ai-providers/${id}`, {
         method: 'DELETE',
         credentials: 'include',
@@ -213,7 +213,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
   });
 
   const testMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/admin/ai-providers/${id}/test`, {
         method: 'POST',
         credentials: 'include',
@@ -238,7 +238,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
   });
 
   const setDefaultMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       const response = await fetch(`/api/admin/ai-providers/${id}/set-default`, {
         method: 'POST',
         credentials: 'include',
@@ -330,7 +330,7 @@ export function AIProvidersTab({ user }: AIProvidersTabProps) {
     }
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (id: string) => {
     setPendingDeleteId(id);
     setDeleteDialogOpen(true);
   };

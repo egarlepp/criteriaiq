@@ -1,3 +1,4 @@
+import { testId } from "../../../test/ids";
 import { describe, expect, it } from "vitest";
 import {
   actionTeamTargets,
@@ -92,9 +93,9 @@ describe("escapeHtml and describeDigestItem", () => {
 
 describe("actionTeamTargets", () => {
   it("reads team and subteam ids from action params", () => {
-    expect(actionTeamTargets({ recipientTeamIds: [1, "2"], recipientSubteamIds: [5, "x"] })).toEqual({
-      teamIds: [1, 2],
-      subteamIds: [5],
+    expect(actionTeamTargets({ recipientTeamIds: [testId(1), testId(2)], recipientSubteamIds: [testId(5), "x"] })).toEqual({
+      teamIds: [testId(1), testId(2)],
+      subteamIds: [testId(5)],
     });
   });
 

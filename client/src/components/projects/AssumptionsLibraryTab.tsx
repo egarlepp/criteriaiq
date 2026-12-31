@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useMemo, useEffect, useCallback, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -85,7 +86,7 @@ import { MetricCard } from "@/components/shared/MetricCard";
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 interface Category {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   icon?: string | null;
@@ -94,17 +95,17 @@ interface Category {
 }
 
 interface AssumptionRecord {
-  id: number;
+  id: string;
   title: string;
   description?: string | null;
   notes?: string | null;
   validationCheck?: string | null;
-  categoryId?: number | null;
+  categoryId?: string | null;
   category?: Category | null;
-  solutionId?: number | null;
-  solutionIds?: number[] | null;
-  projectId?: number | null;
-  assumptionId?: number | null;
+  solutionId?: string | null;
+  solutionIds?: string[] | null;
+  projectId?: string | null;
+  assumptionId?: string | null;
   isSystem: boolean;
   isActive: boolean;
   createdBy?: string | null;
@@ -118,13 +119,13 @@ interface AssumptionRecord {
 }
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   solutionIcon?: string | null; solutionIconName?: string | null;
 }
 
 interface ProjectInfo {
-  id: number;
+  id: string;
   projectName?: string | null;
   name?: string | null;
   customerName?: string | null;
@@ -134,7 +135,7 @@ interface ProjectInfo {
 
 function getProjectDisplayName(project?: ProjectInfo | null): string {
   if (!project) return "—";
-  return project.projectName || project.name || `Project #${project.id}`;
+  return project.projectName || project.name || `Project #${shortId(project.id)}`;
 }
 
 function formatUserName(
@@ -219,7 +220,7 @@ interface AssumptionTableProps {
   adminOnly?: boolean;
   allProjectAssumptions: AssumptionRecord[];
   onEdit: (item: AssumptionRecord) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
   onViewProjects: (item: AssumptionRecord) => void;
 }
 
@@ -289,7 +290,7 @@ function AssumptionTable({
 
             return (
               <SortableTableRow key={item.id} className={!item.isActive ? "opacity-60" : undefined}>
-                <SortableTableCell className="text-sm text-gray-500">{item.id}</SortableTableCell>
+                <SortableTableCell className="text-sm text-gray-500">{shortId(item.id)}</SortableTableCell>
                 <SortableTableCell className="font-medium">
                   <div className="flex items-center gap-2">
                     {item.title}
@@ -506,7 +507,7 @@ export default function AssumptionsLibraryTab({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AssumptionRecord | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [viewProjectsItem, setViewProjectsItem] = useState<AssumptionRecord | null>(null);
 
   // ── Section expand state ───────────────────────────────────────────────────────
@@ -566,7 +567,7 @@ export default function AssumptionsLibraryTab({
 
   // ── Delete mutation ───────────────────────────────────────────────────────────
   const deleteAssumptionMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/assumptions/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/assumptions/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/assumptions/library"] });
       showSuccessToast("Assumption deleted");
@@ -951,7 +952,7 @@ export function CategoriesManagementPanel({
   const [editIcon, setEditIcon] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteCatId, setPendingDeleteCatId] = useState<number | null>(null);
+  const [pendingDeleteCatId, setPendingDeleteCatId] = useState<string | null>(null);
   
 
   const apiBase = type === "assumption" ? "/api/assumption-categories" : "/api/dependency-categories";
@@ -986,7 +987,7 @@ export function CategoriesManagementPanel({
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: object }) =>
+    mutationFn: ({ id, data }: { id: string; data: object }) =>
       apiRequest("PATCH", `${apiBase}/${id}`, data),
     onSuccess: () => {
       invalidateAll();
@@ -998,7 +999,7 @@ export function CategoriesManagementPanel({
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `${apiBase}/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `${apiBase}/${id}`),
     onSuccess: () => {
       invalidateAll();
       showSuccessToast("Category deleted");

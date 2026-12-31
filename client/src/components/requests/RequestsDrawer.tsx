@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -42,11 +43,11 @@ const REQUEST_STATUS_FILTERS = ['all', ...REQUEST_STATUSES] as const;
 interface RequestsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedCustomerId?: number;
+  selectedCustomerId?: string;
   selectedUserId?: string;
   onCreateRequest?: () => void;
-  onViewRequest?: (requestId: number) => void;
-  onEditRequest?: (requestId: number) => void;
+  onViewRequest?: (requestId: string) => void;
+  onEditRequest?: (requestId: string) => void;
 }
 
 const getStatusIcon = (status: string) =>
@@ -228,7 +229,7 @@ export default function RequestsDrawer({
                           <div className="flex items-start justify-between">
                             <CardTitle className="text-base flex items-center gap-2">
                               <Building className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                              {request.customerName || t('requests.drawer.customerFallback', { id: request.customerId })}
+                              {request.customerName || t('requests.drawer.customerFallback', { id: shortId(request.customerId) })}
                             </CardTitle>
                             <div className="flex items-center gap-2">
                               {getStatusIcon(request.status)}
@@ -290,7 +291,7 @@ export default function RequestsDrawer({
                                   : t('requests.drawer.submitted', { date: formatRequestTimestamp(request.createdAt) })}
                               </div>
                               <div>
-                                {t('requests.drawer.id', { id: request.id })}
+                                {t('requests.drawer.id', { id: shortId(request.id) })}
                               </div>
                             </div>
                           </div>

@@ -38,7 +38,7 @@ export function PortalCardEditor({ card, onClose }: PortalCardEditorProps) {
   );
   const byId = useMemo(() => new Map(options.map((r) => [r.id, r])), [options]);
 
-  const [selected, setSelected] = useState<number[] | null>(null);
+  const [selected, setSelected] = useState<string[] | null>(null);
   const [creating, setCreating] = useState(false);
   // Start from what the card shows once the list has loaded.
   useEffect(() => {
@@ -47,7 +47,7 @@ export function PortalCardEditor({ card, onClose }: PortalCardEditorProps) {
   const chosen = (selected ?? []).filter((id) => byId.has(id));
   const full = chosen.length >= PORTAL_CARD_LIMIT;
 
-  const toggle = (id: number, checked: boolean) =>
+  const toggle = (id: string, checked: boolean) =>
     setSelected((prev) => {
       const list = (prev ?? []).filter((x) => x !== id);
       return checked ? [...list, id] : list;

@@ -6,13 +6,14 @@
 //   POST   /api/admin/themes              — Admin; { name, colors, logoVariantLight?, logoVariantDark? } → new (inactive) theme
 //   PATCH  /api/admin/themes/:id          — Admin; { name?, colors?, logoVariantLight?, logoVariantDark? }
 //   POST   /api/admin/themes/:id/clone    — Admin; copy named "<name> (copy)", inactive
-//   POST   /api/admin/themes/activate     — Admin; { id: number | null } — null switches back to Classic
+//   POST   /api/admin/themes/activate     — Admin; { id: string | null } — null switches back to Classic
 //   DELETE /api/admin/themes/:id          — Admin; refused (409) for the active theme
 //
 // The active-theme read is public on purpose: the colors are not secret and
 // the sign-in screens render before a session exists. Like branding, there
 // is no system audit table yet, so every change logs one `[themes]` line.
 
+import { isUuid, shortId } from "@shared/ids";
 import type { Express, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { isAuthenticated } from "../auth/simpleAuth";
@@ -37,14 +38,12 @@ function requireAdmin(req: Request, res: Response, next: NextFunction) {
   return next();
 }
 
-/** Route ids are positive integers; anything else is a 400, never a DB query. */
-function parseId(raw: string | string[] | undefined): number | null {
-  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+/** Route ids are UUIDs; anything else is a 400, never a DB query. */
+function parseId(raw: string | string[] | undefined): string | null {
+  return isUuid(raw) ? raw : null;
 }
 
-const activateSchema = z.object({ id: z.number().int().positive().nullable() });
+const activateSchema = z.object({ id: z.uuid().nullable() });
 
 function logChange(req: Request, action: string, detail: string) {
   console.info(`[themes] ${action} ${detail} by ${sessionUser(req)?.id ?? "unknown"}`);
@@ -91,7 +90,7 @@ export function registerThemesRoutes(app: Express) {
     }
     try {
       const theme = await storage.createAppTheme(parsed.data, sessionUser(req)?.id ?? null);
-      logChange(req, "created", `#${theme.id} "${theme.name}"`);
+      logChange(req, "created", `#${shortId(theme.id)} "${theme.name}"`);
       res.status(201).json(theme);
     } catch (err) {
       console.error("[themes] create failed:", (err as Error).message);
@@ -108,7 +107,7 @@ export function registerThemesRoutes(app: Express) {
     try {
       const ok = await storage.activateAppTheme(parsed.data.id);
       if (!ok) return res.status(404).json({ message: "Theme not found" });
-      logChange(req, "activated", parsed.data.id === null ? "CriteriaIQ Classic" : `#${parsed.data.id}`);
+      logChange(req, "activated", parsed.data.id === null ? "CriteriaIQ Classic" : `#${shortId(parsed.data.id)}`);
       res.json({ activeId: parsed.data.id });
     } catch (err) {
       console.error("[themes] activate failed:", (err as Error).message);
@@ -127,7 +126,7 @@ export function registerThemesRoutes(app: Express) {
     try {
       const theme = await storage.updateAppTheme(id, parsed.data);
       if (!theme) return res.status(404).json({ message: "Theme not found" });
-      logChange(req, "updated", `#${theme.id} "${theme.name}"`);
+      logChange(req, "updated", `#${shortId(theme.id)} "${theme.name}"`);
       res.json(theme);
     } catch (err) {
       console.error("[themes] update failed:", (err as Error).message);
@@ -151,7 +150,7 @@ export function registerThemesRoutes(app: Express) {
         },
         sessionUser(req)?.id ?? null,
       );
-      logChange(req, "copied", `#${source.id} to #${copy.id}`);
+      logChange(req, "copied", `#${shortId(source.id)} to #${shortId(copy.id)}`);
       res.status(201).json(copy);
     } catch (err) {
       console.error("[themes] clone failed:", (err as Error).message);
@@ -169,7 +168,7 @@ export function registerThemesRoutes(app: Express) {
       if (result === "active") {
         return res.status(409).json({ message: "The active theme can't be deleted. Activate another theme first." });
       }
-      logChange(req, "deleted", `#${id}`);
+      logChange(req, "deleted", `#${shortId(id)}`);
       res.status(204).end();
     } catch (err) {
       console.error("[themes] delete failed:", (err as Error).message);

@@ -115,8 +115,8 @@ export default function CreateCustomerDialog({
   });
 
   const [connectedCompetitors, setConnectedCompetitors] = useState<Array<{
-    spaceId: number;
-    competitorId: number;
+    spaceId: string;
+    competitorId: string;
     spaceName: string;
     spaceColor: string;
     competitorName: string;
@@ -312,7 +312,7 @@ export default function CreateCustomerDialog({
     const value = change[side];
     if (value === null || value === "") return "—";
     if (change.field === "industryId") {
-      const industry = Array.isArray(industries) ? industries.find((i: any) => i.id === Number(value)) : null;
+      const industry = Array.isArray(industries) ? industries.find((i: any) => i.id === value) : null;
       return industry?.name ?? String(value);
     }
     if (change.field === "accountRepresentativeId") {
@@ -719,7 +719,7 @@ export default function CreateCustomerDialog({
   function handleAddCompetitor() {
     if (!pickerSpaceId || !pickerCompetitorId || !pickerRelationship) return;
     const alreadyAdded = connectedCompetitors.some(
-      (c) => c.competitorId === parseInt(pickerCompetitorId)
+      (c) => c.competitorId === pickerCompetitorId
     );
     if (alreadyAdded) return;
     const space = techSpaces.find((s: any) => s.id.toString() === pickerSpaceId);
@@ -728,8 +728,8 @@ export default function CreateCustomerDialog({
     setConnectedCompetitors((prev) => [
       ...prev,
       {
-        spaceId: parseInt(pickerSpaceId),
-        competitorId: parseInt(pickerCompetitorId),
+        spaceId: pickerSpaceId,
+        competitorId: pickerCompetitorId,
         spaceName: space.name,
         spaceColor: space.color || "#64748b",
         competitorName: comp.name,
@@ -740,7 +740,7 @@ export default function CreateCustomerDialog({
     setPickerRelationship("");
   }
 
-  function handleRemoveCompetitor(competitorId: number) {
+  function handleRemoveCompetitor(competitorId: string) {
     setConnectedCompetitors((prev) => prev.filter((c) => c.competitorId !== competitorId));
   }
 
@@ -1086,7 +1086,7 @@ export default function CreateCustomerDialog({
                           onRefresh={() => void crmSync.refresh()}
                           onUnlink={() => setFormData((prev) => ({ ...prev, salesforceAccountUrl: "" }))}
                         />
-                      ) : !formData.salesforceAccountUrl.trim() && typeof editingCustomer?.id === "number" ? (
+                      ) : !formData.salesforceAccountUrl.trim() && typeof editingCustomer?.id === "string" ? (
                         <CrmMatchSuggestions
                           customerId={editingCustomer.id}
                           canEdit={canSetDomains}
@@ -1408,7 +1408,7 @@ export default function CreateCustomerDialog({
                 <CollapsibleContent>
                   <div className="p-4 space-y-4 bg-amber-50/30 dark:bg-amber-950/10">
                     {/* A linked account's CRM contacts can be imported as Account Users. */}
-                    {crmReady && installCrm !== "none" && crmSync.linkUnchanged && crmSync.connected && typeof editingCustomer?.id === "number" ? (
+                    {crmReady && installCrm !== "none" && crmSync.linkUnchanged && crmSync.connected && typeof editingCustomer?.id === "string" ? (
                       <CrmContactsPanel customerId={editingCustomer.id} provider={installCrm} />
                     ) : null}
                     <div>

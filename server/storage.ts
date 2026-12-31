@@ -547,17 +547,17 @@ applyMixins(DatabaseStorage, [
 ]);
 
 interface IStorageLegacy {
-  getProject(id: number | string): Promise<any>;
-  getCustomerAccess(customerId: number | string): Promise<any[]>;
+  getProject(id: string): Promise<any>;
+  getCustomerAccess(customerId: string): Promise<any[]>;
   getUsers(): Promise<any[]>;
-  getProjectsUsingCriteria(id: number): Promise<any[]>;
-  getProjectsUsingOutcome(id: number): Promise<any[]>;
-  getProjectsUsingAction(id: number): Promise<any[]>;
+  getProjectsUsingCriteria(id: string): Promise<any[]>;
+  getProjectsUsingOutcome(id: string): Promise<any[]>;
+  getProjectsUsingAction(id: string): Promise<any[]>;
   createMapPhase(data: any): Promise<any>;
   createMapStep(data: any): Promise<any>;
   createMapTask(data: any): Promise<any>;
-  getMapPhasesByTemplate(templateId: number): Promise<any[]>;
-  getMapStepsByPhase(phaseId: number): Promise<any[]>;
+  getMapPhasesByTemplate(templateId: string): Promise<any[]>;
+  getMapStepsByPhase(phaseId: string): Promise<any[]>;
   createMapAssignment(data: any): Promise<any>;
 }
 
@@ -603,7 +603,7 @@ export {
 // canonical.
 //
 // Match key is `name`. Renames manifest as a delete-then-insert in
-// the table — the table's `id` is a serial column and is not
+// the table — the table's `id` is generated and is not
 // referenced as a foreign key from any other table (verified at
 // authoring time), so re-issuing it on rename is safe.
 export async function syncConnectionsToDb() {
@@ -764,7 +764,7 @@ export async function backfillCustomerLogoSizes() {
   let updated = 0;
 
   for (const row of rows.rows) {
-    const id = row.id as number;
+    const id = row.id as string;
     const logoUrl = row.logo_url as string;
     const objectKey = logoUrlToObjectKey(logoUrl, bucketName);
     if (!objectKey) {

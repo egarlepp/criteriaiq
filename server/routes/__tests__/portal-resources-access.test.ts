@@ -6,6 +6,7 @@
 // deleted only by its owner or an Admin; System resources are Admin-only
 // and never deleted.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -22,7 +23,7 @@ const storageMock = vi.hoisted(() => ({
   getPortalResourceCards: vi.fn(async () => ({ learning: [], support: [] })),
   listPortalResources: vi.fn(async () => []),
   getPortalResource: vi.fn(async () => state.resource),
-  createPortalResource: vi.fn(async (d: Record<string, unknown>) => ({ id: 9, ...d })),
+  createPortalResource: vi.fn(async (d: Record<string, unknown>) => ({ id: testId(9), ...d })),
   updatePortalResource: vi.fn(async (id: number, d: Record<string, unknown>) => ({ id, ...d })),
   deletePortalResource: vi.fn(async () => undefined),
   setPortalResourceCard: vi.fn(async () => ({ learning: [], support: [] })),
@@ -59,7 +60,7 @@ const EDIT = [{ section: "project.resource-content", permission: "edit" }];
 beforeEach(() => {
   state.user = { id: "u1", role: "Engineer" };
   state.perms = EDIT;
-  state.resource = { id: 5, isSystem: false, ownerId: "u1" };
+  state.resource = { id: testId(5), isSystem: false, ownerId: "u1" };
   vi.clearAllMocks();
 });
 
@@ -137,40 +138,40 @@ describe("writes", () => {
   });
 
   it("lets only the owner or an Admin change someone's resource", async () => {
-    state.resource = { id: 5, isSystem: false, ownerId: "someone-else" };
-    const refused = await send("PATCH", "/api/portal-resources/5", { title: "New" });
+    state.resource = { id: testId(5), isSystem: false, ownerId: "someone-else" };
+    const refused = await send("PATCH", `/api/portal-resources/${testId(5)}`, { title: "New" });
     expect(refused.status).toBe(403);
     expect((await refused.json()).code).toBe("not_owner");
-    expect((await send("DELETE", "/api/portal-resources/5")).status).toBe(403);
+    expect((await send("DELETE", `/api/portal-resources/${testId(5)}`)).status).toBe(403);
 
     state.user = { id: "a1", role: "Admin" };
-    expect((await send("PATCH", "/api/portal-resources/5", { title: "New" })).status).toBe(200);
-    expect((await send("DELETE", "/api/portal-resources/5")).status).toBe(200);
+    expect((await send("PATCH", `/api/portal-resources/${testId(5)}`, { title: "New" })).status).toBe(200);
+    expect((await send("DELETE", `/api/portal-resources/${testId(5)}`)).status).toBe(200);
   });
 
   it("keeps System resources Admin-only and never deletes them", async () => {
-    state.resource = { id: 1, isSystem: true, ownerId: null };
-    expect((await send("PATCH", "/api/portal-resources/1", { title: "New" })).status).toBe(403);
+    state.resource = { id: testId(1), isSystem: true, ownerId: null };
+    expect((await send("PATCH", `/api/portal-resources/${testId(1)}`, { title: "New" })).status).toBe(403);
     state.user = { id: "a1", role: "Admin" };
-    expect((await send("PATCH", "/api/portal-resources/1", { title: "New" })).status).toBe(200);
-    const del = await send("DELETE", "/api/portal-resources/1");
+    expect((await send("PATCH", `/api/portal-resources/${testId(1)}`, { title: "New" })).status).toBe(200);
+    const del = await send("DELETE", `/api/portal-resources/${testId(1)}`);
     expect(del.status).toBe(403);
     expect((await del.json()).code).toBe("system_locked");
     expect(storageMock.deletePortalResource).not.toHaveBeenCalled();
   });
 
   it("needs the link type and URL together on a change", async () => {
-    const res = await send("PATCH", "/api/portal-resources/5", { url: "https://example.com" });
+    const res = await send("PATCH", `/api/portal-resources/${testId(5)}`, { url: "https://example.com" });
     expect(res.status).toBe(400);
     expect((await res.json()).code).toBe("link_pair");
   });
 
   it("caps a portal card at four resources", async () => {
-    const res = await send("PUT", "/api/portal-resources/cards/support", { ids: [1, 2, 3, 4, 5] });
+    const res = await send("PUT", "/api/portal-resources/cards/support", { ids: [1, 2, 3, 4, 5].map(testId) });
     expect(res.status).toBe(409);
     expect((await res.json()).code).toBe("card_full");
-    expect((await send("PUT", "/api/portal-resources/cards/support", { ids: [4, 3, 2, 1] })).status).toBe(200);
-    expect(storageMock.setPortalResourceCard).toHaveBeenCalledWith("support", [4, 3, 2, 1]);
+    expect((await send("PUT", "/api/portal-resources/cards/support", { ids: [4, 3, 2, 1].map(testId) })).status).toBe(200);
+    expect(storageMock.setPortalResourceCard).toHaveBeenCalledWith("support", [testId(4), testId(3), testId(2), testId(1)]);
   });
 
   it("refuses an unknown card", async () => {

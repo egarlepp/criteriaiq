@@ -195,7 +195,7 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
       // Every project's plan is a named MAP from a template (a full MAP or
       // its solution's Quick plan template).
       const [map] = await db.select().from(projectMaps).where(eq(projectMaps.projectId, project.id));
-      expect(map?.mapName).toMatch(/^MAP#\d+ - /);
+      expect(map?.mapName).toMatch(/^MAP#[0-9a-f]{8} - /);
       expect(project.mapTemplateId).not.toBeNull();
     }
 
@@ -232,7 +232,7 @@ describe.skipIf(!SHOULD_RUN)("Demo Mode story seed (integration)", () => {
     // The demo engineer login supports the projects the presenter doesn't,
     // with their notifications.
     const ordered = await db.select({ id: projects.id, supportingEngineers: projects.supportingEngineers })
-      .from(projects).where(eq(projects.isDemo, true)).orderBy(asc(projects.id));
+      .from(projects).where(eq(projects.isDemo, true)).orderBy(asc(projects.createdAt), asc(projects.id));
     ordered.forEach((project, position) => {
       expect((project.supportingEngineers ?? []).includes(demoEngineerId)).toBe(position % 2 === 1);
     });

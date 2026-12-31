@@ -11,7 +11,7 @@ import rehypeRaw from 'rehype-raw';
 import { triggerCelebration } from '@/lib/celebration';
 
 export interface AnnouncementDetailData {
-  id: number;
+  id: string;
   title: string;
   content: string;
   severity: 'info' | 'warning' | 'critical';
@@ -53,7 +53,7 @@ export function AnnouncementDetailDialog({
   open,
   onOpenChange
 }: AnnouncementDetailDialogProps) {
-  const firedForId = useRef<number | null>(null);
+  const firedForId = useRef<string | null>(null);
 
   useEffect(() => {
     if (!open || !announcement?.celebrationEffect) return;

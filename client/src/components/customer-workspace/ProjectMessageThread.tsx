@@ -95,7 +95,7 @@ export function MessageBubble({ message, isExternalViewer, accountName, timeForm
 }
 
 interface ProjectMessageThreadProps {
-  projectId: number;
+  projectId: string;
   isExternalViewer: boolean;
   accountName?: string | null;
   timezone: string;
@@ -111,7 +111,7 @@ interface ProjectMessageThreadProps {
 export function ProjectMessageThread({ projectId, isExternalViewer, accountName, timezone, listClassName = "max-h-[420px]" }: ProjectMessageThreadProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState("");
-  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const { data: messages = [], isLoading } = useQuery<ProjectMessageView[]>({
     queryKey: projectMessagesKey(projectId),

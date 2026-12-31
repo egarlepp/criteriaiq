@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -43,7 +44,7 @@ interface SupportFeaturesTabProps {
   handlePreviewRequest: (request: SupportRequest) => void;
   handleEditRequest: (request: SupportRequest) => void;
   handleDeleteRequest: (request: SupportRequest) => void;
-  handleDownloadAttachment: (requestId: number, fileName: string) => void;
+  handleDownloadAttachment: (requestId: string, fileName: string) => void;
   handleSubmissionSuccess: () => void;
   subtab?: string;
   onSubtabChange?: (subtab: string) => void;
@@ -931,7 +932,7 @@ export const SupportFeaturesTab = ({
                   {(paginatedRequests as SupportRequest[]).map((request: SupportRequest) => (
                     <SortableTableRow key={request.id}>
                       <SortableTableCell className="font-medium">
-                        #{request.id}
+                        #{shortId(request.id)}
                       </SortableTableCell>
                       <SortableTableCell>
                         <Badge 

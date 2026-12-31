@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
 
 interface ValidationIssue {
   severity: "error" | "warning";
-  mappingId: number | null;
+  mappingId: string | null;
   cqiEntity: string;
   cqiFieldKey: string;
   sfObjectApiName: string;

@@ -2,6 +2,7 @@
 //
 // Holiday calendars: the public-holiday download (date.nager.at) and the
 // Admin routes on Admin › System Settings › Calendar.
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "http";
@@ -114,20 +115,20 @@ describe("refreshHolidayCalendar", () => {
   });
 
   it("replaces each year that has dates and keeps a year the feed has nothing for", async () => {
-    storageMock.getHolidayCalendar.mockResolvedValue({ id: 7, code: "US" });
+    storageMock.getHolidayCalendar.mockResolvedValue({ id: testId(7), code: "US" });
     const fetchFn: FetchLike = vi.fn(async (url: string) => ({
       ok: true,
       status: 200,
       json: async () => (url.includes("/2026/") ? [{ date: "2026-07-04", name: "Independence Day", global: true }] : []),
     }));
-    const result = await refreshHolidayCalendar(7, [2026, 2027], fetchFn);
+    const result = await refreshHolidayCalendar(testId(7), [2026, 2027], fetchFn);
     expect(storageMock.replaceHolidayYear).toHaveBeenCalledTimes(1);
-    expect(storageMock.replaceHolidayYear).toHaveBeenCalledWith(7, 2026, [{ date: "2026-07-04", name: "Independence Day" }]);
-    expect(result).toEqual({ calendarId: 7, code: "US", added: 2, removed: 1, skippedYears: [2027] });
+    expect(storageMock.replaceHolidayYear).toHaveBeenCalledWith(testId(7), 2026, [{ date: "2026-07-04", name: "Independence Day" }]);
+    expect(result).toEqual({ calendarId: testId(7), code: "US", added: 2, removed: 1, skippedYears: [2027] });
   });
 
   it("never downloads into a custom calendar", async () => {
-    storageMock.getHolidayCalendar.mockResolvedValue({ id: 8, code: "company-closures" });
+    storageMock.getHolidayCalendar.mockResolvedValue({ id: testId(8), code: "company-closures" });
     await expect(refreshHolidayCalendar(8, [2026], feed(200, []))).rejects.toThrow(/Only country calendars/);
     expect(storageMock.replaceHolidayYear).not.toHaveBeenCalled();
   });
@@ -173,7 +174,7 @@ describe("holiday calendar routes", () => {
   });
 
   it("refuses a code that is already used", async () => {
-    storageMock.getHolidayCalendarByCode.mockResolvedValue({ id: 1, code: "US" });
+    storageMock.getHolidayCalendarByCode.mockResolvedValue({ id: testId(1), code: "US" });
     const res = await call("POST", "/api/admin/holiday-calendars", { code: "us", name: "United States" });
     expect(res.status).toBe(409);
     expect((await res.json()).code).toBe("code_taken");
@@ -182,7 +183,7 @@ describe("holiday calendar routes", () => {
 
   it("creates a custom calendar without downloading anything", async () => {
     storageMock.getHolidayCalendarByCode.mockResolvedValue(null);
-    storageMock.createHolidayCalendar.mockResolvedValue({ id: 3, code: "company-closures", name: "Closures" });
+    storageMock.createHolidayCalendar.mockResolvedValue({ id: testId(3), code: "company-closures", name: "Closures" });
     const res = await call("POST", "/api/admin/holiday-calendars", { code: "company-closures", name: "Closures" });
     expect(res.status).toBe(201);
     expect(await res.json()).toMatchObject({ download: null, downloadFailed: false });
@@ -190,47 +191,47 @@ describe("holiday calendar routes", () => {
   });
 
   it("allows at most three default calendars", async () => {
-    storageMock.getHolidayCalendar.mockResolvedValue({ id: 4, code: "GB", isDefault: false });
+    storageMock.getHolidayCalendar.mockResolvedValue({ id: testId(4), code: "GB", isDefault: false });
     storageMock.countDefaultHolidayCalendars.mockResolvedValue(3);
-    const res = await call("PATCH", "/api/admin/holiday-calendars/4", { isDefault: true });
+    const res = await call("PATCH", `/api/admin/holiday-calendars/${testId(4)}`, { isDefault: true });
     expect(res.status).toBe(409);
     expect((await res.json()).code).toBe("too_many_defaults");
     expect(storageMock.updateHolidayCalendar).not.toHaveBeenCalled();
   });
 
   it("rejects an impossible date", async () => {
-    const res = await call("POST", "/api/admin/holiday-calendars/4/dates", { date: "2026-02-30", name: "Nope" });
+    const res = await call("POST", `/api/admin/holiday-calendars/${testId(4)}/dates`, { date: "2026-02-30", name: "Nope" });
     expect(res.status).toBe(400);
     expect(storageMock.upsertHolidayDate).not.toHaveBeenCalled();
   });
 
   it("limits a person to three calendars", async () => {
-    const res = await call("PUT", "/api/admin/holiday-calendars/assignments/u2", { calendarIds: [1, 2, 3, 4] });
+    const res = await call("PUT", "/api/admin/holiday-calendars/assignments/u2", { calendarIds: [testId(1), testId(2), testId(3), testId(4)] });
     expect(res.status).toBe(400);
     expect(storageMock.setUserHolidayCalendars).not.toHaveBeenCalled();
   });
 
   it("saves a person's calendars", async () => {
     storageMock.getUser.mockResolvedValue({ id: "u2" });
-    storageMock.setUserHolidayCalendars.mockResolvedValue([1, 2]);
-    const res = await call("PUT", "/api/admin/holiday-calendars/assignments/u2", { calendarIds: [1, 2] });
+    storageMock.setUserHolidayCalendars.mockResolvedValue([testId(1), testId(2)]);
+    const res = await call("PUT", "/api/admin/holiday-calendars/assignments/u2", { calendarIds: [testId(1), testId(2)] });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ userId: "u2", calendarIds: [1, 2] });
+    expect(await res.json()).toEqual({ userId: "u2", calendarIds: [testId(1), testId(2)] });
   });
 
   it("saves an account's calendars", async () => {
-    storageMock.getCustomer.mockResolvedValue({ id: 9 });
-    storageMock.setAccountHolidayCalendars.mockResolvedValue([2]);
-    const res = await call("PUT", "/api/admin/holiday-calendars/account-assignments/9", { calendarIds: [2] });
+    storageMock.getCustomer.mockResolvedValue({ id: testId(9) });
+    storageMock.setAccountHolidayCalendars.mockResolvedValue([testId(2)]);
+    const res = await call("PUT", `/api/admin/holiday-calendars/account-assignments/${testId(9)}`, { calendarIds: [testId(2)] });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ accountId: 9, calendarIds: [2] });
-    expect(storageMock.setAccountHolidayCalendars).toHaveBeenCalledWith(9, [2]);
+    expect(await res.json()).toEqual({ accountId: testId(9), calendarIds: [testId(2)] });
+    expect(storageMock.setAccountHolidayCalendars).toHaveBeenCalledWith(testId(9), [testId(2)]);
   });
 
   it("refuses an unknown account and more than three calendars", async () => {
     storageMock.getCustomer.mockResolvedValue(undefined);
-    expect((await call("PUT", "/api/admin/holiday-calendars/account-assignments/9", { calendarIds: [1] })).status).toBe(404);
-    expect((await call("PUT", "/api/admin/holiday-calendars/account-assignments/9", { calendarIds: [1, 2, 3, 4] })).status).toBe(400);
+    expect((await call("PUT", `/api/admin/holiday-calendars/account-assignments/${testId(9)}`, { calendarIds: [testId(1)] })).status).toBe(404);
+    expect((await call("PUT", `/api/admin/holiday-calendars/account-assignments/${testId(9)}`, { calendarIds: [testId(1), testId(2), testId(3), testId(4)] })).status).toBe(400);
     expect(storageMock.setAccountHolidayCalendars).not.toHaveBeenCalled();
   });
 
@@ -241,7 +242,7 @@ describe("holiday calendar routes", () => {
 
   it("shows any signed-in person only their own calendars", async () => {
     role = "Customer";
-    const view = { source: "default", calendars: [{ id: 1, code: "US", name: "United States", isCountry: true, upcoming: [] }] };
+    const view = { source: "default", calendars: [{ id: testId(1), code: "US", name: "United States", isCountry: true, upcoming: [] }] };
     storageMock.getUserHolidayCalendarView.mockResolvedValue(view);
     const res = await call("GET", "/api/holiday-calendars/me");
     expect(res.status).toBe(200);

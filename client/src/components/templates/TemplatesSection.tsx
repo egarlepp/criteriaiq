@@ -46,14 +46,14 @@ export default function TemplatesSection() {
   const [selectedTags, setSelectedTags] = useState("all");
   const [selectedEnvironment, setSelectedEnvironment] = useState("all");
 
-  const { data: allProducts = [] } = useQuery<Array<{id: number, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
+  const { data: allProducts = [] } = useQuery<Array<{id: string, name: string, isActive: boolean, solutionIcon?: string; solutionIconName?: string | null}>>({
     queryKey: ["/api/products"],
     staleTime: 0,
   });
 
   const products = allProducts.filter(product => product.isActive !== false);
 
-  const { data: systemTags = [] } = useQuery<Array<{id: number, name: string, description: string, color: string}>>({
+  const { data: systemTags = [] } = useQuery<Array<{id: string, name: string, description: string, color: string}>>({
     queryKey: ["/api/tags"],
     staleTime: 0,
   });

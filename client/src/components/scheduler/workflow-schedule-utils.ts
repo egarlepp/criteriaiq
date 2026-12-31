@@ -8,9 +8,9 @@
 export type ScheduleFrequency = "hourly" | "daily" | "weekly" | "monthly" | "custom";
 
 export interface WorkflowSchedule {
-  id: number;
+  id: string;
   actionType: string | null;
-  ruleId: number | null;
+  ruleId: string | null;
   ruleName?: string | null;
   actionConfig: Record<string, any> | null;
   cron: string | null;

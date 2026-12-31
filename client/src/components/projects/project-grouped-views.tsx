@@ -44,8 +44,8 @@ interface ProjectGroupedViewsProps {
   products: Array<{ name: string; solutionIcon?: string | null }>;
   rankingConfigs: ConfigLike[];
   riskLevelConfigs: ConfigLike[];
-  onViewProject: (id: number) => void;
-  onViewPlan: (id: number) => void;
+  onViewProject: (id: string) => void;
+  onViewPlan: (id: string) => void;
 }
 
 interface GroupSection {

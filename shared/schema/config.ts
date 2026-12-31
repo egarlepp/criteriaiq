@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   smallint,
@@ -24,7 +24,7 @@ import { users } from "./auth";
 import { LOGO_VARIANTS, THEME_COLOR_KEYS, isHexColor, withThemeDefaults } from "../theme-colors";
 
 export const statusConfigs = pgTable("status_configs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   color: varchar("color").notNull(),
   icon: varchar("icon"),
@@ -35,7 +35,7 @@ export const statusConfigs = pgTable("status_configs", {
 });
 
 export const riskLevelConfigs = pgTable("risk_level_configs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   color: varchar("color").notNull(),
   icon: varchar("icon"),
@@ -46,7 +46,7 @@ export const riskLevelConfigs = pgTable("risk_level_configs", {
 });
 
 export const rankingConfigs = pgTable("ranking_configs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   color: varchar("color").notNull(),
   icon: varchar("icon"),
@@ -57,7 +57,7 @@ export const rankingConfigs = pgTable("ranking_configs", {
 });
 
 export const industries = pgTable("industries", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull().unique(),
   description: text("description"),
   icon: varchar("icon"),
@@ -67,7 +67,7 @@ export const industries = pgTable("industries", {
 });
 
 export const customerStatusConfigs = pgTable("customer_status_configs", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name").notNull(),
   color: varchar("color").notNull(),
   icon: varchar("icon"),
@@ -80,7 +80,7 @@ export const customerStatusConfigs = pgTable("customer_status_configs", {
 export const systemSettings = pgTable(
   "system_settings",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     key: varchar("key").notNull().unique(),
     value: jsonb("value").notNull(),
     description: text("description"),
@@ -186,7 +186,7 @@ export type FiscalConfig = z.infer<typeof fiscalConfigSchema>;
 // ─── Storage Configuration ────────────────────────────────────────────────────
 
 export const storageConfiguration = pgTable("storage_configuration", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   enabled: boolean("enabled").default(true),
   provider: varchar("provider").notNull().default("local"),
   // Singleton guard — only one row is allowed; enforced by unique index + check below
@@ -253,7 +253,7 @@ export type BrandingAssetMode = (typeof BRANDING_ASSET_MODES)[number];
 export const brandingAssets = pgTable(
   "branding_assets",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     slot: varchar("slot", { length: 64 }).notNull(),
     mode: varchar("mode", { length: 8 }).notNull(),
     storageKey: text("storage_key").notNull(),
@@ -332,7 +332,7 @@ export type InsertBrandingAsset = z.infer<typeof insertBrandingAssetSchema>;
 export const appThemes = pgTable(
   "app_themes",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 200 }).notNull(),
     colors: jsonb("colors").notNull(),
     // CriteriaIQ logo version per mode ("dark_text" | "light_text");
@@ -410,7 +410,7 @@ export const jobConfig = pgTable("job_config", {
 export const jobRuns = pgTable(
   "job_runs",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     jobKey: varchar("job_key").notNull(),
     status: varchar("status").notNull().$type<JobRunStatus>(),
     source: varchar("source").notNull().default("scheduled").$type<JobRunSource>(),
@@ -438,7 +438,7 @@ export type InsertJobRun = typeof jobRuns.$inferInsert;
 // calendars assigned to them, else the organization defaults. Added in
 // migration 101.
 export const holidayCalendars = pgTable("holiday_calendars", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   code: varchar("code", { length: 40 }).notNull().unique(),
   name: varchar("name", { length: 120 }).notNull(),
   // Applies to every user who has no calendars of their own.
@@ -450,8 +450,8 @@ export const holidayCalendars = pgTable("holiday_calendars", {
 export const holidayDates = pgTable(
   "holiday_dates",
   {
-    id: serial("id").primaryKey(),
-    calendarId: integer("calendar_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    calendarId: uuid("calendar_id")
       .notNull()
       .references(() => holidayCalendars.id, { onDelete: "cascade" }),
     date: date("date", { mode: "string" }).notNull(),
@@ -466,7 +466,7 @@ export const userHolidayCalendars = pgTable(
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    calendarId: integer("calendar_id")
+    calendarId: uuid("calendar_id")
       .notNull()
       .references(() => holidayCalendars.id, { onDelete: "cascade" }),
   },
@@ -503,7 +503,7 @@ export const userWorkSchedules = pgTable(
 export const userTimeOff = pgTable(
   "user_time_off",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),

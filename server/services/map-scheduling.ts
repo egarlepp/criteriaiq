@@ -38,7 +38,7 @@ function isoOf(value: Date | string | null): string | null {
  * every date on the project owner's calendar instead.
  */
 export async function datesForNewOwner(
-  projectId: number,
+  projectId: string,
   task: TaskDates,
   ownerId: string | null,
 ): Promise<{ startDate?: string; dueDate?: string }> {

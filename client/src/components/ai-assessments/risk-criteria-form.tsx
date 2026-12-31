@@ -47,7 +47,7 @@ interface RiskCriteriaFormProps {
   criteria?: RiskCriteria;
   trigger?: React.ReactNode;
   onSuccess?: () => void;
-  rulesetId?: number;
+  rulesetId?: string;
 }
 
 const categoryLabels = {

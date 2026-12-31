@@ -48,7 +48,7 @@ export const mapItemUpdateSchema = z.object({
   assignedToCustomerUserId: z.string().min(1).nullable().optional(),
   assignedToUserId: z.string().min(1).nullable().optional(),
   additionalInternalUserId: z.string().min(1).nullable().optional(),
-  assignedToTeamId: z.number().int().positive().nullable().optional(),
+  assignedToTeamId: z.uuid().nullable().optional(),
   startDate: z.string().datetime().nullable().optional(),
   dueDate: z.string().datetime().nullable().optional(),
   completedDate: z.string().datetime().nullable().optional(),
@@ -58,7 +58,7 @@ export type MapItemUpdate = z.infer<typeof mapItemUpdateSchema>;
 
 /** A phase also carries its value journey stage (journey_stages.id, or null). */
 export const mapPhaseUpdateSchema = mapItemUpdateSchema.extend({
-  stageId: z.number().int().positive().nullable().optional(),
+  stageId: z.uuid().nullable().optional(),
 });
 
 /** A status that ends an item: finished or cancelled. Both get an end date. */

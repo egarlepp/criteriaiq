@@ -23,7 +23,7 @@ type Executor = Pick<typeof db, "select">;
 export async function resolveCustomerIdByName(
   name: string | null | undefined,
   executor: Executor = db,
-): Promise<number | null> {
+): Promise<string | null> {
   const key = typeof name === "string" ? name.trim().toLowerCase() : "";
   if (!key) return null;
   const rows = await executor
@@ -38,7 +38,7 @@ export async function resolveCustomerIdByName(
  * Fills `customerId` from `customerName` when the caller set a name but no
  * id. An explicit `customerId` (including null) always wins.
  */
-export async function withResolvedCustomerId<T extends { customerName?: string | null; customerId?: number | null }>(
+export async function withResolvedCustomerId<T extends { customerName?: string | null; customerId?: string | null }>(
   values: T,
   executor: Executor = db,
 ): Promise<T> {
@@ -55,7 +55,7 @@ type Writer = Pick<typeof db, "select" | "update">;
  */
 export async function propagateAccountRename(
   executor: Writer,
-  customerId: number,
+  customerId: string,
   oldName: string,
   newName: string,
 ): Promise<void> {

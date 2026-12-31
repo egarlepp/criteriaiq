@@ -382,7 +382,6 @@ GET /api/docs/csv-import-guide
 GET /api/docs/database-connection-architecture
 GET /api/docs/database-connection-manager
 GET /api/docs/dates
-GET /api/docs/db-schema-refactor
 GET /api/docs/demo-mode
 GET /api/docs/deployment
 GET /api/docs/design_document

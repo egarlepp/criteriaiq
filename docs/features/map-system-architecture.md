@@ -38,12 +38,12 @@ The MAP system uses 11 interconnected PostgreSQL tables managed by Drizzle ORM:
 **1. `map_configs`** - Global and project-specific MAP configurations
 ```typescript
 {
-  id: serial (primary key)
+  id: uuid (primary key)
   name: varchar(255)
   description: text
-  createdBy: integer (references users.id)
+  createdBy: varchar (references users.id)
   isActive: boolean
-  projectId: integer (nullable, references projects.id)
+  projectId: uuid (nullable, references projects.id)
   _metadata: jsonb // Contains isProjectSpecific flag
 }
 ```
@@ -51,8 +51,8 @@ The MAP system uses 11 interconnected PostgreSQL tables managed by Drizzle ORM:
 **2. `map_phases`** - Top-level project milestones
 ```typescript
 {
-  id: serial (primary key)
-  configId: integer (references map_configs.id)
+  id: uuid (primary key)
+  configId: uuid (references map_configs.id)
   name: varchar(255)
   description: text
   orderIndex: integer
@@ -61,17 +61,17 @@ The MAP system uses 11 interconnected PostgreSQL tables managed by Drizzle ORM:
   dueDate: timestamp
   completedDate: timestamp (nullable)
   teamOwned: boolean
-  assignedToCustomerUserId: integer (nullable)
-  assignedToUserId: integer (nullable)
-  additionalInternalUserId: integer (nullable)
+  assignedToCustomerUserId: varchar (nullable)
+  assignedToUserId: varchar (nullable)
+  additionalInternalUserId: varchar (nullable)
 }
 ```
 
 **3. `map_steps`** - Mid-level actionable items within phases
 ```typescript
 {
-  id: serial (primary key)
-  phaseId: integer (references map_phases.id)
+  id: uuid (primary key)
+  phaseId: uuid (references map_phases.id)
   name: varchar(255)
   description: text
   orderIndex: integer
@@ -80,17 +80,17 @@ The MAP system uses 11 interconnected PostgreSQL tables managed by Drizzle ORM:
   dueDate: timestamp
   completedDate: timestamp (nullable)
   teamOwned: boolean
-  assignedToCustomerUserId: integer (nullable)
-  assignedToUserId: integer (nullable)
-  additionalInternalUserId: integer (nullable)
+  assignedToCustomerUserId: varchar (nullable)
+  assignedToUserId: varchar (nullable)
+  additionalInternalUserId: varchar (nullable)
 }
 ```
 
 **4. `map_tasks`** - Granular work items within steps
 ```typescript
 {
-  id: serial (primary key)
-  stepId: integer (references map_steps.id)
+  id: uuid (primary key)
+  stepId: uuid (references map_steps.id)
   name: varchar(255)
   description: text
   orderIndex: integer
@@ -100,9 +100,9 @@ The MAP system uses 11 interconnected PostgreSQL tables managed by Drizzle ORM:
   dueDate: timestamp
   completedDate: timestamp (nullable)
   teamOwned: boolean
-  assignedToCustomerUserId: integer (nullable)
-  assignedToUserId: integer (nullable)
-  additionalInternalUserId: integer (nullable)
+  assignedToCustomerUserId: varchar (nullable)
+  assignedToUserId: varchar (nullable)
+  additionalInternalUserId: varchar (nullable)
 }
 ```
 
@@ -112,7 +112,7 @@ Each MAP entity (Phase/Step/Task) supports **5 assignment fields** stored as dir
 
 1. **`teamOwned`** (text) - The customer department that owns the item (`"N/A"` means unset). Shown as "{Customer} team" in the drawer
 2. **`assignedToCustomerUserId`** (text, nullable) - Customer owner ("{Customer} owner")
-3. **`assignedToTeamId`** (integer, nullable, references `teams.id`, set null when the team is deleted) - "Our team": one of the Teams (Admin › Team & People › Teams), for work any engineer on that team can pick up. Added by migration 118
+3. **`assignedToTeamId`** (uuid, nullable, references `teams.id`, set null when the team is deleted) - "Our team": one of the Teams (Admin › Team & People › Teams), for work any engineer on that team can pick up. Added by migration 118
 4. **`assignedToUserId`** (text, nullable) - Our owner (internal or partner user)
 5. **`additionalInternalUserId`** (text, nullable) - A second person from our side ("Also from us")
 
@@ -136,13 +136,13 @@ Each MAP entity (Phase/Step/Task) supports **5 assignment fields** stored as dir
 **5. `map_activity_logs`** - Comprehensive audit trail
 ```typescript
 {
-  id: serial (primary key)
-  projectId: integer (references projects.id)
+  id: uuid (primary key)
+  projectId: uuid (references projects.id)
   targetType: varchar(50) // 'phase', 'step', 'task'
-  targetId: integer
+  targetId: uuid
   action: varchar(50) // 'created', 'updated', 'deleted', 'status_changed'
   details: text
-  userId: integer (references users.id)
+  userId: varchar (references users.id)
   createdAt: timestamp
 }
 ```
@@ -152,8 +152,8 @@ Each MAP entity (Phase/Step/Task) supports **5 assignment fields** stored as dir
 **6. `map_automation_triggers`** - Event-based automation rules
 ```typescript
 {
-  id: serial (primary key)
-  configId: integer (references map_configs.id)
+  id: uuid (primary key)
+  configId: uuid (references map_configs.id)
   eventType: varchar(100)
   targetType: varchar(50)
   conditions: jsonb
@@ -165,9 +165,9 @@ Each MAP entity (Phase/Step/Task) supports **5 assignment fields** stored as dir
 **7. `map_notification_preferences`** - User notification settings
 ```typescript
 {
-  id: serial (primary key)
-  userId: integer (references users.id)
-  projectId: integer (references projects.id)
+  id: uuid (primary key)
+  userId: varchar (references users.id)
+  projectId: uuid (references projects.id)
   notifyOnPhaseChange: boolean
   notifyOnStepChange: boolean
   notifyOnTaskChange: boolean
@@ -354,7 +354,7 @@ const eventTypes = [
   name: "Custom Enterprise MAP",
   description: "Tailored MAP for enterprise customer",
   isActive: true,
-  projectId: 123, // Specific project
+  projectId: "3f2b8c1e-5d47-4a9b-9c06-000000000123", // Specific project
   _metadata: { isProjectSpecific: true }
 }
 ```

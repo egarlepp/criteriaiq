@@ -14,7 +14,7 @@ export interface ImpactiqActivityColumn {
   visible: boolean;
   /** Set when ImpactIQ couldn't be read; every cell then shows the warning. */
   errorCode: string | null;
-  counts: Map<number, ImpactiqProjectActivityCount>;
+  counts: Map<string, ImpactiqProjectActivityCount>;
 }
 
 /**
@@ -31,14 +31,14 @@ export function useImpactiqActivityColumn(enabled: boolean): ImpactiqActivityCol
   return useMemo(() => {
     if (!enabled || !data || data.status === "hidden") return { visible: false, errorCode: null, counts: new Map() };
     if (data.status === "unavailable") return { visible: true, errorCode: data.errorCode, counts: new Map() };
-    const counts = new Map<number, ImpactiqProjectActivityCount>();
-    for (const [id, count] of Object.entries(data.counts)) counts.set(Number(id), count);
+    const counts = new Map<string, ImpactiqProjectActivityCount>();
+    for (const [id, count] of Object.entries(data.counts)) counts.set(id, count);
     return { visible: true, errorCode: null, counts };
   }, [enabled, data]);
 }
 
 /** Sort value for a project: its count, or -1 while unknown so those rows sort last when descending. */
-export function impactiqActivitySortValue(column: ImpactiqActivityColumn, projectId: number): number {
+export function impactiqActivitySortValue(column: ImpactiqActivityColumn, projectId: string): number {
   return column.counts.get(projectId)?.activityCount ?? -1;
 }
 
@@ -49,7 +49,7 @@ export function ImpactiqActivityCell({
   timezone,
 }: {
   column: ImpactiqActivityColumn;
-  projectId: number;
+  projectId: string;
   /** Shown in the drawer under its title. */
   projectLabel: string;
   timezone?: string;

@@ -11,6 +11,7 @@
 // only an Admin may make, change or demote a system template.
 // Otherwise handlers preserve their original behavior verbatim. Pure storage
 // usage; no broadcaster, no scheduler, no shared multer.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
@@ -32,8 +33,8 @@ export function registerTemplatesRoutes(app: Express) {
 
   app.get("/api/validation-criteria-templates/:id", isAuthenticated, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ error: "Invalid template ID" });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ error: "Invalid template ID" });
 
       const template = await storage.getValidationCriteriaTemplate(id);
       res.json(template);
@@ -95,8 +96,8 @@ export function registerTemplatesRoutes(app: Express) {
 
   app.patch("/api/validation-criteria-templates/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ error: "Invalid template ID" });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ error: "Invalid template ID" });
 
       // Strip isActive/isSystem for non-admins to avoid blocking valid edits
       const userRole = req.session?.user?.role;
@@ -153,8 +154,8 @@ export function registerTemplatesRoutes(app: Express) {
 
   app.delete("/api/validation-criteria-templates/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ error: "Invalid template ID" });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ error: "Invalid template ID" });
 
       await storage.deleteValidationCriteriaTemplate(id);
       res.status(204).send();
@@ -166,8 +167,8 @@ export function registerTemplatesRoutes(app: Express) {
 
   app.patch("/api/validation-criteria-templates/:id/star", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ error: "Invalid template ID" });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ error: "Invalid template ID" });
 
       const { isStarred } = req.body;
 

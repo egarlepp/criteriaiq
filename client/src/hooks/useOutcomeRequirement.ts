@@ -14,7 +14,7 @@ export type OutcomeEnforcement = "optional" | "prompt" | "required";
 export type OutcomeTypeRule = "rules" | "always" | "never";
 
 export interface OutcomeConfig {
-  id: number;
+  id: string;
   enabled: boolean;
   acvThreshold: string | null;
   frequencyInterval: number | null;
@@ -34,7 +34,7 @@ export interface OutcomeConfig {
   updatedAt: string | null;
 }
 
-export function useOutcomeRequirement(projectId: number | null) {
+export function useOutcomeRequirement(projectId: string | null) {
   return useQuery<OutcomeRequirementResult>({
     queryKey: ["outcome-requirement", projectId],
     queryFn: async () => {
@@ -75,7 +75,7 @@ export function useOutcomeConfig() {
   });
 }
 
-export function useProjectOutcome(projectId: number | null) {
+export function useProjectOutcome(projectId: string | null) {
   return useQuery({
     queryKey: ["project-outcome", projectId],
     queryFn: async () => {

@@ -98,8 +98,8 @@ function HintedToggle({ hint, children }: { hint: string; children: ReactElement
 
 /** Phases worth opening first: started ones and ones with late work; else the first unfinished phase. */
 function initialExpansion(tree: readonly PlanPhaseNode[], today: Date) {
-  const phases = new Set<number>();
-  const steps = new Set<number>();
+  const phases = new Set<string>();
+  const steps = new Set<string>();
   for (const node of tree) {
     // Finished phases start collapsed so the plan opens on the work still open.
     const status = phaseRollup(node) ?? normalizeStatus(node.phase.status);
@@ -118,7 +118,7 @@ function initialExpansion(tree: readonly PlanPhaseNode[], today: Date) {
 }
 
 interface MapPlanTabProps {
-  projectId: number;
+  projectId: string;
   mapData: ProjectMapData;
   canEdit: boolean;
   isExternal: boolean;
@@ -205,7 +205,7 @@ export function MapPlanTab({ projectId, mapData, canEdit, isExternal, currentUse
         queryClient.setQueryData<ProjectMapData>(mapKey, {
           ...previous,
           // Same start/end date rules the server applies, so the dates update at once.
-          [collection]: (previous[collection] as Array<{ id: number; status: string; startDate: string | null }>).map((row) =>
+          [collection]: (previous[collection] as Array<{ id: string; status: string; startDate: string | null }>).map((row) =>
             row.id === ref.id ? { ...row, ...withCompletionDate(row, data as { status?: string }) } : row,
           ),
         });

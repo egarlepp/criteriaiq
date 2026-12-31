@@ -75,21 +75,21 @@ import CreateUserDialog from "@/components/accounts/CreateUserDialog";
 import CreateCustomerDialog from "@/components/accounts/CreateCustomerDialog";
 
 interface AllowedDomain {
-  id: number;
+  id: string;
   domain: string;
-  accountId: number | null;
+  accountId: string | null;
   accountName?: string;
   autoApprove: boolean;
   createdAt: string;
-  createdById: number;
+  createdById: string;
   createdByName?: string;
   isActive: boolean;
 }
 
 interface AccessCode {
-  id: number;
+  id: string;
   code: string;
-  accountId: number;
+  accountId: string;
   accountName?: string;
   assignedRole?: string;
   description: string | null;
@@ -100,12 +100,12 @@ interface AccessCode {
   domains?: string[] | null;
   isActive: boolean;
   createdAt: string;
-  createdById: number;
+  createdById: string;
   createdByName?: string;
 }
 
 interface CodeUsageUser {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -113,7 +113,7 @@ interface CodeUsageUser {
 }
 
 interface Account {
-  id: number;
+  id: string;
   accountName: string;
   isInternal?: boolean;
 }
@@ -128,14 +128,14 @@ export default function LoginManagementSection() {
   
   const [domainSort, handleDomainSort] = useUrlSortState("allowedDomains");
   const [newDomain, setNewDomain] = useState("");
-  const [newDomainAccountId, setNewDomainAccountId] = useState<number | null>(null);
+  const [newDomainAccountId, setNewDomainAccountId] = useState<string | null>(null);
   const [newDomainAutoApprove, setNewDomainAutoApprove] = useState(true);
   const [newDomainCreateCode, setNewDomainCreateCode] = useState(false);
   const [newDomainSelected, setNewDomainSelected] = useState<string[]>([]); // domains to allow for the account
   const [domainDialogOpen, setDomainDialogOpen] = useState(false);
 
   const [newCodeDescription, setNewCodeDescription] = useState("");
-  const [newCodeAccountId, setNewCodeAccountId] = useState<number | null>(null);
+  const [newCodeAccountId, setNewCodeAccountId] = useState<string | null>(null);
   const [newCodePrefix, setNewCodePrefix] = useState("");
   const [newCodeRole, setNewCodeRole] = useState("");
   const [newCodeMaxUses, setNewCodeMaxUses] = useState<number>(2);
@@ -145,14 +145,14 @@ export default function LoginManagementSection() {
   const [codeDialogOpen, setCodeDialogOpen] = useState(false);
 
   const [editingDomain, setEditingDomain] = useState<AllowedDomain | null>(null);
-  const [editDomainAccountId, setEditDomainAccountId] = useState<number | null>(null);
+  const [editDomainAccountId, setEditDomainAccountId] = useState<string | null>(null);
   const [editDomainAutoApprove, setEditDomainAutoApprove] = useState(true);
   const [editDomainDialogOpen, setEditDomainDialogOpen] = useState(false);
 
   // Edit access code dialog
   const [editingCode, setEditingCode] = useState<AccessCode | null>(null);
   const [editCodeDialogOpen, setEditCodeDialogOpen] = useState(false);
-  const [editCodeAccountId, setEditCodeAccountId] = useState<number | null>(null);
+  const [editCodeAccountId, setEditCodeAccountId] = useState<string | null>(null);
   const [editCodeRole, setEditCodeRole] = useState("");
   const [editCodeDescription, setEditCodeDescription] = useState("");
   const [editCodeMaxUses, setEditCodeMaxUses] = useState<number>(2);
@@ -216,7 +216,7 @@ export default function LoginManagementSection() {
     enabled: isAdmin && !!editCodeAccountId && editCodeDialogOpen,
   });
   
-  const { data: roles = [] } = useQuery<{ id: number; name: string; displayName: string; icon?: string; color?: string }[]>({
+  const { data: roles = [] } = useQuery<{ id: string; name: string; displayName: string; icon?: string; color?: string }[]>({
     queryKey: ["/api/roles"],
     enabled: isAdmin,
   });
@@ -244,7 +244,7 @@ export default function LoginManagementSection() {
   
 
   const bulkDomainMutation = useMutation({
-    mutationFn: (data: { accountId?: number; domains: string[]; autoApprove: boolean; createCode?: boolean }) =>
+    mutationFn: (data: { accountId?: string; domains: string[]; autoApprove: boolean; createCode?: boolean }) =>
       apiRequest("POST", "/api/admin/allowed-domains/bulk", data),
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/allowed-domains"] });
@@ -272,7 +272,7 @@ export default function LoginManagementSection() {
   });
   
   const deleteDomainMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/admin/allowed-domains/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/admin/allowed-domains/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/allowed-domains"] });
       toast({ title: t("accounts.loginManagement.toasts.domainRemovedTitle"), description: t("accounts.loginManagement.toasts.domainRemovedDesc"), variant: "success", icon: CheckCircle2 });
@@ -288,7 +288,7 @@ export default function LoginManagementSection() {
   });
 
   const updateDomainMutation = useMutation({
-    mutationFn: (data: { id: number; accountId?: number | null; autoApprove?: boolean }) =>
+    mutationFn: (data: { id: string; accountId?: string | null; autoApprove?: boolean }) =>
       apiRequest("PUT", `/api/admin/allowed-domains/${data.id}`, { 
         accountId: data.accountId, 
         autoApprove: data.autoApprove 
@@ -310,7 +310,7 @@ export default function LoginManagementSection() {
   });
   
   const createAccessCodeMutation = useMutation({
-    mutationFn: (data: { accountId: number; prefix: string; assignedRole: string; description?: string; maxUses: number; expiresInDays: number; bypassLimits: boolean; domains: string[] }) =>
+    mutationFn: (data: { accountId: string; prefix: string; assignedRole: string; description?: string; maxUses: number; expiresInDays: number; bypassLimits: boolean; domains: string[] }) =>
       apiRequest("POST", "/api/admin/access-codes", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/access-codes"] });
@@ -329,7 +329,7 @@ export default function LoginManagementSection() {
   });
 
   const updateAccessCodeMutation = useMutation({
-    mutationFn: (data: { id: number; accountId: number | null; assignedRole: string; description?: string; maxUses: number; expiresInDays: number; bypassLimits: boolean; domains: string[] }) =>
+    mutationFn: (data: { id: string; accountId: string | null; assignedRole: string; description?: string; maxUses: number; expiresInDays: number; bypassLimits: boolean; domains: string[] }) =>
       apiRequest("PUT", `/api/admin/access-codes/${data.id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/access-codes"] });
@@ -348,7 +348,7 @@ export default function LoginManagementSection() {
   });
 
   const deactivateCodeMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("PATCH", `/api/admin/access-codes/${id}/deactivate`),
+    mutationFn: (id: string) => apiRequest("PATCH", `/api/admin/access-codes/${id}/deactivate`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/access-codes"] });
       toast({ title: t("accounts.loginManagement.toasts.accessCodeDeactivatedTitle"), description: t("accounts.loginManagement.toasts.accessCodeDeactivatedDesc"), variant: "success", icon: CheckCircle2 });
@@ -364,7 +364,7 @@ export default function LoginManagementSection() {
   });
 
   const reactivateCodeMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("PATCH", `/api/admin/access-codes/${id}/reactivate`),
+    mutationFn: (id: string) => apiRequest("PATCH", `/api/admin/access-codes/${id}/reactivate`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/access-codes"] });
       toast({ title: t("accounts.loginManagement.toasts.accessCodeReactivatedTitle"), description: t("accounts.loginManagement.toasts.accessCodeReactivatedDesc"), variant: "success", icon: CheckCircle2 });
@@ -675,7 +675,7 @@ export default function LoginManagementSection() {
                       <Select
                         value={newDomainAccountId?.toString() || "__none__"}
                         onValueChange={(v) => {
-                          setNewDomainAccountId(v === "__none__" ? null : parseInt(v));
+                          setNewDomainAccountId(v === "__none__" ? null : v);
                           setNewDomainSelected([]);
                         }}
                       >
@@ -929,7 +929,7 @@ export default function LoginManagementSection() {
                 <Label htmlFor="editAccount">{t("accounts.loginManagement.linkToAccountOptional")}</Label>
                 <Select
                   value={editDomainAccountId?.toString() || "__none__"}
-                  onValueChange={(v) => setEditDomainAccountId(v === "__none__" ? null : parseInt(v))}
+                  onValueChange={(v) => setEditDomainAccountId(v === "__none__" ? null : v)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder={t("accounts.loginManagement.selectAccountPlaceholder")} />
@@ -987,7 +987,7 @@ export default function LoginManagementSection() {
                 <Label htmlFor="editCodeAccount">{t("accounts.loginManagement.accountRequired")}</Label>
                 <Select
                   value={editCodeAccountId?.toString() || ""}
-                  onValueChange={(v) => setEditCodeAccountId(v ? parseInt(v) : null)}
+                  onValueChange={(v) => setEditCodeAccountId(v ? v : null)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder={t("accounts.loginManagement.selectAccountPlaceholder")} />
@@ -1145,7 +1145,7 @@ export default function LoginManagementSection() {
                       <Select
                         value={newCodeAccountId?.toString() || ""}
                         onValueChange={(v) => {
-                          const accountId = v ? parseInt(v) : null;
+                          const accountId = v || null;
                           setNewCodeAccountId(accountId);
                           setNewCodeDomains([]); // domains differ per account
                           if (accountId) {

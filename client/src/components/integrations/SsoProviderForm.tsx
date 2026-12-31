@@ -43,7 +43,7 @@ interface SsoConfigView {
   scopes: string;
   groupClaimName: string;
   roleMapping: Record<string, string>;
-  teamMapping: Array<{ group: string; teamId: number; subteamId: number | null }>;
+  teamMapping: Array<{ group: string; teamId: string; subteamId: string | null }>;
   defaultRoleForUnmapped: string;
   requireMfaTrust: boolean;
   syncRoleOnEveryLogin: boolean;

@@ -185,12 +185,11 @@ export function extractJson(raw: string): unknown {
   }
 }
 
-function idList(value: unknown, allowed: ReadonlySet<number>, max: number): number[] {
+function idList(value: unknown, allowed: ReadonlySet<string>, max: number): string[] {
   if (!Array.isArray(value)) return [];
-  const out: number[] = [];
+  const out: string[] = [];
   for (const v of value) {
-    const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
-    if (Number.isInteger(n) && allowed.has(n) && !out.includes(n)) out.push(n);
+    if (typeof v === "string" && allowed.has(v) && !out.includes(v)) out.push(v);
     if (out.length >= max) break;
   }
   return out;
@@ -249,9 +248,8 @@ export function parseDraft(
         break;
       }
       case "winningCompetitorId": {
-        const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
-        if (Number.isInteger(n) && competitorIds.has(n)) {
-          values.winningCompetitorId = n;
+        if (typeof v === "string" && competitorIds.has(v)) {
+          values.winningCompetitorId = v;
           ok = true;
         }
         break;

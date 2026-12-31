@@ -26,7 +26,7 @@ export const REPORT_CALENDAR_EVENT_STATUSES = ["upcoming", "sent", "success", "f
 export type ReportCalendarEventStatus = (typeof REPORT_CALENDAR_EVENT_STATUSES)[number];
 
 export interface ReportCalendarSchedule {
-  id: number;
+  id: string;
   reportName: string;
   /** 'system' or 'custom', as chosen in Schedule Report. */
   reportCategory: string;
@@ -49,7 +49,7 @@ export interface ReportCalendarSchedule {
 export interface ReportCalendarEvent {
   /** `run-<log id>` for a past run, `next-<schedule id>-<epoch ms>` for an upcoming one. */
   key: string;
-  scheduleId: number;
+  scheduleId: string;
   at: string;
   status: ReportCalendarEventStatus;
   /** Run message (the failure reason for a failed run); null for upcoming. */
@@ -121,7 +121,7 @@ export const LEGACY_REPORT_TYPES: Readonly<Record<string, string>> = {
 
 export interface ScheduledReportRef {
   category: "system" | "custom";
-  /** A built-in report id (shared/system-reports.ts) or a custom report's numeric id as text. */
+  /** A built-in report id (shared/system-reports.ts) or a custom report's id. */
   id: string;
 }
 
@@ -137,14 +137,14 @@ export function reportRefFromActionConfig(config: unknown): ScheduledReportRef |
   const legacyCustom = c.reportType === "custom" && c.customReportId != null;
   const category = c.reportCategory === "custom" || legacyCustom ? "custom" : "system";
   const rawId = legacyCustom && c.reportId == null ? c.customReportId : (c.reportId ?? c.reportType);
-  if (typeof rawId !== "string" && typeof rawId !== "number") return null;
-  const id = String(rawId).trim();
+  if (typeof rawId !== "string") return null;
+  const id = rawId.trim();
   if (!id) return null;
   return { category, id: category === "system" ? (LEGACY_REPORT_TYPES[id] ?? id) : id };
 }
 
 /** One string per report, used to match schedules to the Reports library. */
-export function reportKey(category: "system" | "custom", id: string | number): string {
+export function reportKey(category: "system" | "custom", id: string): string {
   return `${category}:${id}`;
 }
 

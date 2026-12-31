@@ -59,13 +59,13 @@ export class CustomReportsStorageMixin {
       .where(eq(userReportFavorites.userId, userId));
   }
 
-  async addReportToFavorites(userId: string, reportId: number, reportType: 'system' | 'custom', systemReportId?: string) {
+  async addReportToFavorites(userId: string, reportId: string | null, reportType: 'system' | 'custom', systemReportId?: string) {
     try {
       return await db.insert(userReportFavorites).values({
         userId,
         // reportId is .notNull() in the schema but live data permits NULL for
         // system reports (which use systemReportId instead).
-        reportId: reportType === 'custom' ? reportId : (null as unknown as number),
+        reportId: (reportType === 'custom' ? reportId : null) as string,
         reportType,
         systemReportId: reportType === 'system' ? systemReportId : null,
       });
@@ -78,10 +78,11 @@ export class CustomReportsStorageMixin {
     }
   }
 
-  async removeReportFromFavorites(userId: string, reportId: number, reportType: 'system' | 'custom', systemReportId?: string) {
+  async removeReportFromFavorites(userId: string, reportId: string | null, reportType: 'system' | 'custom', systemReportId?: string) {
     const whereConditions = [eq(userReportFavorites.userId, userId), eq(userReportFavorites.reportType, reportType)];
     
     if (reportType === 'custom') {
+      if (!reportId) return;
       whereConditions.push(eq(userReportFavorites.reportId, reportId));
     } else if (systemReportId !== undefined) {
       whereConditions.push(eq(userReportFavorites.systemReportId, systemReportId));
@@ -91,13 +92,13 @@ export class CustomReportsStorageMixin {
       .where(and(...whereConditions));
   }
 
-  async deleteCustomReport(reportId: number, userId: string): Promise<void> {
+  async deleteCustomReport(reportId: string, userId: string): Promise<void> {
     await db
       .delete(customReports)
       .where(and(eq(customReports.id, reportId), eq(customReports.createdBy, userId)));
   }
 
-  async executeCustomReport(reportId: number, userId: string): Promise<any> {
+  async executeCustomReport(reportId: string, userId: string): Promise<any> {
     // Get the report configuration - allow any user to execute any report for now
     const [report] = await db.select().from(customReports)
       .where(eq(customReports.id, reportId));

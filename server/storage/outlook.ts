@@ -172,7 +172,7 @@ export class OutlookStorageMixin {
   }
 
   /** People with a due-date event for an item of this project (after a MAP delete). */
-  async listOutlookMapEventUserIdsForProject(projectId: number): Promise<string[]> {
+  async listOutlookMapEventUserIdsForProject(projectId: string): Promise<string[]> {
     const rows = await db
       .selectDistinct({ userId: outlookMapEvents.userId })
       .from(outlookMapEvents)
@@ -197,7 +197,7 @@ export class OutlookStorageMixin {
       });
   }
 
-  async deleteOutlookMapEvent(id: number): Promise<void> {
+  async deleteOutlookMapEvent(id: string): Promise<void> {
     await db.delete(outlookMapEvents).where(eq(outlookMapEvents.id, id));
   }
 

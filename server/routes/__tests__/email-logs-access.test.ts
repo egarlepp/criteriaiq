@@ -4,6 +4,7 @@
 // resets, so both read routes need Communications › Email Logs (View).
 // Uses the real requireSectionView guard; only storage is mocked.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -15,7 +16,7 @@ const state = vi.hoisted(() => ({
 }));
 const storageMock = vi.hoisted(() => ({
   getUserPermissions: vi.fn(async () => state.permissions),
-  getEmailLogsPaginated: vi.fn(async () => ({ logs: [{ id: 7, subject: "Reset your password" }], total: 1 })),
+  getEmailLogsPaginated: vi.fn(async () => ({ logs: [{ id: testId(7), subject: "Reset your password" }], total: 1 })),
   getEmailLog: vi.fn(async (id: number) => ({ id, subject: "Reset your password", htmlContent: null })),
 }));
 
@@ -56,7 +57,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-const ROUTES = ["/api/email-logs", "/api/email-logs/7"];
+const ROUTES = ["/api/email-logs", `/api/email-logs/${testId(7)}`];
 
 describe("email log routes", () => {
   it.each(["Customer", "Guest", "Partner", "Engineer"])(
@@ -78,9 +79,9 @@ describe("email log routes", () => {
     const list = await fetch(`${baseUrl}/api/email-logs`);
     expect(list.status).toBe(200);
     expect((await list.json()).total).toBe(1);
-    const one = await fetch(`${baseUrl}/api/email-logs/7`);
+    const one = await fetch(`${baseUrl}/api/email-logs/${testId(7)}`);
     expect(one.status).toBe(200);
-    expect((await one.json()).id).toBe(7);
+    expect((await one.json()).id).toBe(testId(7));
   });
 
   it("serves an Admin with no permission rows", async () => {

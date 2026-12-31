@@ -128,7 +128,7 @@ interface SchemaMigrationPending {
 // answer "who applied migration #042 in March?" months later, after
 // stdout logs have rotated.
 interface SchemaMigrationAuditEvent {
-  id: number;
+  id: string;
   filename: string;
   userId: string | null;
   userEmail: string | null;

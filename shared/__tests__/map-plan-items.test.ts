@@ -1,3 +1,4 @@
+import { testId } from "../../test/ids";
 import { describe, expect, it } from "vitest";
 import {
   MAP_ITEM_NAME_MAX,
@@ -32,7 +33,7 @@ describe("newMapItemSchema", () => {
 
   it("needs a parent for a step or a task", () => {
     expect(newMapItemSchema.safeParse({ kind: "step", name: "Review" }).success).toBe(false);
-    expect(newMapItemSchema.safeParse({ kind: "task", name: "Send", parentId: 4 }).success).toBe(true);
+    expect(newMapItemSchema.safeParse({ kind: "task", name: "Send", parentId: testId(4) }).success).toBe(true);
   });
 
   it("checks the name and the due date format", () => {

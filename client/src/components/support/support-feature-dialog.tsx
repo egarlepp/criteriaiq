@@ -19,8 +19,8 @@ import { navigation } from "@/components/layout/sidebar";
 interface SupportFeatureDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId?: number;
-  customerId?: number;
+  projectId?: string;
+  customerId?: string;
   onSuccess?: () => void;
   openedFromGetHelp?: boolean; // New prop to track if opened from Get Help button
   prefilledData?: {
@@ -37,7 +37,7 @@ interface SupportFormData {
   description: string;
   priority: "low" | "medium" | "high" | "critical" | "";
   applicationPage: string;
-  customerId?: number;
+  customerId?: string;
   files: File[];
   // Support Request specific fields
   os: "windows" | "mac" | "linux" | "";
@@ -417,7 +417,7 @@ export function SupportFeatureDialog({
                   <Select
                     value={formData.customerId?.toString() || "none"}
                     onValueChange={(value) => 
-                      setFormData(prev => ({ ...prev, customerId: value === "none" ? undefined : parseInt(value) }))
+                      setFormData(prev => ({ ...prev, customerId: value === "none" ? undefined : value }))
                     }
                   >
                     <SelectTrigger>

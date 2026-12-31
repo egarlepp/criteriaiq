@@ -924,12 +924,12 @@ export function WorkflowScheduleEditorDialog({ open, onOpenChange, editingSchedu
                 <Select
                   value={scheduleFormData.actionConfig.rulesetId?.toString() || ''}
                   onValueChange={(val) => {
-                    const ruleset = assessmentRulesetsData.find((r: any) => r.id === parseInt(val));
+                    const ruleset = assessmentRulesetsData.find((r: any) => r.id === val);
                     setScheduleFormData({ 
                       ...scheduleFormData, 
                       actionConfig: { 
                         ...scheduleFormData.actionConfig, 
-                        rulesetId: parseInt(val),
+                        rulesetId: val,
                         rulesetName: ruleset?.name || 'Unknown'
                       }
                     });
@@ -1017,7 +1017,7 @@ export function WorkflowScheduleEditorDialog({ open, onOpenChange, editingSchedu
                           onClick={() => {
                             const current = scheduleFormData.actionConfig.projectIds || [];
                             const updated = isSelected
-                              ? current.filter((id: number) => id !== project.id)
+                              ? current.filter((id: string) => id !== project.id)
                               : [...current, project.id];
                             setScheduleFormData({ 
                               ...scheduleFormData, 
@@ -1129,7 +1129,7 @@ export function WorkflowScheduleEditorDialog({ open, onOpenChange, editingSchedu
                             onClick={() => {
                               const current = scheduleFormData.actionConfig.configIds || [];
                               const updated = isSelected
-                                ? current.filter((id: number) => id !== config.id)
+                                ? current.filter((id: string) => id !== config.id)
                                 : [...current, config.id];
                               setScheduleFormData({ 
                                 ...scheduleFormData, 
@@ -1539,7 +1539,7 @@ export function WorkflowScheduleEditorDialog({ open, onOpenChange, editingSchedu
                 
                 // Include ruleId for email_digest
                 if (scheduleFormData.actionType === 'email_digest' && scheduleFormData.ruleId) {
-                  payload.ruleId = parseInt(scheduleFormData.ruleId);
+                  payload.ruleId = scheduleFormData.ruleId;
                 }
 
                 if (editingSchedule) {

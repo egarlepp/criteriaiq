@@ -17,9 +17,10 @@ import { isProjectClosed } from "@shared/project-status";
 import { cn } from "@/lib/utils";
 import { wholePercent } from "./workspace-utils";
 import { tabSharedWithOutsideUsers, type DeliverablesVisibility, type DeliverableTab } from "@shared/deliverables-visibility";
+import { shortId } from "@shared/ids";
 
 export interface PortalProject {
-  id: number;
+  id: string;
   name?: string | null;
   customerName?: string | null;
   /** Staff only; outside users get isClosed instead. */
@@ -41,8 +42,8 @@ interface PortalWorkspaceHomeProps {
   actions: CustomerActionRow[];
   actionsLoading: boolean;
   isExternalViewer: boolean;
-  onOpenProject: (projectId: number) => void;
-  projectHref: (projectId: number) => string;
+  onOpenProject: (projectId: string) => void;
+  projectHref: (projectId: string) => string;
   timezone: string;
   /**
    * Account (customer) status rows from /api/customer-status-configs: each
@@ -57,9 +58,9 @@ interface PortalWorkspaceHomeProps {
 
 /** What a project card needs for its chat button. */
 export interface PortalCardMessages {
-  unread: Map<number, number>;
+  unread: Map<string, number>;
   /** Opens the project's conversation in the side panel and scrolls to it. */
-  open(projectId: number): void;
+  open(projectId: string): void;
 }
 
 const NO_STATUS_CONFIGS: StatusBadgeConfig[] = [];
@@ -90,7 +91,7 @@ export function PortalWorkspaceHome({
   const liveProjects = useMemo(() => projects.filter((project) => !isProjectClosed(project)), [projects]);
   const overdue = actions.filter((action) => action.daysOverdue > 0).length;
   const projectLabel = useCallback(
-    (project: PortalProject) => project.name || project.customerName || t("projectView.hero.untitled", { id: project.id }),
+    (project: PortalProject) => project.name || project.customerName || t("projectView.hero.untitled", { id: shortId(project.id) }),
     [t],
   );
   const messageProjects = useMemo(
@@ -98,8 +99,8 @@ export function PortalWorkspaceHome({
     [liveProjects, projectLabel],
   );
   const unread = useProjectMessageUnread(messageProjects.map((project) => project.id));
-  const [messagesProjectId, setMessagesProjectId] = useState<number | null>(null);
-  const openMessages = useCallback((projectId: number) => {
+  const [messagesProjectId, setMessagesProjectId] = useState<string | null>(null);
+  const openMessages = useCallback((projectId: string) => {
     setMessagesProjectId(projectId);
     // After the panel re-renders with the project's conversation.
     requestAnimationFrame(() => document.getElementById("portal-messages")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -164,7 +165,7 @@ export function PortalWorkspaceHome({
   const calendarEvents = useMemo<CalendarEvent[]>(
     () => [
       ...liveProjects.flatMap((project): CalendarEvent[] => {
-        const name = project.name || project.customerName || t("projectView.hero.untitled", { id: project.id });
+        const name = project.name || project.customerName || t("projectView.hero.untitled", { id: shortId(project.id) });
         return [
           { key: `start-${project.id}`, date: project.startDate, kind: "start", label: t("workspace.calendar.namedStarts", { name }) },
           { key: `end-${project.id}`, date: project.endDate, kind: "end", label: t("workspace.calendar.namedEnds", { name }) },

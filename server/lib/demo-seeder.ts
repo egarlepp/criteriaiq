@@ -2,6 +2,7 @@
 // Seeder: every row inserted has is_demo=true. Additive — never edits
 // existing rows. Wipe: DELETE WHERE is_demo=true per table inside a
 // transaction with pre/post non-demo-row count safety check.
+import { shortId } from "@shared/ids";
 import { PROJECT_TYPES } from "@shared/project-types";
 import { faker } from "@faker-js/faker";
 import { eq, and, desc } from "drizzle-orm";
@@ -494,12 +495,12 @@ export async function seedDemoData(
   const stageIds = (
     await db.select({ id: journeyStages.id }).from(journeyStages).orderBy(journeyStages.orderIndex, journeyStages.id)
   ).map((row) => row.id);
-  const stageForPhase = (index: number): number | null =>
+  const stageForPhase = (index: number): string | null =>
     stageIds.length > 0 ? stageIds[Math.min(index, stageIds.length - 1)] : null;
   // A Quick plan's one phase is the validation itself (demo-library.ts).
   const quickPlanStageId = await demoQuickPlanStageId();
 
-  let demoMapTemplate: { id: number; name: string } | null = null;
+  let demoMapTemplate: { id: string; name: string } | null = null;
   if (mapDepth > 0) {
     const tmplName = "[demo] Identity Governance Full Validation";
     const [tmpl] = await db
@@ -622,7 +623,7 @@ export async function seedDemoData(
   const artifactAccounts: DemoArtifactAccount[] = [];
   const artifactProjects: DemoArtifactProject[] = [];
   const historyProjects: DemoHistoryProject[] = [];
-  const championEmailByAccount = new Map<number, string>();
+  const championEmailByAccount = new Map<string, string>();
   const demoStatuses = planDemoStatuses(STATUS_NAMES, totalProjects);
   const demoAccountStatuses = planAccountStatuses(demoStatuses, CUSTOMER_STATUSES);
   // ─── Customers + projects + per-project map (phase/step/task) ──────────
@@ -848,7 +849,7 @@ export async function seedDemoData(
         .values(projectValues)
         .returning({ id: projects.id, name: projects.name });
       // Same as the create route: the id makes the name unique.
-      const projectName = project.name ? `${project.name}-${project.id}` : `Project ${project.id}`;
+      const projectName = project.name ? `${project.name}-${shortId(project.id)}` : `Project ${shortId(project.id)}`;
       if (project.name) {
         await db.update(projects).set({ name: projectName }).where(eq(projects.id, project.id));
       }
@@ -909,12 +910,12 @@ export async function seedDemoData(
       // champion, and are done as far as the stage implies.
       // The plan's phases and their tasks, in order, so the criteria can be
       // placed in the phase that tests them and linked to a task there.
-      const planPhases: Array<{ id: number; taskIds: number[]; items: ReadonlyArray<{ status: string }> }> = [];
+      const planPhases: Array<{ id: string; taskIds: string[]; items: ReadonlyArray<{ status: string }> }> = [];
       if (!isMapProject) {
         const quick = projectSolutions[0].planTemplate;
         await db.insert(projectMaps).values({
           projectId: project.id,
-          mapName: `MAP#${project.id} - ${customer.accountName} - ${createdAt.toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit" })}`,
+          mapName: `MAP#${shortId(project.id)} - ${customer.accountName} - ${createdAt.toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit" })}`,
           templateName: quick.name,
           createdAt,
         });
@@ -963,7 +964,7 @@ export async function seedDemoData(
         // cascade with the project.
         await db.insert(projectMaps).values({
           projectId: project.id,
-          mapName: `MAP#${project.id} - ${customer.accountName} - ${createdAt.toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit" })}`,
+          mapName: `MAP#${shortId(project.id)} - ${customer.accountName} - ${createdAt.toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit" })}`,
           templateName: demoMapTemplate.name,
           createdAt,
         });
@@ -995,7 +996,7 @@ export async function seedDemoData(
             } as typeof mapPhases.$inferInsert)
             .returning({ id: mapPhases.id });
           result.mapPhases++;
-          const planPhase = { id: phase.id, taskIds: [] as number[], items: phasePlan };
+          const planPhase = { id: phase.id, taskIds: [] as string[], items: phasePlan };
           planPhases.push(planPhase);
 
           for (let st = 0; st < mapDepth; st++) {
@@ -1116,7 +1117,7 @@ export async function seedDemoData(
 
       // Solution gaps found during the validation (Gap Analysis). They
       // cascade with the project. A lost outcome links them below.
-      const projectGapRows: Array<{ id: number; criticality: string | null }> = [];
+      const projectGapRows: Array<{ id: string; criticality: string | null }> = [];
       for (const sol of projectSolutions) {
         const gaps = planGaps(stage, sol.name, sol.componentNames);
         if (gaps.length === 0) continue;

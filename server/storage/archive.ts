@@ -431,7 +431,7 @@ export class ArchiveStorageMixin {
     });
   }
 
-  async archiveProject(projectId: number, archivedBy: string, reason?: string): Promise<boolean> {
+  async archiveProject(projectId: string, archivedBy: string, reason?: string): Promise<boolean> {
     return await this.db.transaction(async (tx) => {
       // Get the project to archive
       const project = await tx.select().from(projects).where(eq(projects.id, projectId)).limit(1);
@@ -523,7 +523,7 @@ export class ArchiveStorageMixin {
     });
   }
 
-  async archiveCustomer(customerId: number, archivedBy: string, reason?: string): Promise<boolean> {
+  async archiveCustomer(customerId: string, archivedBy: string, reason?: string): Promise<boolean> {
     return await this.db.transaction(async (tx) => {
       // Get the customer to archive
       const customer = await tx.select().from(customers).where(eq(customers.id, customerId)).limit(1);
@@ -657,7 +657,7 @@ export class ArchiveStorageMixin {
   }
 
   // Get archived customer by ID for project display
-  async getArchivedCustomerById(customerId: number): Promise<ArchivedCustomer | undefined> {
+  async getArchivedCustomerById(customerId: string): Promise<ArchivedCustomer | undefined> {
     const [customer] = await this.db.select().from(archivedCustomers).where(eq(archivedCustomers.id, customerId));
     return customer;
   }
@@ -835,7 +835,7 @@ export class ArchiveStorageMixin {
     });
   }
 
-  async restoreProject(archivedProjectId: number, restoredBy: string): Promise<boolean> {
+  async restoreProject(archivedProjectId: string, restoredBy: string): Promise<boolean> {
     return await this.db.transaction(async (tx) => {
       // Get the archived project
       const archivedProject = await tx.select().from(archivedProjects).where(eq(archivedProjects.id, archivedProjectId)).limit(1);
@@ -935,7 +935,7 @@ export class ArchiveStorageMixin {
     });
   }
 
-  async restoreCustomer(archivedCustomerId: number, restoredBy: string): Promise<boolean> {
+  async restoreCustomer(archivedCustomerId: string, restoredBy: string): Promise<boolean> {
     return await this.db.transaction(async (tx) => {
       // Get the archived customer
       const archivedCustomer = await tx.select().from(archivedCustomers).where(eq(archivedCustomers.id, archivedCustomerId)).limit(1);
@@ -977,7 +977,7 @@ export class ArchiveStorageMixin {
   }
 
   // Permanent delete methods for archived records with dependency checking
-  async getDependenciesForArchivedUser(userId: string): Promise<{projects: {id: number, name: string}[], customers: {id: number, name: string}[]}> {
+  async getDependenciesForArchivedUser(userId: string): Promise<{projects: {id: string, name: string}[], customers: {id: string, name: string}[]}> {
     // Check if user is referenced by any active projects (as owner/SE)
     const linkedProjects = await this.db.select({
       id: projects.id,
@@ -1007,7 +1007,7 @@ export class ArchiveStorageMixin {
     };
   }
 
-  async getDependenciesForArchivedProject(projectId: number): Promise<{customer: {id: number, name: string} | null}> {
+  async getDependenciesForArchivedProject(projectId: string): Promise<{customer: {id: string, name: string} | null}> {
     // Get the archived project to find its customer by name
     const archivedProject = await this.db.select().from(archivedProjects).where(eq(archivedProjects.id, projectId)).limit(1);
     
@@ -1026,7 +1026,7 @@ export class ArchiveStorageMixin {
     };
   }
 
-  async getDependenciesForArchivedCustomer(customerId: number): Promise<{projects: {id: number, name: string}[], users: {id: string, name: string}[]}> {
+  async getDependenciesForArchivedCustomer(customerId: string): Promise<{projects: {id: string, name: string}[], users: {id: string, name: string}[]}> {
     // Find active projects linked to this customer
     const linkedProjects = await this.db.select({
       id: projects.id,
@@ -1050,7 +1050,7 @@ export class ArchiveStorageMixin {
     return result.length > 0;
   }
 
-  async permanentlyDeleteArchivedProject(projectId: number): Promise<boolean> {
+  async permanentlyDeleteArchivedProject(projectId: string): Promise<boolean> {
     return await this.db.transaction(async (tx) => {
       // Purge the per-project related rows from each companion
       // archive table FIRST. Without this, "permanent delete" would
@@ -1069,7 +1069,7 @@ export class ArchiveStorageMixin {
     });
   }
 
-  async permanentlyDeleteArchivedCustomer(customerId: number): Promise<boolean> {
+  async permanentlyDeleteArchivedCustomer(customerId: string): Promise<boolean> {
     const result = await this.db.delete(archivedCustomers).where(eq(archivedCustomers.id, customerId)).returning({ id: archivedCustomers.id });
     return result.length > 0;
   }
@@ -1242,7 +1242,7 @@ export class ArchiveStorageMixin {
    * phase in order (Planning → Plan … Onboarding → Handoff). Runs only while
    * none of its phases carries a stage, so an admin's own tagging stays.
    */
-  private async tagDefaultMapTemplateStages(templateId: number): Promise<void> {
+  private async tagDefaultMapTemplateStages(templateId: string): Promise<void> {
     const phases = await this.db
       .select({ id: mapTemplatePhases.id, stageId: mapTemplatePhases.stageId })
       .from(mapTemplatePhases)
@@ -1272,7 +1272,7 @@ export class ArchiveStorageMixin {
    * `initializeDefaultMapTemplate` so the seed payload only ever
    * lives in one place.
    */
-  private async populateDefaultMapTemplateChildren(templateId: number): Promise<void> {
+  private async populateDefaultMapTemplateChildren(templateId: string): Promise<void> {
     // Phases
     for (const phase of DEFAULT_MAP_TEMPLATE_PHASE_DATA) {
       await this.db.insert(mapTemplatePhases).values({

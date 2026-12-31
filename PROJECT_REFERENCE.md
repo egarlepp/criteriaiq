@@ -264,7 +264,6 @@ server/
 ├── routes/                 # Domain route files (`*-routes.ts`), each registered from `routes.ts`
 ├── webhooks/               # Webhook services and templates
 ├── migrations/             # SQL migration files
-│   └── db_refactor/        # UUID PK migration, integrity constraints, indexing strategy
 ├── assets/                 # Server-side assets (logos)
 ├── index.ts                # App entry point
 ├── routes.ts               # Route registration entry point (mounts every file in `routes/`)
@@ -377,9 +376,11 @@ The database schema is split into **15 domain-based files** within `shared/schem
 
 4. **Always export from the barrel**: After adding tables to a domain file, verify `shared/schema/index.ts` has `export * from './your-domain-file'`. New domain files must be added to the barrel.
 
-5. **Keep all related items together**: Put the table definition, its relations, its Zod insert/select schemas, and its TypeScript types (`$inferSelect`, `$inferInsert`) in the same domain file.
+5. **Record ids are UUIDs**: `id: uuid("id").primaryKey().defaultRandom()`, and `uuid("...")` for columns that point at one. Two exceptions: `users.id` is a varchar, and the one-row settings tables (`sso_config`, `hubspot_connection`, `impactiq_connection`, `outlook_signin_config`, `email_automation_config`, `app_state`, `audit_logins_cleanup_state`) keep an integer id. Ids have no order in time, so "newest" and "oldest" sort by `created_at`. `server/lib/record-id-params.ts` answers 404 when an id in the URL is not a UUID, and `shared/ids.ts` has `isUuid` for route and query values and `shortId` for the `#3f2b8c1e` shown on screen; validate bodies with `z.uuid()`. Tests take ids from `testId(n)` in `test/ids.ts`.
 
-6. **Import convention**: All application code imports from `@shared/schema` (the barrel). Never import from individual domain files like `@shared/schema/auth` — this keeps imports consistent and allows tables to be reorganized without breaking consumers.
+6. **Keep all related items together**: Put the table definition, its relations, its Zod insert/select schemas, and its TypeScript types (`$inferSelect`, `$inferInsert`) in the same domain file.
+
+7. **Import convention**: All application code imports from `@shared/schema` (the barrel). Never import from individual domain files like `@shared/schema/auth` — this keeps imports consistent and allows tables to be reorganized without breaking consumers.
 
 ### Standard Table Pattern
 

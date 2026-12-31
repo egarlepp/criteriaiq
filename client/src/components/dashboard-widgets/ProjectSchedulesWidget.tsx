@@ -1,4 +1,5 @@
 "use client";
+import { shortId } from "@shared/ids";
 import * as React from "react";
 import { useState, useMemo } from "react";
 import { Calendar, ChevronLeft, ChevronRight, MonitorPlay, MonitorStop } from "lucide-react";
@@ -25,7 +26,7 @@ import {
 import { parseProjectDate } from "@/lib/date-utils";
 
 interface ProjectData {
-  id: number;
+  id: string;
   customerName?: string;
   businessProblem?: string;
   solutionName?: string;
@@ -36,7 +37,7 @@ interface ProjectData {
 export interface DateClickData {
   date: string;
   type: "start" | "end" | "both";
-  projectIds: number[];
+  projectIds: string[];
 }
 
 interface ProjectSchedulesWidgetProps {
@@ -196,7 +197,7 @@ export function ProjectSchedulesWidget({
                   </p>
                   {startDateData.projects.map((p) => (
                     <p key={`start-${p.id}`} className="text-[10px]">
-                      <span className="font-medium">#{p.id}</span> - {p.solutionName || p.businessProblem || "Project"}
+                      <span className="font-medium">#{shortId(p.id)}</span> - {p.solutionName || p.businessProblem || "Project"}
                     </p>
                   ))}
                 </div>
@@ -208,7 +209,7 @@ export function ProjectSchedulesWidget({
                   </p>
                   {endDateData.projects.map((p) => (
                     <p key={`end-${p.id}`} className="text-[10px]">
-                      <span className="font-medium">#{p.id}</span> - {p.solutionName || p.businessProblem || "Project"}
+                      <span className="font-medium">#{shortId(p.id)}</span> - {p.solutionName || p.businessProblem || "Project"}
                     </p>
                   ))}
                 </div>

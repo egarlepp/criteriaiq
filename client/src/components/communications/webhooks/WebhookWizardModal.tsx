@@ -107,7 +107,7 @@ function N8nIcon({ className }: { className?: string }) {
 }
 
 interface Webhook {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   serviceType: "teams" | "slack" | "generic" | "n8n";

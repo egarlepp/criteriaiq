@@ -21,7 +21,7 @@ export function InfrastructureDiscoveryTooltip({ summary }: { summary?: Infrastr
 }
 
 interface InfrastructureDiscoveryButtonProps {
-  customerId: number | null | undefined;
+  customerId: string | null | undefined;
   onClick: () => void;
   /** "sm" sits beside text (overview card); "md" matches a 40px input. */
   size?: "sm" | "md";

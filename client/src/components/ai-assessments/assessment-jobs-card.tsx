@@ -23,18 +23,18 @@ import {
 } from "lucide-react";
 
 interface AssessmentJob {
-  id: number;
+  id: string;
   type: string;
   status: string;
-  rulesetId: number | null;
+  rulesetId: string | null;
   rulesetName: string | null;
-  projectIds: number[] | null;
+  projectIds: string[] | null;
   totalProjects: number | null;
   successCount: number | null;
   failedCount: number | null;
   results: any;
   triggeredBy: string | null;
-  scheduleId: number | null;
+  scheduleId: string | null;
   startedAt: string | null;
   completedAt: string | null;
   errorMessage: string | null;
@@ -42,9 +42,9 @@ interface AssessmentJob {
 }
 
 interface Schedule {
-  id: number;
+  id: string;
   actionType: string;
-  ruleId: number | null;
+  ruleId: string | null;
   ruleName: string | null;
   actionConfig: any;
   rrule: string | null;
@@ -57,8 +57,8 @@ interface Schedule {
 }
 
 interface AssessmentJobsCardProps {
-  selectedJobId: number | null;
-  onJobSelect: (jobId: number | null, projectIds: number[] | null) => void;
+  selectedJobId: string | null;
+  onJobSelect: (jobId: string | null, projectIds: string[] | null) => void;
 }
 
 function timeAgo(dateStr: string): string {
@@ -161,8 +161,8 @@ function JobRow({
   onJobSelect,
 }: {
   job: AssessmentJob;
-  selectedJobId: number | null;
-  onJobSelect: (jobId: number | null, projectIds: number[] | null) => void;
+  selectedJobId: string | null;
+  onJobSelect: (jobId: string | null, projectIds: string[] | null) => void;
 }) {
   return (
     <div
@@ -221,8 +221,8 @@ function ScheduleSection({
 }: {
   schedule: Schedule;
   jobs: AssessmentJob[];
-  selectedJobId: number | null;
-  onJobSelect: (jobId: number | null, projectIds: number[] | null) => void;
+  selectedJobId: string | null;
+  onJobSelect: (jobId: string | null, projectIds: string[] | null) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const frequency = schedule.cron ? parseFrequencyFromCron(schedule.cron) : parseFrequencyFromRrule(schedule.rrule);
@@ -359,7 +359,7 @@ export function AssessmentJobsCard({
   const scheduledJobs = jobs.filter(j => j.type === "scheduled");
   const manualJobs = jobs.filter(j => j.type === "one_off");
 
-  const scheduleJobMap = new Map<number, AssessmentJob[]>();
+  const scheduleJobMap = new Map<string, AssessmentJob[]>();
   const orphanedScheduledJobs: AssessmentJob[] = [];
 
   for (const job of scheduledJobs) {

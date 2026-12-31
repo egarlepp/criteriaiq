@@ -6,6 +6,7 @@
 // values and makes them editable again. Refresh and preview answer with
 // the account or a clear refusal.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -25,8 +26,8 @@ const state = vi.hoisted(() => ({
 const storageMock = vi.hoisted(() => ({
   getUserPermissions: vi.fn(async () => [{ section: "project.customers", permission: "edit" }]),
   getCustomer: vi.fn(async () => state.customer),
-  createCustomer: vi.fn(async (data: Record<string, unknown>) => ({ id: 9, ...data })),
-  updateCustomer: vi.fn(async (_id: number, data: Record<string, unknown>) => ({ id: 5, ...data })),
+  createCustomer: vi.fn(async (data: Record<string, unknown>) => ({ id: testId(9), ...data })),
+  updateCustomer: vi.fn(async (_id: number, data: Record<string, unknown>) => ({ id: testId(5), ...data })),
   findCustomerByCrmAccount: vi.fn(async () => undefined),
   getAllowedDomainsByAccountId: vi.fn(async () => []),
   getAllowedDomainByDomain: vi.fn(async () => undefined),
@@ -76,9 +77,9 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 const LINKED = {
-  id: 5,
+  id: testId(5),
   accountName: "Acme Corp",
-  industryId: 3,
+  industryId: testId(3),
   region: "Europe",
   accountRepresentativeId: "rep-crm",
   salesforceAccountUrl: SF_URL,
@@ -118,11 +119,11 @@ function savedUpdate(): Record<string, unknown> {
 
 describe("saving a linked account", () => {
   it("keeps the CRM-managed fields and saves the rest", async () => {
-    const res = await send("PUT", "/api/customers/5", { ...FORM, salesforceAccountUrl: SF_URL });
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...FORM, salesforceAccountUrl: SF_URL });
     expect(res.status).toBe(200);
     const data = savedUpdate();
     expect(data.accountName).toBe("Acme Corp");
-    expect(data.industryId).toBe(3);
+    expect(data.industryId).toBe(testId(3));
     expect(data.region).toBe("Europe");
     // Not filled by the CRM, so still editable.
     expect(data.accountRepresentativeId).toBe("rep-typed");
@@ -131,7 +132,7 @@ describe("saving a linked account", () => {
 
   it("locks the name even before the CRM has filled anything", async () => {
     state.customer = { ...LINKED, crmManagedFields: null };
-    await send("PUT", "/api/customers/5", { ...FORM, salesforceAccountUrl: SF_URL });
+    await send("PUT", `/api/customers/${testId(5)}`, { ...FORM, salesforceAccountUrl: SF_URL });
     const data = savedUpdate();
     expect(data.accountName).toBe("Acme Corp");
     expect(data.region).toBe("Asia Pacific");
@@ -139,19 +140,19 @@ describe("saving a linked account", () => {
 
   it("locks nothing when no CRM is active", async () => {
     state.crm = "none";
-    await send("PUT", "/api/customers/5", { ...FORM, salesforceAccountUrl: SF_URL });
+    await send("PUT", `/api/customers/${testId(5)}`, { ...FORM, salesforceAccountUrl: SF_URL });
     expect(savedUpdate().accountName).toBe("Typed name");
   });
 
   it("refuses an unlink by a non-Admin", async () => {
-    const res = await send("PUT", "/api/customers/5", { ...FORM, salesforceAccountUrl: "" });
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...FORM, salesforceAccountUrl: "" });
     expect(res.status).toBe(403);
     expect(storageMock.updateCustomer).not.toHaveBeenCalled();
   });
 
   it("lets an Admin unlink with a reason: values stay, become editable", async () => {
     state.user = { ...state.user, id: "a1", role: "Admin" };
-    const res = await send("PUT", "/api/customers/5", { ...FORM, salesforceAccountUrl: "", crmLinkExceptionReason: "Wrong account" });
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...FORM, salesforceAccountUrl: "", crmLinkExceptionReason: "Wrong account" });
     expect(res.status).toBe(200);
     const data = savedUpdate();
     expect(data.accountName).toBe("Typed name");
@@ -161,11 +162,11 @@ describe("saving a linked account", () => {
   });
 
   it("pulls the CRM fields when the link changes, as the linking user", async () => {
-    state.refresh = { status: "refreshed", customer: { id: 5, accountName: "Other Co" } };
-    const res = await send("PUT", "/api/customers/5", { ...FORM, salesforceAccountUrl: OTHER_URL });
+    state.refresh = { status: "refreshed", customer: { id: testId(5), accountName: "Other Co" } };
+    const res = await send("PUT", `/api/customers/${testId(5)}`, { ...FORM, salesforceAccountUrl: OTHER_URL });
     expect(res.status).toBe(200);
     expect(savedUpdate().crmLinkedBy).toBe("u1");
-    expect(refreshMock).toHaveBeenCalledWith(5, "u1");
+    expect(refreshMock).toHaveBeenCalledWith(testId(5), "u1");
     expect((await res.json()).accountName).toBe("Other Co");
   });
 });
@@ -173,11 +174,11 @@ describe("saving a linked account", () => {
 describe("creating a linked account", () => {
   it("pulls the CRM fields straight away", async () => {
     state.customer = null;
-    state.refresh = { status: "refreshed", customer: { id: 9, accountName: "Acme Corp" } };
+    state.refresh = { status: "refreshed", customer: { id: testId(9), accountName: "Acme Corp" } };
     const res = await send("POST", "/api/customers", { ...FORM, salesforceAccountUrl: SF_URL });
     expect(res.status).toBe(201);
     expect(storageMock.createCustomer).toHaveBeenCalledWith(expect.objectContaining({ crmLinkedBy: "u1" }));
-    expect(refreshMock).toHaveBeenCalledWith(9, "u1");
+    expect(refreshMock).toHaveBeenCalledWith(testId(9), "u1");
     expect((await res.json()).accountName).toBe("Acme Corp");
   });
 
@@ -191,15 +192,15 @@ describe("creating a linked account", () => {
 
 describe("refresh and preview", () => {
   it("answers a refresh with the account", async () => {
-    state.refresh = { status: "refreshed", customer: { id: 5, accountName: "Acme Corp" } };
-    const res = await send("POST", "/api/customers/5/crm-refresh", { ifOlderThanHours: 24 });
+    state.refresh = { status: "refreshed", customer: { id: testId(5), accountName: "Acme Corp" } };
+    const res = await send("POST", `/api/customers/${testId(5)}/crm-refresh`, { ifOlderThanHours: 24 });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "refreshed", customer: { id: 5, accountName: "Acme Corp" } });
-    expect(refreshMock).toHaveBeenCalledWith(5, "u1", { ifOlderThanMs: 24 * 60 * 60 * 1000 });
+    expect(await res.json()).toEqual({ status: "refreshed", customer: { id: testId(5), accountName: "Acme Corp" } });
+    expect(refreshMock).toHaveBeenCalledWith(testId(5), "u1", { ifOlderThanMs: 24 * 60 * 60 * 1000 });
   });
 
   it("says when the user isn't connected", async () => {
-    const res = await send("POST", "/api/customers/5/crm-refresh", {});
+    const res = await send("POST", `/api/customers/${testId(5)}/crm-refresh`, {});
     expect(res.status).toBe(401);
     expect((await res.json()).errorCode).toBe("not_connected");
   });
@@ -211,9 +212,9 @@ describe("refresh and preview", () => {
 
   it("passes the preview through, and its refusals", async () => {
     previewMock.mockResolvedValueOnce({ ok: true, name: "Acme Corp", changes: [] });
-    const ok = await send("POST", "/api/customers/crm-link-preview", { url: SF_URL, customerId: 5 });
+    const ok = await send("POST", "/api/customers/crm-link-preview", { url: SF_URL, customerId: testId(5) });
     expect(ok.status).toBe(200);
-    expect(previewMock).toHaveBeenCalledWith("u1", SF_URL, 5);
+    expect(previewMock).toHaveBeenCalledWith("u1", SF_URL, testId(5));
 
     previewMock.mockResolvedValueOnce({ ok: false, status: 404, errorCode: "crm_record_missing", message: "gone" });
     const missing = await send("POST", "/api/customers/crm-link-preview", { url: SF_URL });
@@ -231,31 +232,31 @@ describe("refresh and preview", () => {
 describe("suggested CRM matches", () => {
   it("returns the suggestions", async () => {
     suggestMock.mockResolvedValueOnce({ status: "ok", suggestions: [{ id: "x", name: "Acme", strength: "likely" }] });
-    const res = await fetch(`${baseUrl}/api/customers/5/crm-suggestions`);
+    const res = await fetch(`${baseUrl}/api/customers/${testId(5)}/crm-suggestions`);
     expect(res.status).toBe(200);
     expect((await res.json()).suggestions).toHaveLength(1);
-    expect(suggestMock).toHaveBeenCalledWith(5, "u1");
+    expect(suggestMock).toHaveBeenCalledWith(testId(5), "u1");
   });
 
   it("answers an empty list when there is nothing to suggest", async () => {
     suggestMock.mockResolvedValueOnce({ status: "not_connected" });
-    const res = await fetch(`${baseUrl}/api/customers/5/crm-suggestions`);
+    const res = await fetch(`${baseUrl}/api/customers/${testId(5)}/crm-suggestions`);
     expect(await res.json()).toEqual({ status: "not_connected", suggestions: [] });
   });
 
   it("dismisses with Account Management edit only", async () => {
     dismissMock.mockResolvedValueOnce("dismissed");
-    const ok = await send("POST", "/api/customers/5/crm-suggestions/dismiss", { crmAccountId: SF_ID });
+    const ok = await send("POST", `/api/customers/${testId(5)}/crm-suggestions/dismiss`, { crmAccountId: SF_ID });
     expect(ok.status).toBe(204);
-    expect(dismissMock).toHaveBeenCalledWith(5, SF_ID, "u1");
+    expect(dismissMock).toHaveBeenCalledWith(testId(5), SF_ID, "u1");
 
     storageMock.getUserPermissions.mockResolvedValueOnce([{ section: "project.customers", permission: "view" }]);
-    const denied = await send("POST", "/api/customers/5/crm-suggestions/dismiss", { crmAccountId: SF_ID });
+    const denied = await send("POST", `/api/customers/${testId(5)}/crm-suggestions/dismiss`, { crmAccountId: SF_ID });
     expect(denied.status).toBe(403);
   });
 
   it("refuses a dismissal without an id", async () => {
-    const res = await send("POST", "/api/customers/5/crm-suggestions/dismiss", {});
+    const res = await send("POST", `/api/customers/${testId(5)}/crm-suggestions/dismiss`, {});
     expect(res.status).toBe(400);
     expect(dismissMock).not.toHaveBeenCalled();
   });
@@ -263,10 +264,10 @@ describe("suggested CRM matches", () => {
 
 describe("resolving a CRM account picked on Create Project", () => {
   it("answers with the linked account", async () => {
-    resolveMock.mockResolvedValueOnce({ ok: true, status: "linked", customer: { id: 5, accountName: "Acme Corp" } });
+    resolveMock.mockResolvedValueOnce({ ok: true, status: "linked", customer: { id: testId(5), accountName: "Acme Corp" } });
     const res = await send("POST", "/api/crm/accounts/resolve", { url: SF_URL });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "linked", customer: { id: 5, accountName: "Acme Corp" } });
+    expect(await res.json()).toEqual({ status: "linked", customer: { id: testId(5), accountName: "Acme Corp" } });
     expect(resolveMock).toHaveBeenCalledWith("u1", SF_URL);
   });
 

@@ -119,7 +119,7 @@ const LazyTiptapEditor = React.lazy(async () => {
           const list = Array.isArray(data) ? data : (data?.users ?? []);
           userCache = {
             fetched: now,
-            users: list.map((u: { id?: string | number; email?: string; name?: string; firstName?: string; lastName?: string }) => {
+            users: list.map((u: { id?: string; email?: string; name?: string; firstName?: string; lastName?: string }) => {
               const fullName = u.name
                 || [u.firstName, u.lastName].filter(Boolean).join(' ').trim()
                 || u.email

@@ -2,6 +2,7 @@
 // a guard for routes whose path names a project, a check for a project id
 // that arrives another way (body, or a row the route loads), and the set of
 // projects a viewer may open, for routes that list rows from many projects.
+import { isUuid } from "@shared/ids";
 import type { Request, RequestHandler } from "express";
 import { storage } from "../storage";
 import { hasProjectAccess } from "./project-access";
@@ -19,7 +20,7 @@ function sessionUser(req: Request): SessionUser | undefined {
 }
 
 /** Whether the signed-in user may open this project. */
-export async function canOpenProject(req: Request, projectId: number): Promise<boolean> {
+export async function canOpenProject(req: Request, projectId: string): Promise<boolean> {
   const user = sessionUser(req);
   if (!user?.id || !user.role) return false;
   return hasProjectAccess(user.id, user.role, user.email, projectId);
@@ -29,7 +30,7 @@ export async function canOpenProject(req: Request, projectId: number): Promise<b
  * Whether the signed-in user may open the project a row belongs to. A row
  * with no project passes, so use it only on staff routes.
  */
-export async function canOpenRowProject(req: Request, projectId: number | null | undefined): Promise<boolean> {
+export async function canOpenRowProject(req: Request, projectId: string | null | undefined): Promise<boolean> {
   return projectId == null || canOpenProject(req, projectId);
 }
 
@@ -40,8 +41,8 @@ export async function canOpenRowProject(req: Request, projectId: number | null |
 export function requireProjectAccess(param = "id"): RequestHandler {
   return async (req, res, next) => {
     try {
-      const projectId = Number(req.params[param]);
-      if (!Number.isInteger(projectId) || projectId <= 0) {
+      const projectId = req.params[param] as string;
+      if (!isUuid(projectId)) {
         res.status(400).json({ message: "Invalid project ID" });
         return;
       }
@@ -60,7 +61,7 @@ export function requireProjectAccess(param = "id"): RequestHandler {
  * The ids of the projects this user may open, or null when their role sees
  * every project.
  */
-export async function openableProjectIds(req: Request): Promise<ReadonlySet<number> | null> {
+export async function openableProjectIds(req: Request): Promise<ReadonlySet<string> | null> {
   const user = sessionUser(req);
   if (!user?.id || !user.role) return new Set();
   if (!PROJECT_LIST_RESTRICTED_ROLES.has(user.role)) return null;

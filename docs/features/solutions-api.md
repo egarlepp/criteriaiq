@@ -48,12 +48,12 @@ without the scope.
 {
   "data": [
     {
-      "id": 4,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000004",
       "name": "Acme Vault",
       "solutionType": "Solution",
       "description": "Keeps secrets safe",
       "iconName": "ShieldCheck",
-      "components": [{ "id": 9, "name": "Cloud", "description": null }]
+      "components": [{ "id": "3f2b8c1e-5d47-4a9b-9c06-000000000009", "name": "Cloud", "description": null }]
     }
   ]
 }

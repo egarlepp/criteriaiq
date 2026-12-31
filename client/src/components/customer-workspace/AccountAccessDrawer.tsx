@@ -8,6 +8,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { showErrorToast, showSuccessToast } from "@/lib/toast-helper";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatFullName } from "@/lib/nameUtils";
+import { shortId } from "@shared/ids";
 
 /** One person on the account's Contact Users list (Account Management). */
 export interface AccountContact {
@@ -27,7 +28,7 @@ export interface AccountAccessUser {
 
 /** The project fields that say who works on it. */
 export interface AccountAccessProject {
-  id: number;
+  id: string;
   name?: string | null;
   primaryEngineerId?: string | null;
   specialistEngineerId?: string | null;
@@ -193,7 +194,7 @@ export function AccountAccessDrawer({ open, onOpenChange, accountName, contacts,
               </SheetTitle>
               <SheetDescription className="text-sm text-slate-600 dark:text-slate-400">
                 {project
-                  ? t("accountPortal.access.projectSubtitle", { project: project.name || t("projectView.hero.untitled", { id: project.id }), account: accountName })
+                  ? t("accountPortal.access.projectSubtitle", { project: project.name || t("projectView.hero.untitled", { id: shortId(project.id) }), account: accountName })
                   : t("accountPortal.access.subtitle", { account: accountName })}
               </SheetDescription>
             </SheetHeader>

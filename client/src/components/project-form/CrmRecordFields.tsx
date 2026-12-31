@@ -29,7 +29,7 @@ const EXPECTED_OBJECT: Record<CrmIdField, "Opportunity" | "Account"> = {
 interface CrmRecordFieldsProps {
   form: UseFormReturn<FormData>;
   /** The saved project, for creating its Deal in HubSpot; undefined on a new project. */
-  projectId?: number;
+  projectId?: string;
 }
 
 export function CrmRecordFields({ form, projectId }: CrmRecordFieldsProps) {

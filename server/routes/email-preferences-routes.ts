@@ -148,7 +148,7 @@ export function registerEmailPreferencesRoutes(app: Express) {
   // GET /api/projects/:id/notification-settings - Get project MAP notification settings
   app.get("/api/projects/:id/notification-settings", isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const currentUserId = req.session.user.id;
       const currentUserRole = req.session.user.role;
 
@@ -292,7 +292,7 @@ export function registerEmailPreferencesRoutes(app: Express) {
   // PUT /api/projects/:id/notification-settings - Update project MAP notification settings for a user
   app.put("/api/projects/:id/notification-settings", isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const { targetUserId, sendPhaseNotifications, sendStepNotifications, sendTaskNotifications } = req.body;
 
       // Verify user has access to this project

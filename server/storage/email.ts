@@ -69,18 +69,13 @@ export class EmailStorageMixin {
       .limit(limit);
   }
 
-  async getEmailLogsPaginated(limit: number, offset: number, cursor?: number): Promise<{ emails: EmailLog[], total: number }> {
+  async getEmailLogsPaginated(limit: number, offset: number): Promise<{ emails: EmailLog[], total: number }> {
     const [emailResults, totalResult] = await Promise.all([
-      cursor
-        ? db.select().from(emailLogs)
-            .where(and(lt(emailLogs.id, cursor), applyDemoFilter(emailLogs)))
-            .orderBy(desc(emailLogs.id))
-            .limit(limit)
-        : db.select().from(emailLogs)
-            .where(applyDemoFilter(emailLogs))
-            .orderBy(desc(emailLogs.sentAt))
-            .limit(limit)
-            .offset(offset),
+      db.select().from(emailLogs)
+        .where(applyDemoFilter(emailLogs))
+        .orderBy(desc(emailLogs.sentAt), desc(emailLogs.id))
+        .limit(limit)
+        .offset(offset),
       db.select({ count: count() }).from(emailLogs).where(applyDemoFilter(emailLogs))
     ]);
 
@@ -90,7 +85,7 @@ export class EmailStorageMixin {
     };
   }
 
-  async getEmailLog(id: number): Promise<EmailLog | undefined> {
+  async getEmailLog(id: string): Promise<EmailLog | undefined> {
     const [emailLog] = await db.select().from(emailLogs).where(and(eq(emailLogs.id, id), applyDemoFilter(emailLogs)));
     return emailLog;
   }
@@ -106,7 +101,7 @@ export class EmailStorageMixin {
     return newTemplate;
   }
 
-  async updateEmailTemplate(id: number, updates: Partial<InsertEmailTemplate>): Promise<EmailTemplate> {
+  async updateEmailTemplate(id: string, updates: Partial<InsertEmailTemplate>): Promise<EmailTemplate> {
     const [updatedTemplate] = await db
       .update(emailTemplates)
       .set({ ...updates, updatedAt: new Date() })
@@ -115,7 +110,7 @@ export class EmailStorageMixin {
     return updatedTemplate;
   }
 
-  async deleteEmailTemplate(id: number): Promise<void> {
+  async deleteEmailTemplate(id: string): Promise<void> {
     await db.delete(emailTemplates).where(eq(emailTemplates.id, id));
   }
 
@@ -138,7 +133,7 @@ export class EmailStorageMixin {
       .orderBy(emailTemplates.category, emailTemplates.name);
   }
 
-  async getEmailTemplate(id: number): Promise<EmailTemplate | undefined> {
+  async getEmailTemplate(id: string): Promise<EmailTemplate | undefined> {
     // Task #723 — gate by demo context.
     const [template] = await db.select().from(emailTemplates)
       .where(and(eq(emailTemplates.id, id), applyDemoFilter(emailTemplates)));
@@ -196,7 +191,7 @@ export class EmailStorageMixin {
     }
   }
 
-  async getEmailDesign(id: number): Promise<any | null> {
+  async getEmailDesign(id: string): Promise<any | null> {
     try {
       // Use Drizzle query builder instead of raw SQL
       const result = await db.select()
@@ -313,7 +308,7 @@ export class EmailStorageMixin {
     }
   }
 
-  async updateEmailDesign(id: number, data: any): Promise<any> {
+  async updateEmailDesign(id: string, data: any): Promise<any> {
     try {
 
       const result = await db.execute(sql`
@@ -348,7 +343,7 @@ export class EmailStorageMixin {
     }
   }
 
-  async deleteEmailDesign(id: number): Promise<void> {
+  async deleteEmailDesign(id: string): Promise<void> {
     try {
       // Mirror the DELETE /api/email-designs/:id route guard at the SQL
       // layer so the default design is never removed even if a future
@@ -368,7 +363,7 @@ export class EmailStorageMixin {
     }
   }
 
-  async setDefaultEmailDesign(id: number): Promise<any> {
+  async setDefaultEmailDesign(id: string): Promise<any> {
     try {
       // Promote the chosen design to default and demote every other
       // design in a single transaction so two clicks in the UI cannot
@@ -441,7 +436,7 @@ export class EmailStorageMixin {
     return config;
   }
 
-  async updateEmailConfiguration(id: number, data: any): Promise<any> {
+  async updateEmailConfiguration(id: string, data: any): Promise<any> {
     const [config] = await db
       .update(emailConfiguration)
       .set({ ...data, updatedAt: new Date() })
@@ -464,7 +459,7 @@ export class EmailStorageMixin {
 
   /** The single email_automation_config row, or null before anyone saved one. */
   /**
-   * The app-wide automation settings row. Always the oldest row: an
+   * The app-wide automation settings row. Always the same row: an
    * unordered LIMIT 1 can return a different row after an UPDATE, so with
    * a stray second row a save could land on one row and the next read
    * come from another.
@@ -551,7 +546,7 @@ export class EmailStorageMixin {
 
   /** Saves which MAP events email one person on one project (the drawer's Notifications tab). */
   async upsertProjectMapNotificationSettings(
-    projectId: number,
+    projectId: string,
     userId: string,
     settings: { phasesSettings: string[]; stepsSettings: string[]; tasksSettings: string[] },
   ): Promise<void> {

@@ -21,7 +21,7 @@ interface OutcomeRequestResponse {
 }
 
 interface ProjectOutcomePromptProps {
-  projectId: number;
+  projectId: string;
   projectName: string;
   /** Passed so the prompt re-checks as soon as the project closes or reopens. */
   status?: string | null;
@@ -31,11 +31,11 @@ interface ProjectOutcomePromptProps {
 // With "prompt" the dialog opens by itself once per browser session per
 // project, so a person who closes it isn't pushed again on every visit; the
 // banner stays. "required" opens it on every visit, "optional" never.
-function shownKey(projectId: number) {
+function shownKey(projectId: string) {
   return `outcome-prompt-shown:${projectId}`;
 }
 
-function alreadyShown(projectId: number): boolean {
+function alreadyShown(projectId: string): boolean {
   try {
     return sessionStorage.getItem(shownKey(projectId)) === "1";
   } catch {
@@ -43,7 +43,7 @@ function alreadyShown(projectId: number): boolean {
   }
 }
 
-function markShown(projectId: number) {
+function markShown(projectId: string) {
   try {
     sessionStorage.setItem(shownKey(projectId), "1");
   } catch {

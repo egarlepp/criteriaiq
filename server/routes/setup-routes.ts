@@ -890,7 +890,7 @@ export function registerSetupRoutes(app: Express) {
         const { encryptText, decryptText } = await import('../auth/mfaUtils');
         const seedPool = createPool(connectionUrl, { connectionTimeoutMillis: 10000, max: 1 });
         try {
-          const existing = await seedPool.query<{ id: number; connection_url: string }>(
+          const existing = await seedPool.query<{ id: string; connection_url: string }>(
             'SELECT id, connection_url FROM db_connections',
           );
           let alreadyExists = false;

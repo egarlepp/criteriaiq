@@ -1,3 +1,4 @@
+import { isUuid } from "@shared/ids";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -13,8 +14,8 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
 interface ProjectAuditEntry {
-  id: number;
-  projectId: number;
+  id: string;
+  projectId: string;
   userId: string;
   userEmail: string;
   userName: string;
@@ -28,7 +29,7 @@ interface ProjectAuditEntry {
 interface AuditHistoryDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   projectName?: string;
   customerName?: string;
 }
@@ -112,7 +113,7 @@ export function AuditHistoryDrawer({
       }
       return response.json() as Promise<ProjectAuditEntry[]>;
     },
-    enabled: open && !!projectId && !isNaN(projectId),
+    enabled: open && !!projectId && isUuid(projectId),
   });
 
   const filteredEntries = (auditEntries || []).filter((entry) => {

@@ -49,7 +49,7 @@ const API_KEY_PRESET_DESCRIPTION_KEYS: Record<ApiKeyScopePreset, string> = {
 };
 
 interface ApiKeyDisplay {
-  id: number;
+  id: string;
   keyPrefix: string;
   label: string;
   scopes: string[];
@@ -99,7 +99,7 @@ export function ApiKeysTab() {
   });
 
   const revokeKeyMutation = useMutation({
-    mutationFn: (id: number) => apiRequest("DELETE", `/api/admin/api-keys/${id}`),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/admin/api-keys/${id}`),
     onSuccess: () => {
       showSuccessToast(t("integrations.apiKeys.toastKeyRevoked"));
       void queryClient.invalidateQueries({ queryKey: KEYS_KEY });

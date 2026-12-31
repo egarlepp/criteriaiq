@@ -3,6 +3,7 @@
 // their own requests on accounts they can access (server-side scoping in
 // GET /api/evaluation-requests). Rows open the same View / Edit dialog as
 // the per-account Requests drawer. See docs/features/evaluation-requests.md.
+import { isUuid, shortId } from "@shared/ids";
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +47,7 @@ interface EvaluationRequestsSectionProps {
 type DialogState =
   | { kind: 'closed' }
   | { kind: 'create' }
-  | { kind: 'existing'; id: number; mode: 'view' | 'edit' };
+  | { kind: 'existing'; id: string; mode: 'view' | 'edit' };
 
 export default function EvaluationRequestsSection({
   filterContainerRef,
@@ -70,7 +71,7 @@ export default function EvaluationRequestsSection({
   // A link from another app (DemoIQ) opens one request: ?requestId=<id>.
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get('requestId');
-    if (raw && /^\d{1,9}$/.test(raw)) setDialog({ kind: 'existing', id: Number(raw), mode: 'view' });
+    if (isUuid(raw)) setDialog({ kind: 'existing', id: raw, mode: 'view' });
   }, []);
 
   const { data: requests = [], isLoading, isError } = useQuery<EvaluationRequestDetail[]>({
@@ -79,7 +80,7 @@ export default function EvaluationRequestsSection({
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest('DELETE', `/api/evaluation-requests/${id}`),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/evaluation-requests/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/evaluation-requests'] });
       queryClient.invalidateQueries({ queryKey: ['/api/evaluation-requests/count'] });
@@ -92,9 +93,9 @@ export default function EvaluationRequestsSection({
 
   // ── Filters ────────────────────────────────────────────────────────────────
   const accounts = useMemo(() => {
-    const byId = new Map<number, string>();
+    const byId = new Map<string, string>();
     for (const r of requests) {
-      byId.set(r.customerId, r.customerName || t('requests.drawer.customerFallback', { id: r.customerId }));
+      byId.set(r.customerId, r.customerName || t('requests.drawer.customerFallback', { id: shortId(r.customerId) }));
     }
     return Array.from(byId, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   }, [requests, t]);
@@ -122,7 +123,7 @@ export default function EvaluationRequestsSection({
       if (statusFilter !== 'all' && r.status.toLowerCase() !== statusFilter) return false;
       if (accountFilter !== 'all' && String(r.customerId) !== accountFilter) return false;
       if (!needle) return true;
-      return [r.customerName, r.requesterName, r.topReasons, r.compellingEvent, ...r.requestedSolutions, `#${r.id}`]
+      return [r.customerName, r.requesterName, r.topReasons, r.compellingEvent, ...r.requestedSolutions, `#${shortId(r.id)}`]
         .some((value) => value?.toLowerCase().includes(needle));
     });
   }, [requests, searchTerm, statusFilter, accountFilter]);
@@ -295,14 +296,14 @@ export default function EvaluationRequestsSection({
                     const canDelete = isAdmin || request.userId === user?.id;
                     return (
                       <TableRow key={request.id} data-testid={`evaluation-request-row-${request.id}`}>
-                        <TableCell className="tabular-nums text-gray-600 dark:text-gray-400">#{request.id}</TableCell>
+                        <TableCell className="tabular-nums text-gray-600 dark:text-gray-400">#{shortId(request.id)}</TableCell>
                         <TableCell className="font-medium">
                           <button
                             type="button"
                             className="text-left text-primary hover:underline"
                             onClick={() => setDialog({ kind: 'existing', id: request.id, mode: 'view' })}
                           >
-                            {request.customerName || t('requests.drawer.customerFallback', { id: request.customerId })}
+                            {request.customerName || t('requests.drawer.customerFallback', { id: shortId(request.customerId) })}
                           </button>
                         </TableCell>
                         <TableCell>

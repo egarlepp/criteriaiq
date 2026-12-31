@@ -6,7 +6,7 @@ export type JobCategory = "system" | "salesforce" | "hubspot" | "workflow";
 export type JobRunStatus = "success" | "error";
 
 export interface JobRun {
-  id: number;
+  id: string;
   jobKey: string;
   status: JobRunStatus;
   source: "scheduled" | "manual" | "event";

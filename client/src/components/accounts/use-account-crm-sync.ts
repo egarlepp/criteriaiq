@@ -14,7 +14,7 @@ export type CrmManagedField = "accountName" | "industryId" | "region" | "website
 
 export interface CrmAccountValues {
   accountName?: string;
-  industryId?: number;
+  industryId?: string;
   region?: string;
   website?: string;
   accountRepresentativeId?: string;
@@ -33,12 +33,12 @@ export interface CrmLinkPreview {
   values: CrmAccountValues;
   managed: CrmManagedField[];
   changes: CrmFieldChange[];
-  existingAccount: { id: number; accountName: string } | null;
+  existingAccount: { id: string; accountName: string } | null;
 }
 
 /** The CRM columns of a saved account, as GET /api/customers returns them to internal users. */
 export interface LinkedAccountState {
-  id: number;
+  id: string;
   salesforceAccountUrl: string | null;
   crmProvider: string | null;
   crmAccountId: string | null;
@@ -52,7 +52,7 @@ const PREVIEW_DEBOUNCE_MS = 400;
 const STALE_HOURS = 24;
 
 function stateOf(customer: Record<string, unknown> | null | undefined): LinkedAccountState | null {
-  if (!customer || typeof customer.id !== "number") return null;
+  if (!customer || typeof customer.id !== "string") return null;
   const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : null);
   return {
     id: customer.id,
@@ -153,7 +153,7 @@ export function useAccountCrmSync({ editingCustomer, installCrm, url, onApply }:
         const pick = <T,>(field: CrmManagedField, value: T | undefined) => (managed.has(field) ? value : undefined);
         applyRef.current({
           accountName: pick("accountName", typeof c.accountName === "string" ? c.accountName : undefined),
-          industryId: pick("industryId", typeof c.industryId === "number" ? c.industryId : undefined),
+          industryId: pick("industryId", typeof c.industryId === "string" ? c.industryId : undefined),
           region: pick("region", typeof c.region === "string" ? c.region : undefined),
           accountRepresentativeId: pick(
             "accountRepresentativeId",
@@ -168,7 +168,7 @@ export function useAccountCrmSync({ editingCustomer, installCrm, url, onApply }:
   );
 
   // Opening a linked account that hasn't synced for a day refreshes it quietly.
-  const openedFor = useRef<number | null>(null);
+  const openedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!savedLinked || !connected || !saved || openedFor.current === saved.id) return;
     openedFor.current = saved.id;

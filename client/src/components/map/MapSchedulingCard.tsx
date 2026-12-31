@@ -8,7 +8,7 @@ import { showErrorToast, showSuccessToast } from "@/lib/toast-helper";
 import { useAuth } from "@/hooks/useAuth";
 
 interface ProjectSchedulingFields {
-  id: number;
+  id: string;
   primaryEngineerId: string | null;
   scheduleByTaskOwner?: boolean;
 }
@@ -19,7 +19,7 @@ interface ProjectSchedulingFields {
  * follow its owner's holiday calendar; off, every date follows the project
  * owner's. Only the project owner (primary engineer) or an Admin can switch it.
  */
-export function MapSchedulingCard({ projectId }: { projectId: number }) {
+export function MapSchedulingCard({ projectId }: { projectId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();

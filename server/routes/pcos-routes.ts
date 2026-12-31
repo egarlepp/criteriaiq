@@ -20,6 +20,7 @@
 // reasons), so outside users (Customer, Guest, Partner) never read or write
 // them, and the cross-project lists follow the Outcome Intelligence section
 // permission the sidebar uses.
+import { isUuid } from "@shared/ids";
 import type { Express, Request } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
@@ -51,9 +52,8 @@ function sessionUser(req: Request): SessionUser {
   return (req as unknown as { session: { user: SessionUser } }).session.user;
 }
 
-function parseId(value: unknown): number | null {
-  const id = typeof value === "string" ? Number(value) : NaN;
-  return Number.isInteger(id) && id > 0 ? id : null;
+function parseId(value: unknown): string | null {
+  return isUuid(value) ? value : null;
 }
 
 /**
@@ -66,12 +66,12 @@ async function canReadAllOutcomes(req: Request): Promise<boolean> {
   return userCanViewSection(req, OUTCOME_SECTION);
 }
 
-function canProjectRead(req: Request, projectId: number): Promise<boolean> {
+function canProjectRead(req: Request, projectId: string): Promise<boolean> {
   const user = sessionUser(req);
   return hasProjectAccess(user.id, user.role, user.email, projectId);
 }
 
-function canProjectEdit(req: Request, projectId: number): Promise<boolean> {
+function canProjectEdit(req: Request, projectId: string): Promise<boolean> {
   const user = sessionUser(req);
   return hasProjectEditAccess(user.id, user.role, user.email, projectId);
 }
@@ -84,7 +84,7 @@ type OutcomeBody = Partial<InsertProjectOutcome> & { outcomeType?: string };
  * when the outcome already carries it. Returns an English error, or null.
  */
 async function outcomeBodyError(
-  projectId: number,
+  projectId: string,
   outcomeType: OutcomeType,
   body: OutcomeBody,
   existing?: { primaryReasonCode: string; secondaryReasonCodes: string[] | null } | null,

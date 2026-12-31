@@ -23,7 +23,7 @@
  * entries, so the timeline reads as one event per real-world incident.
  */
 export interface AuditLoginRow {
-  id: number;
+  id: string;
   userId: string;
   loginTime: string;
   loginMethod: string;
@@ -73,7 +73,7 @@ function isLockoutRow(row: AuditLoginRow): boolean {
 export function groupLockoutStreaks<T extends AuditLoginRow>(
   rows: readonly T[],
 ): AuditLogEntry<T>[] {
-  const consumed = new Set<number>();
+  const consumed = new Set<string>();
   const result: AuditLogEntry<T>[] = [];
 
   for (let i = 0; i < rows.length; i++) {

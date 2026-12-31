@@ -288,7 +288,7 @@ function flattenSidebarNodes(nodes: SidebarNode[], parentKey: string | null = nu
   return flat;
 }
 
-export async function syncRepositoryDocs(configId: number): Promise<{
+export async function syncRepositoryDocs(configId: string): Promise<{
   status: string;
   pagesAdded: number;
   pagesUpdated: number;
@@ -409,10 +409,10 @@ export async function syncAllRepositories(): Promise<{
   total: number;
   succeeded: number;
   failed: number;
-  results: Array<{ configId: number; productId: number; status: string; message: string }>;
+  results: Array<{ configId: string; productId: string; status: string; message: string }>;
 }> {
   const configs = await db.select().from(docsRepositoryConfigs).where(eq(docsRepositoryConfigs.isActive, true));
-  const results: Array<{ configId: number; productId: number; status: string; message: string }> = [];
+  const results: Array<{ configId: string; productId: string; status: string; message: string }> = [];
 
   for (const config of configs) {
     try {
@@ -457,7 +457,7 @@ export async function syncAllRepositories(): Promise<{
 }
 
 export async function getDocContentForAssessment(
-  productId: number,
+  productId: string,
   selectedDocKeys: string[]
 ): Promise<{ sections: Array<{ title: string; content: string; path: string }>; totalTokens: number }> {
   if (!selectedDocKeys || selectedDocKeys.length === 0) {

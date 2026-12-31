@@ -141,7 +141,7 @@ export class ProductsStorageMixin {
     return newProduct;
   }
 
-  async updateProduct(id: number, updates: any): Promise<Product> {
+  async updateProduct(id: string, updates: any): Promise<Product> {
     const updateData: any = {};
     
     if (updates.name !== undefined) {
@@ -204,7 +204,7 @@ export class ProductsStorageMixin {
     return newCriteria;
   }
 
-  async updateCriteria(id: number, updates: any): Promise<any> {
+  async updateCriteria(id: string, updates: any): Promise<any> {
     const updateData: any = {};
     
     if (updates.name !== undefined) {
@@ -250,7 +250,7 @@ export class ProductsStorageMixin {
                   eo.updated_by as "updatedBy", eo.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(po.product_id) FILTER (WHERE po.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(po.product_id) FILTER (WHERE po.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM expected_outcomes eo 
            LEFT JOIN users u ON u.id = eo.created_by
            LEFT JOIN users uu ON uu.id = eo.updated_by
@@ -264,7 +264,7 @@ export class ProductsStorageMixin {
                   eo.updated_by as "updatedBy", eo.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(po.product_id) FILTER (WHERE po.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(po.product_id) FILTER (WHERE po.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM expected_outcomes eo 
            LEFT JOIN users u ON u.id = eo.created_by
            LEFT JOIN users uu ON uu.id = eo.updated_by
@@ -299,7 +299,7 @@ export class ProductsStorageMixin {
     return newOutcome;
   }
 
-  async updateOutcome(id: number, updates: any): Promise<any> {
+  async updateOutcome(id: string, updates: any): Promise<any> {
     const updateData: any = {};
     
     if (updates.name !== undefined) {
@@ -345,7 +345,7 @@ export class ProductsStorageMixin {
                   ai.updated_by as "updatedBy", ai.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(pa.product_id) FILTER (WHERE pa.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(pa.product_id) FILTER (WHERE pa.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM action_items ai 
            LEFT JOIN users u ON u.id = ai.created_by
            LEFT JOIN users uu ON uu.id = ai.updated_by
@@ -359,7 +359,7 @@ export class ProductsStorageMixin {
                   ai.updated_by as "updatedBy", ai.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(pa.product_id) FILTER (WHERE pa.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(pa.product_id) FILTER (WHERE pa.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM action_items ai 
            LEFT JOIN users u ON u.id = ai.created_by
            LEFT JOIN users uu ON uu.id = ai.updated_by
@@ -394,7 +394,7 @@ export class ProductsStorageMixin {
     return newAction;
   }
 
-  async updateAction(id: number, updates: any): Promise<any> {
+  async updateAction(id: string, updates: any): Promise<any> {
     const updateData: any = {};
     
     if (updates.name !== undefined) {
@@ -432,7 +432,7 @@ export class ProductsStorageMixin {
   }
 
   // Hierarchical relationship operations
-  async linkCriteriaToProduct(productId: number, criteriaIds: number[]): Promise<void> {
+  async linkCriteriaToProduct(productId: string, criteriaIds: string[]): Promise<void> {
     // First delete existing relationships for this product
     await db.delete(productCriteria).where(eq(productCriteria.productId, productId));
 
@@ -446,7 +446,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkOutcomesToProduct(productId: number, outcomeIds: number[]): Promise<void> {
+  async linkOutcomesToProduct(productId: string, outcomeIds: string[]): Promise<void> {
     // First delete existing relationships for this product
     await db.delete(productOutcomes).where(eq(productOutcomes.productId, productId));
 
@@ -460,7 +460,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkActionsToProduct(productId: number, actionIds: number[]): Promise<void> {
+  async linkActionsToProduct(productId: string, actionIds: string[]): Promise<void> {
     // First delete existing relationships for this product
     await db.delete(productActions).where(eq(productActions.productId, productId));
 
@@ -474,7 +474,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkOutcomesToCriteria(criteriaId: number, outcomeIds: number[]): Promise<void> {
+  async linkOutcomesToCriteria(criteriaId: string, outcomeIds: string[]): Promise<void> {
     // First delete existing relationships for this criteria
     await db.delete(criteriaOutcomes).where(eq(criteriaOutcomes.criteriaId, criteriaId));
 
@@ -488,7 +488,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkActionsToOutcome(outcomeId: number, actionIds: number[]): Promise<void> {
+  async linkActionsToOutcome(outcomeId: string, actionIds: string[]): Promise<void> {
     // First delete existing relationships for this outcome
     await db.delete(outcomeActions).where(eq(outcomeActions.outcomeId, outcomeId));
 
@@ -502,42 +502,42 @@ export class ProductsStorageMixin {
     }
   }
 
-  async getLinkedCriteria(productId: number): Promise<number[]> {
+  async getLinkedCriteria(productId: string): Promise<string[]> {
     const links = await db.select().from(productCriteria).where(eq(productCriteria.productId, productId));
     return links.map((link) => link.criteriaId);
   }
 
-  async getLinkedOutcomes(criteriaId: number): Promise<number[]> {
+  async getLinkedOutcomes(criteriaId: string): Promise<string[]> {
     const links = await db.select().from(criteriaOutcomes).where(eq(criteriaOutcomes.criteriaId, criteriaId));
     return links.map((link) => link.outcomeId);
   }
 
-  async getLinkedActions(outcomeId: number): Promise<number[]> {
+  async getLinkedActions(outcomeId: string): Promise<string[]> {
     const links = await db.select().from(outcomeActions).where(eq(outcomeActions.outcomeId, outcomeId));
     return links.map((link) => link.actionId);
   }
 
   // Additional methods for reverse lookups (needed for the frontend to show which items are linked TO a specific item)
-  async getCriteriaLinkedToProduct(criteriaId: number): Promise<number[]> {
+  async getCriteriaLinkedToProduct(criteriaId: string): Promise<string[]> {
     // Find which products have this specific criteria linked to them
     const links = await db.select().from(productCriteria).where(eq(productCriteria.criteriaId, criteriaId));
     return links.map((link) => link.productId);
   }
 
-  async getOutcomesLinkedToCriteria(outcomeId: number): Promise<number[]> {
+  async getOutcomesLinkedToCriteria(outcomeId: string): Promise<string[]> {
     // Find which criteria have this specific outcome linked to them
     const links = await db.select().from(criteriaOutcomes).where(eq(criteriaOutcomes.outcomeId, outcomeId));
     return links.map((link) => link.criteriaId);
   }
 
-  async getActionsLinkedToOutcome(actionId: number): Promise<number[]> {
+  async getActionsLinkedToOutcome(actionId: string): Promise<string[]> {
     // Find which outcomes have this specific action linked to them
     const links = await db.select().from(outcomeActions).where(eq(outcomeActions.actionId, actionId));
     return links.map((link) => link.outcomeId);
   }
 
   // Helper methods to link one item to multiple products
-  async linkComponentToProducts(componentId: number, productIds: number[]): Promise<void> {
+  async linkComponentToProducts(componentId: string, productIds: string[]): Promise<void> {
     // First delete existing product relationships for this component
     await pool.query('DELETE FROM product_components WHERE component_id = $1', [componentId]);
 
@@ -552,7 +552,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkCriteriaToProducts(criteriaId: number, productIds: number[]): Promise<void> {
+  async linkCriteriaToProducts(criteriaId: string, productIds: string[]): Promise<void> {
     // First delete existing product relationships for this criteria
     await db.delete(productCriteria).where(eq(productCriteria.criteriaId, criteriaId));
 
@@ -566,7 +566,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkOutcomeToProducts(outcomeId: number, productIds: number[]): Promise<void> {
+  async linkOutcomeToProducts(outcomeId: string, productIds: string[]): Promise<void> {
     // First delete existing product relationships for this outcome
     await db.delete(productOutcomes).where(eq(productOutcomes.outcomeId, outcomeId));
 
@@ -580,7 +580,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async linkActionToProducts(actionId: number, productIds: number[]): Promise<void> {
+  async linkActionToProducts(actionId: string, productIds: string[]): Promise<void> {
     // First delete existing product relationships for this action
     await db.delete(productActions).where(eq(productActions.actionId, actionId));
 
@@ -594,7 +594,7 @@ export class ProductsStorageMixin {
     }
   }
 
-  async getValueMappingById(id: number): Promise<any> {
+  async getValueMappingById(id: string): Promise<any> {
     const result = await pool.query(
       `SELECT id, is_system as "isSystem" FROM value_mappings WHERE id = $1 AND ${demoModeSql("value_mappings")}`,
       [id]
@@ -613,7 +613,7 @@ export class ProductsStorageMixin {
                   vm.updated_by as "updatedBy", vm.updated_at as "updatedAt",
                   u.first_name as "creatorFirstName", u.last_name as "creatorLastName", u.email as "creatorEmail",
                   uu.first_name as "updatedByFirstName", uu.last_name as "updatedByLastName", uu.email as "updatedByEmail",
-                  COALESCE(ARRAY_AGG(pvm.product_id) FILTER (WHERE pvm.product_id IS NOT NULL), ARRAY[]::integer[]) as "solutionIds"
+                  COALESCE(ARRAY_AGG(pvm.product_id) FILTER (WHERE pvm.product_id IS NOT NULL), ARRAY[]::uuid[]) as "solutionIds"
            FROM value_mappings vm
            LEFT JOIN users u ON u.id = vm.created_by
            LEFT JOIN users uu ON uu.id = vm.updated_by
@@ -645,7 +645,7 @@ export class ProductsStorageMixin {
     return newMapping;
   }
 
-  async updateValueMapping(id: number, updates: any): Promise<any> {
+  async updateValueMapping(id: string, updates: any): Promise<any> {
     const updateData: any = {};
     if (updates.name !== undefined) updateData.name = updates.name;
     if (updates.description !== undefined) updateData.description = updates.description;
@@ -669,12 +669,12 @@ export class ProductsStorageMixin {
     return updated;
   }
 
-  async deleteValueMapping(id: number): Promise<void> {
+  async deleteValueMapping(id: string): Promise<void> {
     await db.delete(productValueMappings).where(eq(productValueMappings.valueMappingId, id));
     await db.delete(valueMappings).where(eq(valueMappings.id, id));
   }
 
-  async linkValueMappingToProducts(valueMappingId: number, productIds: number[]): Promise<void> {
+  async linkValueMappingToProducts(valueMappingId: string, productIds: string[]): Promise<void> {
     await db.delete(productValueMappings).where(eq(productValueMappings.valueMappingId, valueMappingId));
     if (productIds.length > 0) {
       const relationships = productIds.map(productId => ({ productId, valueMappingId }));

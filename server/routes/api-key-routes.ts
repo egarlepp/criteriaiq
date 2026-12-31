@@ -10,6 +10,7 @@
 //                                        Body: { label, preset? | scopes?, expiresAt? }
 //   DELETE /api/admin/api-keys/:id    — revoke (soft-delete; is_active = false)
 
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -111,8 +112,8 @@ export function registerApiKeyRoutes(app: Express) {
           return res.status(403).json({ message: "Admin access required" });
         }
 
-        const id = parseInt(req.params.id, 10);
-        if (isNaN(id)) {
+        const id = req.params.id as string;
+        if (!isUuid(id)) {
           return res.status(400).json({ message: "Invalid key ID" });
         }
 

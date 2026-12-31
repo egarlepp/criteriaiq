@@ -51,7 +51,7 @@ export class DemoVisitorError extends Error {
 /** What a sign-in gets back: who came in, and when their access ends. */
 export interface AdmittedVisitor {
   userId: string;
-  visitorId: number;
+  visitorId: string;
   name: string;
   accessEndsAt: Date;
 }
@@ -149,7 +149,7 @@ export async function listDemoVisitors(now = new Date()): Promise<DemoVisitorVie
 export async function createVisitorLink(
   args: { name: string; days: number; actorId: string },
   now = new Date(),
-): Promise<{ id: number; name: string; token: string; expiresAt: string }> {
+): Promise<{ id: string; name: string; token: string; expiresAt: string }> {
   const name = args.name.trim();
   if (!name || name.length > VISITOR_NAME_MAX) {
     throw new DemoVisitorError("visitor_name_invalid", 400, `Enter a name of up to ${VISITOR_NAME_MAX} characters.`);
@@ -176,7 +176,7 @@ export async function createVisitorLink(
 }
 
 /** Deletes the stored sessions of these visitors. */
-async function deleteVisitorSessions(visitorIds: number[]): Promise<void> {
+async function deleteVisitorSessions(visitorIds: string[]): Promise<void> {
   for (const id of visitorIds) {
     await db.delete(sessions).where(sql`${sessions.sess}->'demoVisitor'->>'id' = ${String(id)}`);
   }
@@ -188,7 +188,7 @@ async function deleteVisitorSessions(visitorIds: number[]): Promise<void> {
  * stops them coming back. Null when there is no such open visitor.
  */
 export async function revokeDemoVisitor(
-  id: number,
+  id: string,
   now = new Date(),
 ): Promise<{ name: string; source: DemoVisitorView["source"] } | null> {
   const [row] = await db
@@ -236,7 +236,7 @@ export async function redeemVisitorLink(token: string, now = new Date()): Promis
 }
 
 /** Whether a session this visitor opened at `startedAt` may go on. */
-export async function visitorSessionOpen(visitorId: number, startedAt: number): Promise<boolean> {
+export async function visitorSessionOpen(visitorId: string, startedAt: number): Promise<boolean> {
   const [row] = await db
     .select({ signedOutAt: demoVisitors.signedOutAt })
     .from(demoVisitors)

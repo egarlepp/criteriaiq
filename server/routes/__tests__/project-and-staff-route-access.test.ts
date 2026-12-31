@@ -16,13 +16,15 @@ import multer from "multer";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
+const { testId } = await vi.hoisted(() => import("../../../test/ids"));
+
 const state = vi.hoisted(() => ({
   user: { id: "c1", role: "Customer", email: "c@example.com" },
   /** Projects the restricted roles in these tests can open. */
-  openable: [1] as number[],
+  openable: [testId(1)] as string[],
   rows: [] as unknown[][],
   writes: [] as string[],
-  accountIds: [10] as number[],
+  accountIds: [testId(10)] as string[],
   tabs: {} as Record<string, boolean>,
 }));
 
@@ -49,10 +51,10 @@ const { dbMock, storageMock } = vi.hoisted(() => {
   const fixed: Record<string, unknown> = {
     db,
     getProjectAccessRows: async () =>
-      [1, 2].map((id) => ({ id, additionalAccess: state.openable.includes(id) ? [{ userId: state.user.id, permission: "View" }] : [] })),
-    getCustomer: async (id: number) => ({ id, contactUsers: [], approvedEmailDomains: [] }),
-    getProjectById: async (id: number) => ({ id, deliverablesVisibility: { cardVisible: true, tabs: state.tabs } }),
-    getPoc: async (id: number) => ({ id, customerArtifacts: [] }),
+      [testId(1), testId(2)].map((id) => ({ id, additionalAccess: state.openable.includes(id) ? [{ userId: state.user.id, permission: "View" }] : [] })),
+    getCustomer: async (id: string) => ({ id, contactUsers: [], approvedEmailDomains: [] }),
+    getProjectById: async (id: string) => ({ id, deliverablesVisibility: { cardVisible: true, tabs: state.tabs } }),
+    getPoc: async (id: string) => ({ id, customerArtifacts: [] }),
     getUserPermissions: async () => [],
     updatePoc: async () => { state.writes.push("updatePoc"); },
     deleteTag: async () => { state.writes.push("deleteTag"); },
@@ -68,7 +70,7 @@ const { dbMock, storageMock } = vi.hoisted(() => {
 vi.mock("../../storage", () => ({ storage: storageMock, seedDefaultRoles: vi.fn() }));
 vi.mock("../../db", () => ({ db: dbMock, pool: {} }));
 vi.mock("../../lib/project-access", () => {
-  const access = async (_id: string, role: string, _email: string, projectId: number) =>
+  const access = async (_id: string, role: string, _email: string, projectId: string) =>
     ["Admin", "Engineer"].includes(role) || state.openable.includes(projectId);
   return { hasProjectAccess: vi.fn(access), hasProjectEditAccess: vi.fn(access) };
 });
@@ -150,11 +152,11 @@ afterAll(async () => {
 
 beforeEach(() => {
   as("Customer");
-  state.openable = [1];
+  state.openable = [testId(1)];
   state.rows = [];
   state.tabs = {};
   state.writes = [];
-  state.accountIds = [10];
+  state.accountIds = [testId(10)];
 });
 
 function as(role: string) {
@@ -176,22 +178,22 @@ const EXTERNAL = ["Customer", "Partner", "Guest"];
 const STAFF = [
   "GET /api/gaps",
   "POST /api/gaps",
-  "PATCH /api/gaps/5",
-  "DELETE /api/gaps/5",
+  `PATCH /api/gaps/${testId(5)}`,
+  `DELETE /api/gaps/${testId(5)}`,
   "GET /api/technology-spaces",
   "POST /api/technology-spaces",
-  "PUT /api/technology-spaces/1",
-  "DELETE /api/technology-spaces/1",
+  `PUT /api/technology-spaces/${testId(1)}`,
+  `DELETE /api/technology-spaces/${testId(1)}`,
   "GET /api/competitors",
   "GET /api/competitors/analytics/summary",
-  "GET /api/competitors/1",
+  `GET /api/competitors/${testId(1)}`,
   "POST /api/competitors",
-  "PUT /api/competitors/1",
-  "DELETE /api/competitors/1",
-  "POST /api/competitors/1/links",
+  `PUT /api/competitors/${testId(1)}`,
+  `DELETE /api/competitors/${testId(1)}`,
+  `POST /api/competitors/${testId(1)}/links`,
   "POST /api/project-competitors",
-  "PUT /api/project-competitors/1",
-  "DELETE /api/project-competitors/1",
+  `PUT /api/project-competitors/${testId(1)}`,
+  `DELETE /api/project-competitors/${testId(1)}`,
   "GET /api/dashboard/stats",
   "GET /api/dashboard/map-stats",
   "GET /api/metrics/history/kpi.x",
@@ -200,23 +202,23 @@ const STAFF = [
   "GET /api/metrics/current/kpi.x",
   "GET /api/map/dashboard-metrics",
   "GET /api/map/dashboard-projects",
-  "GET /api/customers/10/competitors",
-  "GET /api/customers/10/approved-domains",
+  `GET /api/customers/${testId(10)}/competitors`,
+  `GET /api/customers/${testId(10)}/approved-domains`,
   "POST /api/projects",
   "POST /api/projects/kanban/audit",
   "GET /api/tags",
   "GET /api/tags/system",
   "POST /api/tags",
-  "PATCH /api/tags/1",
-  "DELETE /api/tags/1",
+  `PATCH /api/tags/${testId(1)}`,
+  `DELETE /api/tags/${testId(1)}`,
   "GET /api/email-templates",
-  "GET /api/email-templates/1",
+  `GET /api/email-templates/${testId(1)}`,
   "GET /api/email-templates/key/welcome",
-  "GET /api/email-templates/1/preview",
+  `GET /api/email-templates/${testId(1)}/preview`,
   "POST /api/email-templates/preview",
   "GET /api/email-automation/triggers",
   "GET /api/email-automation/rules",
-  "GET /api/email-automation/rules/1",
+  `GET /api/email-automation/rules/${testId(1)}`,
   "GET /api/email-automation/stats",
   "GET /api/email-automation/execution-feed",
   "GET /api/email-automation/action-types",
@@ -226,7 +228,7 @@ const STAFF = [
 const STAFF_PROJECT = [
   "GET /api/projects/:p/available-gaps",
   "POST /api/projects/:p/link-gaps",
-  "DELETE /api/projects/:p/unlink-gap/3",
+  `DELETE /api/projects/:p/unlink-gap/${testId(3)}`,
   "GET /api/projects/:p/audit",
   "GET /api/projects/:p/audit/count",
   "GET /api/projects/:p/activity",
@@ -236,14 +238,14 @@ const STAFF_PROJECT = [
 
 const ADMIN = [
   "GET /api/db-connections",
-  "POST /api/db-connections/1/test",
+  `POST /api/db-connections/${testId(1)}/test`,
   "POST /api/db-connections/test-url",
   "POST /api/metrics/snapshot",
   "POST /api/test-email",
 ];
 
 describe("staff-only routes", () => {
-  it.each([...STAFF, ...STAFF_PROJECT.map((r) => r.replace(":p", "1")), ...ADMIN, "POST /api/email-templates/1/send-test"])(
+  it.each([...STAFF, ...STAFF_PROJECT.map((r) => r.replace(":p", testId(1))), ...ADMIN, `POST /api/email-templates/${testId(1)}/send-test`])(
     "%s refuses outside users, even on their own project",
     async (route) => {
       for (const role of EXTERNAL) {
@@ -271,117 +273,117 @@ describe("staff-only routes", () => {
 describe("routes that name a project", () => {
   it.each(STAFF_PROJECT)("%s needs access to the project", async (route) => {
     as("Sales");
-    expect((await send(route.replace(":p", "2"))).status).toBe(403);
+    expect((await send(route.replace(":p", testId(2)))).status).toBe(403);
     expect(state.writes).toEqual([]);
-    expect((await send(route.replace(":p", "1"))).status).not.toBe(403);
+    expect((await send(route.replace(":p", testId(1)))).status).not.toBe(403);
     as("Engineer");
-    expect((await send(route.replace(":p", "2"))).status).not.toBe(403);
+    expect((await send(route.replace(":p", testId(2)))).status).not.toBe(403);
   });
 
-  it("answers 400 for a project id that isn't a number", async () => {
+  it("answers 400 for a malformed project id", async () => {
     as("Engineer");
     expect((await send("GET /api/projects/abc/audit")).status).toBe(400);
   });
 
   it("lets a customer add a file only to a project they can open", async () => {
     const file = { fileName: "a.txt", fileType: "text/plain", fileData: "x" };
-    expect((await send("POST /api/projects/2/customer-artifacts", file)).status).toBe(403);
+    expect((await send(`POST /api/projects/${testId(2)}/customer-artifacts`, file)).status).toBe(403);
     expect(state.writes).toEqual([]);
     state.tabs = { artifacts: false };
-    expect((await send("POST /api/projects/1/customer-artifacts", file)).status).toBe(403);
+    expect((await send(`POST /api/projects/${testId(1)}/customer-artifacts`, file)).status).toBe(403);
     expect(state.writes).toEqual([]);
     state.tabs = {};
-    expect((await send("POST /api/projects/1/customer-artifacts", file)).status).toBe(200);
+    expect((await send(`POST /api/projects/${testId(1)}/customer-artifacts`, file)).status).toBe(200);
     expect(state.writes).toEqual(["updatePoc"]);
   });
 });
 
 describe("GET /api/projects/:id/gaps", () => {
-  const project = [{ id: 1, customerName: "Acme", solutionName: "S" }];
+  const project = [{ id: testId(1), customerName: "Acme", solutionName: "S" }];
 
   it("refuses an outside user until the tab is shared", async () => {
     for (const tabs of [{}, { gaps: false }]) {
       state.tabs = tabs;
       state.rows = [project];
-      expect((await send("GET /api/projects/1/gaps")).status).toBe(403);
+      expect((await send(`GET /api/projects/${testId(1)}/gaps`)).status).toBe(403);
     }
   });
 
   it("refuses an outside user on another project, shared or not", async () => {
     state.tabs = { gaps: true };
     state.rows = [project];
-    expect((await send("GET /api/projects/2/gaps")).status).toBe(403);
+    expect((await send(`GET /api/projects/${testId(2)}/gaps`)).status).toBe(403);
   });
 
   it("gives an outside user only the gaps logged on the project", async () => {
     state.tabs = { gaps: true };
-    state.rows = [project, [{ id: 10 }], [{ gap: { id: 5, projectId: 1 } }], [{ gap: { id: 6, projectId: 2 }, linkId: 1 }]];
-    const body = await (await send("GET /api/projects/1/gaps")).json();
-    expect(body.projectGaps.map((g: { id: number }) => g.id)).toEqual([5]);
+    state.rows = [project, [{ id: testId(10) }], [{ gap: { id: testId(5), projectId: testId(1) } }], [{ gap: { id: testId(6), projectId: testId(2) }, linkId: testId(1) }]];
+    const body = await (await send(`GET /api/projects/${testId(1)}/gaps`)).json();
+    expect(body.projectGaps.map((g: { id: string }) => g.id)).toEqual([testId(5)]);
     expect(body.relatedAccountGaps).toEqual([]);
   });
 
   it("gives staff linked gaps, and related gaps from projects they can open", async () => {
     const rows = () => [
       project,
-      [{ id: 10 }],
-      [{ gap: { id: 5, projectId: 1 } }],
-      [{ gap: { id: 6, projectId: 2 }, linkId: 1 }],
-      [{ gap: { id: 7, projectId: 2 } }],
+      [{ id: testId(10) }],
+      [{ gap: { id: testId(5), projectId: testId(1) } }],
+      [{ gap: { id: testId(6), projectId: testId(2) }, linkId: testId(1) }],
+      [{ gap: { id: testId(7), projectId: testId(2) } }],
     ];
     as("Engineer");
     state.rows = rows();
-    const engineer = await (await send("GET /api/projects/1/gaps")).json();
-    expect(engineer.projectGaps.map((g: { id: number }) => g.id)).toEqual([5, 6]);
-    expect(engineer.relatedAccountGaps.map((g: { id: number }) => g.id)).toEqual([7]);
+    const engineer = await (await send(`GET /api/projects/${testId(1)}/gaps`)).json();
+    expect(engineer.projectGaps.map((g: { id: string }) => g.id)).toEqual([testId(5), testId(6)]);
+    expect(engineer.relatedAccountGaps.map((g: { id: string }) => g.id)).toEqual([testId(7)]);
     as("Sales");
     state.rows = rows();
-    const sales = await (await send("GET /api/projects/1/gaps")).json();
+    const sales = await (await send(`GET /api/projects/${testId(1)}/gaps`)).json();
     expect(sales.relatedAccountGaps).toEqual([]);
   });
 });
 
 describe("gap lists and changes by staff", () => {
   it("lists only gaps on projects the viewer can open, plus gaps with no project", async () => {
-    const rows = [{ gap: { id: 1, projectId: 1 } }, { gap: { id: 2, projectId: 2 } }, { gap: { id: 3, projectId: null } }];
+    const rows = [{ gap: { id: testId(1), projectId: testId(1) } }, { gap: { id: testId(2), projectId: testId(2) } }, { gap: { id: testId(3), projectId: null } }];
     as("Sales");
     state.rows = [rows];
-    expect((await (await send("GET /api/gaps")).json()).map((g: { id: number }) => g.id)).toEqual([1, 3]);
+    expect((await (await send("GET /api/gaps")).json()).map((g: { id: string }) => g.id)).toEqual([testId(1), testId(3)]);
     as("Engineer");
     state.rows = [rows];
-    expect((await (await send("GET /api/gaps")).json()).map((g: { id: number }) => g.id)).toEqual([1, 2, 3]);
+    expect((await (await send("GET /api/gaps")).json()).map((g: { id: string }) => g.id)).toEqual([1, 2, 3].map(testId));
   });
 
   it("refuses to change, move or delete a gap on a project the viewer can't open", async () => {
     as("Sales");
-    state.rows = [[{ projectId: 2 }]];
-    expect((await send("PATCH /api/gaps/5", { gapName: "Missing SCIM support" })).status).toBe(403);
-    state.rows = [[{ projectId: 1 }]];
-    expect((await send("PATCH /api/gaps/5", { projectId: 2 })).status).toBe(403);
-    state.rows = [[{ projectId: 2 }]];
-    expect((await send("DELETE /api/gaps/5")).status).toBe(403);
+    state.rows = [[{ projectId: testId(2) }]];
+    expect((await send(`PATCH /api/gaps/${testId(5)}`, { gapName: "Missing SCIM support" })).status).toBe(403);
+    state.rows = [[{ projectId: testId(1) }]];
+    expect((await send(`PATCH /api/gaps/${testId(5)}`, { projectId: testId(2) })).status).toBe(403);
+    state.rows = [[{ projectId: testId(2) }]];
+    expect((await send(`DELETE /api/gaps/${testId(5)}`)).status).toBe(403);
     expect(state.writes).toEqual([]);
   });
 
   it("refuses to log a gap on a project the viewer can't open", async () => {
     as("Sales");
     const gap = { gapName: "Missing SCIM support", impactedSolution: "S", description: "No SCIM provisioning yet" };
-    expect((await send("POST /api/gaps", { ...gap, projectId: 2 })).status).toBe(403);
+    expect((await send("POST /api/gaps", { ...gap, projectId: testId(2) })).status).toBe(403);
     expect(state.writes).toEqual([]);
-    expect((await send("POST /api/gaps", { ...gap, projectId: 1 })).status).toBe(201);
+    expect((await send("POST /api/gaps", { ...gap, projectId: testId(1) })).status).toBe(201);
   });
 
   it("refuses to link a gap from a project the viewer can't open", async () => {
     as("Sales");
-    state.rows = [[{ id: 1 }], [{ projectId: 2 }]];
-    expect((await send("POST /api/projects/1/link-gaps", { gapIds: [5] })).status).toBe(403);
+    state.rows = [[{ id: testId(1) }], [{ projectId: testId(2) }]];
+    expect((await send(`POST /api/projects/${testId(1)}/link-gaps`, { gapIds: [testId(5)] })).status).toBe(403);
     expect(state.writes).toEqual([]);
   });
 
   it("changes a gap on an openable project", async () => {
     as("Sales");
-    state.rows = [[{ projectId: 1 }], [{ id: 5, gapName: "Missing SCIM support" }]];
-    expect((await send("PATCH /api/gaps/5", { gapName: "Missing SCIM support" })).status).toBe(200);
+    state.rows = [[{ projectId: testId(1) }], [{ id: testId(5), gapName: "Missing SCIM support" }]];
+    expect((await send(`PATCH /api/gaps/${testId(5)}`, { gapName: "Missing SCIM support" })).status).toBe(200);
     expect(state.writes).toEqual(["update"]);
   });
 });
@@ -389,20 +391,20 @@ describe("gap lists and changes by staff", () => {
 describe("project competitor rows", () => {
   it("can't be changed or removed on a project the viewer can't open", async () => {
     as("Sales");
-    state.rows = [[{ projectId: 2 }]];
-    expect((await send("PUT /api/project-competitors/1", { projectId: 1 })).status).toBe(403);
-    state.rows = [[{ projectId: 2 }]];
-    expect((await send("DELETE /api/project-competitors/1")).status).toBe(403);
+    state.rows = [[{ projectId: testId(2) }]];
+    expect((await send(`PUT /api/project-competitors/${testId(1)}`, { projectId: testId(1) })).status).toBe(403);
+    state.rows = [[{ projectId: testId(2) }]];
+    expect((await send(`DELETE /api/project-competitors/${testId(1)}`)).status).toBe(403);
     expect(state.writes).toEqual([]);
   });
 });
 
 describe("GET /api/map/dashboard-projects", () => {
   it("lists only the projects a restricted role can open", async () => {
-    const rows = [{ id: 1, name: "A" }, { id: 2, name: "B" }];
+    const rows = [{ id: testId(1), name: "A" }, { id: testId(2), name: "B" }];
     as("CX");
     state.rows = [rows];
-    expect((await (await send("GET /api/map/dashboard-projects")).json()).map((p: { id: number }) => p.id)).toEqual([1]);
+    expect((await (await send("GET /api/map/dashboard-projects")).json()).map((p: { id: string }) => p.id)).toEqual([testId(1)]);
     as("Engineer");
     state.rows = [rows];
     expect(await (await send("GET /api/map/dashboard-projects")).json()).toHaveLength(2);
@@ -413,10 +415,10 @@ describe("GET /api/customers/:id/customer-users", () => {
   it("answers an outside user only for their own account", async () => {
     for (const role of EXTERNAL) {
       as(role);
-      expect((await send("GET /api/customers/11/customer-users")).status).toBe(404);
-      expect((await send("GET /api/customers/10/customer-users")).status).toBe(200);
+      expect((await send(`GET /api/customers/${testId(11)}/customer-users`)).status).toBe(404);
+      expect((await send(`GET /api/customers/${testId(10)}/customer-users`)).status).toBe(200);
     }
     as("Sales");
-    expect((await send("GET /api/customers/11/customer-users")).status).toBe(200);
+    expect((await send(`GET /api/customers/${testId(11)}/customer-users`)).status).toBe(200);
   });
 });

@@ -305,7 +305,7 @@ export class MetricSnapshotService {
       db.select().from(mapTasks),
     ]);
     const realProjectIds = new Set(allProjects.map((p) => p.id));
-    const onRealProject = (row: { projectId: number | null }) =>
+    const onRealProject = (row: { projectId: string | null }) =>
       row.projectId !== null && realProjectIds.has(row.projectId);
 
     return {

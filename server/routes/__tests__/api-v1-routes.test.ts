@@ -10,20 +10,22 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { checkApiKeyAccess } from "../../auth/apiKeyScopes";
 
+const { testId } = await vi.hoisted(() => import("../../../test/ids"));
+
 const OPP_15 = "006A0000004kzLq";
 const OPP_18 = "006A0000004kzLqIAI";
 const EVAL_15 = "a0X5e00000AbCdE";
 
 const state = vi.hoisted(() => ({
   user: { id: "admin-1", role: "Admin", email: "admin@example.com" } as { id: string; role: string; email: string },
-  allowed: new Set<number>([1, 2, 3]),
+  allowed: new Set<string>([1, 2, 3].map(testId)),
   apiKey: false,
 }));
 
-function row(id: number, overrides: Record<string, unknown> = {}) {
+function row(n: number, overrides: Record<string, unknown> = {}) {
   return {
-    id,
-    name: `Project ${id}`,
+    id: testId(n),
+    name: `Project ${n}`,
     customerName: "Acme",
     solutionName: "Data Security",
     opportunityName: null,
@@ -90,7 +92,7 @@ beforeAll(async () => {
   const app = express();
   app.use((req, _res, next) => {
     Object.assign(req, { session: { user: state.user } });
-    if (state.apiKey) Object.assign(req, { apiKeyContext: { keyId: 7, label: "VectorIQ", scopes: ["people:read"] } });
+    if (state.apiKey) Object.assign(req, { apiKeyContext: { keyId: testId(7), label: "VectorIQ", scopes: ["people:read"] } });
     next();
   });
   registerApiV1Routes(app);
@@ -103,14 +105,14 @@ afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 beforeEach(() => {
   state.user = { id: "admin-1", role: "Admin", email: "admin@example.com" };
-  state.allowed = new Set([1, 2, 3]);
+  state.allowed = new Set([1, 2, 3].map(testId));
   state.apiKey = false;
   vi.clearAllMocks();
   storageMock.getUserByEmail.mockImplementation(async (email: string) => PEOPLE[email.toLowerCase()] ?? null);
   storageMock.getPersonSummaryData.mockImplementation(async () => ({
     projects: [
       {
-        id: 1,
+        id: testId(1),
         status: "completed",
         startDate: new Date("2026-01-05T00:00:00Z"),
         completedDate: new Date("2026-03-01T00:00:00Z"),
@@ -122,8 +124,8 @@ beforeEach(() => {
         opportunityEngineerId: null,
       },
     ],
-    outcomes: [{ projectId: 1, outcomeType: "won" }],
-    criteria: [{ projectId: 1, status: "complete", count: 4 }],
+    outcomes: [{ projectId: testId(1), outcomeType: "won" }],
+    criteria: [{ projectId: testId(1), status: "complete", count: 4 }],
   }));
   storageMock.getProjectSummaryRows.mockImplementation(
     async (filter: { ids?: number[]; crmOpportunityIds?: string[]; evaluationId?: string }) =>
@@ -143,15 +145,15 @@ async function get(path: string) {
 
 describe("GET /api/v1/projects/:id/summary", () => {
   it("returns one project's summary under data", async () => {
-    const { status, body } = await get("/api/v1/projects/1/summary");
+    const { status, body } = await get(`/api/v1/projects/${testId(1)}/summary`);
     expect(status).toBe(200);
-    expect(body.data).toMatchObject({ version: 1, id: 1, url: "https://ciq.example.com/project/1" });
+    expect(body.data).toMatchObject({ version: 1, id: testId(1), url: `https://ciq.example.com/project/${testId(1)}` });
   });
 
   it("answers 404 for a missing project and for one the caller can't open", async () => {
-    expect((await get("/api/v1/projects/99/summary")).status).toBe(404);
-    state.allowed = new Set([2]);
-    expect((await get("/api/v1/projects/1/summary")).status).toBe(404);
+    expect((await get(`/api/v1/projects/${testId(99)}/summary`)).status).toBe(404);
+    state.allowed = new Set([testId(2)]);
+    expect((await get(`/api/v1/projects/${testId(1)}/summary`)).status).toBe(404);
   });
 
   it("rejects a malformed id", async () => {
@@ -162,7 +164,7 @@ describe("GET /api/v1/projects/:id/summary", () => {
   it("refuses Customer, Guest and Partner sessions", async () => {
     for (const role of ["Customer", "Guest", "Partner"]) {
       state.user = { id: "ext-1", role, email: "x@example.com" };
-      expect((await get("/api/v1/projects/1/summary")).status).toBe(403);
+      expect((await get(`/api/v1/projects/${testId(1)}/summary`)).status).toBe(403);
     }
   });
 });
@@ -171,7 +173,7 @@ describe("GET /api/v1/projects/summary", () => {
   it("finds projects by a 15- or 18-character opportunity id", async () => {
     const short = await get(`/api/v1/projects/summary?crmOpportunityId=${OPP_15}`);
     expect(short.status).toBe(200);
-    expect(short.body.data.map((s: { id: number }) => s.id)).toEqual([1, 2]);
+    expect(short.body.data.map((s: { id: number }) => s.id)).toEqual([testId(1), testId(2)]);
     expect(storageMock.getProjectSummaryRows).toHaveBeenCalledWith(
       expect.objectContaining({ crmOpportunityIds: [OPP_18] }),
       expect.any(Number),
@@ -180,14 +182,14 @@ describe("GET /api/v1/projects/summary", () => {
 
   it("re-checks evaluationId exactly", async () => {
     const { body } = await get(`/api/v1/projects/summary?evaluationId=${EVAL_15}`);
-    expect(body.data.map((s: { id: number }) => s.id)).toEqual([1]);
+    expect(body.data.map((s: { id: number }) => s.id)).toEqual([testId(1)]);
   });
 
   it("drops projects the caller can't open", async () => {
     state.user = { id: "sales-1", role: "Sales", email: "s@example.com" };
-    state.allowed = new Set([2]);
+    state.allowed = new Set([testId(2)]);
     const { body } = await get(`/api/v1/projects/summary?crmOpportunityId=${OPP_18}`);
-    expect(body.data.map((s: { id: number }) => s.id)).toEqual([2]);
+    expect(body.data.map((s: { id: number }) => s.id)).toEqual([testId(2)]);
   });
 
   it("requires a CRM filter and rejects malformed ids", async () => {
@@ -199,10 +201,10 @@ describe("GET /api/v1/projects/summary", () => {
 
 describe("API key scopes", () => {
   it("allows projects:read on reads and refuses every write", () => {
-    expect(checkApiKeyAccess(["projects:read"], "GET", "/api/v1/projects/1/summary")).toEqual({ allowed: true });
+    expect(checkApiKeyAccess(["projects:read"], "GET", `/api/v1/projects/${testId(1)}/summary`)).toEqual({ allowed: true });
     expect(checkApiKeyAccess(["projects:read"], "GET", "/api/v1/projects/summary")).toEqual({ allowed: true });
-    expect(checkApiKeyAccess(["customers:read"], "GET", "/api/v1/projects/1/summary").allowed).toBe(false);
-    expect(checkApiKeyAccess(["projects:read", "projects:write"], "POST", "/api/v1/projects/1/summary").allowed).toBe(false);
+    expect(checkApiKeyAccess(["customers:read"], "GET", `/api/v1/projects/${testId(1)}/summary`).allowed).toBe(false);
+    expect(checkApiKeyAccess(["projects:read", "projects:write"], "POST", `/api/v1/projects/${testId(1)}/summary`).allowed).toBe(false);
   });
 });
 
@@ -261,13 +263,13 @@ describe("people:read scope", () => {
 describe("GET /api/v1/solutions", () => {
   const SOLUTIONS = [
     {
-      id: 4,
+      id: testId(4),
       name: "Acme Vault",
       iconName: "ShieldCheck",
       graphicUrl: "/api/files/system/solution-icons/vault.png",
       solutionType: "Solution",
       description: "Keeps secrets safe",
-      components: [{ id: 9, name: "Cloud", description: null }],
+      components: [{ id: testId(9), name: "Cloud", description: null }],
     },
   ];
 
@@ -277,12 +279,12 @@ describe("GET /api/v1/solutions", () => {
     expect(status).toBe(200);
     expect(body.data).toEqual([
       {
-        id: 4,
+        id: testId(4),
         name: "Acme Vault",
         solutionType: "Solution",
         description: "Keeps secrets safe",
         iconName: "ShieldCheck",
-        components: [{ id: 9, name: "Cloud", description: null }],
+        components: [{ id: testId(9), name: "Cloud", description: null }],
       },
     ]);
   });

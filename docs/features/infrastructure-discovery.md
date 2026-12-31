@@ -46,7 +46,7 @@ Nothing is attached automatically, not even the default profile.
 `resolveProjectInfrastructureProfile` runs on `POST /api/projects`,
 `PUT /api/projects/:id` and `PATCH /api/projects/:id`:
 
-- `infrastructureProfileId` accepts a positive integer (or numeric string),
+- `infrastructureProfileId` accepts a profile id (a UUID),
   or `null` / `""` to detach. Anything else is a 400
   (`invalid_infrastructure_profile`).
 - A newly attached profile must exist (`infrastructure_profile_not_found`)

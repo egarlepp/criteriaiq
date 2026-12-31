@@ -5,6 +5,7 @@
  * Automation's former Schedules tab; the "Workflow schedules" job in the
  * system list is what checks them every minute.
  */
+import { shortId } from "@shared/ids";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -41,7 +42,7 @@ function scheduleDetails(schedule: WorkflowSchedule, t: TFunction): string {
   const config = schedule.actionConfig ?? {};
   switch (schedule.actionType) {
     case "email_digest":
-      return schedule.ruleName || t("scheduler.workflow.details.rule", { id: schedule.ruleId ?? "?" });
+      return schedule.ruleName || t("scheduler.workflow.details.rule", { id: schedule.ruleId ? shortId(schedule.ruleId) : "?" });
     case "database_cleanup":
       return t("scheduler.workflow.details.retention", { count: config.retentionDays || 90 });
     case "report_generation":
@@ -88,7 +89,7 @@ export function WorkflowSchedulesCard({ canEdit }: { canEdit: boolean }) {
   const schedules = useMemo(
     () =>
       sortRows(
-        (Array.isArray(data) ? data : data?.schedules ?? []).slice().sort((a, b) => a.id - b.id),
+        (Array.isArray(data) ? data : data?.schedules ?? []).slice(),
         sortConfig,
         {
           action: (s) => actionName(s),

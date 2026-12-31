@@ -9,7 +9,7 @@ export interface UserProfile {
   email: string;
   firstName?: string;
   lastName?: string;
-  accountId?: number | null;
+  accountId?: string | null;
   title?: string;
   region?: string;
   department?: string;
@@ -56,7 +56,7 @@ export const profileSchema = z.object({
   firstName: z.string().optional(),
   lastName: z.string().optional(),
   company: z.string().optional(),
-  accountId: z.number().nullable().optional(),
+  accountId: z.uuid().nullable().optional(),
   title: z.string().optional(),
   region: z.string().optional(),
   department: z.string().optional(),

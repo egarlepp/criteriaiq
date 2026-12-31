@@ -42,7 +42,7 @@ interface OutcomeConfigurationManagerProps {
 }
 
 interface StatusOption {
-  id: number;
+  id: string;
   name: string;
   color: string;
   isActive?: boolean | null;

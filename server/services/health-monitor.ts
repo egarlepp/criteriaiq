@@ -120,7 +120,7 @@ export interface EmailHealthResult extends HealthCheckResult {
     error: string | null;
   };
   recentFailures: Array<{
-    id: number;
+    id: string;
     recipient: string;
     subject: string;
     error: string;
@@ -720,7 +720,7 @@ export class HealthMonitor {
       // Most recent email_logs entry (all-time) — used to derive a "last
       // known good" delivery status on the health tab without a live probe.
       const lastSendResult = await db.execute(sql`
-        SELECT success, sent_at, error FROM email_logs WHERE is_demo = false ORDER BY id DESC LIMIT 1
+        SELECT success, sent_at, error FROM email_logs WHERE is_demo = false ORDER BY sent_at DESC LIMIT 1
       `);
       const lastSendRow = lastSendResult.rows[0] as any;
       const lastSendStatus = lastSendRow

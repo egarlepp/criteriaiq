@@ -35,7 +35,7 @@ function asKind(value: string | null): SubteamKind | null {
 }
 
 /** Removes a person's subteam places in the given teams. */
-async function dropSubteamPlaces(tx: Tx, userIds: string[], teamIds: number[]): Promise<void> {
+async function dropSubteamPlaces(tx: Tx, userIds: string[], teamIds: string[]): Promise<void> {
   if (userIds.length === 0 || teamIds.length === 0) return;
   const inTeams = tx.select({ id: subteams.id }).from(subteams).where(inArray(subteams.teamId, teamIds));
   await tx
@@ -52,7 +52,7 @@ async function repairDefaults(tx: Tx, userIds: string[]): Promise<void> {
     .where(inArray(teamMembers.userId, userIds))
     .orderBy(asc(teamMembers.createdAt), asc(teamMembers.teamId));
   const hasDefault = new Set(rows.filter((r) => r.isDefault).map((r) => r.userId));
-  const firstTeam = new Map<string, number>();
+  const firstTeam = new Map<string, string>();
   for (const r of rows) if (!firstTeam.has(r.userId)) firstTeam.set(r.userId, r.teamId);
   for (const [userId, teamId] of firstTeam) {
     if (hasDefault.has(userId)) continue;
@@ -81,13 +81,13 @@ export class TeamsStorageMixin {
         : Promise.resolve([]),
     ]);
 
-    const membersBySubteam = new Map<number, SubteamSummary["members"]>();
+    const membersBySubteam = new Map<string, SubteamSummary["members"]>();
     for (const m of subteamMemberRows) {
       const list = membersBySubteam.get(m.subteamId) ?? [];
       list.push({ userId: m.userId, role: m.role === "leader" ? "leader" : "member", source: asMembershipSource(m.source) });
       membersBySubteam.set(m.subteamId, list);
     }
-    const subteamsByTeam = new Map<number, SubteamSummary[]>();
+    const subteamsByTeam = new Map<string, SubteamSummary[]>();
     for (const s of subteamRows) {
       const list = subteamsByTeam.get(s.teamId) ?? [];
       list.push({
@@ -101,7 +101,7 @@ export class TeamsStorageMixin {
       });
       subteamsByTeam.set(s.teamId, list);
     }
-    const membersByTeam = new Map<number, TeamSummary["members"]>();
+    const membersByTeam = new Map<string, TeamSummary["members"]>();
     for (const m of memberRows) {
       const list = membersByTeam.get(m.teamId) ?? [];
       list.push({ userId: m.userId, isDefault: m.isDefault, source: asMembershipSource(m.source) });
@@ -122,12 +122,12 @@ export class TeamsStorageMixin {
     }));
   }
 
-  async getTeam(id: number): Promise<TeamRow | null> {
+  async getTeam(id: string): Promise<TeamRow | null> {
     const [row] = await db.select().from(teams).where(and(eq(teams.id, id), applyDemoFilter(teams))).limit(1);
     return row ?? null;
   }
 
-  async getSubteam(id: number): Promise<SubteamRow | null> {
+  async getSubteam(id: string): Promise<SubteamRow | null> {
     const [row] = await db
       .select({ subteam: subteams })
       .from(subteams)
@@ -138,7 +138,7 @@ export class TeamsStorageMixin {
   }
 
   /** A person's default team id, or null when they are on no team. */
-  async getDefaultTeamId(userId: string): Promise<number | null> {
+  async getDefaultTeamId(userId: string): Promise<string | null> {
     const [row] = await db
       .select({ teamId: teamMembers.teamId })
       .from(teamMembers)
@@ -151,7 +151,7 @@ export class TeamsStorageMixin {
   }
 
   /** Whether another team already uses this name (case-insensitive). */
-  async isTeamNameTaken(name: string, exceptId?: number): Promise<boolean> {
+  async isTeamNameTaken(name: string, exceptId?: string): Promise<boolean> {
     const conditions = [sql`lower(${teams.name}) = lower(${name})`];
     if (exceptId !== undefined) conditions.push(ne(teams.id, exceptId));
     const [row] = await db.select({ id: teams.id }).from(teams).where(and(...conditions)).limit(1);
@@ -159,7 +159,7 @@ export class TeamsStorageMixin {
   }
 
   /** `base`, or `base-2`, `base-3`… when another team already has it. */
-  async uniqueTeamSlug(base: string, exceptId?: number): Promise<string> {
+  async uniqueTeamSlug(base: string, exceptId?: string): Promise<string> {
     const root = base || "team";
     const rows = await db
       .select({ id: teams.id, slug: teams.slug })
@@ -186,7 +186,7 @@ export class TeamsStorageMixin {
   }
 
   async updateTeam(
-    id: number,
+    id: string,
     value: {
       name?: string;
       slug?: string;
@@ -206,7 +206,7 @@ export class TeamsStorageMixin {
   }
 
   /** Deletes a team with its memberships and subteams; members keep a default elsewhere. */
-  async deleteTeam(id: number): Promise<boolean> {
+  async deleteTeam(id: string): Promise<boolean> {
     return db.transaction(async (tx) => {
       const members = await tx.select({ userId: teamMembers.userId }).from(teamMembers).where(eq(teamMembers.teamId, id));
       const deleted = await tx
@@ -233,7 +233,7 @@ export class TeamsStorageMixin {
   }
 
   /** A project's owning-team manager and subteam leaders (active internal users). */
-  async resolveOwningTeamLeadIds(teamId: number | null, subteamId: number | null): Promise<string[]> {
+  async resolveOwningTeamLeadIds(teamId: string | null, subteamId: string | null): Promise<string[]> {
     if (teamId == null) return [];
     return this.activeInternalIds(owningTeamLeadIds(await this.listTeams(), teamId, subteamId));
   }
@@ -276,7 +276,7 @@ export class TeamsStorageMixin {
   }
 
   /** Replaces a team's member list. Removed people lose its subteam places. */
-  async setTeamMembers(teamId: number, userIds: string[]): Promise<void> {
+  async setTeamMembers(teamId: string, userIds: string[]): Promise<void> {
     const wanted = Array.from(new Set(userIds));
     await db.transaction(async (tx) => {
       const current = await tx.select({ userId: teamMembers.userId }).from(teamMembers).where(eq(teamMembers.teamId, teamId));
@@ -300,7 +300,7 @@ export class TeamsStorageMixin {
    * teams of the current mode are touched: saving in Demo Mode never takes
    * anyone off a real team, and a default on a team of the other mode stays.
    */
-  async setUserTeams(userId: string, teamIds: number[], defaultTeamId: number | null): Promise<void> {
+  async setUserTeams(userId: string, teamIds: string[], defaultTeamId: string | null): Promise<void> {
     const wanted = Array.from(new Set(teamIds));
     await db.transaction(async (tx) => {
       const current = await tx
@@ -334,13 +334,13 @@ export class TeamsStorageMixin {
     });
   }
 
-  async listTeamMemberIds(teamId: number): Promise<string[]> {
+  async listTeamMemberIds(teamId: string): Promise<string[]> {
     const rows = await db.select({ userId: teamMembers.userId }).from(teamMembers).where(eq(teamMembers.teamId, teamId));
     return rows.map((r) => r.userId);
   }
 
   /** A team's subteams; none when the team belongs to the other mode (Demo Mode or not). */
-  async listSubteams(teamId: number): Promise<SubteamRow[]> {
+  async listSubteams(teamId: string): Promise<SubteamRow[]> {
     const rows = await db
       .select({ subteam: subteams })
       .from(subteams)
@@ -350,10 +350,10 @@ export class TeamsStorageMixin {
   }
 
   async createSubteam(value: {
-    teamId: number;
+    teamId: string;
     name: string;
     kind?: SubteamKind | null;
-    parentSubteamId?: number | null;
+    parentSubteamId?: string | null;
     crmDepartments?: string[];
   }): Promise<SubteamRow> {
     const [row] = await db.insert(subteams).values(value).returning();
@@ -361,12 +361,12 @@ export class TeamsStorageMixin {
   }
 
   async updateSubteam(
-    teamId: number,
-    id: number,
+    teamId: string,
+    id: string,
     value: {
       name?: string;
       kind?: SubteamKind | null;
-      parentSubteamId?: number | null;
+      parentSubteamId?: string | null;
       crmDepartments?: string[];
       isActive?: boolean;
     },
@@ -380,7 +380,7 @@ export class TeamsStorageMixin {
   }
 
   /** Deletes a subteam and its member list; its child subteams move up to its parent. */
-  async deleteSubteam(teamId: number, id: number): Promise<boolean> {
+  async deleteSubteam(teamId: string, id: string): Promise<boolean> {
     return db.transaction(async (tx) => {
       const [row] = await tx
         .select()
@@ -398,7 +398,7 @@ export class TeamsStorageMixin {
   }
 
   /** Replaces a subteam's leaders and members. People who stay keep their source. */
-  async setSubteamMembers(subteamId: number, members: Array<{ userId: string; role: SubteamRole }>): Promise<void> {
+  async setSubteamMembers(subteamId: string, members: Array<{ userId: string; role: SubteamRole }>): Promise<void> {
     await db.transaction(async (tx) => {
       const before = await tx
         .select({ userId: subteamMembers.userId, source: subteamMembers.source })

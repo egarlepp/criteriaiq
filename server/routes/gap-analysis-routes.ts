@@ -41,14 +41,14 @@ function gapsInDemoMode() {
 }
 
 /** Keeps the gaps of projects this viewer can open, and gaps with no project. */
-async function gapsForViewer<T extends { gap: { projectId: number | null } }>(req: Request, rows: T[]): Promise<T[]> {
+async function gapsForViewer<T extends { gap: { projectId: string | null } }>(req: Request, rows: T[]): Promise<T[]> {
   const openable = await openableProjectIds(req);
   if (!openable) return rows;
   return rows.filter((row) => row.gap.projectId == null || openable.has(row.gap.projectId));
 }
 
 /** The project a stored gap was logged on, or undefined when the gap doesn't exist. */
-async function findGapOwner(gapId: number): Promise<{ projectId: number | null } | undefined> {
+async function findGapOwner(gapId: string): Promise<{ projectId: string | null } | undefined> {
   const [gap] = await db.select({ projectId: projectGaps.projectId }).from(projectGaps).where(eq(projectGaps.id, gapId));
   return gap;
 }
@@ -75,7 +75,7 @@ export function registerGapAnalysisRoutes(app: Express) {
 
       const conditions: any[] = [gapsInDemoMode()];
       if (customerId) {
-        conditions.push(eq(projectGaps.customerId, parseInt(customerId)));
+        conditions.push(eq(projectGaps.customerId, customerId));
       }
       if (solution) {
         conditions.push(eq(projectGaps.impactedSolution, solution));
@@ -112,7 +112,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // GET /api/projects/:id/gaps - Get project gaps and related account gaps
   app.get("/api/projects/:id/gaps", isAuthenticated, requireProjectAccess(), requireSharedTab("gaps", "id"), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
 
       // Get the project to find customerId and solutions
       const project = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
@@ -267,7 +267,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // PATCH /api/gaps/:id - Update a gap
   app.patch("/api/gaps/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const gapId = parseInt(req.params.id as string);
+      const gapId = req.params.id as string;
       const validatedData = insertGapSchema.partial().parse(req.body);
 
       const owner = await findGapOwner(gapId);
@@ -325,7 +325,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // DELETE /api/gaps/:id - Delete a gap
   app.delete("/api/gaps/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const gapId = parseInt(req.params.id as string);
+      const gapId = req.params.id as string;
 
       const owner = await findGapOwner(gapId);
       if (!owner) {
@@ -354,7 +354,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // PATCH /api/projects/:id/toggle-gaps - Toggle enableGapAnalysis
   app.patch("/api/projects/:id/toggle-gaps", isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const userRole = req.session.user?.role;
 
       // Only Engineer and Admin can toggle
@@ -392,7 +392,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // PATCH /api/projects/:id/deliverables-visibility - Set deliverables visibility per role
   app.patch("/api/projects/:id/deliverables-visibility", isAuthenticated, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const userRole = req.session.user?.role;
 
       if (userRole !== 'Engineer' && userRole !== 'Admin') {
@@ -438,7 +438,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // GET /api/projects/:id/available-gaps - Get gaps that can be linked to this project
   app.get("/api/projects/:id/available-gaps", isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
 
       // Get the project to find its solutions
       const [project] = await db.select().from(projects).where(eq(projects.id, projectId));
@@ -516,7 +516,7 @@ export function registerGapAnalysisRoutes(app: Express) {
   // POST /api/projects/:id/link-gaps - Link multiple gaps to a project
   app.post("/api/projects/:id/link-gaps", isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const { gapIds } = req.body;
       const userId = req.session.user?.id;
 
@@ -531,7 +531,7 @@ export function registerGapAnalysisRoutes(app: Express) {
       }
 
       for (const gapId of gapIds) {
-        const owner = await findGapOwner(Number(gapId));
+        const owner = await findGapOwner(gapId);
         if (owner && !(await canOpenRowProject(req, owner.projectId))) {
           return res.status(403).json({ message: "Access denied" });
         }
@@ -539,7 +539,7 @@ export function registerGapAnalysisRoutes(app: Express) {
 
       // Insert links for each gap (ignoring duplicates via unique constraint)
       const links = await Promise.all(
-        gapIds.map(async (gapId: number) => {
+        gapIds.map(async (gapId: string) => {
           try {
             const [link] = await db
               .insert(projectGapLinks)
@@ -572,8 +572,8 @@ export function registerGapAnalysisRoutes(app: Express) {
   // DELETE /api/projects/:projectId/unlink-gap/:linkId - Unlink a gap from a project by link ID
   app.delete("/api/projects/:projectId/unlink-gap/:linkId", isAuthenticated, requireInternalUser, requireProjectAccess("projectId"), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      const linkId = parseInt(req.params.linkId as string);
+      const projectId = req.params.projectId as string;
+      const linkId = req.params.linkId as string;
 
       // Verify the link belongs to this project before deleting
       const [deletedLink] = await db

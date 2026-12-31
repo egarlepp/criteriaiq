@@ -78,7 +78,7 @@
 
 4. **PR template / commit message convention** — If you have conventions (e.g., conventional commits, PR templates), add them to Section 5 (Workflow Protocols) so Claude's output is merge-ready.
 
-5. **Known tech debt register** — The DB refactor migrations (`migrations/db_refactor/`) are a great start. Document other known debt items so Claude can factor them into recommendations without rediscovering them each session.
+5. **Known tech debt register** — Document known debt items so Claude can factor them into recommendations without rediscovering them each session.
 
 6. **Performance baselines** — If you have Lighthouse scores, API response time targets, or bundle size budgets, add them. Claude can then flag regressions proactively.
 

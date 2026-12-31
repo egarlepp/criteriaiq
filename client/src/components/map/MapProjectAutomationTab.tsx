@@ -36,8 +36,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface MapAutomationConfig {
-  id: number;
-  projectId: number | null;
+  id: string;
+  projectId: string | null;
   autoCompleteStepsEnabled: boolean;
   autoCompleteStepsThreshold: number;
   autoCompletePhasesEnabled: boolean;
@@ -77,7 +77,7 @@ interface MapAutomationConfig {
 }
 
 interface MapProjectAutomationTabProps {
-  projectId: number;
+  projectId: string;
   accessLevel: 'view' | 'edit';
 }
 

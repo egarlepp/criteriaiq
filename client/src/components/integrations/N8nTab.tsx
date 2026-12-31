@@ -42,7 +42,7 @@ const API_KEYS_HREF = "/admin?tab=salesforce-configuration&subtab=api-keys";
  */
 
 interface N8nConfigDisplay {
-  id: number;
+  id: string;
   hostUrl: string | null;
   hasApiKey: boolean;
   isEnabled: boolean;
@@ -53,7 +53,7 @@ interface N8nConfigDisplay {
 }
 
 interface WebhookRow {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   serviceType: "teams" | "slack" | "generic" | "n8n";
@@ -88,7 +88,7 @@ export function N8nTab({ user }: N8nTabProps) {
   // ─── Event subscription wizard ──────────────────────────────────────
   const [wizardOpen, setWizardOpen] = useState(false);
   const [editingWebhook, setEditingWebhook] = useState<EditableWebhook | null>(null);
-  const [loadingWebhookId, setLoadingWebhookId] = useState<number | null>(null);
+  const [loadingWebhookId, setLoadingWebhookId] = useState<string | null>(null);
 
   const { data: configData, isLoading: configLoading } = useQuery({
     queryKey: CONFIG_KEY,
@@ -175,7 +175,7 @@ export function N8nTab({ user }: N8nTabProps) {
   };
 
   // The list omits the template; the wizard needs the full row to edit.
-  const openEditSubscription = async (id: number) => {
+  const openEditSubscription = async (id: string) => {
     setLoadingWebhookId(id);
     try {
       const data = (await apiRequest("GET", `/api/webhooks/${id}`)) as { webhook: EditableWebhook };

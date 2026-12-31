@@ -5,7 +5,7 @@ import { getExternalUserAccountIds } from "./customer-access";
 import { isExternalRole } from "./internal-access";
 
 export interface MapTemplateScope {
-  customerId?: number | null;
+  customerId?: string | null;
   isActive?: boolean | null;
 }
 

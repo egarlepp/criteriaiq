@@ -10,7 +10,7 @@ import { applyActiveTheme } from "@/lib/theme-apply";
 
 /** id, name and colors are null when the app shows CriteriaIQ Classic. */
 export interface ActiveThemeResponse {
-  id: number | null;
+  id: string | null;
   name: string | null;
   colors: ThemeColors | null;
   /** The CriteriaIQ logo version each mode shows: the theme's choice, else the Media setting. */

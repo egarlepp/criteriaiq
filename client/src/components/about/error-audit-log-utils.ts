@@ -37,7 +37,7 @@ export interface ErrorLogFilters {
  * `Pick`-friendly shape so callers can pass either typed rows or `any`.
  */
 export interface ErrorLogLike {
-  id: number;
+  id: string;
   errorId: string;
   timestamp: string;
   context: string | null;

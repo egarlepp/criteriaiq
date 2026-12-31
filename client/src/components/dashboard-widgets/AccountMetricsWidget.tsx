@@ -22,20 +22,20 @@ import { useChartTheme } from "@/hooks/useChartTheme";
 import { useTranslation } from "react-i18next";
 
 interface StatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
 }
 
 interface SuccessCriteriaItem {
-  id: number;
+  id: string;
   status?: string;
   isActive?: boolean;
 }
 
 interface ProjectData {
-  id: number;
+  id: string;
   status?: string;
   startDate?: string;
   endDate?: string;

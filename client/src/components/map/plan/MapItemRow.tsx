@@ -21,7 +21,7 @@ import { MapStageChip, MapTaskCriteriaChips } from "@/components/value-journey/m
 
 export interface MapItemRowProps {
   kind: MapItemKind;
-  item: AssignableItem & { id: number; name: string; status: string; dueDate: string | null; completedDate?: string | null; stageId?: number | null };
+  item: AssignableItem & { id: string; name: string; status: string; dueDate: string | null; completedDate?: string | null; stageId?: string | null };
   label: ReactNode;
   sublabel?: ReactNode;
   depth?: 0 | 1 | 2;
@@ -161,7 +161,7 @@ export function MapRowMenu({
 }: {
   kind: MapItemKind;
   name: string;
-  id: number;
+  id: string;
   canEdit: boolean;
   onOpen: () => void;
   onDelete: () => void;

@@ -135,7 +135,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
 
   app.get("/api/email-templates/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const template = await storage.getEmailTemplate(parseInt(req.params.id as string));
+      const template = await storage.getEmailTemplate(req.params.id as string);
       if (!template) {
         return res.status(404).json({ message: "Email template not found" });
       }
@@ -221,7 +221,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
         updates.htmlContent = stripScriptTags(updates.htmlContent);
       }
 
-      const template = await storage.updateEmailTemplate(parseInt(req.params.id as string), updates);
+      const template = await storage.updateEmailTemplate(req.params.id as string, updates);
       res.json(template);
     } catch (error: any) {
       console.error("Error updating email template:", error);
@@ -236,7 +236,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
         return res.status(403).json({ message: "Only administrators can delete email templates" });
       }
 
-      await storage.deleteEmailTemplate(parseInt(req.params.id as string));
+      await storage.deleteEmailTemplate(req.params.id as string);
       res.status(204).send();
     } catch (error: any) {
       console.error("Error deleting email template:", error);
@@ -247,7 +247,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
   // Get preview of email template with header and sample data
   app.get("/api/email-templates/:id/preview", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
+      const templateId = req.params.id as string;
 
       // Get the email template
       const template = await storage.getEmailTemplate(templateId);
@@ -335,7 +335,7 @@ export function registerEmailTemplatesRoutes(app: Express) {
   // Send test email using template
   app.post("/api/email-templates/:id/send-test", isAuthenticated, requireInternalUser, requireSectionView("communications.email-templates"), async (req: any, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
+      const templateId = req.params.id as string;
       const { emailAddress } = req.body;
 
       if (!emailAddress) {

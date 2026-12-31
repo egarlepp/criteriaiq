@@ -46,7 +46,7 @@ export function registerDocsRoutes(app: Express) {
         })
         .from(docsRepositoryConfigs)
         .leftJoin(products, eq(docsRepositoryConfigs.productId, products.id))
-        .orderBy(docsRepositoryConfigs.id);
+        .orderBy(docsRepositoryConfigs.createdAt, docsRepositoryConfigs.id);
       res.json(configs);
     } catch (error: any) {
       console.error("Error fetching docs repo configs:", error);
@@ -256,7 +256,7 @@ export function registerDocsRoutes(app: Express) {
 
   app.get("/api/docs-repo-configs/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [config] = await db
         .select()
         .from(docsRepositoryConfigs)
@@ -313,7 +313,7 @@ export function registerDocsRoutes(app: Express) {
       return res.status(403).json({ message: 'Admin access required' });
     }
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const { repoOwner, repoName, branch, docsPath, version, sidebarPath, isActive } = req.body;
 
       const [updated] = await db
@@ -344,7 +344,7 @@ export function registerDocsRoutes(app: Express) {
       return res.status(403).json({ message: 'Admin access required' });
     }
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       await db.delete(docsContentCache).where(eq(docsContentCache.repoConfigId, id));
       await db.delete(docsSidebarStructure).where(eq(docsSidebarStructure.repoConfigId, id));
       await db.delete(docsRepositoryConfigs).where(eq(docsRepositoryConfigs.id, id));
@@ -360,7 +360,7 @@ export function registerDocsRoutes(app: Express) {
       return res.status(403).json({ message: 'Admin access required' });
     }
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const result = await syncRepositoryDocs(id);
       res.json(result);
     } catch (error: any) {
@@ -384,7 +384,7 @@ export function registerDocsRoutes(app: Express) {
 
   app.get("/api/docs-repo-configs/:id/sidebar", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const nodes = await db
         .select()
         .from(docsSidebarStructure)
@@ -426,7 +426,7 @@ export function registerDocsRoutes(app: Express) {
 
   app.get("/api/docs-repo-configs/by-product/:productId/sidebar", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const productId = parseInt(req.params.productId as string);
+      const productId = req.params.productId as string;
       const configs = await db
         .select()
         .from(docsRepositoryConfigs)
@@ -559,7 +559,7 @@ export function registerDocsRoutes(app: Express) {
 
   app.get("/api/docs-repo-configs/:id/content", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 50;
       const offset = (page - 1) * limit;
@@ -602,7 +602,7 @@ export function registerDocsRoutes(app: Express) {
 
   app.get("/api/docs-content/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const [page] = await db
         .select({
           id: docsContentCache.id,
@@ -628,7 +628,7 @@ export function registerDocsRoutes(app: Express) {
 
   app.get("/api/docs-repo-configs/:id/tree", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const pages = await db
         .select({
           id: docsContentCache.id,

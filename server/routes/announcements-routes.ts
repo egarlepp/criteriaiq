@@ -341,7 +341,7 @@ export function registerAnnouncementsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const announcementId = parseInt(req.params.id as string);
+      const announcementId = req.params.id as string;
       const { isDemo: _isDemo, ...updates } = req.body ?? {};
       if ("targetTeamIds" in updates || "targetSubteamIds" in updates) {
         Object.assign(updates, teamTargetColumns(updates.targetTeamIds, updates.targetSubteamIds));
@@ -383,7 +383,7 @@ export function registerAnnouncementsRoutes(app: Express) {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const announcementId = parseInt(req.params.id as string);
+      const announcementId = req.params.id as string;
 
       await storage.db
         .delete(systemAnnouncements)
@@ -432,7 +432,7 @@ export function registerAnnouncementsRoutes(app: Express) {
         ));
 
       // People reached by each announcement's team targets, loaded once.
-      const teamReach = new Map<number, boolean>();
+      const teamReach = new Map<string, boolean>();
       if (announcements.some(a => hasTeamTargets(announcementTeamTargets(a)))) {
         const teams = await storage.listTeams();
         for (const a of announcements) {
@@ -508,7 +508,7 @@ export function registerAnnouncementsRoutes(app: Express) {
   app.post("/api/announcements/:id/read", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
-      const announcementId = parseInt(req.params.id as string);
+      const announcementId = req.params.id as string;
 
       // Check if already read
       const [existing] = await storage.db

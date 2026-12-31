@@ -47,8 +47,8 @@ type EditableSchemaFields = 'id' | 'templateId' | 'phaseId' | 'stepId' | 'create
 
 export interface MapTemplatePhaseWithChildren
   extends Omit<MapTemplatePhase, EditableSchemaFields> {
-  id?: number;
-  templateId?: number;
+  id?: string;
+  templateId?: string;
   createdAt?: Date | null;
   updatedAt?: Date | null;
   steps: MapTemplateStepWithChildren[];
@@ -56,8 +56,8 @@ export interface MapTemplatePhaseWithChildren
 
 export interface MapTemplateStepWithChildren
   extends Omit<MapTemplateStep, EditableSchemaFields | 'phaseLocalKey'> {
-  id?: number;
-  phaseId?: number;
+  id?: string;
+  phaseId?: string;
   createdAt?: Date | null;
   updatedAt?: Date | null;
   tasks: MapTemplateTask[];
@@ -701,7 +701,7 @@ export default function MapTemplateTreeEditor({ phases, onPhasesChange, readonly
                       <select
                         id={`template-phase-stage-select-${phaseIndex}`}
                         value={phase.stageId ?? ''}
-                        onChange={(e) => updatePhase(phaseIndex, 'stageId', e.target.value ? Number(e.target.value) : null)}
+                        onChange={(e) => updatePhase(phaseIndex, 'stageId', e.target.value ? e.target.value : null)}
                         disabled={readonly}
                         className={SELECT_CLASS}
                       >

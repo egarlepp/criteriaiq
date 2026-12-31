@@ -43,7 +43,7 @@ const HASH_KEYS: Record<VisitorEntryKind, string> = { link: "demo-access", pass:
 export type DemoVisitorStatus = "active" | "expired" | "revoked";
 
 export interface DemoVisitorView {
-  id: number;
+  id: string;
   /** `link` was made here; `website` is a reviewer who came in with a signed pass. */
   source: "link" | "website";
   name: string;

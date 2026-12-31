@@ -12,6 +12,7 @@
 //   Client Error Logs:      /api/client-errors/* (logger + admin admin clear)
 //
 // Mechanical sed extraction.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import type { Multer } from "multer";
 import fs from "fs";
@@ -57,8 +58,8 @@ export async function registerAuditAndReportsRoutes(
   // the viewer must be able to open the project (hasProjectAccess).
   app.get("/api/customer-access/:pocId", isAuthenticated, async (req: any, res) => {
     try {
-      const pocId = Number(req.params.pocId);
-      if (!Number.isInteger(pocId) || pocId <= 0) {
+      const pocId = req.params.pocId as string;
+      if (!isUuid(pocId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       const user = req.session.user;
@@ -347,7 +348,7 @@ export async function registerAuditAndReportsRoutes(
 
   app.get("/api/email-logs/:id", isAuthenticated, requireSectionView("communications.email-logs"), async (req, res) => {
     try {
-      const emailLog = await storage.getEmailLog(parseInt(req.params.id as string));
+      const emailLog = await storage.getEmailLog(req.params.id as string);
       if (!emailLog) {
         return res.status(404).json({ message: "Email log not found" });
       }
@@ -709,12 +710,12 @@ export async function registerAuditAndReportsRoutes(
       const existingActions = await storage.getActions();
 
       // Helper to resolve solution names to IDs (returns null if any solution not found)
-      const resolveSolutionIds = (solutionsStr: string, rowNum: number): number[] | null => {
+      const resolveSolutionIds = (solutionsStr: string, rowNum: number): string[] | null => {
         if (!solutionsStr || solutionsStr.trim() === '') {
           return []; // Empty = "All Solutions"
         }
         const solutionNames = solutionsStr.split(',').map(s => s.trim()).filter(s => s);
-        const solutionIdsSet = new Set<number>(); // Use Set to deduplicate
+        const solutionIdsSet = new Set<string>(); // Use Set to deduplicate
         
         for (const name of solutionNames) {
           const solution = existingSolutions.find((s: any) => s.name.toLowerCase() === name.toLowerCase());
@@ -842,7 +843,7 @@ export async function registerAuditAndReportsRoutes(
             if (solutionIds === null) continue;
             
             const componentName = data.Component ? data.Component.trim() : '';
-            let componentId: number | null = null;
+            let componentId: string | null = null;
             if (componentName) {
               const matchedComponent = existingComponents.find((c: any) => c.name.toLowerCase() === componentName.toLowerCase());
               if (matchedComponent) {
@@ -1025,7 +1026,7 @@ export async function registerAuditAndReportsRoutes(
         return res.status(400).json({ error: "System report ID is required for system reports" });
       }
 
-      await storage.addReportToFavorites(userId, reportId || 0, reportType, systemReportId);
+      await storage.addReportToFavorites(userId, reportId ?? null, reportType, systemReportId);
       res.status(201).json({ message: "Report added to favorites" });
     } catch (error: any) {
       console.error("Error adding report to favorites:", error);
@@ -1043,7 +1044,7 @@ export async function registerAuditAndReportsRoutes(
         return res.status(400).json({ error: "Valid report type is required" });
       }
 
-      await storage.removeReportFromFavorites(userId, reportId || 0, reportType, systemReportId);
+      await storage.removeReportFromFavorites(userId, reportId ?? null, reportType, systemReportId);
       res.json({ message: "Report removed from favorites" });
     } catch (error: any) {
       console.error("Error removing report from favorites:", error);
@@ -1055,8 +1056,8 @@ export async function registerAuditAndReportsRoutes(
   app.delete('/api/custom-reports/:reportId', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
-      const reportId = Number.parseInt(String(req.params.reportId), 10);
-      if (!Number.isInteger(reportId) || reportId <= 0) {
+      const reportId = String(req.params.reportId);
+      if (!isUuid(reportId)) {
         return res.status(400).json({ error: "Invalid report id" });
       }
 
@@ -1146,7 +1147,7 @@ export async function registerAuditAndReportsRoutes(
   // only, on projects they can open.
   app.get('/api/projects/:id/audit', isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 500;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
 
@@ -1160,7 +1161,7 @@ export async function registerAuditAndReportsRoutes(
 
   app.get('/api/projects/:id/audit/count', isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const count = await storage.getProjectAuditCount(projectId);
       res.json({ count });
     } catch (error: any) {
@@ -1238,7 +1239,7 @@ export async function registerAuditAndReportsRoutes(
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS "client_error_logs" (
-        "id" serial PRIMARY KEY,
+        "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         "error_id" varchar(255) NOT NULL,
         "timestamp" timestamp DEFAULT now(),
         "context" varchar(500),
@@ -1258,10 +1259,10 @@ export async function registerAuditAndReportsRoutes(
   }
 
   try {
-    await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS map_template_id integer`);
+    await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS map_template_id uuid`);
     await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS map_template_name varchar(255)`);
     await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS artifacts_not_applicable boolean DEFAULT true`);
-    await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS validation_criteria_template_id integer REFERENCES validation_criteria_templates(id) ON DELETE SET NULL`);
+    await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS validation_criteria_template_id uuid REFERENCES validation_criteria_templates(id) ON DELETE SET NULL`);
     await db.execute(sql`ALTER TABLE project_templates ADD COLUMN IF NOT EXISTS validation_criteria_template_name varchar(255)`);
     console.log('✅ project_templates plan columns ready');
   } catch (error: any) {

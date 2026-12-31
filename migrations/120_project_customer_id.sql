@@ -30,7 +30,7 @@ WITH all_accounts AS (
   SELECT id, lower(trim(account_name)) AS key FROM archived_customers
 ),
 unique_names AS (
-  SELECT key, min(id) AS id
+  SELECT key, (array_agg(id))[1] AS id
   FROM all_accounts
   GROUP BY key
   HAVING count(*) = 1
@@ -47,7 +47,7 @@ WITH all_accounts AS (
   SELECT id, lower(trim(account_name)) AS key FROM archived_customers
 ),
 unique_names AS (
-  SELECT key, min(id) AS id
+  SELECT key, (array_agg(id))[1] AS id
   FROM all_accounts
   GROUP BY key
   HAVING count(*) = 1

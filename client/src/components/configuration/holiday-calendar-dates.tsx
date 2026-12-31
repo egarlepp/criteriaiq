@@ -14,7 +14,7 @@ import { formatHolidayDate, holidayDatesKey, holidayErrorKey, invalidateHolidayC
 
 // The days in one holiday calendar, by year, with add and remove. Opens
 // under a calendar's row on Admin › System Settings › Calendar.
-export function HolidayCalendarDates({ calendarId }: { calendarId: number }) {
+export function HolidayCalendarDates({ calendarId }: { calendarId: string }) {
   const { t, i18n } = useTranslation();
   const [newDate, setNewDate] = useState("");
   const [newName, setNewName] = useState("");
@@ -42,7 +42,7 @@ export function HolidayCalendarDates({ calendarId }: { calendarId: number }) {
   });
 
   const removeDate = useMutation({
-    mutationFn: (dateId: number) => apiRequest("DELETE", `/api/admin/holiday-calendars/${calendarId}/dates/${dateId}`),
+    mutationFn: (dateId: string) => apiRequest("DELETE", `/api/admin/holiday-calendars/${calendarId}/dates/${dateId}`),
     onSuccess: () => invalidateHolidayCalendars(calendarId),
     onError: (error) => showErrorToast(t("configuration.holidays.errorTitle"), t(holidayErrorKey(error))),
   });

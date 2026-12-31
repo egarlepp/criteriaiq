@@ -4,6 +4,7 @@
 // User Management view to read and edit to change. Time off read from
 // Outlook can't be removed here.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -92,7 +93,7 @@ describe("work schedule routes", () => {
   it("refuses someone else's schedule without User Management", async () => {
     expect((await call("GET", "/api/users/u2/work-schedule")).status).toBe(403);
     expect((await call("PUT", "/api/users/u2/work-schedule", { workDays: [1] })).status).toBe(403);
-    expect((await call("DELETE", "/api/users/u2/work-schedule/time-off/3")).status).toBe(403);
+    expect((await call("DELETE", `/api/users/u2/work-schedule/time-off/${testId(3)}`)).status).toBe(403);
     expect(storageMock.setWorkDays).not.toHaveBeenCalled();
     expect(storageMock.deleteTimeOff).not.toHaveBeenCalled();
   });
@@ -117,11 +118,11 @@ describe("work schedule routes", () => {
 
   it("won't remove time off that came from Outlook", async () => {
     storageMock.deleteTimeOff.mockResolvedValue("outlook");
-    const res = await call("DELETE", "/api/work-schedule/me/time-off/7");
+    const res = await call("DELETE", `/api/work-schedule/me/time-off/${testId(7)}`);
     expect(res.status).toBe(409);
     expect((await res.json()).code).toBe("from_outlook");
     storageMock.deleteTimeOff.mockResolvedValue("not_found");
-    expect((await call("DELETE", "/api/work-schedule/me/time-off/8")).status).toBe(404);
+    expect((await call("DELETE", `/api/work-schedule/me/time-off/${testId(8)}`)).status).toBe(404);
     expect((await call("DELETE", "/api/work-schedule/me/time-off/abc")).status).toBe(400);
   });
 });

@@ -3,6 +3,7 @@
 // Salesforce stands down while it isn't the install's CRM: its routes answer
 // 409 (the connection settings excepted), the OAuth callback redirects, and
 // its scheduled jobs skip without writing a run row.
+import { testId } from "../../../test/ids";
 import { readdirSync, readFileSync } from "fs";
 import path from "path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -74,15 +75,15 @@ describe("isSharedSyncPath", () => {
   it("covers the field sync screens' routes", () => {
     for (const p of [
       "/api/admin/salesforce/mappings",
-      "/api/admin/salesforce/mappings/12",
-      "/api/admin/salesforce/mappings/12/value-maps",
-      "/api/admin/salesforce/value-maps/3",
+      `/api/admin/salesforce/mappings/${testId(12)}`,
+      `/api/admin/salesforce/mappings/${testId(12)}/value-maps`,
+      `/api/admin/salesforce/value-maps/${testId(3)}`,
       "/api/admin/salesforce/metadata/cqi",
       "/api/admin/salesforce/metadata/sf/fields",
       "/api/admin/salesforce/policies",
       "/api/admin/salesforce/sync/history",
-      "/api/admin/salesforce/sync/run/5",
-      "/api/admin/salesforce/sync/issues/9/retry",
+      `/api/admin/salesforce/sync/run/${testId(5)}`,
+      `/api/admin/salesforce/sync/issues/${testId(9)}/retry`,
       "/api/admin/salesforce/sync/link-check",
     ]) {
       expect(isSharedSyncPath(p)).toBe(true);

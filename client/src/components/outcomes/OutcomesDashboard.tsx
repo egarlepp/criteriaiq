@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -77,7 +78,7 @@ export default function OutcomesDashboard({ filterContainerRef, actionContainerR
   const [outcomeFilter, setOutcomeFilter] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [recordDialogOpen, setRecordDialogOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<{ id: number; name: string } | null>(null);
+  const [selectedProject, setSelectedProject] = useState<{ id: string; name: string } | null>(null);
   const [selectedOutcomeType, setSelectedOutcomeType] = useState<"won" | "lost" | "cancelled">("won");
   const [outcomeDialogOpen, setOutcomeDialogOpen] = useState(false);
   
@@ -200,7 +201,7 @@ export default function OutcomesDashboard({ filterContainerRef, actionContainerR
     const statusPart = toTitleCase(status) || "N/A";
     const stagePart = salesStage || "-";
     
-    return `${customer} #${id} - ${abbrevPart} - ${statusPart}/${stagePart}`;
+    return `${customer} #${shortId(id)} - ${abbrevPart} - ${statusPart}/${stagePart}`;
   };
   
   // Format date tooltip for project
@@ -835,7 +836,7 @@ export default function OutcomesDashboard({ filterContainerRef, actionContainerR
                                   const outcomeType: "won" | "lost" | "cancelled" = project.outcomeType;
                                   setSelectedProject({ 
                                     id: project.projectId, 
-                                    name: project.customerName || `Project #${project.projectId}` 
+                                    name: project.customerName || `Project #${shortId(project.projectId)}` 
                                   });
                                   setSelectedOutcomeType(outcomeType);
                                   setOutcomeDialogOpen(true);
@@ -910,7 +911,7 @@ export default function OutcomesDashboard({ filterContainerRef, actionContainerR
                         <SortableTableCell>
                           <Button variant="link" className="p-0 h-auto" asChild>
                             <Link href={`/projects/${outcome.projectId}`}>
-                              #{outcome.projectId}
+                              #{shortId(outcome.projectId)}
                             </Link>
                           </Button>
                         </SortableTableCell>
@@ -976,7 +977,7 @@ export default function OutcomesDashboard({ filterContainerRef, actionContainerR
                     // Use customerName for the dialog, not the formatted display
                     setSelectedProject({ 
                       id: project.id, 
-                      name: project.customerName || project.projectTitle || project.name || `Project #${project.id}`
+                      name: project.customerName || project.projectTitle || project.name || `Project #${shortId(project.id)}`
                     });
                   }
                 }}

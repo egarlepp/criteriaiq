@@ -12,7 +12,7 @@ path with `EXTERNAL_ROUTES`:
 
 - The list covers what outside users open: sign-in, the Account Portal, the
   project page with its MAP, and My Settings.
-- A route parameter such as `:id` matches digits only, so an approved
+- A route parameter such as `:id` matches a record id (a UUID) only, so an approved
   `/api/projects/:id` doesn't also open `/api/projects/export`.
 - Staff, API keys and people who aren't signed in are not affected.
 - View As is covered. The Admin gets the answers the viewed person would get.

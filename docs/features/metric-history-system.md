@@ -15,7 +15,7 @@ The system uses a single `metric_snapshots` table to store all metric history:
 
 ```sql
 CREATE TABLE metric_snapshots (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   metric_key VARCHAR NOT NULL,        -- Unique identifier (e.g., "kpi.success_rate")
   value NUMERIC NOT NULL,             -- The metric value at snapshot time
   snapshot_date TIMESTAMP NOT NULL,   -- When the snapshot was taken

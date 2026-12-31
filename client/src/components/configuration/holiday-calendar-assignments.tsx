@@ -27,7 +27,7 @@ interface UserRow {
 }
 
 interface AccountRow {
-  id: number;
+  id: string;
   accountName: string;
   region?: string | null;
   isActive?: boolean | null;
@@ -217,14 +217,14 @@ function AssignmentRow({
   invalidateKey: readonly string[];
   /** Shown under the name while no calendar is picked. */
   emptyText: string;
-  assigned: number[];
+  assigned: string[];
   calendars: HolidayCalendarSummary[];
 }) {
   const { t } = useTranslation();
-  const [picked, setPicked] = useState<number[]>(assigned);
-  const assignedKey = [...assigned].sort((a, b) => a - b).join(",");
-  useEffect(() => setPicked(assignedKey ? assignedKey.split(",").map(Number) : []), [assignedKey]);
-  const dirty = [...picked].sort((a, b) => a - b).join(",") !== assignedKey;
+  const [picked, setPicked] = useState<string[]>(assigned);
+  const assignedKey = [...assigned].sort().join(",");
+  useEffect(() => setPicked(assignedKey ? assignedKey.split(",") : []), [assignedKey]);
+  const dirty = [...picked].sort().join(",") !== assignedKey;
 
   const save = useMutation({
     mutationFn: () => apiRequest("PUT", url, { calendarIds: picked }),
@@ -235,7 +235,7 @@ function AssignmentRow({
     onError: (error) => showErrorToast(t("configuration.holidays.errorTitle"), t(holidayErrorKey(error))),
   });
 
-  const toggle = (id: number) =>
+  const toggle = (id: string) =>
     setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= MAX_USER_CALENDARS ? prev : [...prev, id]));
 
   return (

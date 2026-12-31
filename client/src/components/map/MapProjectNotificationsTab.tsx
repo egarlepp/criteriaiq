@@ -25,13 +25,13 @@ import { cn } from "@/lib/utils";
 import { isMapExternalRole } from "@shared/map-drawer-tabs";
 
 interface MapProjectNotificationsTabProps {
-  projectId: number;
+  projectId: string;
 }
 
 type Preference = "do_not_send" | "project_decides";
 
 interface UserNotificationSettings {
-  userId: number;
+  userId: string;
   email: string;
   firstName: string | null;
   lastName: string | null;
@@ -55,7 +55,7 @@ interface UserNotificationSettings {
 
 interface NotificationSettingsResponse {
   users: UserNotificationSettings[];
-  currentUserId: number;
+  currentUserId: string;
   canEditAll: boolean;
 }
 
@@ -170,7 +170,7 @@ function EventsPicker({ id, label, value, onChange, disabled }: EventsPickerProp
 
 interface PersonCardProps {
   user: UserNotificationSettings;
-  projectId: number;
+  projectId: string;
   role: RoleConfig | undefined;
 }
 
@@ -322,7 +322,7 @@ interface GroupProps {
   id: "internal" | "external";
   users: UserNotificationSettings[];
   defaultOpen: boolean;
-  projectId: number;
+  projectId: string;
   roleFor: (name: string) => RoleConfig | undefined;
 }
 

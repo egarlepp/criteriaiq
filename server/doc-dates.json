@@ -1,10 +1,10 @@
 {
   "PROJECT_REFERENCE.md": {
-    "updated": "2026-12-31T16:38:28Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/demo-mode.md": {
-    "updated": "2026-12-30T18:01:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/reviewer-access.md": {
@@ -20,7 +20,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/design-document.md": {
-    "updated": "2026-12-30T18:01:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/architecture/navigation-sitemap.md": {
@@ -36,11 +36,11 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/account-user-management.md": {
-    "updated": "2026-12-29T17:41:31Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/ai-assessment-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/approved-email-domains.md": {
@@ -48,7 +48,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/archive-management-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/backup-restore.md": {
@@ -60,7 +60,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/database-connection-manager.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/email-graph-sending.md": {
@@ -68,7 +68,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/email-triggers-reference.md": {
-    "updated": "2026-12-29T20:09:43Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/encryption-key-rotation.md": {
@@ -84,23 +84,23 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/flight-deck.md": {
-    "updated": "2026-12-31T00:08:57Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/gap-analysis-system.md": {
-    "updated": "2026-12-30T20:26:11Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/global-search-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/icon-picker-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/map-system-architecture.md": {
-    "updated": "2026-12-31T16:32:23Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/mcp-server.md": {
@@ -108,15 +108,15 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/metric-history-system.md": {
-    "updated": "2026-12-30T20:26:11Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/n8n-integration.md": {
-    "updated": "2026-11-25T19:58:31Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/outcome-intelligence-system.md": {
-    "updated": "2026-12-29T21:32:51Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/report-fields.md": {
@@ -136,7 +136,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/system-announcements.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/system-health-dashboard.md": {
@@ -156,11 +156,11 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/workflow-automation-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/workflow-automation-triggers.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/adding-a-new-language.md": {
@@ -172,7 +172,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/api-reference.md": {
-    "updated": "2026-12-31T16:32:23Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/azure-sso-setup.md": {
@@ -188,7 +188,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/dokploy-traefik-timeouts.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/entra-app-registration.md": {
@@ -212,11 +212,11 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/mfa-system.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/migration-strategy.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/modern-card-styling-system.md": {
@@ -244,7 +244,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/sorting-docs.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/storage-mixin-architecture.md": {
@@ -260,11 +260,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/plans/backlog.md": {
-    "updated": "2026-12-31T16:32:23Z",
-    "posted": "2026-11-18T16:38:56Z"
-  },
-  "migrations/db_refactor/README.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T17:52:35Z",
     "posted": "2026-11-18T16:38:56Z"
   }
 }

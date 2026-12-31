@@ -2,7 +2,7 @@ import { Clock, Target, Eye, CheckCircle2, CheckCircle, Rocket, XCircle } from "
 
 // Support & Features interfaces
 export interface SupportRequest {
-  id: number;
+  id: string;
   type: "issue" | "feature";
   title: string;
   description: string;
@@ -13,13 +13,13 @@ export interface SupportRequest {
   submittedByEmail?: string;
   submittedAt?: string;
   submittedDate?: string;
-  customerId?: number;
+  customerId?: string;
   customerName?: string;
-  projectId?: number;
+  projectId?: string;
   projectName?: string;
   hasAttachment: boolean;
   attachmentFileName?: string;
-  assignedToUserId?: number;
+  assignedToUserId?: string;
   resolvedAt?: string;
   internalNotes?: string;
   applicationPage?: string;

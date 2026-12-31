@@ -50,7 +50,7 @@ import { redirectToSignIn } from "@/lib/sign-in-redirect";
 
 
 interface Project {
-  id: number;
+  id: string;
   customerName: string;
   solutionName: string;
   status: string;
@@ -63,28 +63,28 @@ interface Project {
   customerLogo?: string;
   auditCount?: string;
   primarySe?: {
-    id: number;
+    id: string;
     name: string;
   };
   specialistSe?: {
-    id: number;
+    id: string;
     name: string;
   };
   supportingSalesEngineers?: Array<{
-    id: number;
+    id: string;
     name: string;
   }>;
   products?: Array<{
-    id: number;
+    id: string;
     name: string;
   }>;
   successCriteria?: Array<{
-    id: number;
+    id: string;
     criterion: string;
     productName?: string;
   }>;
   attachments?: Array<{
-    id: number;
+    id: string;
     filename: string;
   }>;
   endDate?: string;
@@ -128,23 +128,23 @@ export default function Project() {
 
   // State for MAP drawer
   const [isMapDrawerOpen, setIsMapDrawerOpen] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   
   // State for TAP drawer - use projectId pattern so drawer fetches fresh data
   const [isTAPDrawerOpen, setIsTAPDrawerOpen] = useState(false);
-  const [tapProjectId, setTapProjectId] = useState<number | null>(null);
+  const [tapProjectId, setTapProjectId] = useState<string | null>(null);
   const [isGapDrawerOpen, setIsGapDrawerOpen] = useState(false);
-  const [gapProjectId, setGapProjectId] = useState<number | null>(null);
+  const [gapProjectId, setGapProjectId] = useState<string | null>(null);
   const [gapProjectName, setGapProjectName] = useState<string>("");
   const [gapProjectSolutions, setGapProjectSolutions] = useState<string[]>([]);
   
   // Delete project confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteProject, setPendingDeleteProject] = useState<{ id: number; name: string } | null>(null);
+  const [pendingDeleteProject, setPendingDeleteProject] = useState<{ id: string; name: string } | null>(null);
 
   // Audit history drawer state
   const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
-  const [auditProjectId, setAuditProjectId] = useState<number | null>(null);
+  const [auditProjectId, setAuditProjectId] = useState<string | null>(null);
   const [auditProjectName] = useState<string>("");
 
   // Valid top-level tabs (legacy project-board, calendar, map, gap-analysis, outcome-intelligence are now handled within ProjectsSection).
@@ -360,7 +360,7 @@ export default function Project() {
 
   // Update Project mutation
   const updateProjectMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: any }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
       return apiRequest("PUT", `/api/projects/${id}`, updates);
     },
     onError: (error: any) => {
@@ -374,7 +374,7 @@ export default function Project() {
   });
 
   // Handle field updates with optimistic updates
-  const handleFieldUpdate = (projectId: number, field: string, value: string) => {
+  const handleFieldUpdate = (projectId: string, field: string, value: string) => {
     // Optimistically update the cache before the mutation
     queryClient.setQueryData(["/api/projects"], (oldData: any[]) => {
       if (!oldData) return oldData;

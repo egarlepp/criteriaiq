@@ -3,6 +3,7 @@
 // Outcome form v2 routes: the form's data, the AI draft and the reason codes
 // admins manage. The AI draft reads deal notes and internal messages, so it
 // needs project edit access and is never open to outside users.
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -20,13 +21,13 @@ const storageMock = vi.hoisted(() => ({
   getOutcomeRequest: vi.fn(async () => null),
   getOutcomeSnapshotInput: vi.fn(async () => null),
   getOutcomeFormOptions: vi.fn(async () => ({ competitors: [], criteria: [], gaps: [] })),
-  listOutcomeReasonCodes: vi.fn(async () => [{ id: 1, outcomeType: "lost", code: "Pricing", label: null, sortOrder: 10, isActive: true }]),
+  listOutcomeReasonCodes: vi.fn(async () => [{ id: testId(1), outcomeType: "lost", code: "Pricing", label: null, sortOrder: 10, isActive: true }]),
   ensureDefaultOutcomeReasonCodes: vi.fn(async () => undefined),
   createOutcomeReasonCode: vi.fn(async (outcomeType: string, label: string) =>
-    label === "Dup" ? null : { id: 9, outcomeType, code: label, label, sortOrder: 20, isActive: true },
+    label === "Dup" ? null : { id: testId(9), outcomeType, code: label, label, sortOrder: 20, isActive: true },
   ),
   getOutcomeReasonCode: vi.fn(async (id: number) =>
-    id === 1 ? { id: 1, code: "Pricing", label: null } : id === 9 ? { id: 9, code: "Mine", label: "Mine" } : null,
+    id === testId(1) ? { id: testId(1), code: "Pricing", label: null } : id === testId(9) ? { id: testId(9), code: "Mine", label: "Mine" } : null,
   ),
   updateOutcomeReasonCode: vi.fn(async (id: number, data: Record<string, unknown>) => ({ id, ...data })),
   getOutcomeAiMaterial: vi.fn(async () => ({
@@ -104,8 +105,8 @@ describe("outcome form routes", () => {
   it("refuse outside users", async () => {
     for (const role of ["Customer", "Partner", "Guest"]) {
       state.user = { id: "x", role, email: "x@example.com" };
-      expect((await send("GET", "/api/projects/5/outcome-form")).status).toBe(403);
-      expect((await send("POST", "/api/projects/5/outcome-ai-draft", { outcomeType: "lost" })).status).toBe(403);
+      expect((await send("GET", `/api/projects/${testId(5)}/outcome-form`)).status).toBe(403);
+      expect((await send("POST", `/api/projects/${testId(5)}/outcome-ai-draft`, { outcomeType: "lost" })).status).toBe(403);
       expect((await send("GET", "/api/outcome-reason-codes")).status).toBe(403);
     }
     expect(chat).not.toHaveBeenCalled();
@@ -113,29 +114,29 @@ describe("outcome form routes", () => {
 
   it("return the form data to people who can see the project", async () => {
     state.access = false;
-    expect((await send("GET", "/api/projects/5/outcome-form")).status).toBe(403);
+    expect((await send("GET", `/api/projects/${testId(5)}/outcome-form`)).status).toBe(403);
     state.access = true;
-    const res = await send("GET", "/api/projects/5/outcome-form");
+    const res = await send("GET", `/api/projects/${testId(5)}/outcome-form`);
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ aiAvailable: true, reasonCodes: [{ code: "Pricing" }] });
   });
 
   it("only draft for people who can edit the project", async () => {
     state.edit = false;
-    expect((await send("POST", "/api/projects/5/outcome-ai-draft", { outcomeType: "lost" })).status).toBe(403);
+    expect((await send("POST", `/api/projects/${testId(5)}/outcome-ai-draft`, { outcomeType: "lost" })).status).toBe(403);
     expect(chat).not.toHaveBeenCalled();
   });
 
   it("say when no AI provider is set up", async () => {
     state.aiConfigured = false;
-    const res = await send("POST", "/api/projects/5/outcome-ai-draft", { outcomeType: "lost" });
+    const res = await send("POST", `/api/projects/${testId(5)}/outcome-ai-draft`, { outcomeType: "lost" });
     expect(res.status).toBe(409);
     expect((await res.json()).errorCode).toBe("ai_not_configured");
   });
 
   it("validate the draft request", async () => {
-    expect((await send("POST", "/api/projects/5/outcome-ai-draft", { outcomeType: "maybe" })).status).toBe(400);
-    expect((await send("POST", "/api/projects/5/outcome-ai-draft", { outcomeType: "lost", language: "en; DROP" })).status).toBe(400);
+    expect((await send("POST", `/api/projects/${testId(5)}/outcome-ai-draft`, { outcomeType: "maybe" })).status).toBe(400);
+    expect((await send("POST", `/api/projects/${testId(5)}/outcome-ai-draft`, { outcomeType: "lost", language: "en; DROP" })).status).toBe(400);
   });
 
   it("return only cited answers from the AI", async () => {
@@ -143,7 +144,7 @@ describe("outcome form routes", () => {
       primaryReasonCode: { value: "Pricing", why: "Lost on price.", sources: ["note:project"] },
       executiveSummary: { value: "Made up.", sources: [] },
     });
-    const res = await send("POST", "/api/projects/5/outcome-ai-draft", { outcomeType: "lost", language: "de-DE" });
+    const res = await send("POST", `/api/projects/${testId(5)}/outcome-ai-draft`, { outcomeType: "lost", language: "de-DE" });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.values).toEqual({ primaryReasonCode: "Pricing" });
@@ -161,9 +162,9 @@ describe("outcome form routes", () => {
 
   it("rename only reasons an admin added; any can be switched off", async () => {
     state.user = { id: "a", role: "Admin", email: "a@example.com" };
-    expect((await send("PATCH", "/api/outcome-reason-codes/1", { label: "Cost" })).status).toBe(400);
-    expect((await send("PATCH", "/api/outcome-reason-codes/1", { isActive: false })).status).toBe(200);
-    expect((await send("PATCH", "/api/outcome-reason-codes/9", { label: "Renamed" })).status).toBe(200);
-    expect((await send("PATCH", "/api/outcome-reason-codes/77", { isActive: true })).status).toBe(404);
+    expect((await send("PATCH", `/api/outcome-reason-codes/${testId(1)}`, { label: "Cost" })).status).toBe(400);
+    expect((await send("PATCH", `/api/outcome-reason-codes/${testId(1)}`, { isActive: false })).status).toBe(200);
+    expect((await send("PATCH", `/api/outcome-reason-codes/${testId(9)}`, { label: "Renamed" })).status).toBe(200);
+    expect((await send("PATCH", `/api/outcome-reason-codes/${testId(77)}`, { isActive: true })).status).toBe(404);
   });
 });

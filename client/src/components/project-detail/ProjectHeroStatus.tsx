@@ -8,7 +8,7 @@ import { CUSTOMER_STATUS_NEUTRAL_FALLBACK } from "@/lib/customerStatusUtils";
 import { ProjectStatusGuide } from "./project-status-guide";
 
 export interface CustomerStatusOption {
-  id: number | string;
+  id: string;
   name: string;
   color?: string | null;
   icon?: string | null;

@@ -95,7 +95,6 @@ describe("runtime docs bundle routes (task #476)", () => {
   // breaks, the customer-facing docs viewer breaks.
   const probedRoutes: { route: string; source: string }[] = [
     { route: "/api/docs/project_overview", source: "docs/architecture/project-overview.md" },
-    { route: "/api/docs/db-schema-refactor", source: "migrations/db_refactor/README.md" },
     { route: "/api/docs/email-automation-system", source: "docs/features/workflow-automation-system.md" },
     { route: "/api/docs/workflow-automation-system", source: "docs/features/workflow-automation-system.md" },
     { route: "/api/docs/file-upload-system", source: "docs/features/file-upload-system.md" },

@@ -2,6 +2,7 @@
 // step / task tree, who an item belongs to, what's due when, status roll-up
 // from children, and phases that started out of order. No React here, so
 // map-plan-utils.test.ts covers it directly.
+import { isUuid } from "@shared/ids";
 import type { MapPhase, MapStatus, MapStep, MapTask, ProjectMapData } from "@/types/map";
 import { MAP_ITEM_STATUSES, isMapItemComplete } from "@shared/map-status";
 import { MAP_ASSIGNMENT_FIELD, MAP_ASSIGNMENT_ROLES, type MapAssignmentRole } from "@shared/map-assignment-roles";
@@ -11,7 +12,7 @@ export type MapPlanItem = MapPhase | MapStep | MapTask;
 
 export interface MapItemRef {
   kind: MapItemKind;
-  id: number;
+  id: string;
 }
 
 export interface PlanStepNode {
@@ -33,7 +34,7 @@ export interface AssignableItem {
   assignedToCustomerUserId: string | null;
   assignedToUserId: string | null;
   /** "Our team": a Teams id. Optional so older payloads still type-check. */
-  assignedToTeamId?: number | null;
+  assignedToTeamId?: string | null;
   additionalInternalUserId: string | null;
 }
 
@@ -42,7 +43,7 @@ export const ASSIGNMENT_ROLES: readonly AssignmentRole[] = MAP_ASSIGNMENT_ROLES;
 export const ASSIGNMENT_FIELD: Record<AssignmentRole, keyof AssignableItem> = MAP_ASSIGNMENT_FIELD;
 
 /**
- * An item's value for a role as a string (a team id is stringified), or null.
+ * An item's value for a role as a string, or null.
  * "N/A" is how an unset Team Owned is stored.
  */
 export function assignmentValue(item: AssignableItem, role: AssignmentRole): string | null {
@@ -52,12 +53,9 @@ export function assignmentValue(item: AssignableItem, role: AssignmentRole): str
   return String(raw);
 }
 
-/** What the API stores for a role from a picker value: a number for "Our team", "N/A" for no customer team. */
-export function assignmentPayload(role: AssignmentRole, value: string | null): string | number | null {
-  if (role === "internalTeam") {
-    const id = value === null ? NaN : Number(value);
-    return Number.isInteger(id) && id > 0 ? id : null;
-  }
+/** What the API stores for a role from a picker value: a team id for "Our team", "N/A" for no customer team. */
+export function assignmentPayload(role: AssignmentRole, value: string | null): string | null {
+  if (role === "internalTeam") return isUuid(value) ? value : null;
   return value ?? (role === "customerTeam" ? "N/A" : null);
 }
 
@@ -74,17 +72,17 @@ export function inheritedAssignment(
   return null;
 }
 
-const byOrder = <T extends { orderIndex: number; id: number }>(a: T, b: T) => a.orderIndex - b.orderIndex || a.id - b.id;
+const byOrder = <T extends { orderIndex: number; id: string }>(a: T, b: T) => a.orderIndex - b.orderIndex || a.id.localeCompare(b.id);
 
 export function buildPlanTree(data: Pick<ProjectMapData, "phases" | "steps" | "tasks"> | null | undefined): PlanPhaseNode[] {
   if (!data) return [];
-  const tasksByStep = new Map<number, MapTask[]>();
+  const tasksByStep = new Map<string, MapTask[]>();
   for (const task of data.tasks) {
     const list = tasksByStep.get(task.stepId) ?? [];
     list.push(task);
     tasksByStep.set(task.stepId, list);
   }
-  const stepsByPhase = new Map<number, MapStep[]>();
+  const stepsByPhase = new Map<string, MapStep[]>();
   for (const step of data.steps) {
     const list = stepsByPhase.get(step.phaseId) ?? [];
     list.push(step);
@@ -206,7 +204,7 @@ export function matchesAudience(
   parents: ReadonlyArray<AssignableItem | null | undefined>,
   audience: PlanAudience,
   currentUserId: string | null | undefined,
-  myTeamIds: readonly number[] = [],
+  myTeamIds: readonly string[] = [],
 ): boolean {
   if (audience === "everyone") return true;
   const value = (role: AssignmentRole) => assignmentValue(item, role) ?? inheritedAssignment(role, parents);
@@ -243,7 +241,7 @@ export function nextUpGroups(
   audience: PlanAudience,
   currentUserId: string | null | undefined,
   today: Date,
-  myTeamIds: readonly number[] = [],
+  myTeamIds: readonly string[] = [],
 ): NextUpGroups {
   const groups: NextUpGroups = { late: [], thisWeek: [], later: [], done: [], doneCount: 0 };
   for (const entry of leafEntries(tree)) {

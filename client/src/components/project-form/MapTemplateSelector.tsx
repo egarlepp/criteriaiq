@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -47,18 +48,18 @@ import { MapTemplateContentDisplay } from "@/components/map/MapTemplateContentDi
 // Interface for template content with tasks (matching MAP Library structure)
 interface MapTemplateContent {
   phases: Array<{
-    id: number;
+    id: string;
     name: string;
     description: string | null;
     orderIndex: number;
     steps: Array<{
-      id: number;
+      id: string;
       name: string;
       description: string | null;
       orderIndex: number;
       defaultStatus: string;
       tasks: Array<{
-        id: number;
+        id: string;
         name: string;
         description: string | null;
         defaultStatus: string;
@@ -72,9 +73,9 @@ interface MapTemplateContent {
 interface MapTemplateSelectorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   onTemplateSelected: (template?: {
-    id: number;
+    id: string;
     name: string;
     description?: string;
     phaseCount?: number;
@@ -157,7 +158,7 @@ export function MapTemplateSelector({
   const { t } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [selectedTemplateDetails, setSelectedTemplateDetails] = useState<MapTemplateWithDetails | null>(null);
   const [templateContent, setTemplateContent] = useState<MapTemplateContent | null>(null);
   const [isViewingDetails, setIsViewingDetails] = useState(false);
@@ -234,8 +235,8 @@ export function MapTemplateSelector({
 
   // Create MAP from template mutation (only for existing projects)
   const createMapMutation = useMutation({
-    mutationFn: async (templateId: number) => {
-      if (projectId <= 0) {
+    mutationFn: async (templateId: string) => {
+      if (!projectId) {
         throw new Error("Invalid project ID");
       }
       return apiRequest("POST", `/api/projects/${projectId}/map/from-template`, {
@@ -267,7 +268,7 @@ export function MapTemplateSelector({
     onOpenChange(false);
   };
 
-  const handleTemplateSelect = (templateId: number) => {
+  const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplateId(templateId);
   };
 
@@ -285,8 +286,8 @@ export function MapTemplateSelector({
 
   const handleCreateMap = () => {
     if (selectedTemplateId) {
-      // Check if this is project creation mode (projectId <= 0)
-      if (projectId <= 0) {
+      // Check if this is project creation mode (no projectId)
+      if (!projectId) {
         // Project creation mode - just select template and return data
         const selectedTemplate = templates.find(t => t.id === selectedTemplateId);
         if (selectedTemplate) {
@@ -510,7 +511,7 @@ export function MapTemplateSelector({
                             <div>
                               <Label className="text-sm font-medium">{t('projects.mapTemplateSelector.templateId')}</Label>
                               <p className="text-sm text-muted-foreground mt-1">
-                                #{selectedTemplateDetails.id}
+                                #{shortId(selectedTemplateDetails.id)}
                               </p>
                             </div>
                           </div>
@@ -551,7 +552,7 @@ export function MapTemplateSelector({
                     </p>
                   </div>
                 ) : (
-                  <RadioGroup value={selectedTemplateId?.toString() || ""} onValueChange={(value) => handleTemplateSelect(parseInt(value))}>
+                  <RadioGroup value={selectedTemplateId?.toString() || ""} onValueChange={(value) => handleTemplateSelect(value)}>
                     {activeTemplates.map((template) => (
                       <div key={template.id} className="flex items-start space-x-3">
                         <RadioGroupItem value={template.id.toString()} id={`template-${template.id}`} className="mt-1 !border-black data-[state=checked]:!border-black data-[state=unchecked]:!border-black focus:!border-black hover:!border-black" />
@@ -660,7 +661,7 @@ export function MapTemplateSelector({
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     Creating MAP...
                   </>
-                ) : projectId <= 0 ? (
+                ) : !projectId ? (
                   <>
                     <CheckCircle className="h-4 w-4 mr-2" />
                     Select Template

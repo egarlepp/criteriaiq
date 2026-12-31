@@ -90,7 +90,7 @@ async function upsertDemoUser(values: {
   lastName: string;
   title: string;
   role: string;
-  accountId?: number | null;
+  accountId?: string | null;
 }): Promise<void> {
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.id, values.id)).limit(1);
   if (existing) {
@@ -158,7 +158,7 @@ export const DEMO_CUSTOMER_USERS_PER_ACCOUNT = DEMO_CUSTOMER_ROLES.length;
  * A customer-side person for one demo account (Customer role): index 0 is
  * the technical champion, index 1 the economic buyer.
  */
-export async function createDemoCustomerUser(customerId: number, accountName: string, index = 0): Promise<DemoCustomerUser> {
+export async function createDemoCustomerUser(customerId: string, accountName: string, index = 0): Promise<DemoCustomerUser> {
   const role = DEMO_CUSTOMER_ROLES[Math.min(index, DEMO_CUSTOMER_ROLES.length - 1)];
   const firstName = faker.person.firstName();
   const lastName = faker.person.lastName();
@@ -870,7 +870,7 @@ export function planSupportRequest(accountName: string): {
 }
 
 /** Bell notifications for the seeding admin, so the bell isn't empty in a demo. */
-export function planNotifications(project: { id: number; solutionName: string; customerName: string }, stage: DemoStage): Array<{
+export function planNotifications(project: { id: string; solutionName: string; customerName: string }, stage: DemoStage): Array<{
   kind: string;
   params: Record<string, string | null>;
   linkPath: string;

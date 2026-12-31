@@ -38,8 +38,8 @@ export function createMcpRateLimiter(
   },
   now: () => number = Date.now,
 ) {
-  const perKeyMinute = new Map<number, Bucket>();
-  const perKeyHour = new Map<number, Bucket>();
+  const perKeyMinute = new Map<string, Bucket>();
+  const perKeyHour = new Map<string, Bucket>();
   const tenantDay: Bucket = { count: 0, windowStart: now() };
 
   // Returns seconds to wait when the bucket is full, or 0 when there is room.
@@ -51,7 +51,7 @@ export function createMcpRateLimiter(
     return bucket.count >= cap ? Math.max(1, Math.ceil((bucket.windowStart + windowMs - at) / 1000)) : 0;
   }
 
-  function bucketFor(map: Map<number, Bucket>, key: number, at: number): Bucket {
+  function bucketFor(map: Map<string, Bucket>, key: string, at: number): Bucket {
     let bucket = map.get(key);
     if (!bucket) {
       bucket = { count: 0, windowStart: at };
@@ -60,7 +60,7 @@ export function createMcpRateLimiter(
     return bucket;
   }
 
-  return function check(apiKeyId: number): McpRateCheckResult {
+  return function check(apiKeyId: string): McpRateCheckResult {
     const at = now();
     const dayWait = waitFor(tenantDay, DAY_MS, limits.tenantDaily, at);
     if (dayWait) return { ok: false, retryAfterSec: dayWait, reason: "tenant_daily_cap" };

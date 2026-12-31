@@ -45,7 +45,7 @@ the same `grep` recipe works whether Traefik, Caddy, or NGINX is in
 front. Every `/api/*` request emits one access-log line at completion:
 
 ```
-PUT /api/ranking-configs/3 200 in 24ms :: {"id":3,"name":"Stretch",...}
+PUT /api/ranking-configs/3f2b8c1e-5d47-4a9b-9c06-000000000003 200 in 24ms :: {"id":3,"name":"Stretch",...}
 ```
 
 When a Field Settings save takes longer than the configurable threshold

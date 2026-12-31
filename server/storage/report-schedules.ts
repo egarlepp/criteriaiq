@@ -98,7 +98,7 @@ export class ReportSchedulesStorageMixin {
       .select()
       .from(emailSchedules)
       .where(and(eq(emailSchedules.actionType, REPORT_SCHEDULE_ACTION_TYPE), applyDemoFilter(emailSchedules)))
-      .orderBy(asc(emailSchedules.id));
+      .orderBy(asc(emailSchedules.createdAt), asc(emailSchedules.id));
     if (rows.length === 0) return { schedules: [], events: [] };
 
     const creatorIds = [
@@ -202,7 +202,7 @@ export class ReportSchedulesStorageMixin {
   }
 
   /** One schedule's settings, for delivering it. */
-  async getReportScheduleForDelivery(scheduleId: number) {
+  async getReportScheduleForDelivery(scheduleId: string) {
     const [row] = await db
       .select({
         id: emailSchedules.id,
@@ -218,7 +218,7 @@ export class ReportSchedulesStorageMixin {
   }
 
   /** A saved custom report's definition, whoever owns it. */
-  async getCustomReportDefinition(reportId: number) {
+  async getCustomReportDefinition(reportId: string) {
     const [row] = await db
       .select({
         id: customReports.id,
@@ -250,8 +250,8 @@ export class ReportSchedulesStorageMixin {
   }
 
   /** MAP tasks done and total per project (done = complete/completed). */
-  async getMapTaskProgress(projectIds: readonly number[]): Promise<Map<number, { done: number; total: number }>> {
-    const out = new Map<number, { done: number; total: number }>();
+  async getMapTaskProgress(projectIds: readonly string[]): Promise<Map<string, { done: number; total: number }>> {
+    const out = new Map<string, { done: number; total: number }>();
     if (projectIds.length === 0) return out;
     const rows = await db
       .select({ projectId: mapTasks.projectId, status: mapTasks.status, n: count() })

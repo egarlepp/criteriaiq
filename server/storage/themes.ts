@@ -14,7 +14,7 @@ export class ThemesStorageMixin {
     return await db.select().from(appThemes).orderBy(asc(appThemes.createdAt), asc(appThemes.id));
   }
 
-  async getAppTheme(id: number): Promise<AppTheme | undefined> {
+  async getAppTheme(id: string): Promise<AppTheme | undefined> {
     const [row] = await db.select().from(appThemes).where(eq(appThemes.id, id));
     return row;
   }
@@ -38,7 +38,7 @@ export class ThemesStorageMixin {
     return row;
   }
 
-  async updateAppTheme(id: number, input: UpdateAppTheme): Promise<AppTheme | undefined> {
+  async updateAppTheme(id: string, input: UpdateAppTheme): Promise<AppTheme | undefined> {
     const [row] = await db
       .update(appThemes)
       .set({ ...input, updatedAt: new Date() })
@@ -52,7 +52,7 @@ export class ThemesStorageMixin {
    * theme so the app falls back to CriteriaIQ Classic. Returns false when
    * `id` does not exist (nothing changes then).
    */
-  async activateAppTheme(id: number | null): Promise<boolean> {
+  async activateAppTheme(id: string | null): Promise<boolean> {
     return await db.transaction(async (tx) => {
       if (id !== null) {
         const [target] = await tx.select({ id: appThemes.id }).from(appThemes).where(eq(appThemes.id, id));
@@ -67,7 +67,7 @@ export class ThemesStorageMixin {
   }
 
   /** Deletes an inactive theme. Returns "active" (refused) or whether a row was removed. */
-  async deleteAppTheme(id: number): Promise<"deleted" | "not_found" | "active"> {
+  async deleteAppTheme(id: string): Promise<"deleted" | "not_found" | "active"> {
     const theme = await this.getAppTheme(id);
     if (!theme) return "not_found";
     if (theme.isActive) return "active";

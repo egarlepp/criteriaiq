@@ -180,7 +180,7 @@ export class InfrastructureStorageMixin {
         isSystem: templateData.isSystem === true,
         mapTemplateId: templateData.mapTemplateId || null,
         mapTemplateName: templateData.mapTemplateName || null,
-        validationCriteriaTemplateId: templateData.validationCriteriaTemplateId ? parseInt(templateData.validationCriteriaTemplateId) : null,
+        validationCriteriaTemplateId: templateData.validationCriteriaTemplateId ? templateData.validationCriteriaTemplateId : null,
         validationCriteriaTemplateName: templateData.validationCriteriaTemplateName || null,
         artifactsNotApplicable: templateData.artifactsNotApplicable !== false,
         usageCount: 0,
@@ -264,7 +264,7 @@ export class InfrastructureStorageMixin {
       if (updateData.isSystem !== undefined) updateFields.isSystem = updateData.isSystem;
       if (updateData.mapTemplateId !== undefined) updateFields.mapTemplateId = updateData.mapTemplateId || null;
       if (updateData.mapTemplateName !== undefined) updateFields.mapTemplateName = updateData.mapTemplateName || null;
-      if (updateData.validationCriteriaTemplateId !== undefined) updateFields.validationCriteriaTemplateId = updateData.validationCriteriaTemplateId ? parseInt(updateData.validationCriteriaTemplateId) : null;
+      if (updateData.validationCriteriaTemplateId !== undefined) updateFields.validationCriteriaTemplateId = updateData.validationCriteriaTemplateId ? updateData.validationCriteriaTemplateId : null;
       if (updateData.validationCriteriaTemplateName !== undefined) updateFields.validationCriteriaTemplateName = updateData.validationCriteriaTemplateName || null;
       if (updateData.artifactsNotApplicable !== undefined) updateFields.artifactsNotApplicable = updateData.artifactsNotApplicable;
 

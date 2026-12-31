@@ -3,6 +3,7 @@
 // ImpactIQ activity counts on Manage Projects: the batched, cached client
 // calls (ImpactIQ v1.454 POST /api/v1/effort/project-counts) and the
 // project refs CriteriaIQ sends.
+import { testId } from "../../../test/ids";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -25,15 +26,15 @@ function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
-function ref(id: number): ImpactiqProjectRef {
-  return { criteriaiqProjectId: id, crmProjectId: null, crmOpportunityId: null, startDate: null, endDate: null };
+function ref(n: number): ImpactiqProjectRef {
+  return { criteriaiqProjectId: testId(n), crmProjectId: null, crmOpportunityId: null, startDate: null, endDate: null };
 }
 
-function answerFor(body: { projects: Array<{ criteriaiqProjectId: number }> }) {
+function answerFor(body: { projects: Array<{ criteriaiqProjectId: string }> }) {
   return {
     data: {
       version: 1,
-      projects: body.projects.map((p) => ({ criteriaiqProjectId: p.criteriaiqProjectId, activityCount: p.criteriaiqProjectId % 7, totalHours: 1.5, lastActivityAt: null, viaOpportunity: 0 })),
+      projects: body.projects.map((p) => ({ criteriaiqProjectId: p.criteriaiqProjectId, activityCount: Number(p.criteriaiqProjectId.slice(-12)) % 7, totalHours: 1.5, lastActivityAt: null, viaOpportunity: 0 })),
     },
   };
 }
@@ -56,7 +57,7 @@ describe("getProjectActivityCounts", () => {
   });
 
   it("asks in batches of 200 and caches the answers", async () => {
-    const calls: Array<{ url: string; body: { activityTypes: string[]; projects: Array<{ criteriaiqProjectId: number }> }; auth: string | null }> = [];
+    const calls: Array<{ url: string; body: { activityTypes: string[]; projects: Array<{ criteriaiqProjectId: string }> }; auth: string | null }> = [];
     vi.stubGlobal("fetch", vi.fn(async (url: URL, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
       calls.push({ url: String(url), body, auth: new Headers(init.headers).get("authorization") });
@@ -69,7 +70,7 @@ describe("getProjectActivityCounts", () => {
     expect(calls[0]!.auth).toBe(`Bearer ${KEY}`);
     expect(calls[0]!.body.activityTypes).toEqual(["POx Work"]);
     expect(first!.counts.size).toBe(450);
-    expect(first!.counts.get(10)).toMatchObject({ activityCount: 3 });
+    expect(first!.counts.get(testId(10))).toMatchObject({ activityCount: 3 });
 
     await getProjectActivityCounts(SETTINGS, refs);
     expect(calls).toHaveLength(3);
@@ -83,15 +84,15 @@ describe("getProjectActivityCounts", () => {
     let sent: unknown = null;
     vi.stubGlobal("fetch", vi.fn(async (_url: URL, init: RequestInit) => {
       sent = JSON.parse(String(init.body));
-      return jsonResponse(200, answerFor(sent as { projects: Array<{ criteriaiqProjectId: number }> }));
+      return jsonResponse(200, answerFor(sent as { projects: Array<{ criteriaiqProjectId: string }> }));
     }));
     await getProjectActivityCounts({ activityTypes: ["POx Work"], opportunityFallback: true }, [
-      { criteriaiqProjectId: 5, crmProjectId: "a0X5e00000AbCdEFGH", crmOpportunityId: null, startDate: "2026-10-01", endDate: null },
+      { criteriaiqProjectId: testId(5), crmProjectId: "a0X5e00000AbCdEFGH", crmOpportunityId: null, startDate: "2026-10-01", endDate: null },
     ]);
     expect(sent).toEqual({
       activityTypes: ["POx Work"],
       opportunityFallback: true,
-      projects: [{ criteriaiqProjectId: 5, crmProjectId: "a0X5e00000AbCdEFGH", startDate: "2026-10-01" }],
+      projects: [{ criteriaiqProjectId: testId(5), crmProjectId: "a0X5e00000AbCdEFGH", startDate: "2026-10-01" }],
     });
   });
 
@@ -119,13 +120,13 @@ describe("project refs", () => {
 
   it("builds the ref ImpactIQ needs and drops ids it would refuse", () => {
     expect(toImpactiqProjectRef({
-      id: 9,
+      id: testId(9),
       crmProvider: "salesforce",
       crmOpportunityId: " 006Ab00000XyZ12AAB ",
       salesforceEvaluationLink: null,
       startDate: new Date("2026-10-01T00:00:00Z"),
       endDate: "2026-11-30T00:00:00.000Z",
-    })).toEqual({ criteriaiqProjectId: 9, crmProjectId: null, crmOpportunityId: "006Ab00000XyZ12AAB", startDate: "2026-10-01", endDate: "2026-11-30" });
-    expect(toImpactiqProjectRef({ id: 9, crmOpportunityId: "006' OR 1" }).crmOpportunityId).toBeNull();
+    })).toEqual({ criteriaiqProjectId: testId(9), crmProjectId: null, crmOpportunityId: "006Ab00000XyZ12AAB", startDate: "2026-10-01", endDate: "2026-11-30" });
+    expect(toImpactiqProjectRef({ id: testId(9), crmOpportunityId: "006' OR 1" }).crmOpportunityId).toBeNull();
   });
 });

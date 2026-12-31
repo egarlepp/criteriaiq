@@ -5,6 +5,7 @@
 // must go through the same role-based access rules as the unfiltered list
 // and keep the same response shape (an array of projects).
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import type { AddressInfo } from "node:net";
@@ -182,7 +183,7 @@ describe("GET /api/projects CRM filters", () => {
 
   it("rejects malformed ids with 400", async () => {
     expect((await list(`?crmOpportunityId=${encodeURIComponent("x' OR 1=1")}`)).status).toBe(400);
-    expect((await list(`?evaluationId=12345`)).status).toBe(400);
+    expect((await list(`?evaluationId=testId(12345)`)).status).toBe(400);
     expect((await list(`?crmAccountId=${ACCOUNT_15}&crmAccountId=${ACCOUNT_18}`)).status).toBe(400);
     expect(storageMock.getProjects).not.toHaveBeenCalled();
   });
@@ -225,7 +226,7 @@ describe("PUT /api/projects/:id CRM fields", () => {
   });
 
   async function put(body: unknown) {
-    const res = await fetch(`${baseUrl}/api/projects/3`, {
+    const res = await fetch(`${baseUrl}/api/projects/${testId(3)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -237,7 +238,7 @@ describe("PUT /api/projects/:id CRM fields", () => {
     const { status } = await put({ crmOpportunityId: OPP_15, crmAccountId: ACCOUNT_15 });
     expect(status).toBe(200);
     expect(storageMock.updatePoc).toHaveBeenCalledWith(
-      3,
+      testId(3),
       expect.objectContaining({ crmProvider: "salesforce", crmOpportunityId: OPP_18, crmAccountId: ACCOUNT_18 }),
     );
   });
@@ -245,7 +246,7 @@ describe("PUT /api/projects/:id CRM fields", () => {
   it("clears ids sent blank instead of dropping them", async () => {
     await put({ crmProvider: "", crmOpportunityId: "", crmAccountId: "" });
     expect(storageMock.updatePoc).toHaveBeenCalledWith(
-      3,
+      testId(3),
       expect.objectContaining({ crmProvider: null, crmOpportunityId: null, crmAccountId: null }),
     );
   });

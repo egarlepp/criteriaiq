@@ -18,7 +18,7 @@ import type { FoundItem, PlanPhaseNode } from "./map-plan-utils";
 interface MapAddItemDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   tree: readonly PlanPhaseNode[];
   /** The item open in the detail pane, if any: new items go next to it. */
   context: FoundItem | null;
@@ -78,7 +78,7 @@ export function MapAddItemDialog({ open, onOpenChange, projectId, tree, context 
     mutationFn: () =>
       apiRequest("POST", `/api/projects/${projectId}/map/items`, {
         kind,
-        parentId: kind === "phase" ? null : Number(parentId),
+        parentId: kind === "phase" ? null : parentId,
         name: name.trim(),
         dueDate: dueDate || null,
       }),

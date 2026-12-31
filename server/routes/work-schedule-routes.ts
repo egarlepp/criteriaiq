@@ -12,6 +12,7 @@
 // Management edit (Admins always can).
 //
 // Errors carry a `code` the client translates; `message` is English for logs.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { userCanEditSection, userCanViewSection } from "../lib/section-permissions";
@@ -25,9 +26,8 @@ function fail(res: Response, status: number, code: string, message: string): voi
   res.status(status).json({ code, message });
 }
 
-function idParam(raw: unknown): number | null {
-  const n = typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : NaN;
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+function idParam(raw: unknown): string | null {
+  return isUuid(raw) ? raw : null;
 }
 
 function historyStart(now = new Date()): string {

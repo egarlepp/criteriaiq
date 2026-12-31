@@ -25,5 +25,5 @@ export interface ProjectFilters {
 export interface WebSocketMessage {
   type: 'project_updated' | 'criteria_updated' | 'activity_logged';
   data: any;
-  projectId?: number;
+  projectId?: string;
 }

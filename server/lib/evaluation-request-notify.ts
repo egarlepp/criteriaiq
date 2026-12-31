@@ -15,8 +15,8 @@ import { getValidationRecordSettings } from "./crm-validation-record-settings";
 import { validationRecordEnglishName } from "@shared/crm-validation-record";
 
 export interface NewEvaluationRequestNotice {
-  customerId: number;
-  solutionIds: number[];
+  customerId: string;
+  solutionIds: string[];
   startDate: Date;
   endDate: Date;
   topReasons: string;

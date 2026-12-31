@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState, useEffect, type ReactNode } from "react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -202,7 +203,7 @@ export default function ProjectDetail() {
   };
 
   const [accessLevel, setAccessLevel] = useState<'read' | 'edit' | 'view' | 'none'>('none');
-  const [criteriaUpdates, setCriteriaUpdates] = useState<{[key: number]: string}>({});
+  const [criteriaUpdates, setCriteriaUpdates] = useState<{[key: string]: string}>({});
   const [collapsedCriteriaGroups, setCollapsedCriteriaGroups] = useState<Set<string>>(new Set());
   const { sortConfig: criteriaSortConfig, handleSort: handleCriteriaSort, sortCriteriaRows } = useCriteriaRowSort("pscTable");
   const toggleCriteriaGroup = (solutionName: string) => {
@@ -223,7 +224,7 @@ export default function ProjectDetail() {
   
   // Delete document confirmation state
   const [deleteDocConfirmOpen, setDeleteDocConfirmOpen] = useState(false);
-  const [pendingDeleteDocId, setPendingDeleteDocId] = useState<number | null>(null);
+  const [pendingDeleteDocId, setPendingDeleteDocId] = useState<string | null>(null);
 
   // Criterion dependencies drawer state
   const [criterionDrawerOpen, setCriterionDrawerOpen] = useState(false);
@@ -234,7 +235,7 @@ export default function ProjectDetail() {
 
   const queryClient = useQueryClient();
 
-  const projectId = params?.id ? parseInt(params.id) : null;
+  const projectId = params?.id ? params.id : null;
 
   // Get the source parameter from URL to determine where user came from
   const getSourceFromUrl = () => {
@@ -464,14 +465,14 @@ export default function ProjectDetail() {
 
   // Fetch MAP analytics for enhanced progress tracking
   const { data: mapAnalytics, refetch: refetchMapAnalytics } = useMapAnalytics(
-    projectId || 0, 
+    projectId || "", 
     isAuthenticated && projectId !== null && canSeeTab('map') && !!mapData
   );
 
   const { data: criteriaAgreement } = useCriteriaAgreement(projectId, canSeeTab('success-criteria'));
   // A criterion's priority or the MAP phase that tests it, saved as soon as it changes.
   const criterionPlacementMutation = useMutation({
-    mutationFn: ({ id, ...body }: { id: number; priority?: string; mapPhaseId?: number | null }) =>
+    mutationFn: ({ id, ...body }: { id: string; priority?: string; mapPhaseId?: string | null }) =>
       apiRequest('PATCH', `/api/success-criteria/${id}`, body),
     onSuccess: () => {
       if (projectId) invalidateProjectJourney(queryClient, projectId);
@@ -634,7 +635,7 @@ export default function ProjectDetail() {
 
   // Mutation for updating success criteria
   const updateCriteriaMutation = useMutation({
-    mutationFn: async (updates: {id: number, status: string}[]) => {
+    mutationFn: async (updates: {id: string, status: string}[]) => {
       const promises = updates.map(update => 
         apiRequest('PATCH', `/api/success-criteria/${update.id}`, { status: update.status })
       );
@@ -721,7 +722,7 @@ export default function ProjectDetail() {
 
   // Mutation for deleting documents
   const deleteDocumentMutation = useMutation({
-    mutationFn: async (documentId: number) => {
+    mutationFn: async (documentId: string) => {
       return apiRequest('DELETE', `/api/documents/${documentId}`);
     },
     onSuccess: () => {
@@ -788,7 +789,7 @@ export default function ProjectDetail() {
     const handleSaveUpdates = () => {
       if (Object.keys(criteriaUpdates).length > 0) {
         const updates = Object.entries(criteriaUpdates).map(([id, status]) => ({
-          id: parseInt(id),
+          id: id,
           status
         }));
         updateCriteriaMutation.mutate(updates);
@@ -990,15 +991,15 @@ export default function ProjectDetail() {
   // Success Criteria ↔ plan: the MAP phases a criterion can be tested in,
   // how many tasks test each criterion, and what changed since the
   // customer agreed to the criteria.
-  const criteriaPlanPhases: Array<{ id: number; name: string }> = [...((mapData?.phases ?? []) as any[])]
+  const criteriaPlanPhases: Array<{ id: string; name: string }> = [...((mapData?.phases ?? []) as any[])]
     .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
     .map((phase) => ({ id: phase.id, name: phase.name }));
-  const criterionTaskCounts = new Map<number, number>();
-  for (const link of ((mapData as any)?.taskCriteria ?? []) as Array<{ criterionId: number }>) {
+  const criterionTaskCounts = new Map<string, number>();
+  for (const link of ((mapData as any)?.taskCriteria ?? []) as Array<{ criterionId: string }>) {
     criterionTaskCounts.set(link.criterionId, (criterionTaskCounts.get(link.criterionId) ?? 0) + 1);
   }
   const agreementChanges = criteriaAgreement?.lastAgreed ? criteriaAgreement.changes : null;
-  const changedSinceAgreement = (id: number): 'changed' | 'added' | null =>
+  const changedSinceAgreement = (id: string): 'changed' | 'added' | null =>
     agreementChanges?.changedIds.includes(id) ? 'changed' : agreementChanges?.addedIds.includes(id) ? 'added' : null;
   const agreementContacts = (Array.isArray(project.customerUsers) ? project.customerUsers : [])
     .map((entry: any) => (entry ? String(entry.userId ?? entry.id ?? '') : ''))
@@ -1011,7 +1012,7 @@ export default function ProjectDetail() {
   const canEditCriteria = accessLevel === 'edit' && !isExternalRole;
 
   const regulationNames: string[] = (Array.isArray(project.complianceRegulations) ? project.complianceRegulations : [])
-    .map((regId: number) => (complianceRegulations as any[])?.find((r: any) => r.id === regId)?.name)
+    .map((regId: string) => (complianceRegulations as any[])?.find((r: any) => r.id === regId)?.name)
     .filter((name: unknown): name is string => typeof name === 'string' && name.length > 0);
 
   const heroTab = (value: string, visibilityKey: DeliverableTab, icon: ReactNode, label: string) => {
@@ -1039,7 +1040,7 @@ export default function ProjectDetail() {
             <>
               <span className="font-semibold">{project.customerName}</span>
               <span aria-hidden="true">·</span>
-              <span>{t('projectView.hero.projectId', { id: project.id })}</span>
+              <span>{t('projectView.hero.projectId', { id: shortId(project.id) })}</span>
               <span aria-hidden="true">·</span>
               <span>{project.environment || t('projectView.hero.production')}</span>
               <span aria-hidden="true">·</span>
@@ -1049,7 +1050,7 @@ export default function ProjectDetail() {
               </span>
             </>
           }
-          title={project.name || project.customerName || t('projectView.hero.untitled', { id: project.id })}
+          title={project.name || project.customerName || t('projectView.hero.untitled', { id: shortId(project.id) })}
           titleAdornment={
             <EndDateBadge endDate={project?.endDate || null} projectStatus={project?.status} targetField="project.endDate" serverBadge={project?.endDateBadge} />
           }
@@ -1140,7 +1141,7 @@ export default function ProjectDetail() {
           <TabsContent value="overview" className="mt-0">
         <ProjectWorkspaceOverview
           projectId={project.id}
-          projectName={project.name || t('projectView.hero.untitled', { id: project.id })}
+          projectName={project.name || t('projectView.hero.untitled', { id: shortId(project.id) })}
           customerStatus={project.customerStatus ?? null}
           customerStatusConfigs={Array.isArray(customerStatusConfigs) ? (customerStatusConfigs as CustomerStatusOption[]) : []}
           criteria={criteriaStats}
@@ -1189,7 +1190,7 @@ export default function ProjectDetail() {
           <div className="empty:hidden">
             <ProjectOutcomePrompt
               projectId={project.id}
-              projectName={project.customerName || project.solutionName || `#${project.id}`}
+              projectName={project.customerName || project.solutionName || `#${shortId(project.id)}`}
               status={project.status}
               salesStage={project.salesStage}
             />
@@ -1198,7 +1199,7 @@ export default function ProjectDetail() {
         {!authLoading && user && !isExternalRole && (
           <AfterActionReviewCard
             projectId={project.id}
-            projectName={project.customerName || project.solutionName || `#${project.id}`}
+            projectName={project.customerName || project.solutionName || `#${shortId(project.id)}`}
             status={project.status}
             salesStage={project.salesStage}
             criteria={Array.isArray(project.successCriteria) ? project.successCriteria : []}
@@ -1235,7 +1236,7 @@ export default function ProjectDetail() {
                     <Button 
                       onClick={() => {
                         const updates = Object.entries(criteriaUpdates).map(([id, status]) => ({
-                          id: parseInt(id),
+                          id: id,
                           status
                         }));
                         updateCriteriaMutation.mutate(updates);
@@ -1286,7 +1287,7 @@ export default function ProjectDetail() {
                     // Build a global line number map: uses stored lineNumber when available,
                     // otherwise falls back to a global sequential counter across all solutions
                     let _globalSeq = 0;
-                    const globalLineNumberMap = new Map<number, number>();
+                    const globalLineNumberMap = new Map<string, number>();
                     activeCriteria.forEach((c: any) => {
                       _globalSeq++;
                       globalLineNumberMap.set(c.id, c.lineNumber != null ? c.lineNumber : _globalSeq);
@@ -1538,7 +1539,7 @@ export default function ProjectDetail() {
 
                 {/* MAP Activity Timeline */}
                 <div className="mt-4">
-                  <MapActivityTimeline projectId={projectId || 0} />
+                  <MapActivityTimeline projectId={projectId || ""} />
                 </div>
               </div>
             </CardContent>
@@ -1611,7 +1612,7 @@ export default function ProjectDetail() {
 
                                 {solutionIds && Array.isArray(solutionIds) && solutionIds.length > 0 && (
                                   <div className="flex flex-wrap gap-1">
-                                    {solutionIds.map((solutionId: number) => {
+                                    {solutionIds.map((solutionId: string) => {
                                       const solution = Array.isArray(products)
                                         ? (products as any[]).find((p: any) => p.id === solutionId)
                                         : null;
@@ -1772,8 +1773,8 @@ export default function ProjectDetail() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    {Array.isArray(allDocuments) && allDocuments.filter((doc: any) => doc.projectId && doc.projectId === parseInt(String(projectId || '0'))).length > 0 ? (
-                      allDocuments.filter((doc: any) => doc.projectId && doc.projectId === parseInt(String(projectId || '0'))).map((document: any) => {
+                    {Array.isArray(allDocuments) && allDocuments.filter((doc: any) => doc.projectId && doc.projectId === projectId).length > 0 ? (
+                      allDocuments.filter((doc: any) => doc.projectId && doc.projectId === projectId).map((document: any) => {
                         const { icon: ArtifactTypeIcon, color: artifactTypeColor } = documentTypeIcon(document.documentType);
                         return (
                         <div key={document.id} className="flex items-center justify-between p-3 border rounded dark:border-slate-700">
@@ -1862,7 +1863,7 @@ export default function ProjectDetail() {
             {/* Gap Analysis Tab Content */}
             <TabsContent value="gaps" className="mt-0">
               <GapAnalysisTab
-                projectId={parseInt(String(projectId))}
+                projectId={String(projectId)}
                 customerId={project?.customerId ?? null}
                 solutions={Array.isArray(project?.solutionName) ? project.solutionName : (project?.solutionName ? [project.solutionName] : [])}
                 availableProducts={(products as any[])?.map((p: any) => ({ id: p.id, name: p.name, solutionIcon: p?.solutionIcon, solutionIconName: p?.solutionIconName ?? null })) || []}
@@ -1874,7 +1875,7 @@ export default function ProjectDetail() {
             <TabsContent value="assumptions-dependencies" className="mt-0">
               {(() => {
                 const availableProds = (Array.isArray(products) ? products : []).map(
-                  (p: { id: number; name: string; solutionIcon?: string | null; solutionIconName?: string | null }) => ({
+                  (p: { id: string; name: string; solutionIcon?: string | null; solutionIconName?: string | null }) => ({
                     id: p.id,
                     name: p.name,
                     solutionIcon: p?.solutionIcon ?? null, solutionIconName: p?.solutionIconName ?? null,
@@ -1890,14 +1891,14 @@ export default function ProjectDetail() {
                   .map((p) => p.id);
                 return (
                   <AssumptionsDependenciesTab
-                    projectId={parseInt(String(projectId))}
+                    projectId={String(projectId)}
                     availableProducts={availableProds}
                     projectProductIds={projectProductIds}
                     projectStatus={project?.status ?? undefined}
                     projectSuccessCriteria={
                       Array.isArray(project?.successCriteria)
                         ? (project.successCriteria as Array<{
-                            id: number;
+                            id: string;
                             criterion: string | null;
                             productName: string | null;
                             solutionIcon: string | null;
@@ -1943,7 +1944,7 @@ export default function ProjectDetail() {
             queryClient.invalidateQueries({ queryKey: customerActionsKey("projects", projectId) });
           }
         }}
-        projectId={projectId || 0}
+        projectId={projectId || ""}
         accessLevel={accessLevel}
       />
 

@@ -477,7 +477,7 @@ DELETE /api/admin/access-codes/:id
 |--------|------|-------------|
 | id | varchar | Unique user identifier |
 | email | varchar | Unique email address |
-| account_id | integer (FK) | Links to customers.id |
+| account_id | uuid (FK) | Links to customers.id |
 | is_approved | boolean | Approval status (default: false) |
 | is_active | boolean | Active status |
 | role | varchar | User role |
@@ -488,9 +488,9 @@ DELETE /api/admin/access-codes/:id
 
 | Column | Type | Description |
 |--------|------|-------------|
-| id | serial | Primary key |
+| id | uuid | Primary key |
 | domain | varchar | Email domain (unique) |
-| account_id | integer (FK) | Account this domain belongs to (an account's "approved domains") |
+| account_id | uuid (FK) | Account this domain belongs to (an account's "approved domains") |
 | auto_approve | boolean | Whether registrations from this domain are auto-approved |
 | added_by | varchar (FK) | Admin who added domain |
 | created_at | timestamp | When domain was added |
@@ -499,9 +499,9 @@ DELETE /api/admin/access-codes/:id
 
 | Column | Type | Description |
 |--------|------|-------------|
-| id | serial | Primary key |
+| id | uuid | Primary key |
 | code | varchar | Unique access code |
-| account_id | integer (FK) | Account users will be linked to |
+| account_id | uuid (FK) | Account users will be linked to |
 | assigned_role | varchar | Role granted to users who register with the code |
 | max_uses | integer | Maximum redemptions allowed |
 | uses_count | integer | Current redemption count |
@@ -521,8 +521,8 @@ DELETE /api/admin/access-codes/:id
 
 | Column | Type | Description |
 |--------|------|-------------|
-| id | serial | Primary key |
-| access_code_id | integer (FK) | Links to access_codes.id |
+| id | uuid | Primary key |
+| access_code_id | uuid (FK) | Links to access_codes.id |
 | user_id | varchar (FK) | User who redeemed code |
 | used_at | timestamp | When code was redeemed |
 

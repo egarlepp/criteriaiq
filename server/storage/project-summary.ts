@@ -11,7 +11,7 @@ import { applyDemoFilter } from "../lib/demo-storage";
 import type { ProjectCrmFilters } from "../lib/crm-record-fields";
 
 export interface ProjectSummaryRow {
-  id: number;
+  id: string;
   name: string | null;
   customerName: string;
   solutionName: string;
@@ -33,15 +33,15 @@ export interface ProjectSummaryRow {
   additionalSupportingTeam: string[] | null;
   accountRepresentativeId: string | null;
   opportunityEngineerId: string | null;
-  teamId: number | null;
+  teamId: string | null;
   teamName: string | null;
   teamSlug: string | null;
-  subteamId: number | null;
+  subteamId: string | null;
   subteamName: string | null;
 }
 
 export interface StatusCount {
-  projectId: number;
+  projectId: string;
   status: string | null;
   count: number;
 }
@@ -93,7 +93,7 @@ const summaryColumns = {
 
 /** One validation a person is on, for GET /api/v1/people/summary. */
 export interface PersonProjectRow {
-  id: number;
+  id: string;
   status: string | null;
   startDate: Date | null;
   completedDate: Date | null;
@@ -107,7 +107,7 @@ export interface PersonProjectRow {
 
 export interface PersonSummaryData {
   projects: PersonProjectRow[];
-  outcomes: Array<{ projectId: number; outcomeType: string }>;
+  outcomes: Array<{ projectId: string; outcomeType: string }>;
   criteria: StatusCount[];
 }
 
@@ -135,7 +135,7 @@ export class ProjectSummaryStorageMixin {
    * re-checks it exactly). Newest update first.
    */
   async getProjectSummaryRows(
-    filter: { ids: number[] } | ProjectCrmFilters,
+    filter: { ids: string[] } | ProjectCrmFilters,
     limit: number,
   ): Promise<ProjectSummaryRow[]> {
     const conditions: SQL[] = [applyDemoFilter(projects)];
@@ -192,9 +192,9 @@ export class ProjectSummaryStorageMixin {
             .from(users)
             .where(inArray(users.id, userIds));
 
-    const toCounts = (list: Array<{ projectId: number | null; status: string | null; count: number | string }>) =>
+    const toCounts = (list: Array<{ projectId: string | null; status: string | null; count: number | string }>) =>
       list
-        .filter((r): r is { projectId: number; status: string | null; count: number | string } => r.projectId != null)
+        .filter((r): r is { projectId: string; status: string | null; count: number | string } => r.projectId != null)
         .map((r) => ({ projectId: r.projectId, status: r.status, count: Number(r.count) }));
 
     return {
@@ -259,7 +259,7 @@ export class ProjectSummaryStorageMixin {
       projects: rows,
       outcomes,
       criteria: criteria
-        .filter((r): r is typeof r & { projectId: number } => r.projectId != null)
+        .filter((r): r is typeof r & { projectId: string } => r.projectId != null)
         .map((r) => ({ projectId: r.projectId, status: r.status, count: Number(r.count) })),
     };
   }

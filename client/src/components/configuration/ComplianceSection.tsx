@@ -20,7 +20,7 @@ import { useUrlSortState, makeComparator, stableSort } from "@/lib/sorting";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
 
 interface ComplianceRegulation {
-  id: number;
+  id: string;
   name: string;
   longName?: string;
   category: string;
@@ -432,7 +432,7 @@ export function ComplianceSection() {
   const [selectedCompliance, setSelectedCompliance] = useState<ComplianceRegulation | null>(null);
 
   const [deleteComplianceConfirmOpen, setDeleteComplianceConfirmOpen] = useState(false);
-  const [pendingDeleteComplianceId, setPendingDeleteComplianceId] = useState<number | null>(null);
+  const [pendingDeleteComplianceId, setPendingDeleteComplianceId] = useState<string | null>(null);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -535,7 +535,7 @@ export function ComplianceSection() {
     }
   };
 
-  const handleEditCompliance = async (id: number, data: any) => {
+  const handleEditCompliance = async (id: string, data: any) => {
     try {
       const response = await fetch(`/api/compliance/${id}`, {
         method: 'PUT',
@@ -552,7 +552,7 @@ export function ComplianceSection() {
     }
   };
 
-  const handleDeleteCompliance = (id: number) => {
+  const handleDeleteCompliance = (id: string) => {
     setPendingDeleteComplianceId(id);
     setDeleteComplianceConfirmOpen(true);
   };

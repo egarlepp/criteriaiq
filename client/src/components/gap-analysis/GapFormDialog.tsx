@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
@@ -69,8 +70,8 @@ interface GapFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   gapToEdit?: Gap | null;
-  projectContext?: { id: number; customerId: number | null; solutions: string[] };
-  availableProducts?: { id: number; name: string; solutionIcon?: string | null; solutionIconName?: string | null }[];
+  projectContext?: { id: string; customerId: string | null; solutions: string[] };
+  availableProducts?: { id: string; name: string; solutionIcon?: string | null; solutionIconName?: string | null }[];
 }
 
 export function GapFormDialog({
@@ -82,7 +83,7 @@ export function GapFormDialog({
 }: GapFormDialogProps) {
   const queryClient = useQueryClient();
 
-  const { data: productsData } = useQuery<{ id: number; name: string; solutionIcon?: string | null; solutionIconName?: string | null }[]>({
+  const { data: productsData } = useQuery<{ id: string; name: string; solutionIcon?: string | null; solutionIconName?: string | null }[]>({
     queryKey: ["/api/products"],
     enabled: !externalProducts,
   });
@@ -131,7 +132,7 @@ export function GapFormDialog({
     );
   }, [selectedSolutionName, allProducts]);
 
-  const { data: customersData = [] } = useQuery<{ id: number; accountName: string }[]>({
+  const { data: customersData = [] } = useQuery<{ id: string; accountName: string }[]>({
     queryKey: ["/api/customers"],
   });
 
@@ -139,8 +140,8 @@ export function GapFormDialog({
     queryKey: ["/api/projects"],
   });
 
-  const selectedCustomerId = form.watch("customerId") as number | undefined;
-  const selectedProjectId = form.watch("projectId") as number | undefined;
+  const selectedCustomerId = form.watch("customerId") as string | undefined;
+  const selectedProjectId = form.watch("projectId") as string | undefined;
 
   const filteredProjects = useMemo(() => {
     if (!selectedCustomerId || !selectedSolutionName) return [];
@@ -163,7 +164,7 @@ export function GapFormDialog({
   const selectedProjectName = useMemo(() => {
     if (!selectedProjectId) return '';
     const p = allProjectsData.find((p: any) => p.id === selectedProjectId);
-    return p ? (p.opportunityName || p.name || `Project #${p.id}`) : '';
+    return p ? (p.opportunityName || p.name || `Project #${shortId(p.id)}`) : '';
   }, [allProjectsData, selectedProjectId]);
 
   useEffect(() => {
@@ -180,7 +181,7 @@ export function GapFormDialog({
   }, [selectedCustomerId, selectedSolutionName]);
 
   // Fetch components linked to the selected solution
-  const { data: componentsData } = useQuery<{ id: number; name: string; isAllSolutions?: boolean }[]>({
+  const { data: componentsData } = useQuery<{ id: string; name: string; isAllSolutions?: boolean }[]>({
     queryKey: ["/api/components", { solutionId: selectedProduct?.id }],
     queryFn: async () => {
       const response = await fetch(`/api/components?solutionId=${selectedProduct?.id}`, {
@@ -263,7 +264,7 @@ export function GapFormDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlignVerticalSpaceAround className="h-5 w-5" />
-            {gapToEdit ? `Edit Gap Analysis ID: #${gapToEdit.id}` : "Log New Gap"}
+            {gapToEdit ? `Edit Gap Analysis ID: #${shortId(gapToEdit.id)}` : "Log New Gap"}
           </DialogTitle>
           <DialogDescription>
             Identify limitations in the solution and define workarounds or
@@ -361,7 +362,7 @@ export function GapFormDialog({
                   <Select
                     value={selectedCustomerId ? String(selectedCustomerId) : ""}
                     onValueChange={(val) => {
-                      form.setValue("customerId", Number(val) as any);
+                      form.setValue("customerId", val);
                       form.setValue("projectId", undefined as any);
                     }}
                   >
@@ -393,7 +394,7 @@ export function GapFormDialog({
                 ) : (
                   <Select
                     value={selectedProjectId ? String(selectedProjectId) : ""}
-                    onValueChange={(val) => form.setValue("projectId", Number(val) as any)}
+                    onValueChange={(val) => form.setValue("projectId", val)}
                     disabled={!selectedCustomerId || !selectedSolutionName}
                   >
                     <FormControl>
@@ -413,7 +414,7 @@ export function GapFormDialog({
                       ) : (
                         filteredProjects.map((p: any) => (
                           <SelectItem key={p.id} value={String(p.id)}>
-                            {p.opportunityName || p.name || `Project #${p.id}`}
+                            {p.opportunityName || p.name || `Project #${shortId(p.id)}`}
                           </SelectItem>
                         ))
                       )}

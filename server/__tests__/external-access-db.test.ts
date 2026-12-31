@@ -10,6 +10,7 @@
 //     a marker. Every GET route is called as each outside role; a marker in any
 //     answer fails.
 
+import { testId } from "../../test/ids";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import express from "express";
@@ -49,8 +50,8 @@ const emailOf = (name: string) => `${userId(name)}@example.invalid`;
 let server: Server;
 let baseUrl = "";
 let routes: string[] = [];
-const own = { projectId: 0, customerId: 0, staffUserId: userId("engineer"), marker: OWN, sharedMarker };
-const other = { projectId: 0, customerId: 0, staffUserId: userId("other-engineer"), marker: OTHER, sharedMarker };
+const own = { projectId: "", customerId: "", staffUserId: userId("engineer"), marker: OWN, sharedMarker };
+const other = { projectId: "", customerId: "", staffUserId: userId("other-engineer"), marker: OTHER, sharedMarker };
 let ownRows = new Map<string, Record<string, unknown>>();
 let otherRows = new Map<string, Record<string, unknown>>();
 
@@ -84,7 +85,7 @@ async function person(name: string, role: string, marker: string, extra: Partial
   });
 }
 
-async function account(marker: string, outsiders: string[], staffUserId: string): Promise<{ customerId: number; projectId: number }> {
+async function account(marker: string, outsiders: string[], staffUserId: string): Promise<{ customerId: string; projectId: string }> {
   const people = outsiders.map((name) => ({ userId: userId(name), userEmail: emailOf(name), permission: "Edit" }));
   const [customer] = await db
     .insert(customers)
@@ -122,7 +123,7 @@ async function call(name: string, method: string, url: string, body?: unknown): 
   return { status: res.status, text: await res.text() };
 }
 
-/** The table a record number in a path belongs to. */
+/** The table a record id in a path belongs to. */
 const ID_TABLES: ReadonlyArray<[RegExp, string]> = [
   [/^\/api\/(projects|customer-access)\/:/, "projects"],
   [/^\/api\/customers\/:/, "customers"],
@@ -137,7 +138,7 @@ function addressesOf(route: string, viewer: string): string[] {
   const table = ID_TABLES.find(([pattern]) => pattern.test(routePath))?.[1];
   const addresses = [own, other].map((side) => {
     const rows = side === own ? ownRows : otherRows;
-    const id = table === "projects" ? side.projectId : table === "customers" ? side.customerId : (rows.get(table ?? "")?.id ?? 1);
+    const id = table === "projects" ? side.projectId : table === "customers" ? side.customerId : (rows.get(table ?? "")?.id ?? testId(1));
     const filled = routePath
       .replace(/:(userId|targetUserId)\b/g, side === own ? userId(viewer) : side.staffUserId)
       .replace(/:\w+/g, String(id))
@@ -236,7 +237,7 @@ describe.skipIf(!process.env.DATABASE_URL)("outside user access", () => {
     it("never opens a staff-only route through an approved one's parameter", () => {
       const opened = staffOnly.filter((route) => {
         const [method = "", routePath = ""] = route.split(" ");
-        return isApprovedForExternalUsers(method, routePath.replace(/:\w+/g, "1").replace(/\*\w+/, "x"));
+        return isApprovedForExternalUsers(method, routePath.replace(/:\w+/g, testId(1)).replace(/\*\w+/, "x"));
       });
       expect(opened).toEqual([]);
     });
@@ -244,8 +245,8 @@ describe.skipIf(!process.env.DATABASE_URL)("outside user access", () => {
 
   // First: a day records a limited number of routes, and the next tests use them up.
   it("lets an unapproved route through and records it once while only logging", async () => {
-    const first = await call("Guest", "DELETE", "/api/status-configs/999999");
-    await call("Guest", "DELETE", "/api/status-configs/999998");
+    const first = await call("Guest", "DELETE", `/api/status-configs/${testId(999999)}`);
+    await call("Guest", "DELETE", `/api/status-configs/${testId(999998)}`);
     expect(first.text).not.toContain(EXTERNAL_ROUTE_BLOCKED_CODE);
     const recorded = () => db.select().from(clientErrorLogs).where(eq(clientErrorLogs.url, "DELETE /api/status-configs/:id"));
     await vi.waitFor(async () => expect(await recorded()).toHaveLength(1));
@@ -269,7 +270,7 @@ describe.skipIf(!process.env.DATABASE_URL)("outside user access", () => {
           }
           if (approved) {
             answered += text;
-            if (status >= 500) broken.push(`${status} ${address}: ${text.slice(0, 200)}`);
+            if (status >= 500 || text.includes(EXTERNAL_ROUTE_BLOCKED_CODE)) broken.push(`${status} ${address}: ${text.slice(0, 200)}`);
           } else if (status !== 403 || !text.includes(EXTERNAL_ROUTE_BLOCKED_CODE)) open.push(`${status} ${address}`);
         }
       }

@@ -13,8 +13,8 @@ export interface FormData {
   firstName: string;
   lastName: string;
   email: string;
-  accountId: number | null;
-  selectedAccountIds: number[];
+  accountId: string | null;
+  selectedAccountIds: string[];
   allAccountsAccess: boolean;
   password: string;
   title: string;

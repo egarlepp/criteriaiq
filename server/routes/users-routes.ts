@@ -147,10 +147,10 @@ async function canReadUserDirectory(req: any): Promise<boolean> {
   return userCanViewSection(req, USER_MANAGEMENT_SECTION);
 }
 
-type ListedUser = { id: string; role?: string | null; accountId?: number | null; selectedAccountIds?: number[] };
+type ListedUser = { id: string; role?: string | null; accountId?: string | null; selectedAccountIds?: string[] };
 
 async function scopeUsersForExternalViewer<T extends ListedUser>(actorId: string, list: T[]): Promise<T[]> {
-  const contactAccounts = new Map<string, number[]>();
+  const contactAccounts = new Map<string, string[]>();
   for (const customer of await storage.getAllCustomersIncludingInactive()) {
     if (!Array.isArray(customer.contactUsers)) continue;
     for (const contact of customer.contactUsers as Array<{ userId?: string }>) {
@@ -160,14 +160,14 @@ async function scopeUsersForExternalViewer<T extends ListedUser>(actorId: string
       contactAccounts.set(contact.userId, ids);
     }
   }
-  const accountsOf = (u: ListedUser): number[] => [
+  const accountsOf = (u: ListedUser): string[] => [
     ...(u.accountId != null ? [u.accountId] : []),
     ...(u.selectedAccountIds ?? []),
     ...(contactAccounts.get(u.id) ?? []),
   ];
 
   const actor = list.find((u) => u.id === actorId);
-  const actorAccounts = new Set<number>([
+  const actorAccounts = new Set<string>([
     ...(actor ? accountsOf(actor) : []),
     ...(await storage.getUserAccounts(actorId)),
   ]);
@@ -641,7 +641,7 @@ export function registerUsersRoutes(app: Express) {
       }
 
       // Get user accounts for Partner role
-      let userAccountsList: number[] = [];
+      let userAccountsList: string[] = [];
       if (multiAccountRoles.includes(role) && selectedAccountIds) {
         userAccountsList = selectedAccountIds;
       }
@@ -695,7 +695,7 @@ export function registerUsersRoutes(app: Express) {
       // Resolve and validate access code if one was provided
       let accessCodeRecord: any = undefined;
       if (accessCodeId) {
-        accessCodeRecord = await storage.getAccessCodeById(Number(accessCodeId));
+        accessCodeRecord = await storage.getAccessCodeById(accessCodeId);
         if (!accessCodeRecord || !accessCodeRecord.isActive) {
           return res.status(400).json({ message: "Selected access code is invalid or inactive" });
         }
@@ -795,7 +795,7 @@ export function registerUsersRoutes(app: Express) {
                   role: userData.role,
                 },
                 {
-                  templateId: emailTemplateId ? Number(emailTemplateId) : undefined,
+                  templateId: emailTemplateId ? emailTemplateId : undefined,
                   accessCode: accessCodeRecord?.code,
                 }
               );

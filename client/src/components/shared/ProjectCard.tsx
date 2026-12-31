@@ -18,7 +18,7 @@ import { criteriaProgress } from "@/components/project-detail/project-overview-u
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface ProjectCardProject {
-  id: number;
+  id: string;
   name?: string | null;
   /** Displayed on the back face only */
   businessProblem?: string | null;
@@ -52,13 +52,13 @@ export interface ProjectCardProps {
   statusConfig?: ProjectCardStatusConfig;
   /** Account/customer status config (shown as front badge) */
   customerStatusConfig?: ProjectCardStatusConfig;
-  onViewProject: (id: number) => void;
+  onViewProject: (id: string) => void;
   /** Optional secondary action (e.g. View MAP) */
-  onViewPlan?: (id: number) => void;
+  onViewPlan?: (id: string) => void;
   planLabel?: string;
   planDisabled?: boolean;
   /** Optional chat button: opens the project's messages. */
-  onOpenMessages?: (id: number) => void;
+  onOpenMessages?: (id: string) => void;
   /** Unread messages, shown as a count on the chat button. */
   unreadMessages?: number;
   /**
@@ -68,7 +68,7 @@ export interface ProjectCardProps {
    */
   eyebrow?: "customer" | "name";
   /** Optional Account Users button, right of View MAP: who has access to the project. */
-  onOpenAccess?: (id: number) => void;
+  onOpenAccess?: (id: string) => void;
   accessLabel?: string;
   /** Extra className on the outer wrapper */
   className?: string;

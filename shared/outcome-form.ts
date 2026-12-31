@@ -28,7 +28,7 @@ export interface OutcomeSnapshot {
   /** Days from start date to close; plannedDays from start to end date. */
   daysInValidation: number | null;
   plannedDays: number | null;
-  competitors: Array<{ id: number; name: string }>;
+  competitors: Array<{ id: string; name: string }>;
 }
 
 /** Form fields the AI may draft. */
@@ -64,10 +64,10 @@ export interface AiDraftResponse {
     validationInfluence?: ValidationInfluence;
     primaryReasonCode?: string;
     secondaryReasonCodes?: string[];
-    winningCompetitorId?: number | null;
-    competitorIds?: number[];
-    linkedGapIds?: number[];
-    linkedCriteriaIds?: number[];
+    winningCompetitorId?: string | null;
+    competitorIds?: string[];
+    linkedGapIds?: string[];
+    linkedCriteriaIds?: string[];
     executiveSummary?: string;
   };
   /** Keyed by field; a field with no entry had no evidence and stays blank. */

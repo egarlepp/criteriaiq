@@ -1,7 +1,7 @@
 // Shared types for Communications components
 
 export interface EmailLog {
-  id: number;
+  id: string;
   toEmail: string;
   fromEmail: string;
   subject: string;
@@ -14,7 +14,7 @@ export interface EmailLog {
 }
 
 export interface EmailTemplate {
-  id: number;
+  id: string;
   name: string;
   description: string;
   templateKey: string;
@@ -38,7 +38,7 @@ export interface EmailTemplate {
   toRecipients?: string;
   ccRecipients?: string;
   bccRecipients?: string;
-  designId?: number | null;
+  designId?: string | null;
 }
 
 export interface InsertEmailTemplate extends Omit<EmailTemplate, 'recipientType'> {
@@ -46,11 +46,11 @@ export interface InsertEmailTemplate extends Omit<EmailTemplate, 'recipientType'
   toRecipients?: string;
   ccRecipients?: string;
   bccRecipients?: string;
-  designId?: number | null;
+  designId?: string | null;
 }
 
 export interface EmailDesign {
-  id?: number;
+  id?: string;
   name: string;
   description: string;
   htmlRaw: string;

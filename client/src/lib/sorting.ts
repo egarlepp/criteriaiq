@@ -175,9 +175,9 @@ export const specialComparators = {
   },
 
   /**
-   * ID comparator - handles numeric IDs
+   * ID comparator
    */
-  id: numberComparator,
+  id: stringComparator,
 
   /**
    * Updated timestamp comparator

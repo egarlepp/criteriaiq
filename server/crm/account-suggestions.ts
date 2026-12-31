@@ -16,7 +16,7 @@ export type CrmSuggestionsResult =
   | { status: "ok"; suggestions: CrmMatch[] }
   | { status: "not_found" | "linked" | "internal" | "crm_not_active" | "not_connected" };
 
-export async function suggestCrmMatches(customerId: number, userId: string): Promise<CrmSuggestionsResult> {
+export async function suggestCrmMatches(customerId: string, userId: string): Promise<CrmSuggestionsResult> {
   const customer = await storage.getCustomer(customerId);
   if (!customer) return { status: "not_found" };
   const provider = await getActiveCrmProvider();
@@ -56,7 +56,7 @@ export async function suggestCrmMatches(customerId: number, userId: string): Pro
 
 /** "Not this one": the pair isn't suggested again. */
 export async function dismissCrmMatch(
-  customerId: number,
+  customerId: string,
   crmAccountId: string,
   userId: string,
 ): Promise<"dismissed" | "not_found" | "crm_not_active" | "invalid_id"> {

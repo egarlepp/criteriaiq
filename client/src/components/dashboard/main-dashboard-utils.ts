@@ -4,7 +4,7 @@ import { CUSTOMER_STATUS_NEUTRAL_FALLBACK } from "@/lib/customerStatusUtils";
 // mirror only the fields these helpers read so they are usable from
 // either the Drizzle row type or the JSON payload.
 interface StatusConfigLike {
-  id?: number;
+  id?: string;
   name: string;
   color?: string | null;
   icon?: string | null;

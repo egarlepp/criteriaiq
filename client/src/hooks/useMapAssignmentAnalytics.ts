@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { AssignmentAnalytics } from "@/types/map";
 
-export function useMapAssignmentAnalytics(projectId: number, enabled: boolean = true) {
+export function useMapAssignmentAnalytics(projectId: string, enabled: boolean = true) {
   return useQuery<AssignmentAnalytics>({
     queryKey: ['map-assignment-analytics', projectId],
     queryFn: async () => {

@@ -66,7 +66,7 @@ export class ProjectResourcesStorageMixin {
   }
 
 
-async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Promise<Customer> {
+async updateCustomer(customerId: string, updates: Partial<InsertCustomer>): Promise<Customer> {
     console.log('[storage.updateCustomer] USING_DRIZZLE_BUILDER_UPDATE');
     console.log('Updates being applied:', updates);
 
@@ -168,8 +168,8 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
   async findCustomerByCrmAccount(
     crmProvider: string,
     crmAccountId: string,
-    excludeId?: number,
-  ): Promise<{ id: number; accountName: string } | undefined> {
+    excludeId?: string,
+  ): Promise<{ id: string; accountName: string } | undefined> {
     const conditions = [eq(customers.crmProvider, crmProvider), eq(customers.crmAccountId, crmAccountId)];
     if (excludeId !== undefined) conditions.push(sql`${customers.id} <> ${excludeId}`);
     const [row] = await db
@@ -191,7 +191,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
   }
 
   /** The CRM accounts someone said "Not this one" to for this account. */
-  async getCrmDismissals(customerId: number, crmProvider: string): Promise<Set<string>> {
+  async getCrmDismissals(customerId: string, crmProvider: string): Promise<Set<string>> {
     const rows = await db
       .select({ id: accountCrmDismissals.crmAccountId })
       .from(accountCrmDismissals)
@@ -207,7 +207,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
   async getCrmLookalikeCandidates(
     crmProvider: string,
     crmAccountId: string,
-  ): Promise<Array<{ id: number; accountName: string; approvedEmailDomains: string[] | null; isActive: boolean }>> {
+  ): Promise<Array<{ id: string; accountName: string; approvedEmailDomains: string[] | null; isActive: boolean }>> {
     const rows = await db
       .select({
         id: customers.id,
@@ -232,14 +232,14 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return rows.map((r) => ({ ...r, isActive: r.isActive !== false }));
   }
 
-  async addCrmDismissal(customerId: number, crmProvider: string, crmAccountId: string, userId: string): Promise<void> {
+  async addCrmDismissal(customerId: string, crmProvider: string, crmAccountId: string, userId: string): Promise<void> {
     await db
       .insert(accountCrmDismissals)
       .values({ customerId, crmProvider, crmAccountId, dismissedBy: userId })
       .onConflictDoNothing();
   }
 
-  async deleteCustomer(id: number): Promise<void> {
+  async deleteCustomer(id: string): Promise<void> {
     await db.delete(customers).where(eq(customers.id, id));
   }
 
@@ -255,7 +255,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return await db.select().from(customers).where(applyDemoFilter(customers)) as unknown as Customer[];
   }
 
-  async getCustomer(id: number): Promise<Customer | undefined> {
+  async getCustomer(id: string): Promise<Customer | undefined> {
     // Task #723 — keyed by PK, but still gate by demo context so a
     // demo session can't reach a production customer by guessing IDs.
     const customer = await db.query.customers.findFirst({
@@ -409,7 +409,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return newDocument;
   }
 
-  async updateDocument(id: number, updates: Partial<InsertDocument>): Promise<any> {
+  async updateDocument(id: string, updates: Partial<InsertDocument>): Promise<any> {
     const { isDemo: _mode, ...safe } = updates as Partial<InsertDocument> & { isDemo?: unknown };
     const [updatedDocument] = await db
       .update(documents)
@@ -419,7 +419,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return updatedDocument;
   }
 
-  async deleteDocument(id: number): Promise<void> {
+  async deleteDocument(id: string): Promise<void> {
     // Soft delete: set deletedAt timestamp
     await db.update(documents)
       .set({ deletedAt: new Date(), updatedAt: new Date() })
@@ -458,7 +458,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return mimeTypes[ext] || 'application/octet-stream';
   }
 
-  async getDocument(id: number): Promise<any | undefined> {
+  async getDocument(id: string): Promise<any | undefined> {
     const [document] = await db.select().from(documents).where(and(eq(documents.id, id), applyDemoFilter(documents)));
     return document;
   }
@@ -470,23 +470,23 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
   }
 
   /** Accounts that use this stored file as their logo, on the account or on a project. */
-  async getAccountIdsByLogoKey(objectKey: string): Promise<number[]> {
+  async getAccountIdsByLogoKey(objectKey: string): Promise<string[]> {
     const urls = [`/api/files/${encodeURIComponent(objectKey)}`, `/api/files/${objectKey}`];
     const [accountRows, projectRows] = await Promise.all([
       db.select({ id: customers.id }).from(customers).where(inArray(customers.logoUrl, urls)),
       db.select({ id: projects.customerId }).from(projects).where(inArray(projects.customerLogo, urls)),
     ]);
-    const ids = [...accountRows, ...projectRows].map((row) => row.id).filter((id): id is number => id != null);
+    const ids = [...accountRows, ...projectRows].map((row) => row.id).filter((id): id is string => id != null);
     return Array.from(new Set(ids));
   }
 
-  async getDocumentsByProject(projectId: number): Promise<any[]> {
+  async getDocumentsByProject(projectId: string): Promise<any[]> {
     return await db.select().from(documents)
       .where(and(eq(documents.projectId, projectId), isNull(documents.deletedAt), applyDemoFilter(documents)))
       .orderBy(desc(documents.createdAt));
   }
 
-  async getProjectsUsingDocument(documentId: number): Promise<any[]> {
+  async getProjectsUsingDocument(documentId: string): Promise<any[]> {
     // Check if document is attached to any projects via projectId field
     const directlyAttached = await db.select({
       id: projects.id,
@@ -517,7 +517,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
   }
 
   // Customer-specific document operations
-  async getDocumentsByCustomer(customerId: number, limit: number = 10, offset: number = 0): Promise<{ items: any[], total: number }> {
+  async getDocumentsByCustomer(customerId: string, limit: number = 10, offset: number = 0): Promise<{ items: any[], total: number }> {
     const [customerDocuments, totalResult] = await Promise.all([
       db.select().from(documents)
         .where(and(eq(documents.customerId, customerId), isNull(documents.deletedAt), applyDemoFilter(documents)))
@@ -568,7 +568,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return newLink;
   }
 
-  async updateLink(id: number, updates: Partial<InsertLink>): Promise<Link> {
+  async updateLink(id: string, updates: Partial<InsertLink>): Promise<Link> {
     const { isDemo: _mode, ...safe } = updates as Partial<InsertLink> & { isDemo?: unknown };
     const [updatedLink] = await db
       .update(links)
@@ -578,11 +578,11 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return updatedLink;
   }
 
-  async deleteLink(id: number): Promise<void> {
+  async deleteLink(id: string): Promise<void> {
     await db.delete(links).where(and(eq(links.id, id), applyDemoFilter(links)));
   }
 
-  async getLinks(filter?: { competitorId?: number; linkType?: string }): Promise<Link[]> {
+  async getLinks(filter?: { competitorId?: string; linkType?: string }): Promise<Link[]> {
     const conditions: any[] = [eq(links.isActive, true), applyDemoFilter(links)];
     if (filter?.competitorId !== undefined) {
       conditions.push(eq(links.competitorId, filter.competitorId));
@@ -595,7 +595,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
       .orderBy(desc(links.createdAt));
   }
 
-  async getDocumentsByFilter(filter?: { competitorId?: number; documentType?: string }): Promise<any[]> {
+  async getDocumentsByFilter(filter?: { competitorId?: string; documentType?: string }): Promise<any[]> {
     const conditions: any[] = [isNull(documents.deletedAt), applyDemoFilter(documents)];
     if (filter?.competitorId !== undefined) {
       conditions.push(eq(documents.competitorId, filter.competitorId));
@@ -608,18 +608,18 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
       .orderBy(desc(documents.uploadedAt));
   }
 
-  async getLink(id: number): Promise<Link | undefined> {
+  async getLink(id: string): Promise<Link | undefined> {
     const [link] = await db.select().from(links).where(and(eq(links.id, id), applyDemoFilter(links)));
     return link;
   }
 
-  async getLinksByProject(projectId: number): Promise<Link[]> {
+  async getLinksByProject(projectId: string): Promise<Link[]> {
     return await db.select().from(links)
       .where(and(eq(links.projectId, projectId), eq(links.isActive, true), applyDemoFilter(links)))
       .orderBy(desc(links.createdAt));
   }
 
-  async getLinksByCompetitor(competitorId: number): Promise<Link[]> {
+  async getLinksByCompetitor(competitorId: string): Promise<Link[]> {
     return await db.select().from(links)
       .where(and(eq(links.competitorId, competitorId), eq(links.isActive, true), applyDemoFilter(links)))
       .orderBy(desc(links.createdAt));
@@ -635,7 +635,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return newCodeScript;
   }
 
-  async updateCodeScript(id: number, updates: Partial<InsertCodeScript>): Promise<CodeScript> {
+  async updateCodeScript(id: string, updates: Partial<InsertCodeScript>): Promise<CodeScript> {
     const { isDemo: _mode, ...safe } = updates as Partial<InsertCodeScript> & { isDemo?: unknown };
     const [updatedCodeScript] = await db
       .update(codeScripts)
@@ -645,7 +645,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return updatedCodeScript;
   }
 
-  async deleteCodeScript(id: number): Promise<void> {
+  async deleteCodeScript(id: string): Promise<void> {
     await db.delete(codeScripts).where(and(eq(codeScripts.id, id), applyDemoFilter(codeScripts)));
   }
 
@@ -653,19 +653,19 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
     return await db.select().from(codeScripts).where(and(eq(codeScripts.isActive, true), applyDemoFilter(codeScripts))).orderBy(desc(codeScripts.createdAt));
   }
 
-  async getCodeScript(id: number): Promise<CodeScript | undefined> {
+  async getCodeScript(id: string): Promise<CodeScript | undefined> {
     const [codeScript] = await db.select().from(codeScripts).where(and(eq(codeScripts.id, id), applyDemoFilter(codeScripts)));
     return codeScript;
   }
 
-  async getCodeScriptsByProject(projectId: number): Promise<CodeScript[]> {
+  async getCodeScriptsByProject(projectId: string): Promise<CodeScript[]> {
     return await db.select().from(codeScripts)
       .where(and(eq(codeScripts.projectId, projectId), eq(codeScripts.isActive, true), applyDemoFilter(codeScripts)))
       .orderBy(desc(codeScripts.createdAt));
   }
 
   // Criteria counts
-  async getCriteriaCounts(): Promise<Record<number, number>> {
+  async getCriteriaCounts(): Promise<Record<string, number>> {
     const results = await db
       .select({
         projectId: successCriteria.projectId,
@@ -675,7 +675,7 @@ async updateCustomer(customerId: number, updates: Partial<InsertCustomer>): Prom
       .where(or(eq(successCriteria.isActive, true), isNull(successCriteria.isActive)))
       .groupBy(successCriteria.projectId);
 
-    const counts: Record<number, number> = {};
+    const counts: Record<string, number> = {};
     results.forEach((result) => {
       counts[result.projectId] = result.count;
     });

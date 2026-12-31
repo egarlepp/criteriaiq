@@ -19,6 +19,7 @@
 // uploads, document uploads, etc.). When a future refactor lifts
 // `upload` into its own module (e.g. server/lib/multer-upload.ts),
 // this signature can simplify to a plain `app: Express` parameter.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import type { Multer } from "multer";
 import { z } from "zod";
@@ -189,8 +190,8 @@ export function registerComplianceRoutes(
   // GET /api/compliance/:id — single regulation (auth)
   app.get('/api/compliance/:id', isAuthenticated, async (req, res) => {
     try {
-      const regulationId = parseInt(req.params.id as string);
-      if (isNaN(regulationId)) {
+      const regulationId = req.params.id as string;
+      if (!isUuid(regulationId)) {
         return res.status(400).json({ message: "Invalid compliance regulation ID" });
       }
 
@@ -236,8 +237,8 @@ export function registerComplianceRoutes(
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const regulationId = parseInt(req.params.id as string);
-      if (isNaN(regulationId)) {
+      const regulationId = req.params.id as string;
+      if (!isUuid(regulationId)) {
         return res.status(400).json({ message: "Invalid compliance regulation ID" });
       }
 
@@ -268,8 +269,8 @@ export function registerComplianceRoutes(
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const regulationId = parseInt(req.params.id as string);
-      if (isNaN(regulationId)) {
+      const regulationId = req.params.id as string;
+      if (!isUuid(regulationId)) {
         return res.status(400).json({ message: "Invalid compliance regulation ID" });
       }
 

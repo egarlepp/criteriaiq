@@ -100,12 +100,12 @@ export function useInternalPageOptions(): InternalPageOption[] {
 }
 
 /** Saves what a portal card shows, in order. */
-export function saveCardSelection(card: PortalResourceCard, ids: number[]): Promise<PortalCards> {
+export function saveCardSelection(card: PortalResourceCard, ids: string[]): Promise<PortalCards> {
   return apiRequest("PUT", `/api/portal-resources/cards/${card}`, { ids });
 }
 
 /** The ids a card shows now, in order, from the full resource list. */
-export function cardIds(resources: readonly PortalResourceView[], card: PortalResourceCard): number[] {
+export function cardIds(resources: readonly PortalResourceView[], card: PortalResourceCard): string[] {
   return resources
     .filter((r) => r.card === card && r.portalPosition !== null)
     .sort((a, b) => (a.portalPosition ?? 0) - (b.portalPosition ?? 0))

@@ -1,3 +1,4 @@
+import { testId } from "../../../../../../test/ids";
 import { describe, expect, it } from "vitest";
 import type { MapPhase, MapStep, MapTask } from "@/types/map";
 import {
@@ -35,15 +36,15 @@ const base = {
   startDate: null,
   dueDate: null,
   completedDate: null,
-  projectId: 1,
+  projectId: testId(1),
   createdByUserId: "u0",
   createdAt: "2026-10-01T12:00:00.000Z",
   updatedAt: null,
 };
 
-const phase = (id: number, orderIndex: number, extra: Partial<MapPhase> = {}): MapPhase => ({ ...base, id, name: `P${id}`, orderIndex, ...extra });
-const step = (id: number, phaseId: number, orderIndex: number, extra: Partial<MapStep> = {}): MapStep => ({ ...base, id, name: `S${id}`, phaseId, orderIndex, ...extra });
-const task = (id: number, stepId: number, phaseId: number, orderIndex: number, extra: Partial<MapTask> = {}): MapTask => ({ ...base, id, name: `T${id}`, stepId, phaseId, orderIndex, ...extra });
+const phase = (n: number, orderIndex: number, extra: Partial<MapPhase> = {}): MapPhase => ({ ...base, id: testId(n), name: `P${n}`, orderIndex, ...extra });
+const step = (n: number, phase: number, orderIndex: number, extra: Partial<MapStep> = {}): MapStep => ({ ...base, id: testId(n), name: `S${n}`, phaseId: testId(phase), orderIndex, ...extra });
+const task = (n: number, step: number, phase: number, orderIndex: number, extra: Partial<MapTask> = {}): MapTask => ({ ...base, id: testId(n), name: `T${n}`, stepId: testId(step), phaseId: testId(phase), orderIndex, ...extra });
 
 const today = new Date(2026, 9, 31, 9, 0, 0); // Oct 31 2026, local
 const iso = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12).toISOString();
@@ -55,10 +56,10 @@ describe("buildPlanTree", () => {
       steps: [step(11, 1, 1), step(10, 1, 0), step(20, 2, 0)],
       tasks: [task(101, 10, 1, 1), task(100, 10, 1, 0)],
     });
-    expect(tree.map((p) => p.phase.id)).toEqual([1, 2]);
-    expect(tree[0].steps.map((s) => [s.step.id, s.number])).toEqual([[10, 1], [11, 2]]);
+    expect(tree.map((p) => p.phase.id)).toEqual([testId(1), testId(2)]);
+    expect(tree[0].steps.map((s) => [s.step.id, s.number])).toEqual([[testId(10), 1], [testId(11), 2]]);
     expect(tree[1].steps[0].number).toBe(3);
-    expect(tree[0].steps[0].tasks.map((t) => t.id)).toEqual([100, 101]);
+    expect(tree[0].steps[0].tasks.map((t) => t.id)).toEqual([testId(100), testId(101)]);
   });
 
   it("returns an empty tree for no data", () => {
@@ -102,20 +103,20 @@ describe("assignments and audiences", () => {
     expect(matchesAudience(item, [], "everyone", null)).toBe(true);
   });
 
-  it("handles Our team: a stringified id, in Us, and in Me for its members", () => {
-    expect(assignmentValue({ ...base, assignedToTeamId: 7 }, "internalTeam")).toBe("7");
+  it("handles Our team: the team id, in Us, and in Me for its members", () => {
+    expect(assignmentValue({ ...base, assignedToTeamId: testId(7) }, "internalTeam")).toBe(testId(7));
     expect(assignmentValue({ ...base }, "internalTeam")).toBeNull();
     const item = { ...base };
-    const parentPhase = { ...base, assignedToTeamId: 7 };
+    const parentPhase = { ...base, assignedToTeamId: testId(7) };
     expect(matchesAudience(item, [parentPhase], "us", "u1")).toBe(true);
     expect(matchesAudience(item, [parentPhase], "customer", "u1")).toBe(false);
-    expect(matchesAudience(item, [parentPhase], "me", "u1", [3, 7])).toBe(true);
-    expect(matchesAudience(item, [parentPhase], "me", "u1", [3])).toBe(false);
+    expect(matchesAudience(item, [parentPhase], "me", "u1", [testId(3), testId(7)])).toBe(true);
+    expect(matchesAudience(item, [parentPhase], "me", "u1", [testId(3)])).toBe(false);
     expect(matchesAudience(item, [parentPhase], "me", "u1")).toBe(false);
   });
 
   it("builds the stored value for each role", () => {
-    expect(assignmentPayload("internalTeam", "7")).toBe(7);
+    expect(assignmentPayload("internalTeam", testId(7))).toBe(testId(7));
     expect(assignmentPayload("internalTeam", null)).toBeNull();
     expect(assignmentPayload("internalTeam", "abc")).toBeNull();
     expect(assignmentPayload("customerTeam", null)).toBe("N/A");
@@ -154,10 +155,10 @@ describe("nextUpGroups", () => {
 
   it("groups open work items and counts done ones", () => {
     const groups = nextUpGroups(tree, "everyone", null, today);
-    expect(groups.late.map((e) => e.item.id)).toEqual([101]);
-    expect(groups.thisWeek.map((e) => e.item.id)).toEqual([100]);
+    expect(groups.late.map((e) => e.item.id)).toEqual([testId(101)]);
+    expect(groups.thisWeek.map((e) => e.item.id)).toEqual([testId(100)]);
     // Step 11 has no tasks, so it's a work item itself.
-    expect(groups.later.map((e) => [e.kind, e.item.id])).toEqual([["step", 11]]);
+    expect(groups.later.map((e) => [e.kind, e.item.id])).toEqual([["step", testId(11)]]);
     expect(groups.doneCount).toBe(1);
   });
 
@@ -176,7 +177,7 @@ describe("nextUpGroups", () => {
         task(2, 10, 1, 1, { status: "complete", completedDate: iso(2026, 10, 9) }),
       ],
     });
-    expect(nextUpGroups(withDates, "everyone", null, today).done.map((e) => e.item.id)).toEqual([2, 1]);
+    expect(nextUpGroups(withDates, "everyone", null, today).done.map((e) => e.item.id)).toEqual([testId(2), testId(1)]);
   });
 
   it("spans a phase over its children and totals the whole plan", () => {
@@ -200,18 +201,18 @@ describe("plan navigation", () => {
 
   it("lists items in outline order", () => {
     expect(outlineOrder(tree)).toEqual([
-      { kind: "phase", id: 1 },
-      { kind: "step", id: 10 },
-      { kind: "task", id: 100 },
-      { kind: "task", id: 101 },
-      { kind: "phase", id: 2 },
-      { kind: "step", id: 20 },
+      { kind: "phase", id: testId(1) },
+      { kind: "step", id: testId(10) },
+      { kind: "task", id: testId(100) },
+      { kind: "task", id: testId(101) },
+      { kind: "phase", id: testId(2) },
+      { kind: "step", id: testId(20) },
     ]);
   });
 
   it("finds an item with its task number", () => {
-    expect(findItem(tree, { kind: "task", id: 101 })?.taskNumber).toBe(2);
-    expect(findItem(tree, { kind: "step", id: 99 })).toBeNull();
+    expect(findItem(tree, { kind: "task", id: testId(101) })?.taskNumber).toBe(2);
+    expect(findItem(tree, { kind: "step", id: testId(99) })).toBeNull();
   });
 
   it("flags a phase that started before an earlier one", () => {

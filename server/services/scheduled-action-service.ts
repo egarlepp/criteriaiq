@@ -167,7 +167,7 @@ interface ActionResult {
 export class ScheduledActionService {
   
   // Execute an action based on its type
-  async executeAction(actionType: ActionType, config: Record<string, any>, scheduleId?: number): Promise<ActionResult> {
+  async executeAction(actionType: ActionType, config: Record<string, any>, scheduleId?: string): Promise<ActionResult> {
     console.log(`[ScheduledActionService] Executing action: ${actionType}`, config);
     if (scheduleId) config._scheduleId = scheduleId;
     
@@ -417,7 +417,7 @@ export class ScheduledActionService {
   // CSV) to its staff recipients. See server/email/scheduled-report-email.ts.
   private async executeReportGeneration(config: Record<string, any>): Promise<ActionResult> {
     const { deliverScheduledReport } = await import("../email/scheduled-report-email");
-    const scheduleId = typeof config._scheduleId === "number" ? config._scheduleId : undefined;
+    const scheduleId = typeof config._scheduleId === "string" ? config._scheduleId : undefined;
     return deliverScheduledReport(scheduleId, config);
   }
 
@@ -608,14 +608,14 @@ export class ScheduledActionService {
 
       let rulesetName: string | null = null;
       if (rulesetId) {
-        const ruleset = await storageModule.getAssessmentRuleset(parseInt(rulesetId));
+        const ruleset = await storageModule.getAssessmentRuleset(rulesetId);
         rulesetName = ruleset?.name || null;
       }
 
       const jobRecord = await db.insert(assessmentJobs).values({
         type: "scheduled",
         status: "running",
-        rulesetId: rulesetId ? parseInt(rulesetId) : null,
+        rulesetId: rulesetId ? rulesetId : null,
         rulesetName,
         projectIds: projectList.map((p: any) => p.id),
         totalProjects: projectList.length,
@@ -634,7 +634,7 @@ export class ScheduledActionService {
         }
       }
 
-      const analysisResult = await riskEngine.analyzeMultipleProjects(fullProjects, rulesetId ? parseInt(rulesetId) : undefined);
+      const analysisResult = await riskEngine.analyzeMultipleProjects(fullProjects, rulesetId ? rulesetId : undefined);
       const successCount = analysisResult.success;
       const failedCount = analysisResult.failed;
       const results = analysisResult.results;

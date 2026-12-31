@@ -28,8 +28,8 @@ function emptyList<T>(): T[] {
  */
 export function useProjectFormData(params: {
   isAuthenticated: boolean;
-  currentIndustryId?: number;
-  selectedCustomerId?: number;
+  currentIndustryId?: string;
+  selectedCustomerId?: string;
 }) {
   const { isAuthenticated, currentIndustryId, selectedCustomerId } = params;
 

@@ -33,9 +33,9 @@ const DEFAULT_REASON_CODES: Record<OutcomeTypeKey, readonly string[]> = {
 const AI_MESSAGE_LIMIT = 40;
 
 export interface OutcomeFormOptions {
-  competitors: Array<{ id: number; name: string }>;
-  criteria: Array<{ id: number; criterion: string; status: string | null; priority: string }>;
-  gaps: Array<{ id: number; gapName: string; status: string; criticality: string }>;
+  competitors: Array<{ id: string; name: string }>;
+  criteria: Array<{ id: string; criterion: string; status: string | null; priority: string }>;
+  gaps: Array<{ id: string; gapName: string; status: string; criticality: string }>;
 }
 
 export interface OutcomeAiMaterial {
@@ -53,10 +53,10 @@ export interface OutcomeAiMaterial {
     salesStage: string | null;
     updatedAt: Date | null;
   };
-  criteria: Array<{ id: number; criterion: string; status: string | null; priority: string; notes: string | null }>;
-  gaps: Array<{ id: number; gapName: string; status: string; criticality: string; description: string }>;
-  competitors: Array<{ id: number; name: string; notes: string | null; outcomeNotes: string | null; threatLevel: string | null }>;
-  messages: Array<{ id: number; body: string; createdAt: Date; authorName: string | null }>;
+  criteria: Array<{ id: string; criterion: string; status: string | null; priority: string; notes: string | null }>;
+  gaps: Array<{ id: string; gapName: string; status: string; criticality: string; description: string }>;
+  competitors: Array<{ id: string; name: string; notes: string | null; outcomeNotes: string | null; threatLevel: string | null }>;
+  messages: Array<{ id: string; body: string; createdAt: Date; authorName: string | null }>;
 }
 
 export class OutcomeFormStorageMixin {
@@ -93,7 +93,7 @@ export class OutcomeFormStorageMixin {
       .onConflictDoNothing();
   }
 
-  async getOutcomeReasonCode(id: number): Promise<OutcomeReasonCode | null> {
+  async getOutcomeReasonCode(id: string): Promise<OutcomeReasonCode | null> {
     const [row] = await db.select().from(outcomeReasonCodes).where(eq(outcomeReasonCodes.id, id)).limit(1);
     return row || null;
   }
@@ -113,7 +113,7 @@ export class OutcomeFormStorageMixin {
   }
 
   async updateOutcomeReasonCode(
-    id: number,
+    id: string,
     data: { label?: string; isActive?: boolean; sortOrder?: number },
   ): Promise<OutcomeReasonCode | null> {
     const [row] = await db
@@ -125,7 +125,7 @@ export class OutcomeFormStorageMixin {
   }
 
   /** The rows buildOutcomeSnapshot() needs; null when the project is gone. */
-  async getOutcomeSnapshotInput(projectId: number): Promise<SnapshotInput | null> {
+  async getOutcomeSnapshotInput(projectId: string): Promise<SnapshotInput | null> {
     const [project] = await db
       .select({
         status: projects.status,
@@ -167,19 +167,19 @@ export class OutcomeFormStorageMixin {
     };
   }
 
-  async getProjectCompetitorNames(projectId: number): Promise<Array<{ id: number; name: string }>> {
+  async getProjectCompetitorNames(projectId: string): Promise<Array<{ id: string; name: string }>> {
     const rows = await db
       .select({ id: competitors.id, name: competitors.name })
       .from(projectCompetitors)
       .innerJoin(competitors, eq(competitors.id, projectCompetitors.competitorId))
       .where(eq(projectCompetitors.projectId, projectId))
       .orderBy(asc(competitors.name));
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     return rows.filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)));
   }
 
   /** The competitors, criteria and gaps the outcome form offers. */
-  async getOutcomeFormOptions(projectId: number): Promise<OutcomeFormOptions> {
+  async getOutcomeFormOptions(projectId: string): Promise<OutcomeFormOptions> {
     const [comps, criteria, gaps] = await Promise.all([
       this.getProjectCompetitorNames(projectId),
       db
@@ -201,7 +201,7 @@ export class OutcomeFormStorageMixin {
         })
         .from(projectGaps)
         .where(eq(projectGaps.projectId, projectId))
-        .orderBy(asc(projectGaps.id)),
+        .orderBy(asc(projectGaps.createdAt), asc(projectGaps.id)),
     ]);
     return {
       competitors: comps,
@@ -211,7 +211,7 @@ export class OutcomeFormStorageMixin {
   }
 
   /** What the AI draft reads. Null when the project is gone. */
-  async getOutcomeAiMaterial(projectId: number): Promise<OutcomeAiMaterial | null> {
+  async getOutcomeAiMaterial(projectId: string): Promise<OutcomeAiMaterial | null> {
     const [project] = await db
       .select({
         customerName: projects.customerName,
@@ -295,7 +295,7 @@ export class OutcomeFormStorageMixin {
   }
 
   /** Ids among the given ones that belong to the project (form validation). */
-  async filterProjectCriteriaIds(projectId: number, ids: number[]): Promise<number[]> {
+  async filterProjectCriteriaIds(projectId: string, ids: string[]): Promise<string[]> {
     if (ids.length === 0) return [];
     const rows = await db
       .select({ id: successCriteria.id })
@@ -304,7 +304,7 @@ export class OutcomeFormStorageMixin {
     return rows.map((r) => r.id);
   }
 
-  async filterProjectGapIds(projectId: number, ids: number[]): Promise<number[]> {
+  async filterProjectGapIds(projectId: string, ids: string[]): Promise<string[]> {
     if (ids.length === 0) return [];
     const rows = await db
       .select({ id: projectGaps.id })

@@ -117,7 +117,7 @@ export function ProjectForm({ ref, ...props }: ProjectFormProps & { ref?: React.
     description?: string;
     documentType?: string;
     filePath?: string;
-    documentId?: number | string;
+    documentId?: string;
     uploadedAt?: string;
     uploadedBy?: string;
   };
@@ -128,7 +128,7 @@ export function ProjectForm({ ref, ...props }: ProjectFormProps & { ref?: React.
     givenName: "",
     description: "",
     documentType: "",
-    solutionIds: [] as number[],
+    solutionIds: [] as string[],
     file: null as File | null
   });
 
@@ -472,7 +472,7 @@ export function ProjectForm({ ref, ...props }: ProjectFormProps & { ref?: React.
   const hasSolutionsSelected = Array.isArray(watchedValues.solutionName) && watchedValues.solutionName.length > 0;
 
   // Auto-generate project name based on customer abbreviation and solution abbreviations
-  // Format: CustomerAbbrev-SolutionAbbrevs-ID# (e.g., RBS-NA-NDC-17)
+  // Format: CustomerAbbrev-SolutionAbbrevs-ID# (e.g., RBS-NA-NDC-3f2a9c1e)
   useEffect(() => {
     // Don't auto-generate if user has manually edited the name
     if (isProjectNameManuallyEdited) return;
@@ -513,7 +513,7 @@ export function ProjectForm({ ref, ...props }: ProjectFormProps & { ref?: React.
   // Attach / detach the account's Infrastructure Discovery profile. On create
   // it is a form value; on edit it saves at once, like the overview selects.
   const handleInfrastructureProfileChange = useCallback(
-    async (profile: { id: number } | null) => {
+    async (profile: { id: string } | null) => {
       const next = profile?.id ?? null;
       const previous = form.getValues("infrastructureProfileId") ?? null;
       form.setValue("infrastructureProfileId", next, { shouldDirty: !isEdit });
@@ -594,8 +594,8 @@ export function ProjectForm({ ref, ...props }: ProjectFormProps & { ref?: React.
 
   // Project competitors "Competing With" state
   const [projectCompetingWith, setProjectCompetingWith] = useState<Array<{
-    spaceId: number;
-    competitorId: number;
+    spaceId: string;
+    competitorId: string;
     spaceName: string;
     spaceColor: string;
     competitorName: string;

@@ -29,7 +29,7 @@ export interface SnapshotInput {
   criteria: Array<{ status: string | null; count: number }>;
   tasks: Array<{ status: string | null; count: number }>;
   gaps: Array<{ status: string; criticality: string }>;
-  competitors: Array<{ id: number; name: string }>;
+  competitors: Array<{ id: string; name: string }>;
 }
 
 function days(from: Date | null, to: Date | null): number | null {
@@ -42,14 +42,14 @@ export function buildOutcomeSnapshot(input: SnapshotInput, now = new Date()): Ou
   const { project } = input;
   const openGaps = input.gaps.filter((g) => !RESOLVED_GAP_STATUSES.has(g.status));
   const amount = parseAcv(project.opportunityAcvValue);
-  const tasks = countDone(input.tasks.map((t) => ({ projectId: 0, ...t })));
+  const tasks = countDone(input.tasks.map((t) => ({ projectId: "", ...t })));
   return {
     takenAt: now.toISOString(),
     status: project.status,
     customerStatus: project.customerStatus,
     salesStage: project.salesStage,
     dealAmount: amount > 0 ? amount : null,
-    criteria: countCriteria(input.criteria.map((c) => ({ projectId: 0, ...c }))),
+    criteria: countCriteria(input.criteria.map((c) => ({ projectId: "", ...c }))),
     gaps: { open: openGaps.length, critical: openGaps.filter((g) => g.criticality === CRITICAL_GAP).length },
     mapTasks: tasks,
     daysInValidation: days(project.startDate, project.completedDate ?? now),

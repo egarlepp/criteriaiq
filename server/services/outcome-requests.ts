@@ -222,7 +222,7 @@ export type OutcomeNotificationKind = "outcome_requested" | "outcome_reminder" |
 async function notifyInternal(
   kind: OutcomeNotificationKind,
   userIds: Array<string | null | undefined>,
-  projectId: number,
+  projectId: string,
   params: Record<string, string | null>,
   actorUserId?: string | null,
 ): Promise<number> {
@@ -257,7 +257,7 @@ const UNANSWERED = new Set(["open", "not_required"]);
  * a failure is logged and leaves the table as it was.
  */
 export async function syncOutcomeRequest(
-  projectId: number,
+  projectId: string,
   actorUserId?: string | null,
 ): Promise<OutcomeRequest | null> {
   try {
@@ -337,7 +337,7 @@ export async function syncOutcomeRequest(
 }
 
 /** Called after an outcome is saved. Never throws. */
-export async function markOutcomeCaptured(projectId: number, outcomeType: OutcomeType): Promise<void> {
+export async function markOutcomeCaptured(projectId: string, outcomeType: OutcomeType): Promise<void> {
   try {
     const existing = await storage.getOutcomeRequest(projectId);
     if (existing) {
@@ -366,7 +366,7 @@ export async function markOutcomeCaptured(projectId: number, outcomeType: Outcom
  * rules left it in (open when they required it, so it is listed and
  * prompted again); a project that isn't closed loses its row.
  */
-export async function reopenOutcomeRequest(projectId: number): Promise<void> {
+export async function reopenOutcomeRequest(projectId: string): Promise<void> {
   try {
     const existing = await storage.getOutcomeRequest(projectId);
     if (!existing) {

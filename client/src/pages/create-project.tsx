@@ -112,7 +112,7 @@ export default function CreateProject() {
   // Every project's plan is a MAP: from the MAP template picked here, else a
   // Quick plan started later from the MAP drawer.
   const [selectedMapTemplate, setSelectedMapTemplate] = useState<{
-    id: number;
+    id: string;
     name: string;
     description?: string;
     phaseCount?: number;
@@ -121,9 +121,9 @@ export default function CreateProject() {
   } | null>(null);
   const [isMapTemplateSelectorOpen, setIsMapTemplateSelectorOpen] =
     useState(false);
-  const [selectedValidationTemplate, setSelectedValidationTemplate] = useState<number | null>(null);
+  const [selectedValidationTemplate, setSelectedValidationTemplate] = useState<string | null>(null);
   const [isValidationTemplateConfirmOpen, setIsValidationTemplateConfirmOpen] = useState(false);
-  const [pendingValidationTemplate, setPendingValidationTemplate] = useState<number | null>(null);
+  const [pendingValidationTemplate, setPendingValidationTemplate] = useState<string | null>(null);
 
   // Customer form schema and setup
   const customerFormSchema = z.object({
@@ -211,7 +211,7 @@ export default function CreateProject() {
 
   // Helper function to convert solution name/slug to product ID
   const solutionNameToProductId = useMemo(() => {
-    return (solutionName: string | null | undefined): number | null => {
+    return (solutionName: string | null | undefined): string | null => {
       if (!solutionName || !products.length) return null;
 
       const normalized = (solutionName || '').trim();
@@ -238,12 +238,12 @@ export default function CreateProject() {
 
   // Convert array of solution names to Set of product IDs
   const solutionsToProductIds = useMemo(() => {
-    return (solutions: string[] | null | undefined): Set<number> => {
+    return (solutions: string[] | null | undefined): Set<string> => {
       if (!solutions || !Array.isArray(solutions)) return new Set();
 
       const ids = solutions
         .map(solutionNameToProductId)
-        .filter((id): id is number => id !== null);
+        .filter((id): id is string => id !== null);
 
       return new Set(ids);
     };
@@ -332,7 +332,7 @@ export default function CreateProject() {
 
           // Auto-detect N/A entities and enable "Show Hidden" checkboxes
           // Helper to check if entity is N/A for this solution
-          const isEntityNA = (entity: any, solutionId: number) => {
+          const isEntityNA = (entity: any, solutionId: string) => {
             if (!entity) return false;
 
             // Check if entity is marked as "All Solutions"
@@ -465,7 +465,7 @@ export default function CreateProject() {
         }
 
         // Plan from the template: its MAP template, when it has one.
-        if (template.mode === "use" && typeof template.mapTemplateId === "number") {
+        if (template.mode === "use" && typeof template.mapTemplateId === "string") {
           setSelectedMapTemplate({
             id: template.mapTemplateId,
             name: typeof template.mapTemplateName === "string" ? template.mapTemplateName : "",
@@ -531,7 +531,7 @@ export default function CreateProject() {
   };
 
   const handleMapTemplateSelected = (template: {
-    id: number;
+    id: string;
     name: string;
     description?: string;
     phaseCount?: number;
@@ -743,7 +743,7 @@ export default function CreateProject() {
   // tolerated server-side and persisted alongside the core record.
   const handleSubmit = (projectData: ProjectFormSubmitData) => {
     const dataWithTemplate: ProjectFormSubmitData & {
-      validationCriteriaTemplateId?: number;
+      validationCriteriaTemplateId?: string;
       templateId?: string;
     } = {
       ...projectData,
@@ -860,7 +860,7 @@ export default function CreateProject() {
                       value={selectedValidationTemplate?.toString() || ""}
                       onValueChange={(value) => {
                         if (value) {
-                          const templateId = parseInt(value);
+                          const templateId = value;
                           if (successCriteria.length > 0) {
                             setPendingValidationTemplate(templateId);
                             setIsValidationTemplateConfirmOpen(true);
@@ -1062,7 +1062,7 @@ export default function CreateProject() {
       <MapTemplateSelector
         open={isMapTemplateSelectorOpen}
         onOpenChange={setIsMapTemplateSelectorOpen}
-        projectId={0} // Placeholder - will modify component to handle project creation mode
+        projectId="" // Placeholder - will modify component to handle project creation mode
         onTemplateSelected={(template) => {
           // Store selected template data and close modal
           if (template) {

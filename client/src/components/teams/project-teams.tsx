@@ -11,8 +11,8 @@ import { OUTSIDE_ROLES, useTeams } from "./teams-api";
 import { NO_TEAM_FILTER } from "./user-teams";
 
 export interface ProjectTeamRef {
-  teamId?: number | null;
-  subteamId?: number | null;
+  teamId?: string | null;
+  subteamId?: string | null;
 }
 
 /**

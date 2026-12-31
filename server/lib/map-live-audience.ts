@@ -18,7 +18,7 @@ export interface LiveViewer {
  * The connected people who may receive an update to this project's MAP, with
  * the role each has now. Deactivated users are left out.
  */
-export async function mapLiveAudience(projectId: number, viewers: LiveViewer[]): Promise<Map<string, string>> {
+export async function mapLiveAudience(projectId: string, viewers: LiveViewer[]): Promise<Map<string, string>> {
   const audience = new Map<string, string>();
   if (viewers.length === 0) return audience;
   const project = await storage.getProjectMapAccessRow(projectId);

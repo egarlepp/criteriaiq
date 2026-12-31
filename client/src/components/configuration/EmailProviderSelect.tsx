@@ -51,7 +51,7 @@ interface EmailConfig {
 interface EmailProviderSelectProps {
   currentConfig: EmailConfig | null;
   onSave: (config: EmailConfig) => void;
-  onTest: (toEmail: string, templateId?: number) => void;
+  onTest: (toEmail: string, templateId?: string) => void;
   isSaving?: boolean;
   isTesting?: boolean;
   // SMTP host source from the bootstrap snapshot (task #369). When
@@ -606,7 +606,7 @@ export function EmailProviderSelect({ currentConfig, onSave, onTest, isSaving, i
                 )}
                 <Button
                   type="button"
-                  onClick={() => testEmail && onTest(testEmail, selectedTemplateId ? parseInt(selectedTemplateId) : undefined)}
+                  onClick={() => testEmail && onTest(testEmail, selectedTemplateId ? selectedTemplateId : undefined)}
                   disabled={isTesting || !testEmail || !configReady}
                   variant="outline"
                   className="border-blue-500 text-blue-600 hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-blue-400 dark:text-blue-300 dark:hover:bg-blue-900/30"

@@ -223,7 +223,7 @@ export class ValidationCriteriaTemplatesStorageMixin {
         // Iterate through each component path for this solution
         componentEntityIds.forEach(componentEntityId => {
           // Get the component ID (null if direct solution→criteria link)
-          let componentId: number | null = null;
+          let componentId: string | null = null;
           if (componentEntityId) {
             const comp = componentMap.get(componentEntityId) as any;
             componentId = comp?.componentId || comp?.libraryId || null;
@@ -281,7 +281,7 @@ export class ValidationCriteriaTemplatesStorageMixin {
     return flatLinks;
   }
 
-  async getValidationCriteriaTemplate(id: number): Promise<ValidationCriteriaTemplateWithAudit> {
+  async getValidationCriteriaTemplate(id: string): Promise<ValidationCriteriaTemplateWithAudit> {
     const createdByUser = alias(users, 'createdByUser') as unknown as typeof users;
     const updatedByUser = alias(users, 'updatedByUser') as unknown as typeof users;
 
@@ -338,7 +338,7 @@ export class ValidationCriteriaTemplatesStorageMixin {
     return newTemplate;
   }
 
-  async updateValidationCriteriaTemplate(id: number, updates: Partial<InsertValidationCriteriaTemplate>, links?: InsertValidationCriteriaTemplateLink[]): Promise<ValidationCriteriaTemplate> {
+  async updateValidationCriteriaTemplate(id: string, updates: Partial<InsertValidationCriteriaTemplate>, links?: InsertValidationCriteriaTemplateLink[]): Promise<ValidationCriteriaTemplate> {
     // Links are now stored in instanceEntities JSONB, no need for separate links table
     const [updatedTemplate] = await db
       .update(validationCriteriaTemplates)
@@ -353,12 +353,12 @@ export class ValidationCriteriaTemplatesStorageMixin {
     return updatedTemplate;
   }
 
-  async deleteValidationCriteriaTemplate(id: number): Promise<void> {
+  async deleteValidationCriteriaTemplate(id: string): Promise<void> {
     await db.delete(validationCriteriaTemplates)
       .where(and(eq(validationCriteriaTemplates.id, id), applyDemoFilter(validationCriteriaTemplates)));
   }
 
-  async toggleValidationCriteriaTemplateStar(id: number, isStarred: boolean): Promise<ValidationCriteriaTemplate> {
+  async toggleValidationCriteriaTemplateStar(id: string, isStarred: boolean): Promise<ValidationCriteriaTemplate> {
     const [template] = await db
       .update(validationCriteriaTemplates)
       .set({ isStarred, updatedAt: new Date() })

@@ -20,6 +20,7 @@
 // endpoint uses storage.db.transaction (the storage singleton's
 // underlying drizzle instance) to atomically replace the phase/step/
 // task tree.
+import { isUuid, shortId } from "@shared/ids";
 import type { Express } from "express";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
@@ -82,8 +83,8 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Get specific MAP template with phases and steps
   app.get('/api/map/templates/:id', isAuthenticated, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
-      if (isNaN(templateId)) {
+      const templateId = req.params.id as string;
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -142,11 +143,11 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Update MAP template
   app.put('/api/map/templates/:id', ...canWriteLibrary, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
+      const templateId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
-      if (isNaN(templateId)) {
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -183,8 +184,8 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Get MAP template full content (phases, steps, tasks)
   app.get('/api/map/templates/:id/content', isAuthenticated, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
-      if (isNaN(templateId)) {
+      const templateId = req.params.id as string;
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -224,11 +225,11 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Update MAP template content (replace entire tree)
   app.put('/api/map/templates/:id/content', ...canWriteLibrary, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
+      const templateId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
-      if (isNaN(templateId)) {
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -267,7 +268,7 @@ export function registerMapTemplatesRoutes(app: Express) {
                 name: phase.name,
                 description: phase.description || null,
                 orderIndex: phase.orderIndex,
-                stageId: typeof phase.stageId === "number" && stageIds.has(phase.stageId) ? phase.stageId : null,
+                stageId: typeof phase.stageId === "string" && stageIds.has(phase.stageId) ? phase.stageId : null,
                 expectedDays: phase.expectedDays || 0,
                 defaultStartOffsetDays: templateOffset(phase.defaultStartOffsetDays, 0),
                 defaultDueOffsetDays: templateOffset(phase.defaultDueOffsetDays, 7),
@@ -337,10 +338,10 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Duplicate MAP template
   app.post('/api/map/templates/:id/duplicate', ...canWriteLibrary, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
+      const templateId = req.params.id as string;
       const userId = req.session.user.id;
 
-      if (isNaN(templateId)) {
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -369,8 +370,8 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Get MAP template usage statistics
   app.get('/api/map/templates/:id/stats', isAuthenticated, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
-      if (isNaN(templateId)) {
+      const templateId = req.params.id as string;
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -385,11 +386,11 @@ export function registerMapTemplatesRoutes(app: Express) {
   // Delete MAP template
   app.delete('/api/map/templates/:id', ...canWriteLibrary, async (req, res) => {
     try {
-      const templateId = parseInt(req.params.id as string);
+      const templateId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
-      if (isNaN(templateId)) {
+      if (!isUuid(templateId)) {
         return res.status(400).json({ message: "Invalid template ID" });
       }
 
@@ -428,7 +429,7 @@ export function registerMapTemplatesRoutes(app: Express) {
         projectId: null as any,
         userId,
         action: "deleted",
-        details: `Deleted MAP template with ID: ${templateId}`,
+        details: `Deleted MAP template with ID: ${shortId(templateId)}`,
         targetType: "map_template",
         targetId: templateId,
       });

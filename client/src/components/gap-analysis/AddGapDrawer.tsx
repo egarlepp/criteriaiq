@@ -20,7 +20,7 @@ import { AlignVerticalSpaceAround, ChevronDown, ChevronRight, Loader2, LinkIcon 
 interface AddGapDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: number;
+  projectId: string;
   projectName?: string;
 }
 
@@ -75,8 +75,8 @@ interface GapWithMeta extends Gap {
 }
 
 export function AddGapDrawer({ open, onOpenChange, projectId, projectName }: AddGapDrawerProps) {
-  const [selectedGapIds, setSelectedGapIds] = useState<Set<number>>(new Set());
-  const [expandedGapIds, setExpandedGapIds] = useState<Set<number>>(new Set());
+  const [selectedGapIds, setSelectedGapIds] = useState<Set<string>>(new Set());
+  const [expandedGapIds, setExpandedGapIds] = useState<Set<string>>(new Set());
   const queryClient = useQueryClient();
 
   const { data: availableGaps = [], isLoading } = useQuery<GapWithMeta[]>({
@@ -90,7 +90,7 @@ export function AddGapDrawer({ open, onOpenChange, projectId, projectName }: Add
   });
 
   const linkMutation = useMutation({
-    mutationFn: async (gapIds: number[]) => {
+    mutationFn: async (gapIds: string[]) => {
       const response = await fetch(`/api/projects/${projectId}/link-gaps`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -111,7 +111,7 @@ export function AddGapDrawer({ open, onOpenChange, projectId, projectName }: Add
     },
   });
 
-  const toggleGapSelection = (gapId: number) => {
+  const toggleGapSelection = (gapId: string) => {
     setSelectedGapIds(prev => {
       const next = new Set(prev);
       if (next.has(gapId)) {
@@ -123,7 +123,7 @@ export function AddGapDrawer({ open, onOpenChange, projectId, projectName }: Add
     });
   };
 
-  const toggleGapExpansion = (gapId: number) => {
+  const toggleGapExpansion = (gapId: string) => {
     setExpandedGapIds(prev => {
       const next = new Set(prev);
       if (next.has(gapId)) {

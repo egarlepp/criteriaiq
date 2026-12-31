@@ -18,7 +18,7 @@ import { WorkspaceCalendarCard, type CalendarEvent } from "./WorkspaceCalendarCa
 import { wholePercent, type WorkspaceContact } from "./workspace-utils";
 
 export interface WorkspacePhase {
-  id: number | string;
+  id: string;
   name: string;
   status?: string | null;
   startDate?: string | null;
@@ -27,15 +27,15 @@ export interface WorkspacePhase {
 }
 
 export interface WorkspaceTask {
-  id: number | string;
-  phaseId?: number | string | null;
+  id: string;
+  phaseId?: string | null;
   name: string;
   status?: string | null;
   dueDate?: string | null;
 }
 
 interface ProjectWorkspaceOverviewProps {
-  projectId: number;
+  projectId: string;
   criteria: CriteriaProgress;
   /** Statuses of the active criteria, for the segment bar; null hides the tile. */
   criteriaStatuses: string[] | null;

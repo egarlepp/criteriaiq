@@ -31,7 +31,7 @@ type SkipReason =
   | "already_filled";
 
 interface BackfillItem {
-  projectId: number;
+  projectId: string;
   projectName: string;
   evaluationId: string | null;
   opportunityId: string | null;

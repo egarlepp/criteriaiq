@@ -32,7 +32,7 @@ interface CrmAccountResult {
 }
 
 export interface CrmLookalike {
-  id: number;
+  id: string;
   accountName: string;
   isActive: boolean;
   strength: MatchStrength;
@@ -40,19 +40,19 @@ export interface CrmLookalike {
 }
 
 type Resolution =
-  | { status: "linked"; customer: { id: number; accountName: string } }
+  | { status: "linked"; customer: { id: string; accountName: string } }
   | { status: "new"; url: string; name: string; lookalikes: CrmLookalike[] };
 
 interface Props {
   provider: Provider;
   /** CriteriaIQ accounts, to mark CRM results that are already linked. */
-  customers: Array<{ id: number; accountName: string; crmProvider?: string | null; crmAccountId?: string | null }>;
+  customers: Array<{ id: string; accountName: string; crmProvider?: string | null; crmAccountId?: string | null }>;
   /** Select an existing CriteriaIQ account on the form. */
   onSelectAccount: (accountName: string) => void;
   /** Open Create Account with this CRM link filled. */
   onCreateFromCrm: (url: string) => void;
   /** Open this account's dialog with the CRM link filled, so saving links it. */
-  onLinkExisting: (customerId: number, url: string) => void;
+  onLinkExisting: (customerId: string, url: string) => void;
 }
 
 const SEARCH_DEBOUNCE_MS = 300;

@@ -89,7 +89,7 @@ export type PortalResourceUpdate = z.infer<typeof portalResourceUpdateSchema>;
 export const portalCardSelectionSchema = z
   .object({
     ids: z
-      .array(z.number().int().positive())
+      .array(z.uuid())
       .max(PORTAL_CARD_LIMIT)
       .refine((ids) => new Set(ids).size === ids.length, { message: "duplicate_ids" }),
   })
@@ -97,7 +97,7 @@ export const portalCardSelectionSchema = z
 
 /** A resource as the API returns it. */
 export interface PortalResourceView {
-  id: number;
+  id: string;
   card: PortalResourceCard;
   title: string;
   description: string;

@@ -39,12 +39,12 @@ export interface LibraryReport {
 
 export interface ReportFavorite {
   reportType: string;
-  reportId?: number | null;
+  reportId?: string | null;
   systemReportId?: string | null;
 }
 
 export interface SavedReportSummary {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
 }

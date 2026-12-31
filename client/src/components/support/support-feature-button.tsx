@@ -9,8 +9,8 @@ interface SupportFeatureButtonProps {
   text?: string;
   showIcon?: boolean;
   className?: string;
-  projectId?: number;
-  customerId?: number;
+  projectId?: string;
+  customerId?: string;
   onSuccess?: () => void;
 }
 

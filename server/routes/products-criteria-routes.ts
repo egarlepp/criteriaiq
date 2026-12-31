@@ -11,6 +11,7 @@
 //   /api/relationships                (cross-entity links)
 //
 // Mechanical sed extraction.
+import { isUuid, shortId } from "@shared/ids";
 import type { Express } from "express";
 import { eq, and, or, desc, ilike } from "drizzle-orm";
 import { z } from "zod";
@@ -48,7 +49,7 @@ import { canUseInfrastructureProfiles } from "../lib/infrastructure-profile-acce
 const PROFILE_NOT_FOUND = { message: "Profile not found" } as const;
 
 /** The profile's account when the caller may use it, else null. */
-async function accessibleProfileAccount(req: any, profileId: number): Promise<number | null> {
+async function accessibleProfileAccount(req: any, profileId: string): Promise<string | null> {
   const profile = await storage.getInfrastructureProfileRef(profileId);
   if (!profile) return null;
   return (await canUseInfrastructureProfiles(req.session?.user, profile.customerId)) ? profile.customerId : null;
@@ -201,8 +202,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Get single product by ID
   app.get('/api/products/:id', isAuthenticated, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) {
+      const id = req.params.id as string;
+      if (!isUuid(id)) {
         return res.status(400).json({ message: 'Invalid product ID' });
       }
       const product = await storage.getProductById(id);
@@ -219,7 +220,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // PATCH endpoint for setting product (solution) inactive
   app.patch('/api/products/:id', isAuthenticated, SOLUTIONS_EDIT, async (req: any, res) => {
     try {
-      const productId = parseInt(req.params.id as string);
+      const productId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const updates = { ...req.body };
@@ -257,7 +258,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Delete product (Solution) with cascade deletion of related success criteria
   app.delete('/api/products/:id', isAuthenticated, SOLUTIONS_EDIT, async (req: any, res) => {
     try {
-      const productId = parseInt(req.params.id as string);
+      const productId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
 
@@ -324,12 +325,12 @@ export function registerProductsCriteriaRoutes(app: Express) {
           referencesPayload.projects = names;
         }
         if (vcLibraryComponentRefs.length > 0) {
-          const names = vcLibraryComponentRefs.map(c => c.name || `#${c.id}`);
+          const names = vcLibraryComponentRefs.map(c => c.name || `#${shortId(c.id)}`);
           parts.push(`Components: ${names.join(", ")}`);
           referencesPayload.components = names;
         }
         if (templateRefs.length > 0) {
-          const names = templateRefs.map(t => t.name || `Template #${t.id}`);
+          const names = templateRefs.map(t => t.name || `Template #${shortId(t.id)}`);
           parts.push(`Templates: ${names.join(", ")}`);
           referencesPayload.templates = names;
         }
@@ -372,7 +373,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // PATCH endpoints for setting items inactive
   app.patch('/api/criteria/:id', isAuthenticated, CRITERIA_EDIT, async (req: any, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const updates = { ...req.body };
@@ -406,7 +407,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.patch('/api/outcomes/:id', isAuthenticated, OUTCOMES_EDIT, async (req: any, res) => {
     try {
-      const outcomeId = parseInt(req.params.id as string);
+      const outcomeId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const updates = { ...req.body };
@@ -440,7 +441,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.patch('/api/actions/:id', isAuthenticated, ACTIONS_EDIT, async (req: any, res) => {
     try {
-      const actionId = parseInt(req.params.id as string);
+      const actionId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const updates = { ...req.body };
@@ -475,7 +476,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Usage checking endpoints
   app.get('/api/criteria/:id/usage', isAuthenticated, async (req: any, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const projects = await storage.getProjectsUsingCriteria(criteriaId);
 
       res.json({
@@ -491,7 +492,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get('/api/outcomes/:id/usage', isAuthenticated, async (req: any, res) => {
     try {
-      const outcomeId = parseInt(req.params.id as string);
+      const outcomeId = req.params.id as string;
       const projects = await storage.getProjectsUsingOutcome(outcomeId);
 
       res.json({
@@ -507,7 +508,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get('/api/actions/:id/usage', isAuthenticated, async (req: any, res) => {
     try {
-      const actionId = parseInt(req.params.id as string);
+      const actionId = req.params.id as string;
       const projects = await storage.getProjectsUsingAction(actionId);
 
       res.json({
@@ -548,8 +549,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Get all profiles for a customer
   app.get("/api/customers/:customerId/infrastructure-profiles", isAuthenticated, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.customerId as string);
-      if (isNaN(customerId)) {
+      const customerId = req.params.customerId as string;
+      if (!isUuid(customerId)) {
         return res.status(400).json({ message: "Invalid customer ID" });
       }
       if (!(await canUseInfrastructureProfiles(req.session?.user, customerId))) {
@@ -596,10 +597,10 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Create a new infrastructure profile
   app.post("/api/customers/:customerId/infrastructure-profiles", isAuthenticated, async (req: any, res) => {
     try {
-      const customerId = parseInt(req.params.customerId as string);
+      const customerId = req.params.customerId as string;
       const userId = req.session.user.id;
 
-      if (isNaN(customerId)) {
+      if (!isUuid(customerId)) {
         return res.status(400).json({ message: "Invalid customer ID" });
       }
       if (!(await canUseInfrastructureProfiles(req.session?.user, customerId))) {
@@ -658,9 +659,9 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Update an infrastructure profile
   app.patch("/api/infrastructure-profiles/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const profileId = parseInt(req.params.id as string);
+      const profileId = req.params.id as string;
 
-      if (isNaN(profileId)) {
+      if (!isUuid(profileId)) {
         return res.status(400).json({ message: "Invalid profile ID" });
       }
       if ((await accessibleProfileAccount(req, profileId)) === null) {
@@ -711,9 +712,9 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Set a profile as default (and unset others for that customer)
   app.put("/api/infrastructure-profiles/:id/default", isAuthenticated, async (req: any, res) => {
     try {
-      const profileId = parseInt(req.params.id as string);
+      const profileId = req.params.id as string;
 
-      if (isNaN(profileId)) {
+      if (!isUuid(profileId)) {
         return res.status(400).json({ message: "Invalid profile ID" });
       }
       if ((await accessibleProfileAccount(req, profileId)) === null) {
@@ -754,9 +755,9 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Delete an infrastructure profile
   app.delete("/api/infrastructure-profiles/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const profileId = parseInt(req.params.id as string);
+      const profileId = req.params.id as string;
 
-      if (isNaN(profileId)) {
+      if (!isUuid(profileId)) {
         return res.status(400).json({ message: "Invalid profile ID" });
       }
       if ((await accessibleProfileAccount(req, profileId)) === null) {
@@ -812,7 +813,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
       const { showInactive, solutionId } = req.query;
       const components = await storage.getComponents(
         showInactive === 'true',
-        solutionId ? parseInt(solutionId as string) : undefined
+        solutionId ? (solutionId as string) : undefined
       );
       res.json(components);
     } catch (error: any) {
@@ -833,7 +834,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
       // solutionIds should be an array (non-All Solutions entities only)
       const parsedSolutionIds = Array.isArray(solutionIds) 
-        ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+        ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id))
         : [];
 
       const component = await storage.createComponent({
@@ -855,7 +856,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.put("/api/components/:id", isAuthenticated, COMPONENTS_EDIT, async (req: any, res) => {
     try {
-      const componentId = parseInt(req.params.id as string);
+      const componentId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const { name, description, solutionIds, isAllSolutions, isActive, isSystem } = req.body;
@@ -872,7 +873,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
       if (isAllSolutions !== undefined) updates.isAllSolutions = isAllSolutions;
       if (solutionIds !== undefined) {
         updates.solutionIds = Array.isArray(solutionIds)
-          ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+          ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id))
           : [];
       }
       if (isActive !== undefined) updates.isActive = isActive;
@@ -889,7 +890,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.patch("/api/components/:id", isAuthenticated, COMPONENTS_EDIT, async (req: any, res) => {
     try {
-      const componentId = parseInt(req.params.id as string);
+      const componentId = req.params.id as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const { name, description, solutionIds, isAllSolutions, isActive, isSystem } = req.body;
@@ -911,7 +912,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
       if (isAllSolutions !== undefined) updates.isAllSolutions = isAllSolutions;
       if (solutionIds !== undefined) {
         updates.solutionIds = Array.isArray(solutionIds)
-          ? solutionIds.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id))
+          ? solutionIds.map((id: any) => id).filter((id: string) => isUuid(id))
           : [];
       }
       if (isActive !== undefined) updates.isActive = isActive;
@@ -928,7 +929,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.delete("/api/components/:id", isAuthenticated, COMPONENTS_EDIT, async (req: any, res) => {
     try {
-      const componentId = parseInt(req.params.id as string);
+      const componentId = req.params.id as string;
       const userRole = req.session.user.role;
 
       // Prevent non-Admins from deleting isSystem items
@@ -945,7 +946,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
         .where(eq(productComponents.componentId, componentId));
 
       if (productRefs.length > 0) {
-        const names = productRefs.map(p => p.name || `Solution #${p.id}`);
+        const names = productRefs.map(p => p.name || `Solution #${shortId(p.id)}`);
         return res.status(400).json({
           message: `Cannot delete component: It is still assigned to solution(s). Please remove all assignments before deleting.`,
           references: { products: names },
@@ -1012,8 +1013,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/criteria/:id", isAuthenticated, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) {
+      const id = req.params.id as string;
+      if (!isUuid(id)) {
         return res.status(400).json({ message: "Invalid criteria ID" });
       }
       const criteria = await storage.getCriteriaById(id);
@@ -1029,8 +1030,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/outcomes/:id", isAuthenticated, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) {
+      const id = req.params.id as string;
+      if (!isUuid(id)) {
         return res.status(400).json({ message: "Invalid outcome ID" });
       }
       const outcome = await storage.getOutcomeById(id);
@@ -1046,8 +1047,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/actions/:id", isAuthenticated, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) {
+      const id = req.params.id as string;
+      if (!isUuid(id)) {
         return res.status(400).json({ message: "Invalid action ID" });
       }
       const action = await storage.getActionById(id);
@@ -1141,7 +1142,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.delete("/api/criteria/:id", isAuthenticated, CRITERIA_EDIT, async (req: any, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const userRole = req.session.user.role;
 
       // Prevent non-Admins from deleting isSystem items
@@ -1166,12 +1167,12 @@ export function registerProductsCriteriaRoutes(app: Express) {
         const parts: string[] = [];
         const referencesPayload: Record<string, string[]> = {};
         if (productRefs.length > 0) {
-          const names = productRefs.map(p => p.name || `Solution #${p.id}`);
+          const names = productRefs.map(p => p.name || `Solution #${shortId(p.id)}`);
           parts.push(`Solutions: ${names.join(", ")}`);
           referencesPayload.products = names;
         }
         if (valueMappingRefs.length > 0) {
-          const names = valueMappingRefs.map(v => v.name || `Value Mapping #${v.id}`);
+          const names = valueMappingRefs.map(v => v.name || `Value Mapping #${shortId(v.id)}`);
           parts.push(`Value Mappings: ${names.join(", ")}`);
           referencesPayload.valueMappings = names;
         }
@@ -1198,7 +1199,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.delete("/api/outcomes/:id", isAuthenticated, OUTCOMES_EDIT, async (req: any, res) => {
     try {
-      const outcomeId = parseInt(req.params.id as string);
+      const outcomeId = req.params.id as string;
       const userRole = req.session.user.role;
 
       // Prevent non-Admins from deleting isSystem items
@@ -1215,7 +1216,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
         .where(eq(productOutcomes.outcomeId, outcomeId));
 
       if (productRefs.length > 0) {
-        const names = productRefs.map(p => p.name || `Solution #${p.id}`);
+        const names = productRefs.map(p => p.name || `Solution #${shortId(p.id)}`);
         return res.status(400).json({
           message: `Cannot delete expected outcome: It is still assigned to solution(s). Please remove all assignments before deleting.`,
           references: { products: names },
@@ -1238,7 +1239,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.delete("/api/actions/:id", isAuthenticated, ACTIONS_EDIT, async (req: any, res) => {
     try {
-      const actionId = parseInt(req.params.id as string);
+      const actionId = req.params.id as string;
       const userRole = req.session.user.role;
 
       // Prevent non-Admins from deleting isSystem items
@@ -1255,7 +1256,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
         .where(eq(productActions.actionId, actionId));
 
       if (productRefs.length > 0) {
-        const names = productRefs.map(p => p.name || `Solution #${p.id}`);
+        const names = productRefs.map(p => p.name || `Solution #${shortId(p.id)}`);
         return res.status(400).json({
           message: `Cannot delete action: It is still assigned to solution(s). Please remove all assignments before deleting.`,
           references: { products: names },
@@ -1278,8 +1279,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Supports includeAll=true query param to show ALL entities (for "Show Hidden" checkbox)
   app.get("/api/components/by-solution/:solutionId", isAuthenticated, async (req, res) => {
     try {
-      const solutionId = parseInt(req.params.solutionId as string);
-      if (isNaN(solutionId)) {
+      const solutionId = req.params.solutionId as string;
+      if (solutionId !== "all" && !isUuid(solutionId)) {
         return res.status(400).json({ message: "Invalid solution ID" });
       }
       
@@ -1312,8 +1313,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/criteria/by-solution/:solutionId", isAuthenticated, async (req, res) => {
     try {
-      const solutionId = parseInt(req.params.solutionId as string);
-      if (isNaN(solutionId)) {
+      const solutionId = req.params.solutionId as string;
+      if (solutionId !== "all" && !isUuid(solutionId)) {
         return res.status(400).json({ message: "Invalid solution ID" });
       }
       
@@ -1345,8 +1346,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/outcomes/by-solution/:solutionId", isAuthenticated, async (req, res) => {
     try {
-      const solutionId = parseInt(req.params.solutionId as string);
-      if (isNaN(solutionId)) {
+      const solutionId = req.params.solutionId as string;
+      if (solutionId !== "all" && !isUuid(solutionId)) {
         return res.status(400).json({ message: "Invalid solution ID" });
       }
       
@@ -1412,8 +1413,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.patch("/api/value-mappings/:id", isAuthenticated, VALUE_MAPPING_EDIT, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ message: "Invalid value mapping ID" });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ message: "Invalid value mapping ID" });
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const updates = { ...req.body };
@@ -1440,8 +1441,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.delete("/api/value-mappings/:id", isAuthenticated, VALUE_MAPPING_EDIT, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ message: "Invalid value mapping ID" });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ message: "Invalid value mapping ID" });
       const userRole = req.session.user.role;
 
       // Prevent non-Admins from deleting isSystem items
@@ -1466,12 +1467,12 @@ export function registerProductsCriteriaRoutes(app: Express) {
         const parts: string[] = [];
         const referencesPayload: Record<string, string[]> = {};
         if (productRefs.length > 0) {
-          const names = productRefs.map(p => p.name || `Solution #${p.id}`);
+          const names = productRefs.map(p => p.name || `Solution #${shortId(p.id)}`);
           parts.push(`Solutions: ${names.join(", ")}`);
           referencesPayload.products = names;
         }
         if (criteriaRefs.length > 0) {
-          const names = criteriaRefs.map(c => c.name || `Criteria #${c.id}`);
+          const names = criteriaRefs.map(c => c.name || `Criteria #${shortId(c.id)}`);
           parts.push(`Criteria: ${names.join(", ")}`);
           referencesPayload.criteria = names;
         }
@@ -1495,8 +1496,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/value-mappings/by-solution/:solutionId", isAuthenticated, async (req, res) => {
     try {
-      const solutionId = parseInt(req.params.solutionId as string);
-      if (isNaN(solutionId)) {
+      const solutionId = req.params.solutionId as string;
+      if (solutionId !== "all" && !isUuid(solutionId)) {
         return res.status(400).json({ message: "Invalid solution ID" });
       }
       const includeAll = req.query.includeAll === 'true';
@@ -1518,8 +1519,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/actions/by-solution/:solutionId", isAuthenticated, async (req, res) => {
     try {
-      const solutionId = parseInt(req.params.solutionId as string);
-      if (isNaN(solutionId)) {
+      const solutionId = req.params.solutionId as string;
+      if (solutionId !== "all" && !isUuid(solutionId)) {
         return res.status(400).json({ message: "Invalid solution ID" });
       }
       
@@ -1553,8 +1554,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/success-criteria/links/criteria/:productId", isAuthenticated, async (req, res) => {
     try {
-      const productId = parseInt(req.params.productId as string);
-      if (isNaN(productId)) return res.status(400).json({ message: "Invalid product ID" });
+      const productId = req.params.productId as string;
+      if (!isUuid(productId)) return res.status(400).json({ message: "Invalid product ID" });
       const ids = await storage.getLinkedCriteria(productId);
       res.json(ids);
     } catch (error: any) {
@@ -1565,8 +1566,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/success-criteria/links/outcomes/:criteriaId", isAuthenticated, async (req, res) => {
     try {
-      const criteriaId = parseInt(req.params.criteriaId as string);
-      if (isNaN(criteriaId)) return res.status(400).json({ message: "Invalid criteria ID" });
+      const criteriaId = req.params.criteriaId as string;
+      if (!isUuid(criteriaId)) return res.status(400).json({ message: "Invalid criteria ID" });
       const ids = await storage.getLinkedOutcomes(criteriaId);
       res.json(ids);
     } catch (error: any) {
@@ -1577,8 +1578,8 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/success-criteria/links/actions/:outcomeId", isAuthenticated, async (req, res) => {
     try {
-      const outcomeId = parseInt(req.params.outcomeId as string);
-      if (isNaN(outcomeId)) return res.status(400).json({ message: "Invalid outcome ID" });
+      const outcomeId = req.params.outcomeId as string;
+      if (!isUuid(outcomeId)) return res.status(400).json({ message: "Invalid outcome ID" });
       const ids = await storage.getLinkedActions(outcomeId);
       res.json(ids);
     } catch (error: any) {
@@ -1590,7 +1591,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
   // Get hierarchical relationships - reverse lookups for display
   app.get("/api/success-criteria/links/products-for-criteria/:id", isAuthenticated, async (req, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       // Find which products have this criteria linked to them - reverse lookup
       const results = await storage.getCriteriaLinkedToProduct(criteriaId);
       res.json(results);
@@ -1602,7 +1603,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/success-criteria/links/criteria-for-outcome/:id", isAuthenticated, async (req, res) => {
     try {
-      const outcomeId = parseInt(req.params.id as string);
+      const outcomeId = req.params.id as string;
       // Find which criteria have this outcome linked to them - reverse lookup
       const results = await storage.getOutcomesLinkedToCriteria(outcomeId);
       res.json(results);
@@ -1614,7 +1615,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
 
   app.get("/api/success-criteria/links/outcomes-for-action/:id", isAuthenticated, async (req, res) => {
     try {
-      const actionId = parseInt(req.params.id as string);
+      const actionId = req.params.id as string;
       // Find which outcomes have this action linked to them - reverse lookup
       const results = await storage.getActionsLinkedToOutcome(actionId);
       res.json(results);

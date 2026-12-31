@@ -11,6 +11,7 @@
 // - Merges: HubSpot answers a merged-away id with the surviving record (the
 //   old id listed in hs_merged_object_ids). The link, and the id stored on
 //   the project or account, move to the survivor.
+import { isUuid } from "@shared/ids";
 import { and, eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { parseCrmRecordInput } from "@shared/crm-record-id";
@@ -108,9 +109,9 @@ async function repointMerged(cfg: HubspotConfig, link: LinkRow, survivor: string
     .limit(1);
   if (taken && taken.id !== link.id) return "taken";
 
-  const recordId = Number.parseInt(link.cqiRecordId, 10);
+  const recordId = link.cqiRecordId;
   const old = link.sfRecordId;
-  if (link.cqiEntityType === "project" && Number.isInteger(recordId)) {
+  if (link.cqiEntityType === "project" && isUuid(recordId)) {
     const p = storage.schema.projects;
     await storage.db
       .update(p)
@@ -128,7 +129,7 @@ async function repointMerged(cfg: HubspotConfig, link: LinkRow, survivor: string
         changeType: "update",
       })
       .catch((error: unknown) => console.error("[HubSpot Link Check] could not audit a merge:", error));
-  } else if (link.cqiEntityType === "customer" && Number.isInteger(recordId)) {
+  } else if (link.cqiEntityType === "customer" && isUuid(recordId)) {
     const c = storage.schema.customers;
     const [row] = await storage.db.select({ url: c.salesforceAccountUrl }).from(c).where(eq(c.id, recordId)).limit(1);
     const url = hubspotRecordUrl(cfg, OBJECT_TYPE_ID.companies, survivor);

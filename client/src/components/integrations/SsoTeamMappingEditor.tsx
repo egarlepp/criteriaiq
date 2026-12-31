@@ -13,8 +13,8 @@ import { orderSubteams } from "@shared/teams";
 
 export interface TeamMappingDraft {
   group: string;
-  teamId: number | null;
-  subteamId: number | null;
+  teamId: string | null;
+  subteamId: string | null;
 }
 
 const WHOLE_TEAM = "whole";
@@ -23,7 +23,7 @@ const WHOLE_TEAM = "whole";
 export function teamMappingPayload(rows: readonly TeamMappingDraft[]) {
   return rows
     .filter((row) => row.group.trim() && row.teamId !== null)
-    .map((row) => ({ group: row.group.trim(), teamId: row.teamId as number, subteamId: row.subteamId }));
+    .map((row) => ({ group: row.group.trim(), teamId: row.teamId as string, subteamId: row.subteamId }));
 }
 
 export function SsoTeamMappingEditor({
@@ -70,7 +70,7 @@ export function SsoTeamMappingEditor({
             />
             <Select
               value={row.teamId === null ? undefined : String(row.teamId)}
-              onValueChange={(value) => update(idx, { teamId: Number(value), subteamId: null })}
+              onValueChange={(value) => update(idx, { teamId: value, subteamId: null })}
             >
               <SelectTrigger className="w-44" aria-label={t("integrations.sso.teamMapping.teamColumn")}>
                 <SelectValue placeholder={t("integrations.sso.teamMapping.pickTeam")} />
@@ -88,7 +88,7 @@ export function SsoTeamMappingEditor({
             </Select>
             <Select
               value={row.subteamId === null ? WHOLE_TEAM : String(row.subteamId)}
-              onValueChange={(value) => update(idx, { subteamId: value === WHOLE_TEAM ? null : Number(value) })}
+              onValueChange={(value) => update(idx, { subteamId: value === WHOLE_TEAM ? null : value })}
               disabled={!team || subteamChoices.length === 0}
             >
               <SelectTrigger className="w-44" aria-label={t("integrations.sso.teamMapping.subteamColumn")}>

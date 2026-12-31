@@ -15,6 +15,7 @@
 // `../auth/simpleAuth` AND audit-row insert failures so a transient
 // audit-side problem can never convert a clean reveal-rejection
 // into a 500.
+import { isUuid } from "@shared/ids";
 import { eq } from "drizzle-orm";
 import { storage } from "../storage";
 import { dbConnections } from "@shared/schema";
@@ -73,8 +74,8 @@ export async function revealDbConnectionHandler(
       res.status(403).json({ message: 'Admin only' });
       return;
     }
-    const id = parseInt(rawId as string);
-    if (isNaN(id)) {
+    const id = (rawId as string);
+    if (!isUuid(id)) {
       await auditReveal({
         key: subjectKey,
         success: false,

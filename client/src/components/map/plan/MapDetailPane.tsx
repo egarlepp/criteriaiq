@@ -36,7 +36,7 @@ export interface MapItemPatch {
   dueDate?: string | null;
   completedDate?: string | null;
   /** Phases only: the value journey stage. */
-  stageId?: number | null;
+  stageId?: string | null;
 }
 
 interface MapDetailPaneProps {

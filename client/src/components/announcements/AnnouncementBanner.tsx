@@ -37,9 +37,9 @@ const severityConfig = {
 
 export function AnnouncementBanner({ enabled = true }: AnnouncementBannerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [dismissedIds, setDismissedIds] = useState<Set<number>>(new Set());
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<UserAnnouncement | null>(null);
-  const firedCelebrationIds = useRef<Set<number>>(new Set());
+  const firedCelebrationIds = useRef<Set<string>>(new Set());
   
   const { 
     footerAnnouncements,
@@ -95,7 +95,7 @@ export function AnnouncementBanner({ enabled = true }: AnnouncementBannerProps) 
     );
   }, [visibleAnnouncements.length]);
 
-  const handleDismiss = useCallback((id: number) => {
+  const handleDismiss = useCallback((id: string) => {
     markAsRead(id);
     setDismissedIds(prev => {
       const newDismissed = new Set([...prev, id]);

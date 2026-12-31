@@ -8,18 +8,19 @@ import { BentoCard } from "./BentoTiles";
 import { ProjectPills, type PillProject } from "./ProjectPills";
 import { MESSAGES_REFRESH_MS, MessageBubble, ProjectMessageThread, useMessageTimeFormat } from "./ProjectMessageThread";
 import { ACCOUNT_MESSAGES_KEY } from "./use-workspace-mutations";
+import { shortId } from "@shared/ids";
 
 export type PortalMessageProject = PillProject;
 
 /** Fetches a cross-project message read (`path` under /api/project-messages) for the listed projects. */
-async function fetchAccountMessages<T>(path: string, projectIds: number[]): Promise<T> {
+async function fetchAccountMessages<T>(path: string, projectIds: string[]): Promise<T> {
   const response = await fetch(`/api/project-messages${path}?projectIds=${projectIds.join(",")}`, { credentials: "include" });
   if (!response.ok) throw new Error("Failed to fetch messages");
   return response.json();
 }
 
 /** Unread message counts for the listed projects that have messages, keyed by project id; refreshed every 30 seconds. */
-export function useProjectMessageUnread(projectIds: number[]): Map<number, number> {
+export function useProjectMessageUnread(projectIds: string[]): Map<string, number> {
   const { data = [] } = useQuery<ProjectMessageUnread[]>({
     queryKey: [ACCOUNT_MESSAGES_KEY, "unread", projectIds.join(",")],
     queryFn: () => fetchAccountMessages<ProjectMessageUnread[]>("/unread", projectIds),
@@ -33,10 +34,10 @@ export function useProjectMessageUnread(projectIds: number[]): Map<number, numbe
 interface PortalMessagesCardProps {
   projects: PortalMessageProject[];
   /** Unread counts by project; a project is listed only once it has messages. */
-  unread: Map<number, number>;
+  unread: Map<string, number>;
   /** The project whose conversation is open; null shows the latest from all projects. */
-  selectedProjectId: number | null;
-  onSelect(projectId: number | null): void;
+  selectedProjectId: string | null;
+  onSelect(projectId: string | null): void;
   isExternalViewer: boolean;
   accountName: string;
   timezone: string;
@@ -149,7 +150,7 @@ export function PortalMessagesCard({
                         className="max-w-[140px] truncate rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         title={t("workspace.portalMessages.openProject", { name: names.get(message.projectId) ?? "" })}
                       >
-                        {names.get(message.projectId) ?? t("projectView.hero.untitled", { id: message.projectId })}
+                        {names.get(message.projectId) ?? t("projectView.hero.untitled", { id: shortId(message.projectId) })}
                       </button>
                     }
                   />

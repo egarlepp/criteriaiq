@@ -10,6 +10,7 @@
  *
  * Auto-refreshes every 30 seconds via React Query's refetchInterval.
  */
+import { shortId } from "@shared/ids";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -252,7 +253,7 @@ export function EmailLogCard() {
                           key={email.id}
                           className={`border-t ${idx % 2 === 0 ? "bg-background" : "bg-muted/20"} transition-colors hover:bg-muted/40`}
                         >
-                          <td className="px-3 py-2 text-muted-foreground">{email.id}</td>
+                          <td className="px-3 py-2 text-muted-foreground">{shortId(email.id)}</td>
                           <td className="max-w-[160px] truncate px-3 py-2">{email.toEmail}</td>
                           <td className="hidden max-w-[200px] truncate px-3 py-2 text-muted-foreground md:table-cell">{email.subject}</td>
                           <td className="px-3 py-2">

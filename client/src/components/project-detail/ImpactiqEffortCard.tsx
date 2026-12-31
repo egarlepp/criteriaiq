@@ -75,7 +75,7 @@ function BreakdownList({
  * to internal users only; the server answers `hidden` when ImpactIQ isn't
  * connected or the project has no Opportunity, and the card isn't drawn.
  */
-export function ImpactiqEffortCard({ projectId }: { projectId: number }) {
+export function ImpactiqEffortCard({ projectId }: { projectId: string }) {
   const { t, i18n } = useTranslation();
   const hours = useHours();
   const { data, isLoading } = useQuery<ProjectImpactiqEffortResponse>({

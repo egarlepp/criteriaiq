@@ -493,7 +493,7 @@ it doesn't need this index.
 ### `audit_logins`
 
 ```sql
-id              SERIAL PRIMARY KEY
+id              UUID PRIMARY KEY DEFAULT gen_random_uuid()
 user_id         VARCHAR NOT NULL                -- soft ref (FK dropped in migration 036)
 user_email      VARCHAR NOT NULL
 user_name       VARCHAR NOT NULL

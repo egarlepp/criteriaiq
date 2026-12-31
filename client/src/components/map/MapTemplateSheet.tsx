@@ -57,13 +57,13 @@ interface MapTemplateWithUser extends Omit<MapTemplate, 'isActive' | 'isSystem'>
 }
 
 interface Customer {
-  id: number;
+  id: string;
   accountName: string;
   industry: string;
 }
 
 interface Product {
-  id: number;
+  id: string;
   name: string;
   description: string;
 }
@@ -104,8 +104,8 @@ export default function MapTemplateSheet({ open, onOpenChange, template, onSave 
     icon: 'Waypoints',
     scope: 'project',
     visibility: 'private',
-    solutionIds: [] as number[],
-    customerId: undefined as number | undefined,
+    solutionIds: [] as string[],
+    customerId: undefined as string | undefined,
     isActive: true,
     isSystem: false,
   });
@@ -136,7 +136,7 @@ export default function MapTemplateSheet({ open, onOpenChange, template, onSave 
         icon: template.icon || 'Waypoints',
         scope: template.scope,
         visibility: template.visibility,
-        solutionIds: (template.solutionIds as number[]) || [],
+        solutionIds: (template.solutionIds as string[]) || [],
         customerId: template.customerId || undefined,
         isActive: template.isActive !== false,
         isSystem: template.isSystem === true,
@@ -186,7 +186,7 @@ export default function MapTemplateSheet({ open, onOpenChange, template, onSave 
   };
 
   // Load template content for editing
-  const loadTemplateContent = async (templateId: number) => {
+  const loadTemplateContent = async (templateId: string) => {
     try {
       const response = await fetch(`/api/map/templates/${templateId}/content`);
       if (response.ok) {
@@ -217,7 +217,7 @@ export default function MapTemplateSheet({ open, onOpenChange, template, onSave 
   };
 
   // Handle solution selection for Application scope
-  const handleSolutionToggle = (productId: number) => {
+  const handleSolutionToggle = (productId: string) => {
     setFormData(prev => ({
       ...prev,
       solutionIds: prev.solutionIds.includes(productId)
@@ -568,7 +568,7 @@ export default function MapTemplateSheet({ open, onOpenChange, template, onSave 
                     <Label>Select Customer *</Label>
                     <Select 
                       value={formData.customerId?.toString() || ""} 
-                      onValueChange={(value) => handleFormChange('customerId', parseInt(value))}
+                      onValueChange={(value) => handleFormChange('customerId', value)}
                     >
                       <SelectTrigger className="mt-1">
                         <SelectValue placeholder="Choose a customer..." />

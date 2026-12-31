@@ -62,7 +62,7 @@ export function registerAdminAIProvidersRoutes(app: Express) {
       }
 
       const { aiProviderService } = await import('../ai/ai-provider-service.js');
-      const config = await aiProviderService.getConfig(parseInt(req.params.id as string));
+      const config = await aiProviderService.getConfig(req.params.id as string);
       
       if (!config) {
         return res.status(404).json({ message: "AI provider configuration not found" });
@@ -131,7 +131,7 @@ export function registerAdminAIProvidersRoutes(app: Express) {
       }
 
       const { aiProviderService } = await import('../ai/ai-provider-service.js');
-      const config = await aiProviderService.updateConfig(parseInt(req.params.id as string), req.body);
+      const config = await aiProviderService.updateConfig(req.params.id as string, req.body);
       
       if (!config) {
         return res.status(404).json({ message: "AI provider configuration not found" });
@@ -152,7 +152,7 @@ export function registerAdminAIProvidersRoutes(app: Express) {
       }
 
       const { aiProviderService } = await import('../ai/ai-provider-service.js');
-      const deleted = await aiProviderService.deleteConfig(parseInt(req.params.id as string));
+      const deleted = await aiProviderService.deleteConfig(req.params.id as string);
       
       if (!deleted) {
         return res.status(404).json({ message: "AI provider configuration not found" });
@@ -173,7 +173,7 @@ export function registerAdminAIProvidersRoutes(app: Express) {
       }
 
       const { aiProviderService } = await import('../ai/ai-provider-service.js');
-      const result = await aiProviderService.testConnection(parseInt(req.params.id as string));
+      const result = await aiProviderService.testConnection(req.params.id as string);
       
       res.json(result);
     } catch (error: any) {
@@ -190,7 +190,7 @@ export function registerAdminAIProvidersRoutes(app: Express) {
       }
 
       const { aiProviderService } = await import('../ai/ai-provider-service.js');
-      const config = await aiProviderService.setAsDefault(parseInt(req.params.id as string));
+      const config = await aiProviderService.setAsDefault(req.params.id as string);
       
       if (!config) {
         return res.status(404).json({ message: "AI provider configuration not found" });

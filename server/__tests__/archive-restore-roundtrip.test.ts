@@ -20,6 +20,7 @@
 // suite skips itself rather than failing — same posture as the rest
 // of `server/__tests__/*` for any test that needs a live driver.
 
+import { testId } from "../../test/ids";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -1608,8 +1609,8 @@ describe.skipIf(!process.env.DATABASE_URL)(
           // because they hold no marker after archive (e.g. the docs
           // repo config on the test product). Suppress the unused-var
           // lint by referencing the ids in an assertion.
-          expect(component!.id).toBeGreaterThan(0);
-          expect(docsRepo!.id).toBeGreaterThan(0);
+          expect(component!.id).toBeTruthy();
+          expect(docsRepo!.id).toBeTruthy();
         },
         60_000,
       );
@@ -1667,7 +1668,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
               tccFirstName: "TCC-First",
               tccLastName: "TCC-Last",
               tccCommitteeApproval: true,
-              complianceRegulations: [1, 2, 3],
+              complianceRegulations: [testId(1), testId(2), testId(3)],
               salesStage: "Negotiation",
               forecastCategory: "Commit",
               mgmtNotes: "Mgmt notes",
@@ -1770,7 +1771,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
                 action: "project.updated",
                 details: "status flip",
                 targetType: "status",
-                targetId: 7,
+                targetId: testId(7),
                 createdAt: now,
               },
             ])
@@ -1832,16 +1833,16 @@ describe.skipIf(!process.env.DATABASE_URL)(
           // and explains *which* column drifted if the bug ever
           // partially regresses.
           const originalCriteria = [...seededCriteria].sort(
-            (a, b) => a.id - b.id,
+            (a, b) => a.id.localeCompare(b.id),
           );
           const originalActivity = [...seededActivity].sort(
-            (a, b) => a.id - b.id,
+            (a, b) => a.id.localeCompare(b.id),
           );
           const originalAccess = [...seededAccess].sort(
-            (a, b) => a.id - b.id,
+            (a, b) => a.id.localeCompare(b.id),
           );
           const originalAudits = [...seededAudits].sort(
-            (a, b) => a.id - b.id,
+            (a, b) => a.id.localeCompare(b.id),
           );
 
           const archived = await storage.archiveProject(
@@ -1966,7 +1967,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
               .select()
               .from(successCriteria)
               .where(eq(successCriteria.projectId, projectId))
-          ).sort((a, b) => a.id - b.id);
+          ).sort((a, b) => a.id.localeCompare(b.id));
           expect(restoredCriteria).toHaveLength(originalCriteria.length);
           originalCriteria.forEach((origRow, idx) => {
             assertRowsMatchAllColumns(
@@ -1980,7 +1981,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
               .select()
               .from(activityLogs)
               .where(eq(activityLogs.projectId, projectId))
-          ).sort((a, b) => a.id - b.id);
+          ).sort((a, b) => a.id.localeCompare(b.id));
           expect(restoredActivity).toHaveLength(originalActivity.length);
           originalActivity.forEach((origRow, idx) => {
             assertRowsMatchAllColumns(
@@ -1994,7 +1995,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
               .select()
               .from(customerAccess)
               .where(eq(customerAccess.projectId, projectId))
-          ).sort((a, b) => a.id - b.id);
+          ).sort((a, b) => a.id.localeCompare(b.id));
           expect(restoredAccess).toHaveLength(originalAccess.length);
           originalAccess.forEach((origRow, idx) => {
             assertRowsMatchAllColumns(
@@ -2008,7 +2009,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
               .select()
               .from(projectAudits)
               .where(eq(projectAudits.projectId, projectId))
-          ).sort((a, b) => a.id - b.id);
+          ).sort((a, b) => a.id.localeCompare(b.id));
           expect(restoredAudits).toHaveLength(originalAudits.length);
           originalAudits.forEach((origRow, idx) => {
             assertRowsMatchAllColumns(

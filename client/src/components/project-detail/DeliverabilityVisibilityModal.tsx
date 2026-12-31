@@ -15,7 +15,7 @@ interface DeliverabilityVisibilityValue {
 interface DeliverabilityVisibilityModalProps {
   open: boolean;
   onClose: () => void;
-  projectId: number;
+  projectId: string;
   currentVisibility: DeliverablesVisibility | null | undefined;
   isAdmin: boolean;
 }

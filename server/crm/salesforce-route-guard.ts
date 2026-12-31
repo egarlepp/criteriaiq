@@ -5,6 +5,7 @@
 // a Salesforce route added later is covered without anyone remembering to.
 // The exceptions are the routes an admin needs to set Salesforce up before
 // switching to it (the connection itself), and a user's own disconnect.
+import { UUID_PATTERN } from "@shared/ids";
 import type { Express, RequestHandler } from "express";
 import { requireCrmProvider } from "./index";
 
@@ -33,13 +34,13 @@ const ALWAYS_OPEN = new Set([
 const SHARED_SYNC_PATHS: readonly RegExp[] = [
   /^\/api\/admin\/salesforce\/metadata\/(cqi|sf\/objects|sf\/fields|sf\/field-options)$/,
   /^\/api\/admin\/salesforce\/mappings$/,
-  /^\/api\/admin\/salesforce\/mappings\/\d+(\/(value-maps|test-translation|suggest-translations))?$/,
-  /^\/api\/admin\/salesforce\/value-maps\/\d+$/,
+  new RegExp(`^/api/admin/salesforce/mappings/${UUID_PATTERN}(/(value-maps|test-translation|suggest-translations))?$`),
+  new RegExp(`^/api/admin/salesforce/value-maps/${UUID_PATTERN}$`),
   /^\/api\/admin\/salesforce\/cqi-picklist-values\/[^/]+\/[^/]+$/,
   /^\/api\/admin\/salesforce\/(entity-pairs|policies)$/,
   /^\/api\/admin\/salesforce\/sync\/(run|history|health|issues|link-check)$/,
-  /^\/api\/admin\/salesforce\/sync\/run\/\d+$/,
-  /^\/api\/admin\/salesforce\/sync\/issues\/\d+\/(resolve|retry)$/,
+  new RegExp(`^/api/admin/salesforce/sync/run/${UUID_PATTERN}$`),
+  new RegExp(`^/api/admin/salesforce/sync/issues/${UUID_PATTERN}/(resolve|retry)$`),
 ];
 
 export function isSharedSyncPath(path: string): boolean {

@@ -48,7 +48,7 @@ Open the chosen domain file, scroll to a logical insertion point (group with rel
 
 ```ts
 export const notificationSubscriptions = pgTable("notification_subscriptions", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   userId: text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
@@ -60,7 +60,7 @@ export const notificationSubscriptions = pgTable("notification_subscriptions", {
 ```
 
 **Conventions:**
-- IDs are `serial("id").primaryKey()` (int4). The UUID migration in `migrations/db_refactor/` is **deferred / on standby** — do NOT use `uuid("id")` for new tables yet unless the user explicitly asks for it.
+- IDs are `uuid("id").primaryKey().defaultRandom()`, and columns that point at one are `uuid("other_id")`. `users.id` is a varchar. Ids have no order in time: sort by `createdAt`.
 - Foreign keys use Drizzle's lazy callback pattern: `.references(() => otherTable.id)`. Import the referenced table from its own domain file at the top of your file. Drizzle resolves cross-domain FKs through lazy evaluation.
 - Cascade deletes for owned data (`{ onDelete: "cascade" }`); restrict for shared references.
 - Always include `createdAt` and `updatedAt` unless there's a specific reason not to.
@@ -173,5 +173,5 @@ When done, report:
 - ❌ Don't put data access in route handlers — always go through `storage.ts`.
 - ❌ Don't import from `@shared/schema/auth` (a domain file directly) — use the barrel `@shared/schema`.
 - ❌ Don't write manual TypeScript interfaces — use `$inferSelect` / `$inferInsert`.
-- ❌ Don't use `uuid("id")` PKs unless the user explicitly opts into the deferred UUID migration.
+- ❌ Don't use `serial("id")` PKs, and don't sort by `id` to get the newest row.
 - ❌ Don't skip the archive mirror when adding a column to a soft-delete-tracked entity.

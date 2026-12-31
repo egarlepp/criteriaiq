@@ -124,7 +124,7 @@ Returns all stored connections with masked URLs.
 {
   "connections": [
     {
-      "id": 1,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000001",
       "name": "Production",
       "connectionUrlPreview": "postgresql://****@host:5432/db",
       "isActive": true,

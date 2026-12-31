@@ -16,8 +16,8 @@ import { syncCrm } from '../crm/sync-crm.js';
 export type IssueStatusFilter = 'open' | 'resolved' | 'all';
 
 export interface SyncIssue {
-  itemId: number;
-  runId: number;
+  itemId: string;
+  runId: string;
   cqiEntityType: string;
   cqiRecordId: string;
   recordName: string | null;
@@ -90,8 +90,8 @@ export async function listSyncIssues(status: IssueStatusFilter = 'open', limit =
   `);
 
   return (result.rows as Record<string, unknown>[]).map((row) => ({
-    itemId: Number(row.id),
-    runId: Number(row.run_id),
+    itemId: String(row.id),
+    runId: String(row.run_id),
     cqiEntityType: String(row.cqi_entity_type),
     cqiRecordId: String(row.cqi_record_id),
     recordName: (row.record_name as string | null) ?? null,
@@ -107,7 +107,7 @@ export async function listSyncIssues(status: IssueStatusFilter = 'open', limit =
 }
 
 /** Mark an error item resolved. Returns false if it isn't an error item. */
-export async function resolveSyncIssue(itemId: number, userId: string): Promise<boolean> {
+export async function resolveSyncIssue(itemId: string, userId: string): Promise<boolean> {
   const items = storage.schema.salesforceSyncRunItems;
   const updated = await storage.db
     .update(items)
@@ -118,7 +118,7 @@ export async function resolveSyncIssue(itemId: number, userId: string): Promise<
 }
 
 /** The error item behind an issue, for Retry. */
-export async function getIssueItem(itemId: number) {
+export async function getIssueItem(itemId: string) {
   const items = storage.schema.salesforceSyncRunItems;
   const [item] = await storage.db.select().from(items).where(eq(items.id, itemId)).limit(1);
   return item && item.status === 'error' ? item : null;

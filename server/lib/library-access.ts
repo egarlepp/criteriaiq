@@ -19,11 +19,11 @@ export const INTERNAL_ONLY_LIBRARY_TYPES: ReadonlySet<string> = new Set([
 
 export interface LibraryItem {
   isActive?: boolean | null;
-  accountIds?: number[] | null;
-  customerId?: number | null;
-  competitorId?: number | null;
+  accountIds?: string[] | null;
+  customerId?: string | null;
+  competitorId?: string | null;
   /** The project an item was added to, when there is one. */
-  projectId?: number | null;
+  projectId?: string | null;
   documentType?: string | null;
   linkType?: string | null;
   /** Documents only: the file's storage key and who uploaded it. */
@@ -40,11 +40,11 @@ export interface LibraryViewer {
   userId: string;
   external: boolean;
   /** Accounts an external viewer belongs to. Empty for internal viewers. */
-  accountIds: ReadonlySet<number>;
+  accountIds: ReadonlySet<string>;
   /** Projects whose Artifacts tab is not shared. Empty for internal viewers. */
-  hiddenArtifactProjectIds: ReadonlySet<number>;
+  hiddenArtifactProjectIds: ReadonlySet<string>;
   /** Projects an external viewer may open. Empty for internal viewers. */
-  openProjectIds: ReadonlySet<number>;
+  openProjectIds: ReadonlySet<string>;
 }
 
 interface SessionRequest {

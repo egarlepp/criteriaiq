@@ -7,9 +7,10 @@ import type { CustomerActionRow } from "@/lib/customer-actions";
 import { CUSTOMER_ACTIONS_MAX_PROJECTS } from "@shared/customer-actions";
 import { isProjectClosed } from "@shared/project-status";
 import { WORKSPACE_TODOS_ANCHOR } from "./workspace-utils";
+import { shortId } from "@shared/ids";
 
 interface NavProject {
-  id: number;
+  id: string;
   name?: string | null;
   customerName?: string | null;
   isClosed?: boolean;
@@ -38,7 +39,7 @@ export function CustomerWorkspaceNav({ isCollapsed, pathname, search, onNavClick
     () =>
       projects
         .map((project) => project.id)
-        .sort((a, b) => a - b)
+        .sort()
         .slice(0, CUSTOMER_ACTIONS_MAX_PROJECTS),
     [projects],
   );
@@ -54,7 +55,7 @@ export function CustomerWorkspaceNav({ isCollapsed, pathname, search, onNavClick
   });
 
   const openByProject = useMemo(() => {
-    const counts = new Map<number, { open: number; overdue: number }>();
+    const counts = new Map<string, { open: number; overdue: number }>();
     for (const action of actions) {
       const entry = counts.get(action.projectId) ?? { open: 0, overdue: 0 };
       entry.open += 1;
@@ -129,7 +130,7 @@ export function CustomerWorkspaceNav({ isCollapsed, pathname, search, onNavClick
             const href = `/project/${project.id}`;
             const active = pathname === href;
             const counts = openByProject.get(project.id);
-            const label = project.name || project.customerName || t("projectView.hero.untitled", { id: project.id });
+            const label = project.name || project.customerName || t("projectView.hero.untitled", { id: shortId(project.id) });
             const dotClass = counts?.overdue
               ? "bg-red-700 dark:bg-red-500"
               : counts?.open

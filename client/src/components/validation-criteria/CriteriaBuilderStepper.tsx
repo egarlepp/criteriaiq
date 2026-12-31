@@ -67,8 +67,8 @@ interface StepFormData {
   abbreviation?: string;
   solutionIcon?: string;
   solutionIconName?: string;
-  documentationLinkId?: number | null;
-  docsRepoConfigId?: number | null;
+  documentationLinkId?: string | null;
+  docsRepoConfigId?: string | null;
   tags?: string[];
 }
 
@@ -160,12 +160,12 @@ const STEPS: StepConfig[] = [
   },
 ];
 
-const ALL_SOLUTIONS_ID = -1;
+const ALL_SOLUTIONS_ID = "all";
 const ALL_SOLUTIONS_NAME = "All Solutions";
 
 interface StepSelection {
   mode: StepMode | "skipped" | null;
-  id: number | null;
+  id: string | null;
   name: string;
   isNew: boolean;
 }
@@ -216,12 +216,12 @@ interface CriteriaBuilderContextValue {
   updateFormField: (stepId: StepId, field: string, value: any) => void;
   updateSearchTerm: (stepId: StepId, term: string) => void;
   handleCreate: (stepId: StepId) => void;
-  handleSelectExisting: (stepId: StepId, item: { id: number; name: string }) => void;
+  handleSelectExisting: (stepId: StepId, item: { id: string; name: string }) => void;
   handleReset: () => void;
   handleFinish: () => void;
   canNavigateToStep: (index: number) => boolean;
   handleStepClick: (index: number) => void;
-  getItemsForStep: (stepId: StepId) => { id: number; name: string; description?: string | null; iconUrl?: string; iconName?: string; isAllSolutions?: boolean; solutionIds?: number[] }[];
+  getItemsForStep: (stepId: StepId) => { id: string; name: string; description?: string | null; iconUrl?: string; iconName?: string; isAllSolutions?: boolean; solutionIds?: string[] }[];
   skipStep: (stepId: StepId) => void;
   isAnyMutationPending: boolean;
 }
@@ -295,9 +295,9 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const { data: allCriteria = [] } = useQuery<CriteriaLibrary[]>({
-    queryKey: ["/api/criteria/by-solution/0", { includeAll: true }],
+    queryKey: ["/api/criteria/by-solution/all", { includeAll: true }],
     queryFn: async () => {
-      const res = await fetch("/api/criteria/by-solution/0?includeAll=true", { credentials: "include" });
+      const res = await fetch("/api/criteria/by-solution/all?includeAll=true", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch criteria");
       return res.json();
     },
@@ -391,7 +391,7 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
     setSearchTerms(prev => ({ ...prev, [stepId]: term }));
   };
 
-  const selectExisting = (stepId: StepId, item: { id: number; name: string }) => {
+  const selectExisting = (stepId: StepId, item: { id: string; name: string }) => {
     setSelections(prev => ({
       ...prev,
       [stepId]: { mode: "existing", id: item.id, name: item.name, isNew: false },
@@ -416,7 +416,7 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   };
 
   const createSolutionMutation = useMutation({
-    mutationFn: async (data: { name: string; abbreviation: string; description: string; solutionIcon?: string; solutionIconName?: string; documentationLinkId?: number | null; docsRepoConfigId?: number | null; tags?: string[] }) => {
+    mutationFn: async (data: { name: string; abbreviation: string; description: string; solutionIcon?: string; solutionIconName?: string; documentationLinkId?: string | null; docsRepoConfigId?: string | null; tags?: string[] }) => {
       // `apiRequest` returns the parsed JSON body directly — calling
       // `.json()` on it would throw and silently bounce the mutation
       // into its error branch (task #754).
@@ -447,13 +447,13 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const createComponentMutation = useMutation({
-    mutationFn: async (data: { name: string; description: string; solutionId: number }) => {
+    mutationFn: async (data: { name: string; description: string; solutionId: string | null }) => {
       // `apiRequest` returns the parsed JSON body directly (task #754).
       return await apiRequest("POST", "/api/components", {
         name: data.name,
         description: data.description,
-        solutionIds: [data.solutionId],
-        isAllSolutions: false,
+        solutionIds: data.solutionId ? [data.solutionId] : [],
+        isAllSolutions: !data.solutionId,
         isActive: true,
       });
     },
@@ -472,13 +472,13 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const createValueMappingMutation = useMutation({
-    mutationFn: async (data: { name: string; description: string; solutionId: number }) => {
+    mutationFn: async (data: { name: string; description: string; solutionId: string | null }) => {
       // `apiRequest` returns the parsed JSON body directly (task #754).
       return await apiRequest("POST", "/api/value-mappings", {
         name: data.name,
         description: data.description,
-        solutionIds: [data.solutionId],
-        isAllSolutions: false,
+        solutionIds: data.solutionId ? [data.solutionId] : [],
+        isAllSolutions: !data.solutionId,
         isActive: true,
       });
     },
@@ -497,17 +497,17 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const createCriteriaMutation = useMutation({
-    mutationFn: async (data: { name: string; description: string; solutionId: number }) => {
+    mutationFn: async (data: { name: string; description: string; solutionId: string | null }) => {
       // `apiRequest` returns the parsed JSON body directly (task #754).
       return await apiRequest("POST", "/api/criteria", {
         name: data.name,
         description: data.description,
-        solutionIds: [data.solutionId],
-        isAllSolutions: false,
+        solutionIds: data.solutionId ? [data.solutionId] : [],
+        isAllSolutions: !data.solutionId,
       });
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/criteria/by-solution/0"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/criteria/by-solution/all"] });
       setSelections(prev => ({
         ...prev,
         criteria: { mode: "create", id: data.id, name: data.name, isNew: true },
@@ -521,13 +521,13 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const createOutcomeMutation = useMutation({
-    mutationFn: async (data: { name: string; description: string; solutionId: number }) => {
+    mutationFn: async (data: { name: string; description: string; solutionId: string | null }) => {
       // `apiRequest` returns the parsed JSON body directly (task #754).
       return await apiRequest("POST", "/api/outcomes", {
         name: data.name,
         description: data.description,
-        solutionIds: [data.solutionId],
-        isAllSolutions: false,
+        solutionIds: data.solutionId ? [data.solutionId] : [],
+        isAllSolutions: !data.solutionId,
       });
     },
     onSuccess: (data) => {
@@ -545,13 +545,13 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const createActionMutation = useMutation({
-    mutationFn: async (data: { name: string; description: string; solutionId: number }) => {
+    mutationFn: async (data: { name: string; description: string; solutionId: string | null }) => {
       // `apiRequest` returns the parsed JSON body directly (task #754).
       return await apiRequest("POST", "/api/actions", {
         name: data.name,
         description: data.description,
-        solutionIds: [data.solutionId],
-        isAllSolutions: false,
+        solutionIds: data.solutionId ? [data.solutionId] : [],
+        isAllSolutions: !data.solutionId,
       });
     },
     onSuccess: (data) => {
@@ -569,8 +569,8 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
   });
 
   const appendLinkMutation = useMutation({
-    mutationFn: async (data: { type: string; parentId: number; newChildId: number }) => {
-      let existingIds: number[] = [];
+    mutationFn: async (data: { type: string; parentId: string; newChildId: string }) => {
+      let existingIds: string[] = [];
       if (data.type === "criteria") {
         const res = await fetch(`/api/success-criteria/links/criteria/${data.parentId}`, { credentials: "include" });
         if (res.ok) {
@@ -610,7 +610,7 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
       showErrorToast("Abbreviation Required", "Please enter a solution abbreviation.");
       return;
     }
-    const solutionId = (selections.solution.id === ALL_SOLUTIONS_ID) ? 0 : (selections.solution.id || 0);
+    const solutionId = selections.solution.id === ALL_SOLUTIONS_ID ? null : selections.solution.id;
 
     switch (stepId) {
       case "solution":
@@ -663,7 +663,7 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
     }
   };
 
-  const handleSelectExisting = (stepId: StepId, item: { id: number; name: string }) => {
+  const handleSelectExisting = (stepId: StepId, item: { id: string; name: string }) => {
     const solutionId = selections.solution.id;
     const isAllSolutions = solutionId === ALL_SOLUTIONS_ID;
 
@@ -719,7 +719,7 @@ export function CriteriaBuilderProvider({ children, onTabChange, onComplete }: C
     queryClient.invalidateQueries({ queryKey: ["/api/products"] });
     queryClient.invalidateQueries({ queryKey: ["/api/components"] });
     queryClient.invalidateQueries({ queryKey: ["/api/value-mappings"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/criteria/by-solution/0"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/criteria/by-solution/all"] });
     queryClient.invalidateQueries({ queryKey: ["/api/outcomes"] });
     queryClient.invalidateQueries({ queryKey: ["/api/actions"] });
     showSuccessToast("Criteria Builder Complete", "Your validation criteria have been set up successfully.");
@@ -1152,8 +1152,8 @@ interface StepContentProps {
   onUpdateForm: (field: string, value: any) => void;
   searchTerm: string;
   onUpdateSearch: (term: string) => void;
-  items: { id: number; name: string; description?: string | null; iconUrl?: string; iconName?: string; isAllSolutions?: boolean; solutionIds?: number[] }[];
-  onSelectExisting: (item: { id: number; name: string }) => void;
+  items: { id: string; name: string; description?: string | null; iconUrl?: string; iconName?: string; isAllSolutions?: boolean; solutionIds?: string[] }[];
+  onSelectExisting: (item: { id: string; name: string }) => void;
   onCreate: () => void;
   onSkip?: () => void;
   isPending: boolean;
@@ -1396,7 +1396,7 @@ function StepContent({
               <div>
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Documentation URL</label>
                 <Select
-                  onValueChange={(value) => onUpdateForm("documentationLinkId", value === "none" ? null : parseInt(value))}
+                  onValueChange={(value) => onUpdateForm("documentationLinkId", value === "none" ? null : value)}
                   value={formData.documentationLinkId ? String(formData.documentationLinkId) : "none"}
                 >
                   <SelectTrigger className="h-9 text-sm">
@@ -1420,7 +1420,7 @@ function StepContent({
               <div>
                 <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Documentation AI Mapping</label>
                 <Select
-                  onValueChange={(value) => onUpdateForm("docsRepoConfigId", value === "none" ? null : parseInt(value))}
+                  onValueChange={(value) => onUpdateForm("docsRepoConfigId", value === "none" ? null : value)}
                   value={formData.docsRepoConfigId ? String(formData.docsRepoConfigId) : "none"}
                 >
                   <SelectTrigger className="h-9 text-sm">

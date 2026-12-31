@@ -195,18 +195,18 @@ export interface DemoLibraryCriterion {
 
 /** A demo component and the library rows linked under it, by id. */
 export interface DemoLibraryComponent {
-  id: number;
+  id: string;
   name: string;
   criteria: Array<{
-    id: number;
+    id: string;
     name: string;
-    outcome: { id: number; name: string };
-    action: { id: number; name: string };
+    outcome: { id: string; name: string };
+    action: { id: string; name: string };
   }>;
 }
 
 export interface DemoSolution {
-  id: number;
+  id: string;
   name: string;
   abbreviation: string;
   /** Lucide icon name of the solution. */
@@ -216,7 +216,7 @@ export interface DemoSolution {
   /** The library under the solution, by id (for Criteria Builder templates). */
   components: DemoLibraryComponent[];
   /** The solution's Quick plan MAP template. */
-  planTemplate: { id: number; name: string; steps: readonly string[] };
+  planTemplate: { id: string; name: string; steps: readonly string[] };
 }
 
 export interface DemoLibrary {
@@ -231,7 +231,7 @@ export interface DemoLibrary {
  * third stage in order (Validate in the default list), since a Quick plan is
  * the validation itself. Null when no stages are set up.
  */
-export async function demoQuickPlanStageId(): Promise<number | null> {
+export async function demoQuickPlanStageId(): Promise<string | null> {
   const stages = await db
     .select({ id: journeyStages.id })
     .from(journeyStages)

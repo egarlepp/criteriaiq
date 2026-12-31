@@ -229,7 +229,7 @@ export async function seedDefaultEmailDesign(): Promise<void> {
       .select({ id: emailDesigns.id })
       .from(emailDesigns)
       .where(eq(emailDesigns.isDefault, true))
-      .orderBy(emailDesigns.id);
+      .orderBy(emailDesigns.createdAt, emailDesigns.id);
 
     if (existing.length === 0) {
       // Fresh install OR an admin promoted a different design and
@@ -269,7 +269,7 @@ export async function seedDefaultEmailDesign(): Promise<void> {
       .select({ id: emailDesigns.id })
       .from(emailDesigns)
       .where(eq(emailDesigns.isDefault, true))
-      .orderBy(emailDesigns.id);
+      .orderBy(emailDesigns.createdAt, emailDesigns.id);
 
     if (defaultsNow.length === 0) {
       // Nothing is the default — promote "CriteriaIQ Default" so the
@@ -453,7 +453,7 @@ export async function seedSystemEmailTemplates(): Promise<void> {
       ),
     );
 
-    const designIdByName = new Map<string, number>();
+    const designIdByName = new Map<string, string>();
     if (referencedDesignNames.length > 0) {
       const designRows = await db
         .select({ id: emailDesigns.id, name: emailDesigns.name })
@@ -484,7 +484,7 @@ export async function seedSystemEmailTemplates(): Promise<void> {
       .from(emailDesigns)
       .where(eq(emailDesigns.isDefault, true))
       .limit(1);
-    const defaultDesignId: number | null = defaultDesignRow?.id ?? null;
+    const defaultDesignId: string | null = defaultDesignRow?.id ?? null;
 
     // Pre-fetch existing rows so we can report inserted vs updated vs preserved counts,
     // and so we can run the content-aware `is_system` backfill below.

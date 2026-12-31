@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,7 +100,7 @@ export function SupportRequestsAdmin({ view }: { view: "requests" | "error-log" 
 
       toast({
         title: "Request updated",
-        description: `Support request #${selectedRequest.id} has been updated successfully.`,
+        description: `Support request #${shortId(selectedRequest.id)} has been updated successfully.`,
       });
 
       // Close dialog and refresh data
@@ -134,7 +135,7 @@ export function SupportRequestsAdmin({ view }: { view: "requests" | "error-log" 
 
       toast({
         title: "Request deleted",
-        description: `Support request #${pendingDeleteRequest.id} has been deleted successfully.`,
+        description: `Support request #${shortId(pendingDeleteRequest.id)} has been deleted successfully.`,
       });
 
       // Refresh the data
@@ -147,7 +148,7 @@ export function SupportRequestsAdmin({ view }: { view: "requests" | "error-log" 
     }
   };
 
-  const handleDownloadAttachment = async (requestId: number, fileName: string) => {
+  const handleDownloadAttachment = async (requestId: string, fileName: string) => {
     try {
       const response = await fetch(`/api/support-requests/download/${fileName}`, {
         credentials: 'include'
@@ -223,7 +224,7 @@ export function SupportRequestsAdmin({ view }: { view: "requests" | "error-log" 
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Eye className="h-5 w-5" />
-              Support Request #{selectedRequest?.id} - Preview
+              Support Request #{shortId(selectedRequest?.id)} - Preview
             </DialogTitle>
             <DialogDescription>
               Read-only view of support request details
@@ -392,7 +393,7 @@ export function SupportRequestsAdmin({ view }: { view: "requests" | "error-log" 
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Edit className="h-5 w-5" />
-              Edit Support Request #{selectedRequest?.id}
+              Edit Support Request #{shortId(selectedRequest?.id)}
             </DialogTitle>
             <DialogDescription>
               Update the status and internal notes for this support request

@@ -53,7 +53,7 @@ Table `client_error_logs` ([`shared/schema/misc.ts`](../../shared/schema/misc.ts
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | serial PK | |
+| `id` | uuid PK | |
 | `errorId` | varchar(255) NOT NULL | Format: `err_<ms-timestamp>_<random>` |
 | `timestamp` | timestamp DEFAULT now() | |
 | `context` | varchar(500) | Where the error was caught |

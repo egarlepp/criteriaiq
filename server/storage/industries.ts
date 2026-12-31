@@ -33,7 +33,7 @@ import type {
 
 export class IndustriesStorageMixin {
   // Industry operations
-  async createIndustry(industryData: InsertIndustry & { complianceRegulations?: number[], allRegulationsApply?: boolean }): Promise<Industry> {
+  async createIndustry(industryData: InsertIndustry & { complianceRegulations?: string[], allRegulationsApply?: boolean }): Promise<Industry> {
     const { complianceRegulations, allRegulationsApply, ...industry } = industryData;
     
     // Validate that all provided compliance regulation IDs exist BEFORE transaction
@@ -77,7 +77,7 @@ export class IndustriesStorageMixin {
     });
   }
 
-  async updateIndustry(id: number, updates: Partial<InsertIndustry & { complianceRegulations?: number[], allRegulationsApply?: boolean }>): Promise<Industry> {
+  async updateIndustry(id: string, updates: Partial<InsertIndustry & { complianceRegulations?: string[], allRegulationsApply?: boolean }>): Promise<Industry> {
     const { complianceRegulations, allRegulationsApply, ...industryUpdates } = updates;
     
     // Validate that all provided compliance regulation IDs exist BEFORE transaction
@@ -131,11 +131,11 @@ export class IndustriesStorageMixin {
     });
   }
 
-  async deleteIndustry(id: number): Promise<void> {
+  async deleteIndustry(id: string): Promise<void> {
     await db.delete(industries).where(eq(industries.id, id));
   }
 
-  async getIndustries(): Promise<(Industry & { complianceRegulations?: number[], allRegulationsApply?: boolean })[]> {
+  async getIndustries(): Promise<(Industry & { complianceRegulations?: string[], allRegulationsApply?: boolean })[]> {
     const industriesData = await db.select().from(industries).orderBy(industries.name);
     
     // For each industry, fetch compliance regulation data
@@ -162,13 +162,13 @@ export class IndustriesStorageMixin {
     return industriesWithCompliance;
   }
 
-  async getIndustry(id: number): Promise<Industry | undefined> {
+  async getIndustry(id: string): Promise<Industry | undefined> {
     const [industry] = await db.select().from(industries).where(eq(industries.id, id));
     return industry;
   }
 
   // Industry Compliance Regulations operations
-  async getIndustryComplianceRegulations(industryId: number): Promise<{ regulationIds: number[], allRegulationsApply: boolean }> {
+  async getIndustryComplianceRegulations(industryId: string): Promise<{ regulationIds: string[], allRegulationsApply: boolean }> {
     const relationships = await db
       .select()
       .from(industryComplianceRegulations)
@@ -176,9 +176,9 @@ export class IndustriesStorageMixin {
       
     const allRegulationsApply = relationships.some((rel) => rel.isAll);
     const regulationIds = relationships
-      .filter((rel) => rel.complianceRegulationId !== null && rel.complianceRegulationId !== -1)
+      .filter((rel) => rel.complianceRegulationId !== null)
       .map((rel) => rel.complianceRegulationId!)
-      .filter((id): id is number => id !== null);
+      .filter((id): id is string => id !== null);
       
     return { regulationIds, allRegulationsApply };
   }
@@ -229,7 +229,7 @@ export class IndustriesStorageMixin {
     return await query.orderBy(desc(complianceRegulationsTable.createdAt));
   }
 
-  async getComplianceRegulationById(id: number): Promise<ComplianceRegulation | undefined> {
+  async getComplianceRegulationById(id: string): Promise<ComplianceRegulation | undefined> {
     const [regulation] = await db.select().from(complianceRegulationsTable).where(eq(complianceRegulationsTable.id, id));
     return regulation;
   }
@@ -246,7 +246,7 @@ export class IndustriesStorageMixin {
     return regulation;
   }
 
-  async updateComplianceRegulation(id: number, updates: Partial<InsertComplianceRegulation>): Promise<ComplianceRegulation | undefined> {
+  async updateComplianceRegulation(id: string, updates: Partial<InsertComplianceRegulation>): Promise<ComplianceRegulation | undefined> {
     const [regulation] = await db
       .update(complianceRegulationsTable)
       .set({ ...updates, updatedAt: new Date() })
@@ -255,7 +255,7 @@ export class IndustriesStorageMixin {
     return regulation;
   }
 
-  async deleteComplianceRegulation(id: number): Promise<void> {
+  async deleteComplianceRegulation(id: string): Promise<void> {
     await db.delete(complianceRegulationsTable).where(eq(complianceRegulationsTable.id, id));
   }
 

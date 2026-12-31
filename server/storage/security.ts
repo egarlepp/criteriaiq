@@ -88,7 +88,7 @@ export class SecurityStorageMixin {
   // that account. Replaces the old hard-coded single-vendor domain check —
   // admins mark their own organization's account as internal and link its
   // email domain(s), and those users are treated as internal staff.
-  async getInternalAccountForEmailDomain(domain: string): Promise<{ id: number; name: string } | undefined> {
+  async getInternalAccountForEmailDomain(domain: string): Promise<{ id: string; name: string } | undefined> {
     const normalized = domain.toLowerCase().trim();
     if (!normalized) return undefined;
     const [row] = await db
@@ -113,13 +113,13 @@ export class SecurityStorageMixin {
   // All allowed-domain rows linked to a given account (an account's approved
   // email domains). Used by the Account form's domains field and the signup
   // domain-vs-account validation.
-  async getAllowedDomainsByAccountId(accountId: number): Promise<AllowedDomain[]> {
+  async getAllowedDomainsByAccountId(accountId: string): Promise<AllowedDomain[]> {
     return db.select().from(allowedDomains)
       .where(eq(allowedDomains.accountId, accountId))
       .orderBy(desc(allowedDomains.createdAt));
   }
 
-  async createAllowedDomain(data: { domain: string; addedBy: string; accountId?: number | null; autoApprove?: boolean }): Promise<AllowedDomain> {
+  async createAllowedDomain(data: { domain: string; addedBy: string; accountId?: string | null; autoApprove?: boolean }): Promise<AllowedDomain> {
     const [domain] = await db.insert(allowedDomains).values({
       domain: data.domain.toLowerCase(),
       addedBy: data.addedBy,
@@ -133,7 +133,7 @@ export class SecurityStorageMixin {
     return domain;
   }
 
-  async updateAllowedDomain(id: number, data: { accountId?: number | null; autoApprove?: boolean; isActive?: boolean }, performedBy: string): Promise<AllowedDomain | undefined> {
+  async updateAllowedDomain(id: string, data: { accountId?: string | null; autoApprove?: boolean; isActive?: boolean }, performedBy: string): Promise<AllowedDomain | undefined> {
     const [existing] = await db.select().from(allowedDomains).where(eq(allowedDomains.id, id));
     if (!existing) return undefined;
 
@@ -155,12 +155,12 @@ export class SecurityStorageMixin {
     return updated;
   }
 
-  async getAllowedDomainById(id: number): Promise<AllowedDomain | undefined> {
+  async getAllowedDomainById(id: string): Promise<AllowedDomain | undefined> {
     const [result] = await db.select().from(allowedDomains).where(eq(allowedDomains.id, id));
     return result;
   }
 
-  async deleteAllowedDomain(id: number, performedBy: string): Promise<AllowedDomain | undefined> {
+  async deleteAllowedDomain(id: string, performedBy: string): Promise<AllowedDomain | undefined> {
     const [existing] = await db.select().from(allowedDomains).where(eq(allowedDomains.id, id));
     if (!existing) return undefined;
     
@@ -282,7 +282,7 @@ export class SecurityStorageMixin {
     return db.select().from(accessCodes).orderBy(desc(accessCodes.createdAt));
   }
 
-  async getAccessCodeById(id: number): Promise<AccessCode | undefined> {
+  async getAccessCodeById(id: string): Promise<AccessCode | undefined> {
     const [result] = await db.select().from(accessCodes).where(eq(accessCodes.id, id));
     return result;
   }
@@ -292,7 +292,7 @@ export class SecurityStorageMixin {
     return result;
   }
 
-  async getUsersByAccessCodeId(accessCodeId: number): Promise<Array<{ id: string; firstName: string; lastName: string; email: string; usedAt: Date }>> {
+  async getUsersByAccessCodeId(accessCodeId: string): Promise<Array<{ id: string; firstName: string; lastName: string; email: string; usedAt: Date }>> {
     const usageRecords = await db
       .select({
         userId: accessCodeUsage.userId,
@@ -340,7 +340,7 @@ export class SecurityStorageMixin {
     return accessCode;
   }
 
-  async updateAccessCode(id: number, data: Partial<InsertAccessCode>, performedBy?: string): Promise<AccessCode | undefined> {
+  async updateAccessCode(id: string, data: Partial<InsertAccessCode>, performedBy?: string): Promise<AccessCode | undefined> {
     // expiresAt is explicitly nullable here: `null` clears the expiry (bypass
     // codes), a value sets it, and `undefined` leaves it untouched.
     const { expiresAt, ...rest } = data;
@@ -362,7 +362,7 @@ export class SecurityStorageMixin {
     return updated;
   }
 
-  async deactivateAccessCode(id: number, performedBy: string): Promise<AccessCode | undefined> {
+  async deactivateAccessCode(id: string, performedBy: string): Promise<AccessCode | undefined> {
     const [updated] = await db.update(accessCodes)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(accessCodes.id, id))
@@ -375,7 +375,7 @@ export class SecurityStorageMixin {
     return updated;
   }
 
-  async reactivateAccessCode(id: number, performedBy: string): Promise<AccessCode | undefined> {
+  async reactivateAccessCode(id: string, performedBy: string): Promise<AccessCode | undefined> {
     const [updated] = await db.update(accessCodes)
       .set({ isActive: true, updatedAt: new Date() })
       .where(eq(accessCodes.id, id))
@@ -388,7 +388,7 @@ export class SecurityStorageMixin {
     return updated;
   }
 
-  async deleteAccessCode(id: number, performedBy: string): Promise<AccessCode | undefined> {
+  async deleteAccessCode(id: string, performedBy: string): Promise<AccessCode | undefined> {
     const [existing] = await db.select().from(accessCodes).where(eq(accessCodes.id, id));
     if (!existing) return undefined;
     
@@ -401,7 +401,7 @@ export class SecurityStorageMixin {
     return deleted;
   }
 
-  async validateAndUseAccessCode(code: string, userId: string, userEmail: string): Promise<{ valid: boolean; accessCode?: AccessCode; error?: string; accountId?: number }> {
+  async validateAndUseAccessCode(code: string, userId: string, userEmail: string): Promise<{ valid: boolean; accessCode?: AccessCode; error?: string; accountId?: string }> {
     const accessCode = await this.getAccessCodeByCode(code);
     
     if (!accessCode) {
@@ -439,7 +439,7 @@ export class SecurityStorageMixin {
     };
   }
 
-  async recordAccessCodeUsage(accessCodeId: number, userId: string, userEmail: string): Promise<AccessCodeUsage> {
+  async recordAccessCodeUsage(accessCodeId: string, userId: string, userEmail: string): Promise<AccessCodeUsage> {
     const [usage] = await db.insert(accessCodeUsage).values({
       accessCodeId,
       userId,
@@ -449,13 +449,13 @@ export class SecurityStorageMixin {
     return usage;
   }
 
-  async getAccessCodeUsageByCodeId(accessCodeId: number): Promise<AccessCodeUsage[]> {
+  async getAccessCodeUsageByCodeId(accessCodeId: string): Promise<AccessCodeUsage[]> {
     return db.select().from(accessCodeUsage)
       .where(eq(accessCodeUsage.accessCodeId, accessCodeId))
       .orderBy(desc(accessCodeUsage.usedAt));
   }
 
-  async logAccessCodeAction(accessCodeId: number, code: string, action: string, performedBy: string, details?: string): Promise<void> {
+  async logAccessCodeAction(accessCodeId: string, code: string, action: string, performedBy: string, details?: string): Promise<void> {
     await db.insert(accessCodeAuditLog).values({
       accessCodeId,
       code,

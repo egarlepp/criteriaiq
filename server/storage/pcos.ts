@@ -36,7 +36,7 @@ import type {
 
 export class PcosStorageMixin {
 
-  async getProjectOutcome(projectId: number): Promise<ProjectOutcome | null> {
+  async getProjectOutcome(projectId: string): Promise<ProjectOutcome | null> {
     const [outcome] = await db
       .select()
       .from(projectOutcomes)
@@ -45,7 +45,7 @@ export class PcosStorageMixin {
     return outcome || null;
   }
 
-  async getProjectOutcomeById(id: number): Promise<ProjectOutcome | null> {
+  async getProjectOutcomeById(id: string): Promise<ProjectOutcome | null> {
     const [outcome] = await db
       .select()
       .from(projectOutcomes)
@@ -92,7 +92,7 @@ export class PcosStorageMixin {
     return outcome;
   }
 
-  async updateProjectOutcome(id: number, data: Partial<InsertProjectOutcome>): Promise<ProjectOutcome> {
+  async updateProjectOutcome(id: string, data: Partial<InsertProjectOutcome>): Promise<ProjectOutcome> {
     const [outcome] = await db
       .update(projectOutcomes)
       .set({
@@ -104,7 +104,7 @@ export class PcosStorageMixin {
     return outcome;
   }
 
-  async deleteProjectOutcome(id: number): Promise<void> {
+  async deleteProjectOutcome(id: string): Promise<void> {
     await db
       .delete(projectOutcomes)
       .where(eq(projectOutcomes.id, id));
@@ -117,7 +117,7 @@ export class PcosStorageMixin {
    * that has an outcome never appears, whatever its request says.
    */
   async getOutcomesWithMissingData(): Promise<Array<{
-    projectId: number;
+    projectId: string;
     projectName: string | null;
     solutionName: string | null;
     customerName: string | null;
@@ -163,7 +163,7 @@ export class PcosStorageMixin {
       .orderBy(desc(outcomeRequests.closedAt));
   }
 
-  async getOutcomeRequest(projectId: number): Promise<OutcomeRequest | null> {
+  async getOutcomeRequest(projectId: string): Promise<OutcomeRequest | null> {
     const [row] = await db
       .select()
       .from(outcomeRequests)
@@ -183,7 +183,7 @@ export class PcosStorageMixin {
   }
 
   async updateOutcomeRequest(
-    projectId: number,
+    projectId: string,
     data: Partial<Omit<InsertOutcomeRequest, "id" | "projectId">>,
   ): Promise<OutcomeRequest | null> {
     const [row] = await db
@@ -194,7 +194,7 @@ export class PcosStorageMixin {
     return row || null;
   }
 
-  async deleteOutcomeRequest(projectId: number): Promise<void> {
+  async deleteOutcomeRequest(projectId: string): Promise<void> {
     await db.delete(outcomeRequests).where(eq(outcomeRequests.projectId, projectId));
   }
 
@@ -214,7 +214,7 @@ export class PcosStorageMixin {
     return config;
   }
 
-  async updateOutcomeConfig(id: number, data: Partial<InsertOutcomeConfig>): Promise<OutcomeConfig> {
+  async updateOutcomeConfig(id: string, data: Partial<InsertOutcomeConfig>): Promise<OutcomeConfig> {
     const [config] = await db
       .update(outcomeConfig)
       .set({
@@ -236,7 +236,7 @@ export class PcosStorageMixin {
     }
   }
 
-  async getProjectCrmCloseState(projectId: number): Promise<ProjectCrmCloseState | null> {
+  async getProjectCrmCloseState(projectId: string): Promise<ProjectCrmCloseState | null> {
     const [row] = await db
       .select()
       .from(projectCrmCloseState)
@@ -246,7 +246,7 @@ export class PcosStorageMixin {
   }
 
   async upsertProjectCrmCloseState(row: {
-    projectId: number;
+    projectId: string;
     crmProvider: string;
     isClosed: boolean;
     isWon: boolean;
@@ -264,7 +264,7 @@ export class PcosStorageMixin {
    * not required. Captured and pre-existing ones are settled.
    */
   async getProjectsForCrmCloseCheck(provider: string): Promise<Array<{
-    projectId: number;
+    projectId: string;
     crmOpportunityId: string;
     primaryEngineerId: string | null;
     checkedAt: Date | null;
@@ -301,8 +301,8 @@ export class PcosStorageMixin {
     projectName: string | null;
     primaryEngineerId: string | null;
     specialistEngineerId: string | null;
-    teamId: number | null;
-    subteamId: number | null;
+    teamId: string | null;
+    subteamId: string | null;
   }>> {
     return db
       .select({

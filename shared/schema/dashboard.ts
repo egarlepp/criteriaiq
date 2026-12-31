@@ -1,13 +1,12 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
-  integer,
   decimal,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
@@ -15,7 +14,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { users } from "./auth";
 
 export const customReports = pgTable("custom_reports", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   reportType: varchar("report_type", { length: 50 }).notNull(),
@@ -38,10 +37,10 @@ export const customReports = pgTable("custom_reports", {
 ]);
 
 export const userReportFavorites = pgTable("user_report_favorites", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   // Soft ref to users.id (FK dropped in migration 036).
   userId: varchar("user_id").notNull(),
-  reportId: integer("report_id")
+  reportId: uuid("report_id")
     .references(() => customReports.id)
     .notNull(),
   reportType: varchar("report_type", { length: 50 }).notNull(),
@@ -52,7 +51,7 @@ export const userReportFavorites = pgTable("user_report_favorites", {
 export const dashboardLayouts = pgTable(
   "dashboard_layouts",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     userId: varchar("user_id").references(() => users.id, {
@@ -81,7 +80,7 @@ export const dashboardLayouts = pgTable(
 export const metricSnapshots = pgTable(
   "metric_snapshots",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     metricKey: varchar("metric_key").notNull(),
     value: decimal("value", { precision: 20, scale: 4 }).notNull(),
     snapshotDate: timestamp("snapshot_date").notNull(),

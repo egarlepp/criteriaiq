@@ -31,12 +31,12 @@ const STRENGTH_CLASSES: Record<MatchStrength, string> = {
   possible: "border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 
-export function crmSuggestionsKey(customerId: number) {
+export function crmSuggestionsKey(customerId: string) {
   return ["/api/customers", customerId, "crm-suggestions"] as const;
 }
 
 interface Props {
-  customerId: number;
+  customerId: string;
   /** Whether the user may link or dismiss (Account Management edit). */
   canEdit: boolean;
   onLink: (suggestion: CrmMatchSuggestion) => void;

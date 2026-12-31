@@ -20,7 +20,7 @@ export class EndDateFlagsStorageMixin {
     return flag;
   }
 
-  async updateEndDateFlag(id: number, updates: Partial<EndDateFlag>): Promise<EndDateFlag> {
+  async updateEndDateFlag(id: string, updates: Partial<EndDateFlag>): Promise<EndDateFlag> {
     const [flag] = await db.update(endDateFlags)
       .set({ ...updates, updatedAt: new Date() })
       .where(eq(endDateFlags.id, id))
@@ -28,7 +28,7 @@ export class EndDateFlagsStorageMixin {
     return flag;
   }
 
-  async deleteEndDateFlag(id: number): Promise<void> {
+  async deleteEndDateFlag(id: string): Promise<void> {
     await db.delete(endDateFlags).where(eq(endDateFlags.id, id));
   }
 
@@ -101,7 +101,7 @@ export class EndDateFlagsStorageMixin {
       .orderBy(endDateFlags.priority, endDateFlags.name);
   }
 
-  async getEndDateFlag(id: number): Promise<EndDateFlag | undefined> {
+  async getEndDateFlag(id: string): Promise<EndDateFlag | undefined> {
     const [flag] = await db.select().from(endDateFlags).where(eq(endDateFlags.id, id));
     return flag;
   }

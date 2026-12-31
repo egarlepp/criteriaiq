@@ -9,6 +9,7 @@
 //   - Assessment jobs
 //   - Recent runs + per-project prediction history
 //
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
@@ -25,7 +26,7 @@ import { applyDemoFilter, applyDemoFlag } from "../lib/demo-storage";
 // see R-Index scores, predictions or rulesets (server/lib/external-fields.ts
 // strips the same data from project responses), so every route here is
 // staff only. Per-project routes also require access to that project.
-async function canOpenProject(req: any, projectId: number): Promise<boolean> {
+async function canOpenProject(req: any, projectId: string): Promise<boolean> {
   const user = req.session?.user;
   return hasProjectAccess(user?.id, user?.role, user?.email, projectId);
 }
@@ -66,7 +67,7 @@ export function registerAssessmentsRoutes(app: Express) {
 
   app.get('/api/assessment/rulesets/:id', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const ruleset = await storage.getAssessmentRuleset(id);
       if (!ruleset) {
         return res.status(404).json({ message: "Assessment ruleset not found" });
@@ -121,7 +122,7 @@ export function registerAssessmentsRoutes(app: Express) {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const schema = z.object({
         name: z.string().min(1).optional(),
         category: z.string().min(1).optional(),
@@ -157,7 +158,7 @@ export function registerAssessmentsRoutes(app: Express) {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const deleted = await storage.deleteAssessmentRuleset(id);
       if (!deleted) {
         return res.status(404).json({ message: "Assessment ruleset not found" });
@@ -176,7 +177,7 @@ export function registerAssessmentsRoutes(app: Express) {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const { name } = req.body;
       if (!name) {
         return res.status(400).json({ message: "Name is required for cloned ruleset" });
@@ -195,7 +196,7 @@ export function registerAssessmentsRoutes(app: Express) {
 
   app.get('/api/assessment/rulesets/:id/criteria', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const criteria = await storage.getRulesetCriteria(id);
       res.json(criteria);
     } catch (error: any) {
@@ -239,7 +240,7 @@ export function registerAssessmentsRoutes(app: Express) {
         weight: z.number().min(0).max(1),
         category: z.enum(['timeline', 'technical', 'resource', 'customer', 'success_criteria', 'performance', 'custom']),
         isActive: z.boolean().optional().default(true),
-        rulesetId: z.number().optional().nullable(),
+        rulesetId: z.uuid().optional().nullable(),
         dataSources: z.array(z.string()).optional().nullable(),
         docSections: z.array(z.string()).optional().nullable(),
       });
@@ -265,7 +266,7 @@ export function registerAssessmentsRoutes(app: Express) {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
 
       const updateRiskCriteriaSchema = z.object({
         name: z.string().min(1, 'Name is required').optional(),
@@ -273,7 +274,7 @@ export function registerAssessmentsRoutes(app: Express) {
         weight: z.number().min(0).max(1).optional(),
         category: z.enum(['timeline', 'technical', 'resource', 'customer', 'success_criteria', 'performance', 'custom']).optional(),
         isActive: z.boolean().optional(),
-        rulesetId: z.number().optional().nullable(),
+        rulesetId: z.uuid().optional().nullable(),
         dataSources: z.array(z.string()).optional().nullable(),
         docSections: z.array(z.string()).optional().nullable(),
       });
@@ -304,7 +305,7 @@ export function registerAssessmentsRoutes(app: Express) {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const deleted = await storage.deleteRiskCriteria(criteriaId);
 
       if (!deleted) {
@@ -321,8 +322,8 @@ export function registerAssessmentsRoutes(app: Express) {
   // Analyze project risk
   app.post('/api/projects/:id/analyze-risk', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.id as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       if (!(await canOpenProject(req, projectId))) {
@@ -344,8 +345,8 @@ export function registerAssessmentsRoutes(app: Express) {
   // Get latest risk prediction for a project
   app.get('/api/projects/:id/risk-prediction', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.id as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       if (!(await canOpenProject(req, projectId))) {
@@ -382,7 +383,7 @@ export function registerAssessmentsRoutes(app: Express) {
         FROM project_risk_predictions prp
         LEFT JOIN assessment_rulesets ar ON prp.ruleset_id = ar.id
         WHERE (ar.category = 'risk' OR prp.ruleset_id IS NULL)
-          AND prp.project_id IN (${sql.join(accessibleIds.map((id: number) => sql`${id}`), sql`, `)})
+          AND prp.project_id IN (${sql.join(accessibleIds.map((id: string) => sql`${id}`), sql`, `)})
         ORDER BY prp.project_id, prp.created_at DESC
       `);
       res.json(results.rows || []);
@@ -549,7 +550,7 @@ export function registerAssessmentsRoutes(app: Express) {
   app.get("/api/assessment-jobs/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
       const job = await db.select().from(assessmentJobs)
-        .where(and(eq(assessmentJobs.id, parseInt(req.params.id as string)), applyDemoFilter(assessmentJobs)))
+        .where(and(eq(assessmentJobs.id, req.params.id as string), applyDemoFilter(assessmentJobs)))
         .limit(1);
       if (job.length === 0) {
         return res.status(404).json({ error: "Job not found" });
@@ -585,8 +586,8 @@ export function registerAssessmentsRoutes(app: Express) {
   // Get risk prediction history for a project
   app.get('/api/risk/predictions/:projectId', isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
-      if (isNaN(projectId)) {
+      const projectId = req.params.projectId as string;
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
       if (!(await canOpenProject(req, projectId))) {

@@ -23,7 +23,7 @@ The Gap Analysis system uses two primary tables:
 ```typescript
 // shared/schema.ts
 export const projectGaps = pgTable("project_gaps", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   gapName: text("gap_name").notNull(),
   impactedSolution: text("impacted_solution").notNull(),
   impactedComponent: text("impacted_component"),
@@ -33,8 +33,8 @@ export const projectGaps = pgTable("project_gaps", {
   description: text("description").notNull(),
   workaroundDetail: text("workaround_detail"),
   resolutionOwner: text("resolution_owner"),
-  projectId: integer("project_id").references(() => projects.id),
-  customerId: integer("customer_id").references(() => customers.id),
+  projectId: uuid("project_id").references(() => projects.id),
+  customerId: uuid("customer_id").references(() => customers.id),
   reportedBy: varchar("reported_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -45,9 +45,9 @@ export const projectGaps = pgTable("project_gaps", {
 ```typescript
 // shared/schema.ts
 export const projectGapLinks = pgTable("project_gap_links", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projects.id),
-  gapId: integer("gap_id").notNull().references(() => projectGaps.id),
+  id: uuid("id").primaryKey().defaultRandom(),
+  projectId: uuid("project_id").notNull().references(() => projects.id),
+  gapId: uuid("gap_id").notNull().references(() => projectGaps.id),
   linkedBy: varchar("linked_by").references(() => users.id),
   linkedAt: timestamp("linked_at").defaultNow(),
 });

@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import { useState } from "react";
 import CriteriaBuilderStepper from "./CriteriaBuilderStepper";
@@ -28,8 +29,8 @@ import type { Solution, ExpectedOutcome, DialogType, SortConfig } from "./types"
 interface ExpectedOutcomesTabProps {
   sortedOutcomes: (ExpectedOutcome & { solution_name: string; actions_count: number })[];
   solutions: Solution[];
-  selectedSolutionForOutcomes: number | null;
-  setSelectedSolutionForOutcomes: (id: number | null) => void;
+  selectedSolutionForOutcomes: string | null;
+  setSelectedSolutionForOutcomes: (id: string | null) => void;
   activeFilterCount: number;
   onClearFilters: () => void;
   sortConfig: SortConfig | null;
@@ -40,7 +41,7 @@ interface ExpectedOutcomesTabProps {
   userId?: string;
   onAdd: (type: DialogType) => void;
   onEdit: (type: DialogType, item: any) => void;
-  onDelete: (type: DialogType, id: number) => void;
+  onDelete: (type: DialogType, id: string) => void;
 }
 
 function CollapsibleSection({
@@ -76,7 +77,7 @@ function OutcomesTable({
   items: (ExpectedOutcome & { solution_name: string; actions_count: number })[]; solutions: Solution[];
   sortConfig: SortConfig | null; onSort: (key: string) => void;
   isAdmin: boolean; userId?: string;
-  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: number) => void;
+  onEdit: (type: DialogType, item: any) => void; onDelete: (type: DialogType, id: string) => void;
   readOnly?: boolean;
 }) {
   return (
@@ -101,7 +102,7 @@ function OutcomesTable({
           const canDelete = outcome.isActive === false ? isAdmin : (isAdmin || (!outcome.isSystem && outcome.createdBy === userId));
           return (
             <SortableTableRow key={outcome.id} className={!outcome.isActive ? "opacity-60" : undefined}>
-              <SortableTableCell className="text-sm text-gray-500">{outcome.id}</SortableTableCell>
+              <SortableTableCell className="text-sm text-gray-500">{shortId(outcome.id)}</SortableTableCell>
               <SortableTableCell className="font-medium">
                 <div className="flex items-center gap-2">
                   <span>{outcome.name}</span>
@@ -190,7 +191,7 @@ export default function ExpectedOutcomesTab({
             <FilterLabel>Solutions</FilterLabel>
             <Select
               value={selectedSolutionForOutcomes ? selectedSolutionForOutcomes.toString() : "all"}
-              onValueChange={(value) => setSelectedSolutionForOutcomes(value === "all" ? null : parseInt(value))}
+              onValueChange={(value) => setSelectedSolutionForOutcomes(value === "all" ? null : value)}
             >
               <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="All Solutions" /></SelectTrigger>
               <SelectContent>

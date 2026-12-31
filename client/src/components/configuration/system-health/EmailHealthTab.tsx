@@ -72,7 +72,7 @@ interface EmailHealthData {
     error: string | null;
   };
   recentFailures: Array<{
-    id: number;
+    id: string;
     recipient: string;
     subject: string;
     error: string;

@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import { SolutionGraphic } from "@/components/ui/solution-graphic";
 import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -130,7 +131,7 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
   const [gapToDelete, setGapToDelete] = useState<Gap | null>(null);
   const [selectedDrawerGap, setSelectedDrawerGap] = useState<(Gap & { projectName?: string; customerName?: string; reportedByName?: string }) | null>(null);
   const [selectedAccountDrawerGap, setSelectedAccountDrawerGap] = useState<(Gap & { customerName?: string }) | null>(null);
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'id', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'createdAt', direction: 'desc' });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -146,12 +147,12 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
     enabled: isAuthenticated,
   });
 
-  const { data: customers = [] } = useQuery<{ id: number; accountName: string }[]>({
+  const { data: customers = [] } = useQuery<{ id: string; accountName: string }[]>({
     queryKey: ["/api/customers"],
     enabled: isAuthenticated,
   });
 
-  const { data: products = [] } = useQuery<{ id: number; name: string; solutionIcon?: string | null; solutionIconName?: string | null }[]>({
+  const { data: products = [] } = useQuery<{ id: string; name: string; solutionIcon?: string | null; solutionIconName?: string | null }[]>({
     queryKey: ["/api/products"],
     enabled: isAuthenticated,
   });
@@ -172,7 +173,7 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
   }, [selectedDrawerGap, gaps, allProjects]);
 
   const gapNameAccountCountMap = useMemo(() => {
-    const setsMap = new Map<string, Set<number>>();
+    const setsMap = new Map<string, Set<string>>();
     gaps.forEach((g) => {
       if (!g.customerId) return;
       if (!setsMap.has(g.gapName)) setsMap.set(g.gapName, new Set());
@@ -185,7 +186,7 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
 
   const impactedAccounts = useMemo(() => {
     if (!selectedAccountDrawerGap) return [];
-    const seen = new Map<number, string>();
+    const seen = new Map<string, string>();
     gaps
       .filter((g) => g.gapName === selectedAccountDrawerGap.gapName && g.customerId && g.customerName)
       .forEach((g) => { if (!seen.has(g.customerId!)) seen.set(g.customerId!, (g as any).customerName!); });
@@ -198,13 +199,13 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
       .filter((g) => g.gapName === selectedAccountDrawerGap.gapName && g.customerId && g.createdAt)
       .sort((a, b) => {
         const diff = new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime();
-        return diff !== 0 ? diff : a.id - b.id;
+        return diff !== 0 ? diff : a.id.localeCompare(b.id);
       });
     return relevant[0]?.customerId ?? null;
   }, [selectedAccountDrawerGap, gaps]);
 
   const gapNameProjectCountMap = useMemo(() => {
-    const setsMap = new Map<string, Set<number>>();
+    const setsMap = new Map<string, Set<string>>();
     gaps.forEach((g) => {
       if (!g.projectId) return;
       if (!setsMap.has(g.gapName)) setsMap.set(g.gapName, new Set());
@@ -216,13 +217,13 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
   }, [gaps]);
 
   const gapNameAcvSumMap = useMemo(() => {
-    const projectIdsByGapName = new Map<string, Set<number>>();
+    const projectIdsByGapName = new Map<string, Set<string>>();
     gaps.forEach((g) => {
       if (!g.projectId) return;
       if (!projectIdsByGapName.has(g.gapName)) projectIdsByGapName.set(g.gapName, new Set());
       projectIdsByGapName.get(g.gapName)!.add(g.projectId);
     });
-    const acvByProjectId = new Map<number, number>();
+    const acvByProjectId = new Map<string, number>();
     allProjects.forEach((p: any) => {
       const acv = parseFloat((p.opportunityAcvValue || '').replace(/[^0-9.-]/g, '') || '0');
       acvByProjectId.set(p.id, acv);
@@ -242,13 +243,13 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
       .filter((g) => g.gapName === selectedDrawerGap.gapName && g.projectId && g.createdAt)
       .sort((a, b) => {
         const diff = new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime();
-        return diff !== 0 ? diff : a.id - b.id;
+        return diff !== 0 ? diff : a.id.localeCompare(b.id);
       });
     return relevant[0]?.projectId ?? null;
   }, [selectedDrawerGap, gaps]);
 
   const deleteMutation = useMutation({
-    mutationFn: async (gapId: number) => {
+    mutationFn: async (gapId: string) => {
       return apiRequest("DELETE", `/api/gaps/${gapId}`);
     },
     onSuccess: () => {
@@ -608,7 +609,7 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
                               href={`/project/${gap.projectId}`}
                               className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
                             >
-                              {gap.projectName || `Project #${gap.projectId}`}
+                              {gap.projectName || `Project #${shortId(gap.projectId)}`}
                               <ExternalLink className="h-3 w-3" />
                             </Link>
                           ) : (
@@ -760,7 +761,7 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-mono text-muted-foreground shrink-0">
-                          #{project.id}
+                          #{shortId(project.id)}
                         </span>
                         <span className="text-sm font-semibold truncate">
                           {project.name || project.customerName}
@@ -843,7 +844,7 @@ export default function GapAnalysisPage({ filterContainerRef, actionContainerRef
               const firstAccount = impactedAccounts.find((a) => a.id === discoveredFirstAccountId);
               const otherAccounts = impactedAccounts.filter((a) => a.id !== discoveredFirstAccountId);
 
-              const AccountCard = ({ account, accent }: { account: { id: number; name: string }; accent?: boolean }) => (
+              const AccountCard = ({ account, accent }: { account: { id: string; name: string }; accent?: boolean }) => (
                 <div className={accent
                   ? "rounded-lg border-2 border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/40 p-4"
                   : "rounded-lg border bg-card p-4 hover:bg-accent/50 transition-colors"

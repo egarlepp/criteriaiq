@@ -52,7 +52,7 @@ open (the same answer, so ids can't be probed).
 {
   "data": {
     "version": 1,
-    "id": 42,
+    "id": "3f2b8c1e-5d47-4a9b-9c06-000000000042",
     "name": "Acme DLP",
     "customerName": "Acme",
     "solutionName": "Data Security",
@@ -79,12 +79,12 @@ open (the same answer, so ids can't be probed).
       { "role": "primary_engineer", "userId": "u_123", "name": "Dana Lee", "email": "dana.lee@example.com" }
     ],
     "owningTeam": {
-      "id": 3,
+      "id": "3f2b8c1e-5d47-4a9b-9c06-000000000003",
       "name": "EMEA Sales Engineering",
       "slug": "emea-sales-engineering",
-      "subteam": { "id": 11, "name": "DACH" }
+      "subteam": { "id": "3f2b8c1e-5d47-4a9b-9c06-000000000011", "name": "DACH" }
     },
-    "url": "https://criteriaiq.example.com/project/42"
+    "url": "https://criteriaiq.example.com/project/3f2b8c1e-5d47-4a9b-9c06-000000000042"
   }
 }
 ```

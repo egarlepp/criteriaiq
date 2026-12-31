@@ -43,7 +43,7 @@ export class RolesStorageMixin {
     return created;
   }
 
-  async updateRole(id: number, updates: Partial<InsertRole>): Promise<Role> {
+  async updateRole(id: string, updates: Partial<InsertRole>): Promise<Role> {
     // Remove any updatedAt from the updates to avoid conflicts
     const { updatedAt, ...cleanUpdates } = updates as any;
     const [updated] = await db.update(roles)
@@ -53,7 +53,7 @@ export class RolesStorageMixin {
     return updated;
   }
 
-  async deleteRole(id: number): Promise<void> {
+  async deleteRole(id: string): Promise<void> {
     await db.delete(roles).where(eq(roles.id, id));
   }
 
@@ -61,7 +61,7 @@ export class RolesStorageMixin {
     return await db.select().from(roles).orderBy(roles.displayName);
   }
 
-  async getRole(id: number): Promise<Role | undefined> {
+  async getRole(id: string): Promise<Role | undefined> {
     const [role] = await db.select().from(roles).where(eq(roles.id, id));
     return role;
   }
@@ -81,7 +81,7 @@ export class RolesStorageMixin {
     return created;
   }
 
-  async updateRolePermission(id: number, updates: Partial<InsertRolePermission>): Promise<RolePermission> {
+  async updateRolePermission(id: string, updates: Partial<InsertRolePermission>): Promise<RolePermission> {
     const [updated] = await db.update(rolePermissions)
       .set({ ...updates, updatedAt: new Date() })
       .where(eq(rolePermissions.id, id))
@@ -89,18 +89,18 @@ export class RolesStorageMixin {
     return updated;
   }
 
-  async deleteRolePermission(id: number): Promise<void> {
+  async deleteRolePermission(id: string): Promise<void> {
     await db.delete(rolePermissions).where(eq(rolePermissions.id, id));
   }
 
-  async getRolePermissions(roleId: number): Promise<RolePermission[]> {
+  async getRolePermissions(roleId: string): Promise<RolePermission[]> {
     return await db.select()
       .from(rolePermissions)
       .where(eq(rolePermissions.roleId, roleId))
       .orderBy(rolePermissions.section);
   }
 
-  async setRolePermissions(roleId: number, permissions: { section: string; permission: string }[]): Promise<void> {
+  async setRolePermissions(roleId: string, permissions: { section: string; permission: string }[]): Promise<void> {
     await db.transaction(async (tx) => {
       // Delete existing permissions for this role
       await tx.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId));
@@ -124,7 +124,7 @@ export class RolesStorageMixin {
    * "update users with this role" confirm). Returns how many users changed.
    */
   async setRolePermissionsAndApplyToUsers(
-    roleId: number,
+    roleId: string,
     permissions: { section: string; permission: string }[],
   ): Promise<number> {
     return await db.transaction(async (tx) => {
@@ -151,7 +151,7 @@ export class RolesStorageMixin {
     });
   }
 
-  async getUsersByRole(roleId: number): Promise<User[]> {
+  async getUsersByRole(roleId: string): Promise<User[]> {
     // First get the role name
     const [role] = await db.select().from(roles).where(eq(roles.id, roleId));
     if (!role) return [];

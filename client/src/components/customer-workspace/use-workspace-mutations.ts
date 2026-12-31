@@ -7,14 +7,14 @@ import { apiRequest } from "@/lib/queryClient";
 import { showErrorToast } from "@/lib/toast-helper";
 import { getPersonaActive } from "@/contexts/PersonaContext";
 
-export const projectMessagesKey = (projectId: number) => ["/api/projects", projectId, "messages"] as const;
+export const projectMessagesKey = (projectId: string) => ["/api/projects", projectId, "messages"] as const;
 
 /** Prefix of the Account Portal's cross-project message queries (latest and unread). */
 export const ACCOUNT_MESSAGES_KEY = "/api/project-messages";
 
 export interface CustomerActionStatusInput {
-  projectId: number;
-  taskId: number;
+  projectId: string;
+  taskId: string;
   done: boolean;
   /** On undo: the status the to-do had before it was ticked. */
   previousStatus?: string;
@@ -38,7 +38,7 @@ export function useCustomerActionStatus() {
   });
 }
 
-export function usePostProjectMessage(projectId: number) {
+export function usePostProjectMessage(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: string) => apiRequest("POST", `/api/projects/${projectId}/messages`, { body }),
@@ -50,10 +50,10 @@ export function usePostProjectMessage(projectId: number) {
   });
 }
 
-export function useDeleteProjectMessage(projectId: number) {
+export function useDeleteProjectMessage(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (messageId: number) => apiRequest("DELETE", `/api/projects/${projectId}/messages/${messageId}`),
+    mutationFn: (messageId: string) => apiRequest("DELETE", `/api/projects/${projectId}/messages/${messageId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: projectMessagesKey(projectId) });
       void queryClient.invalidateQueries({ queryKey: [ACCOUNT_MESSAGES_KEY] });
@@ -67,10 +67,10 @@ export function useDeleteProjectMessage(projectId: number) {
  * counts. Silent on failure, and skipped under View As (read only), where
  * apiRequest would warn on every message seen.
  */
-export function useMarkProjectMessagesRead(projectId: number) {
+export function useMarkProjectMessagesRead(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (messageId: number) => {
+    mutationFn: async (messageId: string) => {
       if (getPersonaActive()) return null;
       return apiRequest("POST", `/api/projects/${projectId}/messages/read`, { messageId });
     },

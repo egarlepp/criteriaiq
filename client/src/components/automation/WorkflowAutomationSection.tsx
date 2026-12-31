@@ -1,3 +1,4 @@
+import { shortId } from "@shared/ids";
 import React, { useState, useEffect, useMemo } from "react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { useLocation } from "wouter";
@@ -665,7 +666,7 @@ function RuleEditorDialog({
   onClose,
   onSuccess
 }: {
-  ruleId: number | null;
+  ruleId: string | null;
   triggers: any[];
   onClose: () => void;
   onSuccess: () => void;
@@ -1355,7 +1356,7 @@ function RuleEditorDialog({
                                       const newActions = [...formData.actions];
                                       newActions[idx] = { 
                                         ...newActions[idx], 
-                                        params: { ...action.params, webhookId: parseInt(value) } 
+                                        params: { ...action.params, webhookId: value } 
                                       };
                                       setFormData({ ...formData, actions: newActions });
                                     }}
@@ -1496,7 +1497,7 @@ function RuleEditorDialog({
                                     value={action.params?.rulesetId?.toString() || ''}
                                     onValueChange={(value) => {
                                       const newActions = [...formData.actions];
-                                      newActions[idx] = { ...newActions[idx], params: { ...action.params, rulesetId: parseInt(value) } };
+                                      newActions[idx] = { ...newActions[idx], params: { ...action.params, rulesetId: value } };
                                       setFormData({ ...formData, actions: newActions });
                                     }}
                                   >
@@ -1532,7 +1533,7 @@ function RuleEditorDialog({
                                       onValueChange={(value) => {
                                         const template = (emailTemplatesData as any[]).find((t: any) => String(t.id) === value);
                                         const newActions = [...formData.actions];
-                                        newActions[idx] = { ...newActions[idx], params: { ...action.params, templateId: parseInt(value), templateKey: template?.templateKey || '' } };
+                                        newActions[idx] = { ...newActions[idx], params: { ...action.params, templateId: value, templateKey: template?.templateKey || '' } };
                                         setFormData({ ...formData, actions: newActions });
                                       }}
                                     >
@@ -2134,7 +2135,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
 
   // Rules sub-tab state
   const [ruleEditorOpen, setRuleEditorOpen] = useState(false);
-  const [selectedRuleId, setSelectedRuleId] = useState<number | null>(null);
+  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(null);
   const [ruleStatusFilter, setRuleStatusFilter] = useState<string>("all");
   const [ruleSearchTerm, setRuleSearchTerm] = useState("");
 
@@ -2197,7 +2198,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
 
   // Toggle rule enabled status
   const toggleRuleMutation = useMutation({
-    mutationFn: async (ruleId: number) => {
+    mutationFn: async (ruleId: string) => {
       return await apiRequest('PATCH', `/api/email-automation/rules/${ruleId}/toggle`);
     },
     onSuccess: () => {
@@ -2211,7 +2212,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
 
   // Delete rule
   const deleteRuleMutation = useMutation({
-    mutationFn: async (ruleId: number) => {
+    mutationFn: async (ruleId: string) => {
       return await apiRequest('DELETE', `/api/email-automation/rules/${ruleId}`);
     },
     onSuccess: () => {
@@ -2242,7 +2243,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
   
   // Delete confirmation state
   const [deleteRuleConfirmOpen, setDeleteRuleConfirmOpen] = useState(false);
-  const [pendingDeleteRuleId, setPendingDeleteRuleId] = useState<number | null>(null);
+  const [pendingDeleteRuleId, setPendingDeleteRuleId] = useState<string | null>(null);
   const [selectedTriggerKey, setSelectedTriggerKey] = useState<string | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
@@ -2313,13 +2314,13 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
   const [diagnosticsPageSize] = useState(50);
   const [diagnosticsSortBy, setDiagnosticsSortBy] = useState('triggeredAt');
   const [diagnosticsSortOrder, setDiagnosticsSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [selectedExecutionId, setSelectedExecutionId] = useState<number | null>(null);
+  const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null);
   
   // Diagnostics filters
   const [diagnosticsStartDate, setDiagnosticsStartDate] = useState<Date | undefined>(undefined);
   const [diagnosticsEndDate, setDiagnosticsEndDate] = useState<Date | undefined>(undefined);
   const [diagnosticsSelectedTriggers, setDiagnosticsSelectedTriggers] = useState<string[]>([]);
-  const [diagnosticsSelectedRules, setDiagnosticsSelectedRules] = useState<number[]>([]);
+  const [diagnosticsSelectedRules, setDiagnosticsSelectedRules] = useState<string[]>([]);
   const [diagnosticsSelectedStatuses, setDiagnosticsSelectedStatuses] = useState<string[]>([]);
 
   // Diagnostics active filter count
@@ -2661,7 +2662,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                       <div className="font-medium">{audit.ruleName}</div>
                       {audit.projectId && (
                         <div className="text-xs text-muted-foreground">
-                          {audit.projectName || t('automation.table.projectFallback', { id: audit.projectId })}
+                          {audit.projectName || t('automation.table.projectFallback', { id: shortId(audit.projectId) })}
                         </div>
                       )}
                     </SortableTableCell>
@@ -3032,27 +3033,27 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                              };
                            } else if (category === 'MAP') {
                              return {
-                               projectId: "number",
-                               mapId: "number",
-                               phaseId: "number (optional)",
-                               stepId: "number (optional)",
-                               taskId: "number (optional)",
+                               projectId: "string",
+                               mapId: "string",
+                               phaseId: "string (optional)",
+                               stepId: "string (optional)",
+                               taskId: "string (optional)",
                                status: "string",
                                assignedTo: "string (optional)",
                                timestamp: "ISO8601 datetime"
                              };
                            } else if (category === 'Project Notifications') {
                              return {
-                               projectId: "number",
-                               customerId: "number",
-                               statusId: "number (optional)",
+                               projectId: "string",
+                               customerId: "string",
+                               statusId: "string (optional)",
                                userId: "string",
                                timestamp: "ISO8601 datetime"
                              };
                            } else if (category === 'AI & Assessment') {
                              return {
-                               assessmentId: "number",
-                               projectId: "number",
+                               assessmentId: "string",
+                               projectId: "string",
                                projectName: "string",
                                provider: "string (optional)",
                                score: "number (optional)",
@@ -3060,8 +3061,8 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                              };
                            } else if (category === 'Gap Analysis') {
                              return {
-                               gapAnalysisId: "number",
-                               projectId: "number",
+                               gapAnalysisId: "string",
+                               projectId: "string",
                                projectName: "string",
                                totalGaps: "number (optional)",
                                criticalGaps: "number (optional)",
@@ -3069,7 +3070,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                              };
                            } else if (category === 'Project Closure') {
                              return {
-                               projectId: "number",
+                               projectId: "string",
                                projectName: "string",
                                outcome: "string (optional)",
                                closureType: "string (optional)",
@@ -3078,7 +3079,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                              };
                            } else if (category === 'Documentation Sync') {
                              return {
-                               repositoryId: "number",
+                               repositoryId: "string",
                                repositoryName: "string",
                                filesProcessed: "number (optional)",
                                errorMessage: "string (optional)",
@@ -3087,7 +3088,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                            } else if (category === 'Archive Management') {
                              return {
                                entityType: "string",
-                               entityId: "number",
+                               entityId: "string",
                                entityName: "string",
                                operation: "string",
                                performedBy: "string",
@@ -3095,9 +3096,9 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                              };
                            } else if (category === 'Compliance') {
                              return {
-                               regulationId: "number",
+                               regulationId: "string",
                                regulationName: "string",
-                               projectId: "number (optional)",
+                               projectId: "string (optional)",
                                status: "string (optional)",
                                severity: "string (optional)",
                                timestamp: "ISO8601 datetime"
@@ -3203,7 +3204,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                                              <pre className="text-blue-300">
   {`{
    "triggerKey": "${trigger.key}",
-   "projectId": 123,
+   "projectId": "3f2b8c1e-5d47-4a9b-9c06-000000000123",
    "metadata": ${JSON.stringify(metadataSchema, null, 2).split('\n').slice(1, -1).map(line => '  ' + line).join('\n')},
    "timestamp": "${new Date().toISOString()}"
   }`}
@@ -3658,7 +3659,7 @@ export default function WorkflowAutomationSection({ activeTab }: WorkflowAutomat
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                       <div className="space-y-1">
                                         <div className="text-xs text-muted-foreground">Audit ID</div>
-                                        <div className="font-mono text-sm">{audit.id}</div>
+                                        <div className="font-mono text-sm">{shortId(audit.id)}</div>
                                       </div>
                                       <div className="space-y-1">
                                         <div className="text-xs text-muted-foreground">Project ID</div>

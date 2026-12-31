@@ -28,6 +28,7 @@
 //   - Static `/pending-active` routes registered before parameterized
 //     `/:id` routes so Express route-matching picks the static path
 //     first (Task #740).
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import { eq, and } from "drizzle-orm";
 import { storage } from "../storage";
@@ -251,8 +252,8 @@ export function registerDbConnectionsRoutes(app: Express) {
       } = await import('../db-bootstrap');
       type UpdatePatch = import('../db-bootstrap').UpdateConnectionInput;
       const { syncConnectionsToDb } = await import('../storage');
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID' });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ message: 'Invalid ID' });
       const { name, connectionUrl, notes, branch, isDefault } = req.body;
 
       const existing = await storage.db.select().from(dbConnections).where(eq(dbConnections.id, id));
@@ -424,8 +425,8 @@ export function registerDbConnectionsRoutes(app: Express) {
       if (req.session.user.role !== 'Admin') return res.status(403).json({ message: 'Admin only' });
       const { getConnectionByName, removeConnection, readConnections } = await import('../db-bootstrap');
       const { syncConnectionsToDb } = await import('../storage');
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID' });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ message: 'Invalid ID' });
       const existing = await storage.db.select().from(dbConnections).where(eq(dbConnections.id, id));
       if (!existing.length) return res.status(404).json({ message: 'Connection not found' });
       const tableRow = existing[0];
@@ -492,8 +493,8 @@ export function registerDbConnectionsRoutes(app: Express) {
   // trip.
   app.post("/api/db-connections/:id/test", isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID' });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ message: 'Invalid ID' });
       const { decryptText } = await import('../auth/mfaUtils');
       // Task #479: pick the matching driver per URL — a stored
       // connection record can point at any Postgres flavor.
@@ -554,8 +555,8 @@ export function registerDbConnectionsRoutes(app: Express) {
   app.post("/api/db-connections/:id/activate", isAuthenticated, async (req: any, res) => {
     try {
       if (req.session.user.role !== 'Admin') return res.status(403).json({ message: 'Admin only' });
-      const id = parseInt(req.params.id as string);
-      if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID' });
+      const id = req.params.id as string;
+      if (!isUuid(id)) return res.status(400).json({ message: 'Invalid ID' });
       const {
         getConnectionByName,
         setActiveConnectionId,
@@ -621,7 +622,7 @@ export function registerDbConnectionsRoutes(app: Express) {
         // The file uses slug ids; the panel's connections list uses
         // numeric DB row ids. Look up the matching row by name so
         // `pending.id` matches `conn.id` for client-side comparison.
-        let dbRowId: number | null = null;
+        let dbRowId: string | null = null;
         try {
           const matched = await storage.db
             .select({ id: dbConnections.id })
@@ -660,8 +661,8 @@ export function registerDbConnectionsRoutes(app: Express) {
         if (req.session.user.role !== 'Admin') {
           return res.status(403).json({ message: 'Admin only' });
         }
-        const id = parseInt(req.params.id as string);
-        if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID' });
+        const id = req.params.id as string;
+        if (!isUuid(id)) return res.status(400).json({ message: 'Invalid ID' });
         const {
           getConnectionByName,
           readConnections,

@@ -23,7 +23,7 @@ export interface HubspotCreatedRecord {
 
 interface CreateInHubspotButtonProps {
   /** The saved project; undefined while it is being created. */
-  recordId?: number;
+  recordId?: string;
   /** Whether the project already names a Deal. */
   linked: boolean;
   onCreated: (record: HubspotCreatedRecord) => void;
@@ -62,7 +62,7 @@ export function CreateInHubspotButton({ recordId, linked, onCreated }: CreateInH
   if (!ready || provider !== "hubspot" || !connected || linked) return null;
 
   const label = t("integrations.hubspotCreate.deal");
-  const saved = typeof recordId === "number";
+  const saved = typeof recordId === "string";
 
   return (
     <div className="flex flex-wrap items-center gap-3">

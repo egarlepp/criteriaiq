@@ -1,10 +1,10 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
-  serial,
   boolean,
   integer,
   decimal,
@@ -22,7 +22,7 @@ export const archivedUsers = pgTable("archived_users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  accountId: integer("account_id").references(() => customers.id),
+  accountId: uuid("account_id").references(() => customers.id),
   allAccountsAccess: boolean("all_accounts_access").default(false),
   title: varchar("title"),
   region: varchar("region"),
@@ -59,7 +59,7 @@ export const archivedUsers = pgTable("archived_users", {
   sfConnectedAt: timestamp("sf_connected_at"),
   showFlightDeck: boolean("show_flight_deck").default(true),
   flightDeckLastShownAt: timestamp("flight_deck_last_shown_at"),
-  lastAccessedProjectId: integer("last_accessed_project_id"),
+  lastAccessedProjectId: uuid("last_accessed_project_id"),
   skipWelcomeEmail: boolean("skip_welcome_email").default(false),
   forcePasswordChange: boolean("force_password_change").default(false),
   // Mirrors `users.password_history` so the archive snapshot keeps the
@@ -118,13 +118,13 @@ export const archivedUsers = pgTable("archived_users", {
 ]);
 
 export const archivedProjects = pgTable("archived_projects", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }),
   customerName: varchar("customer_name").notNull(),
   // Mirrors projects.customer_id (migration 120) so restore keeps the link.
-  customerId: integer("customer_id"),
+  customerId: uuid("customer_id"),
   // Mirrors projects.infrastructure_profile_id (migration 125).
-  infrastructureProfileId: integer("infrastructure_profile_id"),
+  infrastructureProfileId: uuid("infrastructure_profile_id"),
   businessProblem: text("business_problem"),
   solutionName: varchar("solution_name").notNull(),
   industry: varchar("industry", { length: 255 }),
@@ -158,7 +158,7 @@ export const archivedProjects = pgTable("archived_projects", {
   additionalAccess: jsonb("additional_access"),
   tags: text("tags").array(),
   templateId: varchar("template_id"),
-  validationCriteriaTemplateId: integer("validation_criteria_template_id"),
+  validationCriteriaTemplateId: uuid("validation_criteria_template_id"),
   risk: varchar("risk").default("None"),
   ranking: varchar("ranking").default("In Quarter"),
   customerLogo: text("customer_logo"),
@@ -172,7 +172,7 @@ export const archivedProjects = pgTable("archived_projects", {
   tccFirstName: varchar("tcc_first_name"),
   tccLastName: varchar("tcc_last_name"),
   tccCommitteeApproval: boolean("tcc_committee_approval"),
-  complianceRegulations: integer("compliance_regulations").array(),
+  complianceRegulations: uuid("compliance_regulations").array(),
   salesStage: varchar("sales_stage", { length: 100 }),
   forecastCategory: varchar("forecast_category", { length: 100 }),
   mgmtNotes: text("mgmt_notes"),
@@ -184,14 +184,14 @@ export const archivedProjects = pgTable("archived_projects", {
   // Mirrors `projects.map_template_id` / `projects.map_template_name` so the
   // archive snapshot retains the MAP template associated with the project.
   // Nullable to match the source columns. Added in migration 055.
-  mapTemplateId: integer("map_template_id"),
+  mapTemplateId: uuid("map_template_id"),
   mapTemplateName: varchar("map_template_name", { length: 255 }),
   // Mirrors `projects.schedule_by_task_owner`. Added in migration 103.
   scheduleByTaskOwner: boolean("schedule_by_task_owner").default(true).notNull(),
   // Mirror `projects.team_id` / `subteam_id` (migration 105). No foreign
   // keys: a team deleted while the project is archived is cleared on restore.
-  teamId: integer("team_id"),
-  subteamId: integer("subteam_id"),
+  teamId: uuid("team_id"),
+  subteamId: uuid("subteam_id"),
   // Mirror `projects.crm_provider` / `crm_opportunity_id` /
   // `crm_account_id` so archive + restore keeps the CRM record ids.
   // Added in migration 086.
@@ -208,10 +208,10 @@ export const archivedProjects = pgTable("archived_projects", {
 });
 
 export const archivedCustomers = pgTable("archived_customers", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   accountName: varchar("account_name", { length: 255 }).notNull(),
   abbreviation: varchar("abbreviation", { length: 20 }),
-  industryId: integer("industry_id"),
+  industryId: uuid("industry_id"),
   region: varchar("region", { length: 100 }),
   productInterests: text("product_interests").array(),
   contactUsers: jsonb("contact_users"),
@@ -254,8 +254,8 @@ export const archivedCustomers = pgTable("archived_customers", {
 // the rows it points at are gone from the live table by definition while
 // they sit here.
 export const archivedSuccessCriteria = pgTable("archived_success_criteria", {
-  id: integer("id").primaryKey().notNull(),
-  projectId: integer("project_id").notNull(),
+  id: uuid("id").primaryKey().notNull(),
+  projectId: uuid("project_id").notNull(),
   productName: varchar("product_name", { length: 255 }),
   criterion: text("criterion"),
   expectedOutcome: text("expected_outcome"),
@@ -269,7 +269,7 @@ export const archivedSuccessCriteria = pgTable("archived_success_criteria", {
   priority: varchar("priority", { length: 20 }).notNull().default("must_have"),
   // The phase is gone once the project is archived (MAP rows are not kept),
   // so restore clears it.
-  mapPhaseId: integer("map_phase_id"),
+  mapPhaseId: uuid("map_phase_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   archivedAt: timestamp("archived_at").defaultNow(),
@@ -280,13 +280,13 @@ export const archivedSuccessCriteria = pgTable("archived_success_criteria", {
 // is captured by `archived_at`. No FK constraints — see the note on
 // `archivedSuccessCriteria` above.
 export const archivedActivityLogs = pgTable("archived_activity_logs", {
-  id: integer("id").primaryKey().notNull(),
-  projectId: integer("project_id").notNull(),
+  id: uuid("id").primaryKey().notNull(),
+  projectId: uuid("project_id").notNull(),
   userId: varchar("user_id").notNull(),
   action: varchar("action").notNull(),
   details: text("details"),
   targetType: varchar("target_type"),
-  targetId: integer("target_id"),
+  targetId: uuid("target_id"),
   isDemo: boolean("is_demo").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   archivedAt: timestamp("archived_at").defaultNow(),
@@ -295,8 +295,8 @@ export const archivedActivityLogs = pgTable("archived_activity_logs", {
 // Companion archive table for `customer_access` grants belonging to an
 // archived project. Mirrors the source columns 1:1 plus `archived_at`.
 export const archivedCustomerAccess = pgTable("archived_customer_access", {
-  id: integer("id").primaryKey().notNull(),
-  projectId: integer("project_id").notNull(),
+  id: uuid("id").primaryKey().notNull(),
+  projectId: uuid("project_id").notNull(),
   userEmail: varchar("user_email").notNull(),
   permission: varchar("permission", { length: 10 }).notNull(),
   isDemo: boolean("is_demo").default(false).notNull(),
@@ -309,8 +309,8 @@ export const archivedCustomerAccess = pgTable("archived_customer_access", {
 // archived project. Preserves the full per-field change history so
 // restoring the project re-attaches the original audit trail.
 export const archivedProjectAudits = pgTable("archived_project_audits", {
-  id: integer("id").primaryKey().notNull(),
-  projectId: integer("project_id").notNull(),
+  id: uuid("id").primaryKey().notNull(),
+  projectId: uuid("project_id").notNull(),
   userId: varchar("user_id").notNull(),
   userEmail: varchar("user_email").notNull(),
   userName: varchar("user_name").notNull(),
@@ -323,7 +323,7 @@ export const archivedProjectAudits = pgTable("archived_project_audits", {
 });
 
 export const archiveLog = pgTable("archive_log", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   entityType: varchar("entity_type").notNull(),
   entityId: varchar("entity_id").notNull(),
   entityName: varchar("entity_name").notNull(),

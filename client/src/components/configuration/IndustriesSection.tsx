@@ -17,18 +17,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LucideIconPicker } from "@/components/ui/lucide-icon-picker";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
+import { shortId } from "@shared/ids";
 
 interface Industry {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   icon?: string | null;
-  complianceRegulations?: number[];
+  complianceRegulations?: string[];
   allRegulationsApply?: boolean;
 }
 
 interface Regulation {
-  id: number;
+  id: string;
   name: string;
   longName?: string | null;
 }
@@ -37,7 +38,7 @@ interface IndustryForm {
   name: string;
   description: string;
   icon: string;
-  complianceRegulations: number[];
+  complianceRegulations: string[];
   allRegulationsApply: boolean;
 }
 
@@ -72,7 +73,7 @@ export function IndustriesSection() {
   const [editing, setEditing] = useState<Industry | null>(null);
   const [loadingRegulations, setLoadingRegulations] = useState(false);
   const [regSearch, setRegSearch] = useState("");
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
 
   const { data: industries = [] } = useQuery<Industry[]>({
@@ -93,12 +94,12 @@ export function IndustriesSection() {
   });
 
   const regById = useMemo(() => {
-    const map = new Map<number, string>();
+    const map = new Map<string, string>();
     regulations.forEach((reg) => map.set(reg.id, reg.name));
     return map;
   }, [regulations]);
 
-  const regulationName = (id: number) => regById.get(id) || t("industries.regulationFallback", { id });
+  const regulationName = (id: string) => regById.get(id) || t("industries.regulationFallback", { id: shortId(id) });
 
   const closeDialog = () => {
     setDialogOpen(false);
@@ -118,7 +119,7 @@ export function IndustriesSection() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: IndustryForm }) =>
+    mutationFn: async ({ id, updates }: { id: string; updates: IndustryForm }) =>
       apiRequest("PUT", `/api/industries/${id}`, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/industries"] });
@@ -129,7 +130,7 @@ export function IndustriesSection() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => apiRequest("DELETE", `/api/industries/${id}`),
+    mutationFn: async (id: string) => apiRequest("DELETE", `/api/industries/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/industries"] });
       showSuccessToast(t("industries.toasts.deletedTitle"), t("industries.toasts.deleted"));
@@ -182,7 +183,7 @@ export function IndustriesSection() {
     setDialogOpen(true);
     setLoadingRegulations(true);
     apiRequest("GET", `/api/industries/${industry.id}/compliance-regulations`)
-      .then(({ regulationIds, allRegulationsApply }: { regulationIds?: number[]; allRegulationsApply?: boolean }) => {
+      .then(({ regulationIds, allRegulationsApply }: { regulationIds?: string[]; allRegulationsApply?: boolean }) => {
         setForm((prev) => ({
           ...prev,
           complianceRegulations: regulationIds || [],

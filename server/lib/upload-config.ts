@@ -172,7 +172,7 @@ export const SOLUTION_ICON_MAX_BYTES = 1 * 1024 * 1024;
  *   system/documents/{filename}                 — legacy fallback (no account, no user)
  */
 export function buildDocumentPath(
-  accountId: number | null | undefined,
+  accountId: string | null | undefined,
   filename: string,
   userId?: string | null,
 ): string {
@@ -185,7 +185,7 @@ export function buildDocumentPath(
  * Build a GCS object path for a customer logo.
  * accounts/{accountId}/logo/{filename}
  */
-export function buildLogoPath(accountId: number, filename: string): string {
+export function buildLogoPath(accountId: string, filename: string): string {
   return `accounts/${accountId}/logo/${filename}`;
 }
 
@@ -210,7 +210,7 @@ export function buildRichTextPath(filename: string): string {
  *   accounts/{customerId}/support-attachments/{filename}  — when linked to a customer
  *   system/support-attachments/{filename}                 — not linked to any customer
  */
-export function buildSupportPath(filename: string, customerId?: number | null): string {
+export function buildSupportPath(filename: string, customerId?: string | null): string {
   if (customerId) return `accounts/${customerId}/support-attachments/${filename}`;
   return `system/support-attachments/${filename}`;
 }

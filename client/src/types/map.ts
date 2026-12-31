@@ -2,14 +2,14 @@
 import type { MapCriterion } from "@/components/value-journey/use-value-journey";
 
 export interface MapTemplate {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   category: string;
   scope: string;
   visibility: string;
-  solutionIds: number[] | null;
-  customerId: number | null;
+  solutionIds: string[] | null;
+  customerId: string | null;
   icon: string | null;
   isActive: boolean;
   isDefault: boolean;
@@ -26,12 +26,12 @@ export interface MapTemplate {
 
 export interface MapTemplateWithDetails extends MapTemplate {
   phases: Array<{
-    id: number;
+    id: string;
     name: string;
     description: string | null;
     orderIndex: number;
     steps: Array<{
-      id: number;
+      id: string;
       name: string;
       description: string | null;
       orderIndex: number;
@@ -41,7 +41,7 @@ export interface MapTemplateWithDetails extends MapTemplate {
 }
 
 export interface MapPhase {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   status: MapStatus;
@@ -50,22 +50,22 @@ export interface MapPhase {
   assignedToCustomerUserId: string | null;
   assignedToUserId: string | null;
   /** "Our team" (Teams): responsibility only, never access. */
-  assignedToTeamId: number | null;
+  assignedToTeamId: string | null;
   additionalInternalUserId: string | null;
   sendExternalEmails: boolean;
   startDate: string | null;
   dueDate: string | null;
   completedDate: string | null;
   /** The value journey stage this phase belongs to (journey_stages). */
-  stageId?: number | null;
-  projectId: number;
+  stageId?: string | null;
+  projectId: string;
   createdByUserId: string;
   createdAt: string;
   updatedAt: string | null;
 }
 
 export interface MapStep {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   status: MapStatus;
@@ -74,21 +74,21 @@ export interface MapStep {
   assignedToCustomerUserId: string | null;
   assignedToUserId: string | null;
   /** "Our team" (Teams): responsibility only, never access. */
-  assignedToTeamId: number | null;
+  assignedToTeamId: string | null;
   additionalInternalUserId: string | null;
   sendExternalEmails: boolean;
   startDate: string | null;
   dueDate: string | null;
   completedDate: string | null;
-  projectId: number;
-  phaseId: number;
+  projectId: string;
+  phaseId: string;
   createdByUserId: string;
   createdAt: string;
   updatedAt: string | null;
 }
 
 export interface MapTask {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   status: MapStatus;
@@ -97,15 +97,15 @@ export interface MapTask {
   assignedToCustomerUserId: string | null;
   assignedToUserId: string | null;
   /** "Our team" (Teams): responsibility only, never access. */
-  assignedToTeamId: number | null;
+  assignedToTeamId: string | null;
   additionalInternalUserId: string | null;
   sendExternalEmails: boolean;
   startDate: string | null;
   dueDate: string | null;
   completedDate: string | null;
-  projectId: number;
-  stepId: number;
-  phaseId: number;
+  projectId: string;
+  stepId: string;
+  phaseId: string;
   createdByUserId: string;
   createdAt: string;
   updatedAt: string | null;
@@ -118,7 +118,7 @@ export interface ProjectMapData {
   /** The project's success criteria, for the drawer's journey chips (value-journey/map-journey.tsx). */
   criteria?: MapCriterion[];
   /** Which tasks prove which criteria. */
-  taskCriteria?: Array<{ taskId: number; criterionId: number }>;
+  taskCriteria?: Array<{ taskId: string; criterionId: string }>;
   metadata?: {
     mapName: string;
     templateName: string | null;
@@ -232,7 +232,7 @@ export const getMapPhaseWithSteps = (phases: MapPhase[], steps: MapStep[]) => {
 
 // Enhanced MAP Analytics Interface
 export interface MapAnalytics {
-  projectId: number;
+  projectId: string;
   overallProgress: number; // Weighted progress percentage
   basicProgress: number; // Simple phase-based progress percentage
   
@@ -308,9 +308,9 @@ export interface UserWorkload {
 }
 
 export interface AssignmentWithEntity {
-  id: number;
+  id: string;
   entityType: 'map_phase' | 'map_step' | 'map_task';
-  entityId: number;
+  entityId: string;
   userId: string;
   isOwner: boolean;
   assignedAt: string;
@@ -342,7 +342,7 @@ export interface EntityDistribution {
 }
 
 export interface AssignmentAnalytics {
-  projectId: number;
+  projectId: string;
   userWorkloads: UserWorkload[];
   distributionMetrics: {
     totalUsers: number;
@@ -430,7 +430,7 @@ export const calculateEnhancedMapProgress = (phases: MapPhase[], steps: MapStep[
   });
   
   return {
-    projectId: phases[0]?.projectId || steps[0]?.projectId || tasks[0]?.projectId || 0,
+    projectId: phases[0]?.projectId || steps[0]?.projectId || tasks[0]?.projectId || "",
     overallProgress: weightedProgress,
     basicProgress: Math.round((phases.filter(p => p.status === "complete").length / Math.max(phases.length, 1)) * 100),
     

@@ -25,7 +25,7 @@ import { impactiqErrorKey } from "@/components/integrations/ImpactiqConnectionFo
 import type { ImpactiqProjectActivity, ProjectImpactiqActivitiesResponse } from "@shared/impactiq";
 
 export interface ImpactiqActivitiesDrawerProps {
-  projectId: number;
+  projectId: string;
   /** Shown under the title, e.g. "Acme · Identity POC". */
   projectLabel: string;
   open: boolean;

@@ -14,6 +14,7 @@
 //
 // Behavior preserved verbatim. Uses namespace import for @shared/schema
 // to avoid an enormous named-import list.
+import { shortId } from "@shared/ids";
 import { db, type Database } from "../db";
 import { eq, and, or, desc, count, sql, getTableColumns, isNull, lt, gte, exists, notInArray, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -74,9 +75,9 @@ export interface MapStorageMixin extends WorkingCalendarsShape {}
 /** A MAP phase, step or task with a due date and an owner, for due-soon reminders. */
 export interface MapDueItem {
   itemType: "phase" | "step" | "task";
-  id: number;
+  id: string;
   name: string;
-  projectId: number;
+  projectId: string;
   projectName: string | null;
   customerName: string | null;
   dueDate: Date;
@@ -138,7 +139,7 @@ export class MapStorageMixin {
     }));
   }
 
-  async getMapTemplate(id: number): Promise<any | undefined> {
+  async getMapTemplate(id: string): Promise<any | undefined> {
     const createdByUser = alias(users, 'createdByUser') as unknown as typeof users;
     const updatedByUser = alias(users, 'updatedByUser') as unknown as typeof users;
 
@@ -181,7 +182,7 @@ export class MapStorageMixin {
     return newTemplate;
   }
 
-  async updateMapTemplate(id: number, updates: Partial<InsertMapTemplate>): Promise<MapTemplate> {
+  async updateMapTemplate(id: string, updates: Partial<InsertMapTemplate>): Promise<MapTemplate> {
     const [updatedTemplate] = await this.db
       .update(mapTemplates)
       .set({ ...updates, updatedAt: new Date() })
@@ -190,12 +191,12 @@ export class MapStorageMixin {
     return updatedTemplate;
   }
 
-  async deleteMapTemplate(id: number): Promise<void> {
+  async deleteMapTemplate(id: string): Promise<void> {
     await this.db.delete(mapTemplates).where(eq(mapTemplates.id, id));
   }
 
   // MAP Template Phases
-  async getMapTemplatePhases(templateId: number): Promise<MapTemplatePhase[]> {
+  async getMapTemplatePhases(templateId: string): Promise<MapTemplatePhase[]> {
     return await this.db
       .select()
       .from(mapTemplatePhases)
@@ -211,7 +212,7 @@ export class MapStorageMixin {
     return newPhase;
   }
 
-  async updateMapTemplatePhase(id: number, updates: Partial<InsertMapTemplatePhase>): Promise<MapTemplatePhase> {
+  async updateMapTemplatePhase(id: string, updates: Partial<InsertMapTemplatePhase>): Promise<MapTemplatePhase> {
     const [updatedPhase] = await this.db
       .update(mapTemplatePhases)
       .set(updates)
@@ -220,16 +221,16 @@ export class MapStorageMixin {
     return updatedPhase;
   }
 
-  async deleteMapTemplatePhase(id: number): Promise<void> {
+  async deleteMapTemplatePhase(id: string): Promise<void> {
     await this.db.delete(mapTemplatePhases).where(eq(mapTemplatePhases.id, id));
   }
 
-  async deleteMapTemplatePhases(templateId: number): Promise<void> {
+  async deleteMapTemplatePhases(templateId: string): Promise<void> {
     await this.db.delete(mapTemplatePhases).where(eq(mapTemplatePhases.templateId, templateId));
   }
 
   // MAP Template Steps
-  async getMapTemplateSteps(templateId: number, phaseLocalKey: string): Promise<MapTemplateStep[]> {
+  async getMapTemplateSteps(templateId: string, phaseLocalKey: string): Promise<MapTemplateStep[]> {
     return await this.db
       .select()
       .from(mapTemplateSteps)
@@ -248,7 +249,7 @@ export class MapStorageMixin {
     return newStep;
   }
 
-  async updateMapTemplateStep(id: number, updates: Partial<InsertMapTemplateStep>): Promise<MapTemplateStep> {
+  async updateMapTemplateStep(id: string, updates: Partial<InsertMapTemplateStep>): Promise<MapTemplateStep> {
     const [updatedStep] = await this.db
       .update(mapTemplateSteps)
       .set(updates)
@@ -257,16 +258,16 @@ export class MapStorageMixin {
     return updatedStep;
   }
 
-  async deleteMapTemplateStep(id: number): Promise<void> {
+  async deleteMapTemplateStep(id: string): Promise<void> {
     await this.db.delete(mapTemplateSteps).where(eq(mapTemplateSteps.id, id));
   }
 
-  async deleteMapTemplateSteps(templateId: number): Promise<void> {
+  async deleteMapTemplateSteps(templateId: string): Promise<void> {
     await this.db.delete(mapTemplateSteps).where(eq(mapTemplateSteps.templateId, templateId));
   }
 
   // MAP Template Tasks
-  async getMapTemplateTasks(templateId: number, phaseLocalKey: string, stepLocalKey: string): Promise<MapTemplateTask[]> {
+  async getMapTemplateTasks(templateId: string, phaseLocalKey: string, stepLocalKey: string): Promise<MapTemplateTask[]> {
     return await this.db
       .select()
       .from(mapTemplateTasks)
@@ -286,16 +287,16 @@ export class MapStorageMixin {
     return newTask;
   }
 
-  async deleteMapTemplateTask(id: number): Promise<void> {
+  async deleteMapTemplateTask(id: string): Promise<void> {
     await this.db.delete(mapTemplateTasks).where(eq(mapTemplateTasks.id, id));
   }
 
-  async deleteMapTemplateTasks(templateId: number): Promise<void> {
+  async deleteMapTemplateTasks(templateId: string): Promise<void> {
     await this.db.delete(mapTemplateTasks).where(eq(mapTemplateTasks.templateId, templateId));
   }
 
   // MAP Template Applications (usage tracking)
-  async getMapTemplateApplications(templateId: number): Promise<MapTemplateApplication[]> {
+  async getMapTemplateApplications(templateId: string): Promise<MapTemplateApplication[]> {
     return await this.db
       .select()
       .from(mapTemplateApplications)
@@ -316,7 +317,7 @@ export class MapStorageMixin {
     return newApplication;
   }
 
-  async getMapTemplateUsageStats(templateId: number): Promise<{usageCount: number, lastAppliedAt: Date | null, usedBy: Array<{projectId: number, projectName: string, appliedAt: Date, mode: string}>}> {
+  async getMapTemplateUsageStats(templateId: string): Promise<{usageCount: number, lastAppliedAt: Date | null, usedBy: Array<{projectId: string, projectName: string, appliedAt: Date, mode: string}>}> {
     const applications = await this.db
       .select({
         projectId: mapTemplateApplications.projectId,
@@ -388,7 +389,7 @@ export class MapStorageMixin {
     return templatesWithStats;
   }
 
-  async duplicateMapTemplate(templateId: number, userId: string, newName?: string): Promise<MapTemplate> {
+  async duplicateMapTemplate(templateId: string, userId: string, newName?: string): Promise<MapTemplate> {
     return await this.db.transaction(async (tx) => {
       // Get original template
       const [originalTemplate] = await tx
@@ -499,7 +500,7 @@ export class MapStorageMixin {
   }
 
   // MAP Automation Configuration operations
-  async getMapAutomationConfig(projectId?: number): Promise<MapAutomationConfig | undefined> {
+  async getMapAutomationConfig(projectId?: string): Promise<MapAutomationConfig | undefined> {
     const [config] = await this.db
       .select()
       .from(mapAutomationConfig)
@@ -508,7 +509,7 @@ export class MapStorageMixin {
     return config;
   }
 
-  async updateMapAutomationConfig(config: Partial<InsertMapAutomationConfig> & { projectId?: number }): Promise<MapAutomationConfig> {
+  async updateMapAutomationConfig(config: Partial<InsertMapAutomationConfig> & { projectId?: string }): Promise<MapAutomationConfig> {
     const projectId = config.projectId || null;
     
     // Check if config exists
@@ -532,7 +533,7 @@ export class MapStorageMixin {
     }
   }
 
-  async deleteMapAutomationConfig(projectId: number): Promise<void> {
+  async deleteMapAutomationConfig(projectId: string): Promise<void> {
     await this.db
       .delete(mapAutomationConfig)
       .where(eq(mapAutomationConfig.projectId, projectId));
@@ -571,7 +572,7 @@ export class MapStorageMixin {
   }
 
   // Cascading config lookup: project-specific -> global fallback
-  async getProjectAutomationConfigWithFallback(projectId: number): Promise<MapAutomationConfig> {
+  async getProjectAutomationConfigWithFallback(projectId: string): Promise<MapAutomationConfig> {
     // Try to get project-specific config first
     const projectConfig = await this.getMapAutomationConfig(projectId);
     
@@ -591,7 +592,7 @@ export class MapStorageMixin {
   }
 
   // Cascading status update helpers
-  async cascadeStatusToSteps(phaseId: number, status: string, config: MapAutomationConfig, userId: string = 'system'): Promise<MapStep[]> {
+  async cascadeStatusToSteps(phaseId: string, status: string, config: MapAutomationConfig, userId: string = 'system'): Promise<MapStep[]> {
     // Check if cascading is enabled for this status
     const shouldCascade = (
       (status === 'blocked' && config.cascadeBlockedEnabled) ||
@@ -632,7 +633,7 @@ export class MapStorageMixin {
     return updatedSteps;
   }
 
-  async cascadeStatusToTasks(stepId: number, status: string, config: MapAutomationConfig, userId: string = 'system'): Promise<MapTask[]> {
+  async cascadeStatusToTasks(stepId: string, status: string, config: MapAutomationConfig, userId: string = 'system'): Promise<MapTask[]> {
     // Check if cascading is enabled for this status
     const shouldCascade = (
       (status === 'blocked' && config.cascadeBlockedEnabled) ||
@@ -677,10 +678,10 @@ export class MapStorageMixin {
   // Helper method to track manual assignment overrides
   async trackAssignmentOverride(
     entityType: 'map_phase' | 'map_step' | 'map_task',
-    entityId: number,
+    entityId: string,
     fieldName: string,
     userId: string,
-    projectId: number
+    projectId: string
   ): Promise<void> {
     await this.db
       .insert(mapAssignmentOverrides)
@@ -706,7 +707,7 @@ export class MapStorageMixin {
   }
 
   // Helper method to check for manual assignment overrides
-  async hasManualAssignmentOverride(entityType: string, entityId: number, fieldName: string): Promise<boolean> {
+  async hasManualAssignmentOverride(entityType: string, entityId: string, fieldName: string): Promise<boolean> {
     const [override] = await this.db
       .select()
       .from(mapAssignmentOverrides)
@@ -723,7 +724,7 @@ export class MapStorageMixin {
   }
 
   // Cascading assignment update helpers
-  async cascadeAssignmentsToSteps(phaseId: number, config: MapAutomationConfig, userId: string = 'system'): Promise<MapStep[]> {
+  async cascadeAssignmentsToSteps(phaseId: string, config: MapAutomationConfig, userId: string = 'system'): Promise<MapStep[]> {
     // Get phase to access its assignment values and find projectId
     const phase = await this.getMapPhase(phaseId);
     if (!phase) return [];
@@ -860,7 +861,7 @@ export class MapStorageMixin {
     return updatedSteps;
   }
 
-  async cascadeAssignmentsToTasks(stepId: number, config: MapAutomationConfig, userId: string = 'system'): Promise<MapTask[]> {
+  async cascadeAssignmentsToTasks(stepId: string, config: MapAutomationConfig, userId: string = 'system'): Promise<MapTask[]> {
     // Get step to access its assignment values and find projectId
     const step = await this.getMapStep(stepId);
     if (!step) return [];
@@ -992,7 +993,7 @@ export class MapStorageMixin {
   }
 
   // Auto-completion helpers
-  async checkStepAutoCompletion(stepId: number, config: MapAutomationConfig): Promise<boolean> {
+  async checkStepAutoCompletion(stepId: string, config: MapAutomationConfig): Promise<boolean> {
     if (!config.autoCompleteStepsEnabled) {
       return false;
     }
@@ -1020,7 +1021,7 @@ export class MapStorageMixin {
     return completionPercentage >= config.autoCompleteStepsThreshold;
   }
 
-  async checkPhaseAutoCompletion(phaseId: number, config: MapAutomationConfig): Promise<boolean> {
+  async checkPhaseAutoCompletion(phaseId: string, config: MapAutomationConfig): Promise<boolean> {
     if (!config.autoCompletePhasesEnabled) {
       return false;
     }
@@ -1048,7 +1049,7 @@ export class MapStorageMixin {
   }
 
   // Project-specific MAP operations
-  async getProjectMap(projectId: number): Promise<{phases: MapPhase[], steps: MapStep[], tasks: MapTask[]}> {
+  async getProjectMap(projectId: string): Promise<{phases: MapPhase[], steps: MapStep[], tasks: MapTask[]}> {
     const phases = await this.db
       .select()
       .from(mapPhases)
@@ -1077,9 +1078,9 @@ export class MapStorageMixin {
    * access first.
    */
   async getCustomerActions(
-    projectIds: number[],
+    projectIds: string[],
     today: Date = new Date(),
-  ): Promise<Array<CustomerAction & { projectId: number; ownerName: string | null }>> {
+  ): Promise<Array<CustomerAction & { projectId: string; ownerName: string | null }>> {
     if (projectIds.length === 0) return [];
     const [steps, tasks] = await Promise.all([
       this.db
@@ -1162,8 +1163,8 @@ export class MapStorageMixin {
   }
 
   /** Phase, step and task counts per project, in one query per item type. */
-  async getMapCounts(projectIds: number[], now: Date): Promise<Map<number, MapCounts>> {
-    const counts = new Map<number, MapCounts>(
+  async getMapCounts(projectIds: string[], now: Date): Promise<Map<string, MapCounts>> {
+    const counts = new Map<string, MapCounts>(
       projectIds.map((id) => [
         id,
         { phases: { total: 0, completed: 0 }, steps: { total: 0, completed: 0 }, tasks: { total: 0, completed: 0 }, overdueTasks: 0, tasksWithDueDates: 0 },
@@ -1197,16 +1198,16 @@ export class MapStorageMixin {
   }
 
   /** Display names for projects (name, else the account name), for lists that span projects. */
-  async getProjectNames(projectIds: number[]): Promise<Map<number, string>> {
+  async getProjectNames(projectIds: string[]): Promise<Map<string, string>> {
     if (projectIds.length === 0) return new Map();
     const rows = await this.db
       .select({ id: projects.id, name: projects.name, customerName: projects.customerName })
       .from(projects)
       .where(inArray(projects.id, projectIds));
-    return new Map(rows.map((row) => [row.id, row.name || row.customerName || `#${row.id}`]));
+    return new Map(rows.map((row) => [row.id, row.name || row.customerName || `#${shortId(row.id)}`]));
   }
 
-  async getProjectMapMetadata(projectId: number): Promise<ProjectMap | undefined> {
+  async getProjectMapMetadata(projectId: string): Promise<ProjectMap | undefined> {
     const [metadata] = await this.db
       .select()
       .from(projectMaps)
@@ -1215,7 +1216,7 @@ export class MapStorageMixin {
     return metadata;
   }
 
-  async updateProjectMapName(projectId: number, mapName: string): Promise<ProjectMap> {
+  async updateProjectMapName(projectId: string, mapName: string): Promise<ProjectMap> {
     // Check if a projectMaps entry exists
     const existing = await this.getProjectMapMetadata(projectId);
     
@@ -1280,10 +1281,10 @@ export class MapStorageMixin {
    * Saves which assignment roles a plan shows (null = every role). Creates the
    * project_maps row with the usual name when an older MAP has none yet.
    */
-  async updateProjectMapAssignmentRoles(projectId: number, roles: string[] | null): Promise<ProjectMap> {
+  async updateProjectMapAssignmentRoles(projectId: string, roles: string[] | null): Promise<ProjectMap> {
     const existing = await this.getProjectMapMetadata(projectId);
     if (!existing) {
-      await this.updateProjectMapName(projectId, `MAP#${projectId}`);
+      await this.updateProjectMapName(projectId, `MAP#${shortId(projectId)}`);
     }
     const [updated] = await this.db
       .update(projectMaps)
@@ -1294,7 +1295,7 @@ export class MapStorageMixin {
   }
 
   /** What MAP scheduling needs about a project: its owner and the task-owner switch. */
-  async getProjectScheduling(projectId: number): Promise<{ primaryEngineerId: string | null; scheduleByTaskOwner: boolean } | null> {
+  async getProjectScheduling(projectId: string): Promise<{ primaryEngineerId: string | null; scheduleByTaskOwner: boolean } | null> {
     const [row] = await this.db
       .select({ primaryEngineerId: projects.primaryEngineerId, scheduleByTaskOwner: projects.scheduleByTaskOwner })
       .from(projects)
@@ -1304,7 +1305,7 @@ export class MapStorageMixin {
   }
 
   /** The project's "plan MAP dates on each task owner's calendar" switch. */
-  async setProjectScheduleByTaskOwner(projectId: number, value: boolean): Promise<boolean> {
+  async setProjectScheduleByTaskOwner(projectId: string, value: boolean): Promise<boolean> {
     const rows = await this.db
       .update(projects)
       .set({ scheduleByTaskOwner: value, updatedAt: new Date() })
@@ -1371,7 +1372,7 @@ export class MapStorageMixin {
     return out;
   }
 
-  async createProjectMapFromTemplate(projectId: number, templateId: number, userId: string): Promise<boolean> {
+  async createProjectMapFromTemplate(projectId: string, templateId: string, userId: string): Promise<boolean> {
     try {
       console.log(`Creating project MAP from template ${templateId} for project ${projectId}`);
 
@@ -1522,7 +1523,7 @@ export class MapStorageMixin {
           day: '2-digit' 
         });
         const customerName = project?.customerName || 'Unknown Customer';
-        const mapName = `MAP#${projectId} - ${customerName} - ${createdDate}`;
+        const mapName = `MAP#${shortId(projectId)} - ${customerName} - ${createdDate}`;
         
         // Insert project MAP metadata
         await tx
@@ -1542,7 +1543,7 @@ export class MapStorageMixin {
     }
   }
 
-  async getMapPhase(id: number): Promise<MapPhase | undefined> {
+  async getMapPhase(id: string): Promise<MapPhase | undefined> {
     const [phase] = await this.db
       .select()
       .from(mapPhases)
@@ -1551,7 +1552,7 @@ export class MapStorageMixin {
     return phase;
   }
 
-  async getMapStep(id: number): Promise<MapStep | undefined> {
+  async getMapStep(id: string): Promise<MapStep | undefined> {
     const [step] = await this.db
       .select()
       .from(mapSteps)
@@ -1560,7 +1561,7 @@ export class MapStorageMixin {
     return step;
   }
 
-  async getMapTask(id: number): Promise<MapTask | undefined> {
+  async getMapTask(id: string): Promise<MapTask | undefined> {
     const [task] = await this.db
       .select()
       .from(mapTasks)
@@ -1569,7 +1570,7 @@ export class MapStorageMixin {
     return task as MapTask | undefined;
   }
 
-  async updateMapPhase(id: number, updates: Partial<InsertMapPhase>, userId: string = 'system'): Promise<MapPhase> {
+  async updateMapPhase(id: string, updates: Partial<InsertMapPhase>, userId: string = 'system'): Promise<MapPhase> {
     // Fetch the old phase to compare assignment values
     const oldPhase = await this.getMapPhase(id);
     if (!oldPhase) {
@@ -1610,7 +1611,7 @@ export class MapStorageMixin {
     return updatedPhase;
   }
 
-  async updateMapStep(id: number, updates: Partial<InsertMapStep>, userId: string = 'system'): Promise<MapStep> {
+  async updateMapStep(id: string, updates: Partial<InsertMapStep>, userId: string = 'system'): Promise<MapStep> {
     // Fetch the old step to compare assignment values
     const oldStep = await this.getMapStep(id);
     if (!oldStep) {
@@ -1663,7 +1664,7 @@ export class MapStorageMixin {
     return updatedStep;
   }
 
-  async updateMapTask(id: number, updates: Partial<InsertMapTask>, userId: string = 'system'): Promise<MapTask> {
+  async updateMapTask(id: string, updates: Partial<InsertMapTask>, userId: string = 'system'): Promise<MapTask> {
     // Fetch the old task to compare assignment values
     const oldTask = await this.getMapTask(id);
     if (!oldTask) {
@@ -1701,7 +1702,7 @@ export class MapStorageMixin {
     return updatedTask;
   }
 
-  async deleteMapPhase(id: number): Promise<{ projectId: number; phaseName: string }> {
+  async deleteMapPhase(id: string): Promise<{ projectId: string; phaseName: string }> {
     // Get the phase first to return info and find associated project
     const phase = await this.getMapPhase(id);
     if (!phase) {
@@ -1753,7 +1754,7 @@ export class MapStorageMixin {
     return { projectId: phase.projectId, phaseName: phase.name };
   }
 
-  async deleteMapStep(id: number): Promise<{ projectId: number; stepName: string }> {
+  async deleteMapStep(id: string): Promise<{ projectId: string; stepName: string }> {
     // Get the step first to return info
     const step = await this.getMapStep(id);
     if (!step) {
@@ -1792,7 +1793,7 @@ export class MapStorageMixin {
     return { projectId: step.projectId, stepName: step.name };
   }
 
-  async deleteMapTask(id: number): Promise<{ projectId: number; taskName: string }> {
+  async deleteMapTask(id: string): Promise<{ projectId: string; taskName: string }> {
     // Get the task first to return info
     const task = await this.getMapTask(id);
     if (!task) {
@@ -1829,7 +1830,7 @@ export class MapStorageMixin {
     return { projectId: step.projectId, taskName: task.name };
   }
 
-  async renumberProjectSteps(_projectId: number): Promise<void> {
+  async renumberProjectSteps(_projectId: string): Promise<void> {
     // The previous implementation wrote a `globalStepNumber` column on
     // `mapSteps` that no longer exists in the current schema. Step ordering
     // is handled exclusively via per-phase `orderIndex` today, so global

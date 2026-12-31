@@ -24,7 +24,7 @@ interface DemoEventPerson {
 }
 
 export interface DemoEventView {
-  id: number;
+  id: string;
   action: string;
   createdAt: string | null;
   actor: DemoEventPerson | null;

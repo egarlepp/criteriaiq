@@ -41,7 +41,7 @@ export class HolidayCalendarsStorageMixin {
       .from(holidayDates)
       .where(gte(holidayDates.date, today))
       .orderBy(asc(holidayDates.calendarId), asc(holidayDates.date));
-    const nextMap = new Map<number, { date: string; name: string }>();
+    const nextMap = new Map<string, { date: string; name: string }>();
     for (const r of upcoming) {
       if (!nextMap.has(r.calendarId)) nextMap.set(r.calendarId, { date: r.date, name: r.name });
     }
@@ -58,7 +58,7 @@ export class HolidayCalendarsStorageMixin {
     }));
   }
 
-  async getHolidayCalendar(id: number): Promise<HolidayCalendarRow | null> {
+  async getHolidayCalendar(id: string): Promise<HolidayCalendarRow | null> {
     const [row] = await db.select().from(holidayCalendars).where(eq(holidayCalendars.id, id)).limit(1);
     return row ?? null;
   }
@@ -77,7 +77,7 @@ export class HolidayCalendarsStorageMixin {
     return row;
   }
 
-  async updateHolidayCalendar(id: number, value: { name?: string; isDefault?: boolean }): Promise<HolidayCalendarRow | null> {
+  async updateHolidayCalendar(id: string, value: { name?: string; isDefault?: boolean }): Promise<HolidayCalendarRow | null> {
     const [row] = await db.update(holidayCalendars).set(value).where(eq(holidayCalendars.id, id)).returning();
     return row ?? null;
   }
@@ -88,12 +88,12 @@ export class HolidayCalendarsStorageMixin {
   }
 
   /** Dates and user assignments go with it (ON DELETE CASCADE). */
-  async deleteHolidayCalendar(id: number): Promise<boolean> {
+  async deleteHolidayCalendar(id: string): Promise<boolean> {
     const rows = await db.delete(holidayCalendars).where(eq(holidayCalendars.id, id)).returning({ id: holidayCalendars.id });
     return rows.length > 0;
   }
 
-  async listHolidayDates(calendarId: number): Promise<HolidayDate[]> {
+  async listHolidayDates(calendarId: string): Promise<HolidayDate[]> {
     return db
       .select({ id: holidayDates.id, calendarId: holidayDates.calendarId, date: holidayDates.date, name: holidayDates.name })
       .from(holidayDates)
@@ -102,7 +102,7 @@ export class HolidayCalendarsStorageMixin {
   }
 
   /** Adds a date, or renames it when the calendar already has that day. */
-  async upsertHolidayDate(calendarId: number, date: string, name: string): Promise<HolidayDate> {
+  async upsertHolidayDate(calendarId: string, date: string, name: string): Promise<HolidayDate> {
     const [row] = await db
       .insert(holidayDates)
       .values({ calendarId, date, name })
@@ -111,7 +111,7 @@ export class HolidayCalendarsStorageMixin {
     return { id: row.id, calendarId: row.calendarId, date: row.date, name: row.name };
   }
 
-  async deleteHolidayDate(calendarId: number, dateId: number): Promise<boolean> {
+  async deleteHolidayDate(calendarId: string, dateId: string): Promise<boolean> {
     const rows = await db
       .delete(holidayDates)
       .where(and(eq(holidayDates.id, dateId), eq(holidayDates.calendarId, calendarId)))
@@ -124,7 +124,7 @@ export class HolidayCalendarsStorageMixin {
    * so a holiday that moved (an observed day, a lunar date) never shows twice.
    */
   async replaceHolidayYear(
-    calendarId: number,
+    calendarId: string,
     year: number,
     dates: Array<{ date: string; name: string }>,
   ): Promise<{ added: number; removed: number }> {
@@ -158,7 +158,7 @@ export class HolidayCalendarsStorageMixin {
       .select({ userId: userHolidayCalendars.userId, calendarId: userHolidayCalendars.calendarId })
       .from(userHolidayCalendars)
       .orderBy(asc(userHolidayCalendars.userId), asc(userHolidayCalendars.calendarId));
-    const byUser = new Map<string, number[]>();
+    const byUser = new Map<string, string[]>();
     for (const r of rows) {
       const list = byUser.get(r.userId) ?? [];
       list.push(r.calendarId);
@@ -168,7 +168,7 @@ export class HolidayCalendarsStorageMixin {
   }
 
   /** Replaces a user's calendars. Unknown calendar ids are dropped. */
-  async setUserHolidayCalendars(userId: string, calendarIds: number[]): Promise<number[]> {
+  async setUserHolidayCalendars(userId: string, calendarIds: string[]): Promise<string[]> {
     return db.transaction(async (tx) => {
       const known = calendarIds.length
         ? (
@@ -192,13 +192,13 @@ export class HolidayCalendarsStorageMixin {
       .select({ accountId: accountHolidayCalendars.accountId, calendarId: accountHolidayCalendars.calendarId })
       .from(accountHolidayCalendars)
       .orderBy(asc(accountHolidayCalendars.accountId), asc(accountHolidayCalendars.calendarId));
-    const byAccount = new Map<number, number[]>();
+    const byAccount = new Map<string, string[]>();
     for (const r of rows) byAccount.set(r.accountId, [...(byAccount.get(r.accountId) ?? []), r.calendarId]);
     return [...byAccount.entries()].map(([accountId, calendarIds]) => ({ accountId, calendarIds }));
   }
 
   /** Replaces an account's calendars. Unknown calendar ids are dropped. */
-  async setAccountHolidayCalendars(accountId: number, calendarIds: number[]): Promise<number[]> {
+  async setAccountHolidayCalendars(accountId: string, calendarIds: string[]): Promise<string[]> {
     return db.transaction(async (tx) => {
       const known = calendarIds.length
         ? (await tx.select({ id: holidayCalendars.id }).from(holidayCalendars).where(inArray(holidayCalendars.id, calendarIds))).map(
@@ -215,14 +215,14 @@ export class HolidayCalendarsStorageMixin {
   }
 
   /** Each user's account calendars (users with an account that has some). */
-  private async accountCalendarsForUsers(userIds: string[]): Promise<Map<string, number[]>> {
+  private async accountCalendarsForUsers(userIds: string[]): Promise<Map<string, string[]>> {
     if (userIds.length === 0) return new Map();
     const rows = await db
       .select({ userId: users.id, calendarId: accountHolidayCalendars.calendarId })
       .from(users)
       .innerJoin(accountHolidayCalendars, eq(accountHolidayCalendars.accountId, users.accountId))
       .where(inArray(users.id, userIds));
-    const out = new Map<string, number[]>();
+    const out = new Map<string, string[]>();
     for (const r of rows) out.set(r.userId, [...(out.get(r.userId) ?? []), r.calendarId]);
     return out;
   }
@@ -272,7 +272,7 @@ export class HolidayCalendarsStorageMixin {
       .from(holidayDates)
       .where(and(inArray(holidayDates.calendarId, cals.map((c) => c.id)), gte(holidayDates.date, today)))
       .orderBy(asc(holidayDates.date));
-    const byCalendar = new Map<number, Array<{ date: string; name: string }>>();
+    const byCalendar = new Map<string, Array<{ date: string; name: string }>>();
     for (const r of upcoming) {
       const list = byCalendar.get(r.calendarId) ?? [];
       if (list.length < upcomingLimit) list.push({ date: r.date, name: r.name });
@@ -314,13 +314,13 @@ export class HolidayCalendarsStorageMixin {
       await db.select({ id: holidayCalendars.id }).from(holidayCalendars).where(eq(holidayCalendars.isDefault, true))
     ).map((r) => r.id);
 
-    const calendarsByUser = new Map<string, number[]>();
+    const calendarsByUser = new Map<string, string[]>();
     for (const r of own) calendarsByUser.set(r.userId, [...(calendarsByUser.get(r.userId) ?? []), r.calendarId]);
     const byAccount = await this.accountCalendarsForUsers(ids.filter((id) => !calendarsByUser.has(id)));
     for (const [userId, calendarIds] of byAccount) calendarsByUser.set(userId, calendarIds);
 
     const allCalendarIds = [...new Set([...defaults, ...[...calendarsByUser.values()].flat()])];
-    const datesByCalendar = new Map<number, string[]>();
+    const datesByCalendar = new Map<string, string[]>();
     if (allCalendarIds.length > 0) {
       const rows = await db
         .select({ calendarId: holidayDates.calendarId, date: holidayDates.date })
@@ -329,7 +329,7 @@ export class HolidayCalendarsStorageMixin {
       for (const r of rows) datesByCalendar.set(r.calendarId, [...(datesByCalendar.get(r.calendarId) ?? []), r.date]);
     }
 
-    const datesFor = (calendarIds: number[]) => new Set(calendarIds.flatMap((id) => datesByCalendar.get(id) ?? []));
+    const datesFor = (calendarIds: string[]) => new Set(calendarIds.flatMap((id) => datesByCalendar.get(id) ?? []));
     const result = new Map<string | null, Set<string>>([[null, datesFor(defaults)]]);
     for (const id of ids) result.set(id, datesFor(calendarsByUser.get(id) ?? defaults));
     return result;

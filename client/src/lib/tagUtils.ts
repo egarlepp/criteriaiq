@@ -7,7 +7,7 @@ export interface TagInfo {
 }
 
 export interface DatabaseTag {
-  id: number;
+  id: string;
   name: string;
   color: string;
   description?: string;

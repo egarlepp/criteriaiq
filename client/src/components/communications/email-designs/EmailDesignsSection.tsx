@@ -760,7 +760,7 @@ export default function EmailDesignsSection({ activeTab }: EmailDesignsSectionPr
   });
 
   const updateDesignMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: any }) =>
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
       apiRequest('PUT', `/api/email-designs/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-designs'] });
@@ -775,7 +775,7 @@ export default function EmailDesignsSection({ activeTab }: EmailDesignsSectionPr
   });
 
   const deleteDesignMutation = useMutation({
-    mutationFn: (id: number) => apiRequest('DELETE', `/api/email-designs/${id}`),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/email-designs/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-designs'] });
       queryClient.invalidateQueries({ queryKey: ['/api/email-designs?active=true'] });
@@ -787,7 +787,7 @@ export default function EmailDesignsSection({ activeTab }: EmailDesignsSectionPr
   });
 
   const setDefaultDesignMutation = useMutation({
-    mutationFn: (id: number) => apiRequest('PATCH', `/api/email-designs/${id}/set-default`),
+    mutationFn: (id: string) => apiRequest('PATCH', `/api/email-designs/${id}/set-default`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/email-designs'] });
       queryClient.invalidateQueries({ queryKey: ['/api/email-designs?active=true'] });

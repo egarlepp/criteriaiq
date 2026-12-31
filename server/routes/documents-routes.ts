@@ -25,6 +25,7 @@
 //
 // Documents share the main `upload` multer instance via DI (same shape
 // as compliance / support-requests / customers).
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import type { Multer } from "multer";
 import { z } from "zod";
@@ -48,10 +49,10 @@ export function registerDocumentsRoutes(
 ) {
   app.get("/api/documents", isAuthenticated, async (req, res) => {
     try {
-      const competitorId = typeof req.query.competitorId === "string" ? parseInt(req.query.competitorId) : undefined;
+      const competitorId = typeof req.query.competitorId === "string" ? req.query.competitorId : undefined;
       const documentType = typeof req.query.documentType === "string" ? req.query.documentType : undefined;
-      const filter: { competitorId?: number; documentType?: string } = {};
-      if (competitorId !== undefined && !Number.isNaN(competitorId)) filter.competitorId = competitorId;
+      const filter: { competitorId?: string; documentType?: string } = {};
+      if (competitorId !== undefined && isUuid(competitorId)) filter.competitorId = competitorId;
       if (documentType) filter.documentType = documentType;
       const documents = Object.keys(filter).length > 0
         ? await storage.getDocumentsByFilter(filter)
@@ -66,7 +67,7 @@ export function registerDocumentsRoutes(
 
   app.get("/api/documents/:id", isAuthenticated, async (req, res) => {
     try {
-      const document = await storage.getDocument(parseInt(req.params.id as string));
+      const document = await storage.getDocument(req.params.id as string);
       if (!document || !canViewLibraryItem(await getLibraryViewer(req), document)) {
         return res.status(404).json({ message: "Document not found" });
       }
@@ -125,7 +126,7 @@ export function registerDocumentsRoutes(
 
   app.put("/api/documents/:id", isAuthenticated, requireInternalUser, upload.single('file'), demoLoginUploadGuard, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
 
       const updates: Record<string, any> = {};
       if (req.body.givenName !== undefined) updates.givenName = req.body.givenName;
@@ -143,8 +144,8 @@ export function registerDocumentsRoutes(
       if (req.body.competitorId !== undefined) {
         const competitorId = req.body.competitorId === null || req.body.competitorId === '' || req.body.competitorId === 'null'
           ? null
-          : Number(req.body.competitorId);
-        if (competitorId !== null && !Number.isInteger(competitorId)) {
+          : req.body.competitorId;
+        if (competitorId !== null && !isUuid(competitorId)) {
           return res.status(400).json({ message: "Invalid competitorId" });
         }
         updates.competitorId = competitorId;
@@ -184,7 +185,7 @@ export function registerDocumentsRoutes(
 
   app.delete("/api/documents/:id", isAuthenticated, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const document = await storage.getDocument(id);
       const viewer = await getLibraryViewer(req);
       if (!document || !canViewLibraryItem(viewer, document)) {
@@ -204,9 +205,9 @@ export function registerDocumentsRoutes(
   // Links API routes
   app.get("/api/links", isAuthenticated, async (req, res) => {
     try {
-      const competitorId = req.query.competitorId ? parseInt(req.query.competitorId as string) : undefined;
+      const competitorId = req.query.competitorId ? (req.query.competitorId as string) : undefined;
       const linkType = req.query.linkType as string | undefined;
-      const filter: { competitorId?: number; linkType?: string } = {};
+      const filter: { competitorId?: string; linkType?: string } = {};
       if (competitorId !== undefined) filter.competitorId = competitorId;
       if (linkType) filter.linkType = linkType;
       const links = await storage.getLinks(Object.keys(filter).length > 0 ? filter : undefined);
@@ -219,7 +220,7 @@ export function registerDocumentsRoutes(
 
   app.get("/api/links/:id", isAuthenticated, async (req, res) => {
     try {
-      const link = await storage.getLink(parseInt(req.params.id as string));
+      const link = await storage.getLink(req.params.id as string);
       if (!link || !canViewLibraryItem(await getLibraryViewer(req), link)) {
         return res.status(404).json({ message: "Link not found" });
       }
@@ -270,7 +271,7 @@ export function registerDocumentsRoutes(
         }
       }
 
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const validatedData = insertLinkSchema.partial().parse(req.body);
       const link = await storage.updateLink(id, validatedData);
       res.json(link);
@@ -285,7 +286,7 @@ export function registerDocumentsRoutes(
 
   app.delete("/api/links/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const userId = req.session.user.id;
 
       // Get the link details before deletion
@@ -358,7 +359,7 @@ export function registerDocumentsRoutes(
 
   app.get("/api/code-scripts/:id", isAuthenticated, async (req, res) => {
     try {
-      const codeScript = await storage.getCodeScript(parseInt(req.params.id as string));
+      const codeScript = await storage.getCodeScript(req.params.id as string);
       if (!codeScript || !canViewLibraryItem(await getLibraryViewer(req), codeScript)) {
         return res.status(404).json({ message: "Code script not found" });
       }
@@ -385,7 +386,7 @@ export function registerDocumentsRoutes(
 
   app.put("/api/code-scripts/:id", isAuthenticated, requireInternalUser, async (req, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       const validatedData = insertCodeScriptSchema.partial().parse(req.body);
       const codeScript = await storage.updateCodeScript(id, validatedData);
       res.json(codeScript);
@@ -400,7 +401,7 @@ export function registerDocumentsRoutes(
 
   app.delete("/api/code-scripts/:id", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const id = parseInt(req.params.id as string);
+      const id = req.params.id as string;
       
       // Get the code script details before deletion
       const codeScript = await storage.getCodeScript(id);

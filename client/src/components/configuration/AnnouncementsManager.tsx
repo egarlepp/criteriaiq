@@ -74,21 +74,21 @@ interface AnnouncementsManagerProps {
 }
 
 interface Announcement {
-  id: number;
+  id: string;
   title: string;
   content: string;
   severity: 'info' | 'warning' | 'critical';
   targetRoles: string[] | null;
   targetUserIds: string[] | null;
-  targetTeamIds?: number[] | null;
-  targetSubteamIds?: number[] | null;
+  targetTeamIds?: string[] | null;
+  targetSubteamIds?: string[] | null;
   startDate: string;
   endDate: string | null;
   isActive: boolean;
   showInHeader: boolean;
   showInFooter: boolean;
   sendEmail: boolean;
-  emailTemplateId: number | null;
+  emailTemplateId: string | null;
   celebrationEffect: string | null;
   celebrationConfig: Record<string, any> | null;
   celebrationOnClick?: 'first' | 'every';
@@ -113,7 +113,7 @@ interface TargetUser {
 }
 
 interface Role {
-  id: number;
+  id: string;
   name: string;
   displayName: string;
   color: string;
@@ -121,7 +121,7 @@ interface Role {
 }
 
 interface EmailTemplate {
-  id: number;
+  id: string;
   name: string;
   templateKey: string;
   category: string;
@@ -155,7 +155,7 @@ export function AnnouncementsManager({ user }: AnnouncementsManagerProps) {
   const [isMaintenanceDialogOpen, setIsMaintenanceDialogOpen] = useState(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
   const [viewingAnnouncement, setViewingAnnouncement] = useState<Announcement | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [rolesPopoverOpen, setRolesPopoverOpen] = useState(false);
@@ -209,7 +209,7 @@ export function AnnouncementsManager({ user }: AnnouncementsManagerProps) {
 
   // Update announcement mutation
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
       return await apiRequest('PATCH', `/api/admin/announcements/${id}`, data);
     },
     onSuccess: () => {
@@ -225,7 +225,7 @@ export function AnnouncementsManager({ user }: AnnouncementsManagerProps) {
 
   // Delete announcement mutation
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest('DELETE', `/api/admin/announcements/${id}`);
     },
     onSuccess: () => {
@@ -241,7 +241,7 @@ export function AnnouncementsManager({ user }: AnnouncementsManagerProps) {
 
   // Toggle active status mutation
   const toggleActiveMutation = useMutation({
-    mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
+    mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
       return await apiRequest('PATCH', `/api/admin/announcements/${id}`, { isActive });
     },
     onSuccess: () => {
@@ -783,7 +783,7 @@ function AnnouncementDialog({
       showInHeader,
       showInFooter,
       sendEmail,
-      emailTemplateId: emailTemplateId ? parseInt(emailTemplateId) : null,
+      emailTemplateId: emailTemplateId ? emailTemplateId : null,
       celebrationEffect: celebrationEnabled ? celebrationStyle : null,
       celebrationConfig: celebrationEnabled ? celebrationConfig : null,
       celebrationOnClick: celebrationEnabled ? celebrationOnClick : 'first',

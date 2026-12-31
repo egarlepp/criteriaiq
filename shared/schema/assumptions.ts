@@ -1,11 +1,10 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   boolean,
-  integer,
-  serial,
   index,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
@@ -18,7 +17,7 @@ import { successCriteria } from "./products";
 
 // ─── Assumption Categories ────────────────────────────────────────────────────
 export const assumptionCategories = pgTable("assumption_categories", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   icon: varchar("icon", { length: 100 }),
@@ -32,7 +31,7 @@ export const assumptionCategories = pgTable("assumption_categories", {
 
 // ─── Dependency Categories ────────────────────────────────────────────────────
 export const dependencyCategories = pgTable("dependency_categories", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   icon: varchar("icon", { length: 100 }),
@@ -49,14 +48,14 @@ export const dependencyCategories = pgTable("dependency_categories", {
 export const assumptions = pgTable(
   "assumptions",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     title: varchar("title", { length: 500 }).notNull(),
     description: text("description"),
     notes: text("notes"),
     validationCheck: text("validation_check"),
-    categoryId: integer("category_id").references(() => assumptionCategories.id, { onDelete: "set null" }),
-    solutionId: integer("solution_id").references(() => products.id, { onDelete: "set null" }),
-    solutionIds: integer("solution_ids").array(),
+    categoryId: uuid("category_id").references(() => assumptionCategories.id, { onDelete: "set null" }),
+    solutionId: uuid("solution_id").references(() => products.id, { onDelete: "set null" }),
+    solutionIds: uuid("solution_ids").array(),
     isSystem: boolean("is_system").default(false),
     isActive: boolean("is_active").default(true),
     isDemo: boolean("is_demo").default(false).notNull(),
@@ -76,14 +75,14 @@ export const assumptions = pgTable(
 export const dependencies = pgTable(
   "dependencies",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     title: varchar("title", { length: 500 }).notNull(),
     description: text("description"),
     notes: text("notes"),
     validationCheck: text("validation_check"),
-    categoryId: integer("category_id").references(() => dependencyCategories.id, { onDelete: "set null" }),
-    solutionId: integer("solution_id").references(() => products.id, { onDelete: "set null" }),
-    solutionIds: integer("solution_ids").array(),
+    categoryId: uuid("category_id").references(() => dependencyCategories.id, { onDelete: "set null" }),
+    solutionId: uuid("solution_id").references(() => products.id, { onDelete: "set null" }),
+    solutionIds: uuid("solution_ids").array(),
     isAllSolutions: boolean("is_all_solutions").default(true),
     isSystem: boolean("is_system").default(false),
     isActive: boolean("is_active").default(true),
@@ -106,18 +105,18 @@ export const dependencies = pgTable(
 export const projectAssumptions = pgTable(
   "project_assumptions",
   {
-    id: serial("id").primaryKey(),
-    assumptionId: integer("assumption_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    assumptionId: uuid("assumption_id")
       .notNull()
       .references(() => assumptions.id, { onDelete: "cascade" }),
-    projectId: integer("project_id")
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     description: text("description"),
     notes: text("notes"),
     validationCheck: text("validation_check"),
-    solutionId: integer("solution_id").references(() => products.id, { onDelete: "set null" }),
-    solutionIds: integer("solution_ids").array(),
+    solutionId: uuid("solution_id").references(() => products.id, { onDelete: "set null" }),
+    solutionIds: uuid("solution_ids").array(),
     createdBy: varchar("created_by").references(() => users.id, { onDelete: "set null" }),
     updatedBy: varchar("updated_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at").defaultNow(),
@@ -136,11 +135,11 @@ export const projectAssumptions = pgTable(
 export const projectDependencies = pgTable(
   "project_dependencies",
   {
-    id: serial("id").primaryKey(),
-    dependencyId: integer("dependency_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    dependencyId: uuid("dependency_id")
       .notNull()
       .references(() => dependencies.id, { onDelete: "cascade" }),
-    projectId: integer("project_id")
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     status: varchar("status", { length: 50 }).default("open"),
@@ -149,10 +148,10 @@ export const projectDependencies = pgTable(
     description: text("description"),
     notes: text("notes"),
     validationCheck: text("validation_check"),
-    solutionId: integer("solution_id").references(() => products.id, { onDelete: "set null" }),
-    solutionIds: integer("solution_ids").array(),
-    successCriteriaId: integer("success_criteria_id").references(() => successCriteria.id, { onDelete: "set null" }),
-    successCriteriaIds: integer("success_criteria_ids").array(),
+    solutionId: uuid("solution_id").references(() => products.id, { onDelete: "set null" }),
+    solutionIds: uuid("solution_ids").array(),
+    successCriteriaId: uuid("success_criteria_id").references(() => successCriteria.id, { onDelete: "set null" }),
+    successCriteriaIds: uuid("success_criteria_ids").array(),
     showOnSuccessCriteria: boolean("show_on_success_criteria").default(false),
     assignedUserIds: text("assigned_user_ids").array(),
     assignedCustomerEmails: text("assigned_customer_emails").array(),

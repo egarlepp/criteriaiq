@@ -2,8 +2,8 @@ import { format, isValid, parse } from 'date-fns';
 
 /** An evaluation request as GET /api/evaluation-requests returns it (JSON). */
 export interface EvaluationRequestDetail {
-  id: number;
-  customerId: number;
+  id: string;
+  customerId: string;
   customerName: string | null;
   userId: string;
   requesterName: string | null;
@@ -14,7 +14,7 @@ export interface EvaluationRequestDetail {
   compellingEvent: string;
   createdAt: string | null;
   updatedAt: string | null;
-  solutionIds: number[];
+  solutionIds: string[];
   requestedSolutions: string[];
 }
 

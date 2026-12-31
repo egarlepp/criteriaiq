@@ -10,6 +10,7 @@
 //   /api/metrics/* (history, snapshot, definitions, current)
 //
 // Mechanical sed extraction.
+import { isUuid } from "@shared/ids";
 import type { Express } from "express";
 import fs from "fs";
 import path from "path";
@@ -50,7 +51,7 @@ function stripImmutableCriteriaFields(body: unknown): Record<string, unknown> {
  * the priority must be must_have or nice_to_have and the phase must belong
  * to the criterion's project. Returns an error message, or null when fine.
  */
-async function placementError(body: Record<string, unknown>, projectId: number): Promise<string | null> {
+async function placementError(body: Record<string, unknown>, projectId: string): Promise<string | null> {
   const parsed = criterionPlacementSchema.safeParse({ priority: body.priority, mapPhaseId: body.mapPhaseId });
   if (!parsed.success) return "Priority must be must_have or nice_to_have, and the phase a MAP phase id";
   if (parsed.data.mapPhaseId != null && !(await storage.mapPhaseInProject(parsed.data.mapPhaseId, projectId))) {
@@ -66,7 +67,7 @@ const LIBRARY_LINK_SECTIONS: Record<string, string[]> = {
 };
 
 /** True when the session user may edit the project that owns the criterion. */
-async function canEditProject(req: any, projectId: number): Promise<boolean> {
+async function canEditProject(req: any, projectId: string): Promise<boolean> {
   const { id, role, email } = req.session.user;
   return hasTabEditAccess(id, role, email, projectId, "success-criteria");
 }
@@ -84,10 +85,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
         return res.status(400).json({ message: "Invalid request data" });
       }
 
-      const numericParentId = parseInt(parentId.toString());
-      const numericChildIds = childIds.map(id => parseInt(id.toString()));
-
-      if (isNaN(numericParentId) || numericChildIds.some(id => isNaN(id))) {
+      if (!isUuid(parentId) || !childIds.every(isUuid)) {
         return res.status(400).json({ message: "Invalid ID format" });
       }
 
@@ -106,13 +104,13 @@ export function registerCriteriaDashboardRoutes(app: Express) {
 
       if (type === 'criteria') {
         // Link criteria to a solution (product)
-        await storage.linkCriteriaToProduct(numericParentId, numericChildIds);
+        await storage.linkCriteriaToProduct(parentId, childIds);
       } else if (type === 'outcomes') {
         // Link outcomes to a criteria
-        await storage.linkOutcomesToCriteria(numericParentId, numericChildIds);
+        await storage.linkOutcomesToCriteria(parentId, childIds);
       } else if (type === 'actions') {
         // Link actions to an outcome
-        await storage.linkActionsToOutcome(numericParentId, numericChildIds);
+        await storage.linkActionsToOutcome(parentId, childIds);
       } else {
         return res.status(400).json({ message: "Invalid relationship type" });
       }
@@ -127,7 +125,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   // Check document usage in projects
   app.get("/api/documents/:id/usage", isAuthenticated, requireInternalUser, async (req: any, res) => {
     try {
-      const documentId = parseInt(req.params.id as string);
+      const documentId = req.params.id as string;
       const projects = await storage.getProjectsUsingDocument(documentId);
 
       res.json({
@@ -178,9 +176,9 @@ export function registerCriteriaDashboardRoutes(app: Express) {
 
   app.put('/api/success-criteria/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const userId = req.session.user.id;
-      if (isNaN(criteriaId)) {
+      if (!isUuid(criteriaId)) {
         return res.status(400).json({ message: "Invalid success criteria ID" });
       }
       const updates = stripImmutableCriteriaFields(req.body);
@@ -219,9 +217,9 @@ export function registerCriteriaDashboardRoutes(app: Express) {
 
   app.patch('/api/success-criteria/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const userId = req.session.user.id;
-      if (isNaN(criteriaId)) {
+      if (!isUuid(criteriaId)) {
         return res.status(400).json({ message: "Invalid success criteria ID" });
       }
       const updates = stripImmutableCriteriaFields(req.body);
@@ -264,10 +262,10 @@ export function registerCriteriaDashboardRoutes(app: Express) {
 
   app.delete('/api/success-criteria/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const criteriaId = parseInt(req.params.id as string);
+      const criteriaId = req.params.id as string;
       const userId = req.session.user.id;
 
-      if (isNaN(criteriaId)) {
+      if (!isUuid(criteriaId)) {
         return res.status(400).json({ message: "Invalid success criteria ID" });
       }
 
@@ -327,7 +325,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   // Activity logs
   app.get('/api/projects/:id/activity', isAuthenticated, requireInternalUser, requireProjectAccess(), async (req: any, res) => {
     try {
-      const projectId = parseInt(req.params.id as string);
+      const projectId = req.params.id as string;
       const activities = await storage.getActivityLogsByPoc(projectId);
       res.json(activities);
     } catch (error: any) {
@@ -362,12 +360,12 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   // Get project activities with user information
   app.get('/api/projects/:projectId/activities', isAuthenticated, requireSharedTab("map"), async (req, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       const userId = req.session.user.id;
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId)) {
+      if (!isUuid(projectId)) {
         return res.status(400).json({ message: "Invalid project ID" });
       }
 
@@ -414,7 +412,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
   // Update project-specific notification settings for a user
   app.put("/api/projects/:projectId/users/:targetUserId/notification-settings", isAuthenticated, async (req, res) => {
     try {
-      const projectId = parseInt(req.params.projectId as string);
+      const projectId = req.params.projectId as string;
       // User ids are strings ("user_<uuid>"); parseInt turned every one into
       // NaN, so no one could save their MAP notification settings.
       const targetUserId = String(req.params.targetUserId ?? "").trim();
@@ -422,7 +420,7 @@ export function registerCriteriaDashboardRoutes(app: Express) {
       const userRole = req.session.user.role;
       const userEmail = req.session.user.email;
 
-      if (isNaN(projectId) || !targetUserId || targetUserId.length > 255) {
+      if (!isUuid(projectId) || !targetUserId || targetUserId.length > 255) {
         return res.status(400).json({ message: "Invalid project ID or user ID" });
       }
 

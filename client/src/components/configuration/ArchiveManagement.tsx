@@ -96,7 +96,7 @@ interface ArchivedUser {
 }
 
 interface ArchivedProject {
-  id: number;
+  id: string;
   customerName: string;
   solutionName: string;
   status: string;
@@ -108,7 +108,7 @@ interface ArchivedProject {
 }
 
 interface ArchivedCustomer {
-  id: number;
+  id: string;
   accountName: string;
   region: string;
   archivedAt: string;
@@ -119,7 +119,7 @@ interface ArchivedCustomer {
 }
 
 interface ArchiveLogEntry {
-  id: number;
+  id: string;
   entityType: string;
   entityId: string;
   entityName: string;
@@ -174,8 +174,8 @@ function ArchiveContent() {
   // Delete confirmation state
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [secondConfirmOpen, setSecondConfirmOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<{type: 'user' | 'project' | 'customer', id: string | number, name: string} | null>(null);
-  const [dependencies, setDependencies] = useState<{projects?: {id: number, name: string}[], customers?: {id: number, name: string}[], users?: {id: string, name: string}[], customer?: {id: number, name: string} | null}>({});
+  const [deleteTarget, setDeleteTarget] = useState<{type: 'user' | 'project' | 'customer', id: string, name: string} | null>(null);
+  const [dependencies, setDependencies] = useState<{projects?: {id: string, name: string}[], customers?: {id: string, name: string}[], users?: {id: string, name: string}[], customer?: {id: string, name: string} | null}>({});
   const [deleteAllConfirmOpen, setDeleteAllConfirmOpen] = useState(false);
   const [deleteAllSecondConfirmOpen, setDeleteAllSecondConfirmOpen] = useState(false);
   const [deleteAllType, setDeleteAllType] = useState<'users' | 'projects' | 'customers' | null>(null);
@@ -524,7 +524,7 @@ function ArchiveContent() {
   });
 
   const restoreProjectMutation = useMutation({
-    mutationFn: async (projectId: number) => {
+    mutationFn: async (projectId: string) => {
       const response = await fetch(
         `/api/archive/projects/${projectId}/restore`,
         {
@@ -548,7 +548,7 @@ function ArchiveContent() {
   });
 
   const restoreCustomerMutation = useMutation({
-    mutationFn: async (customerId: number) => {
+    mutationFn: async (customerId: string) => {
       const response = await fetch(
         `/api/archive/customers/${customerId}/restore`,
         {
@@ -575,17 +575,17 @@ function ArchiveContent() {
     restoreUserMutation.mutate(userId);
   };
 
-  const handleRestoreProject = (projectId: number) => {
+  const handleRestoreProject = (projectId: string) => {
     restoreProjectMutation.mutate(projectId);
   };
 
-  const handleRestoreCustomer = (customerId: number) => {
+  const handleRestoreCustomer = (customerId: string) => {
     restoreCustomerMutation.mutate(customerId);
   };
 
   // Delete individual archived record
   const deleteArchivedMutation = useMutation({
-    mutationFn: async ({ type, id }: { type: 'user' | 'project' | 'customer', id: string | number }) => {
+    mutationFn: async ({ type, id }: { type: 'user' | 'project' | 'customer', id: string }) => {
       const endpoint = type === 'user' ? `/api/archive/users/${id}` :
                        type === 'project' ? `/api/archive/projects/${id}` :
                        `/api/archive/customers/${id}`;
@@ -621,7 +621,7 @@ function ArchiveContent() {
     onError: handleMutationError
   });
 
-  const handleDeleteClick = async (type: 'user' | 'project' | 'customer', id: string | number, name: string) => {
+  const handleDeleteClick = async (type: 'user' | 'project' | 'customer', id: string, name: string) => {
     setDeleteTarget({ type, id, name });
     // Fetch dependencies
     const endpoint = type === 'user' ? `/api/archive/users/${id}/dependencies` :

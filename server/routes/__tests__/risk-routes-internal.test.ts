@@ -5,6 +5,7 @@
 // riskScore and riskPredictionData from project responses. Per-project risk
 // routes also check that the viewer can open the project.
 
+import { testId } from "../../../test/ids";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,14 +18,14 @@ const state = vi.hoisted(() => ({
   canOpen: true,
 }));
 const storageMock = vi.hoisted(() => ({
-  getProjects: vi.fn(async () => [{ id: 10 }]),
+  getProjects: vi.fn(async () => [{ id: testId(10) }]),
   getProjectById: vi.fn(async (id: number) => ({ id })),
   getLatestRiskPrediction: vi.fn(async (projectId: number) => ({ projectId, overallRiskScore: "42" })),
-  getProjectRiskPredictions: vi.fn(async () => [{ id: 1 }]),
-  getRecentRiskPredictions: vi.fn(async () => [{ id: 1 }]),
+  getProjectRiskPredictions: vi.fn(async () => [{ id: testId(1) }]),
+  getRecentRiskPredictions: vi.fn(async () => [{ id: testId(1) }]),
 }));
 const dbMock = vi.hoisted(() => ({
-  execute: vi.fn(async () => ({ rows: [{ projectId: 10, score: "42", level: "medium" }] })),
+  execute: vi.fn(async () => ({ rows: [{ projectId: testId(10), score: "42", level: "medium" }] })),
 }));
 const projectAccess = vi.hoisted(() => vi.fn(async () => state.canOpen));
 
@@ -75,12 +76,12 @@ describe("GET /api/risk/r-index", () => {
     state.user = { id: "u-se", role: "Engineer", email: "se@example.com" };
     const res = await fetch(`${baseUrl}/api/risk/r-index`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual([{ projectId: 10, score: "42", level: "medium" }]);
+    expect(await res.json()).toEqual([{ projectId: testId(10), score: "42", level: "medium" }]);
   });
 });
 
 describe("per-project risk routes", () => {
-  const routes = ["/api/projects/10/risk-prediction", "/api/risk/predictions/10"];
+  const routes = [`/api/projects/${testId(10)}/risk-prediction`, `/api/risk/predictions/${testId(10)}`];
 
   it.each(routes)("%s refuses an outside user", async (route) => {
     state.user = { id: "u-p", role: "Partner", email: "p@example.com" };
@@ -94,7 +95,7 @@ describe("per-project risk routes", () => {
     state.canOpen = false;
     const res = await fetch(`${baseUrl}${route}`);
     expect(res.status).toBe(404);
-    expect(projectAccess).toHaveBeenCalledWith("u-sales", "Sales", "s@example.com", 10);
+    expect(projectAccess).toHaveBeenCalledWith("u-sales", "Sales", "s@example.com", testId(10));
     expect(storageMock.getLatestRiskPrediction).not.toHaveBeenCalled();
     expect(storageMock.getProjectRiskPredictions).not.toHaveBeenCalled();
   });
@@ -108,7 +109,7 @@ describe("per-project risk routes", () => {
   it("refuses to run an analysis on a project the staff member cannot open", async () => {
     state.user = { id: "u-sales", role: "Sales", email: "s@example.com" };
     state.canOpen = false;
-    const res = await fetch(`${baseUrl}/api/projects/10/analyze-risk`, { method: "POST" });
+    const res = await fetch(`${baseUrl}/api/projects/${testId(10)}/analyze-risk`, { method: "POST" });
     expect(res.status).toBe(404);
     expect(storageMock.getProjectById).not.toHaveBeenCalled();
   });

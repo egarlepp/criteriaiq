@@ -1,11 +1,11 @@
 import {
   pgTable,
   text,
+  uuid,
   varchar,
   timestamp,
   jsonb,
   index,
-  serial,
   boolean,
   integer,
   decimal,
@@ -27,7 +27,7 @@ import { customers } from "./customers";
 // (shared/value-journey.ts). agreement_gate marks the one stage that waits
 // for the customer to agree to the success criteria. Migration 129.
 export const journeyStages = pgTable("journey_stages", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
   iconName: varchar("icon_name", { length: 100 }).notNull().default("Circle"),
@@ -41,14 +41,14 @@ export const journeyStages = pgTable("journey_stages", {
 export const mapPhases = pgTable(
   "map_phases",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     orderIndex: integer("order_index").notNull().default(0),
-    stageId: integer("stage_id").references(() => journeyStages.id, { onDelete: "set null" }),
+    stageId: uuid("stage_id").references(() => journeyStages.id, { onDelete: "set null" }),
     status: varchar("status", { length: 50 }).default("not_started").notNull(),
     teamOwned: varchar("team_owned", { length: 100 }).default("N/A"),
     assignedToCustomerUserId: varchar(
@@ -60,7 +60,7 @@ export const mapPhases = pgTable(
     ),
     // Internal team that owns the item (Admin › Team & People › Teams).
     // Responsibility only: it never grants access to the project.
-    assignedToTeamId: integer("assigned_to_team_id").references(() => teams.id, {
+    assignedToTeamId: uuid("assigned_to_team_id").references(() => teams.id, {
       onDelete: "set null",
     }),
     startDate: timestamp("start_date"),
@@ -82,11 +82,11 @@ export const mapPhases = pgTable(
 export const mapSteps = pgTable(
   "map_steps",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
-    phaseId: integer("phase_id")
+    phaseId: uuid("phase_id")
       .references(() => mapPhases.id, { onDelete: "cascade" })
       .notNull(),
     name: varchar("name", { length: 255 }).notNull(),
@@ -103,7 +103,7 @@ export const mapSteps = pgTable(
     ),
     // Internal team that owns the item (Admin › Team & People › Teams).
     // Responsibility only: it never grants access to the project.
-    assignedToTeamId: integer("assigned_to_team_id").references(() => teams.id, {
+    assignedToTeamId: uuid("assigned_to_team_id").references(() => teams.id, {
       onDelete: "set null",
     }),
     startDate: timestamp("start_date"),
@@ -127,14 +127,14 @@ export const mapSteps = pgTable(
 export const mapTasks = pgTable(
   "map_tasks",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
-    phaseId: integer("phase_id")
+    phaseId: uuid("phase_id")
       .references(() => mapPhases.id, { onDelete: "cascade" })
       .notNull(),
-    stepId: integer("step_id")
+    stepId: uuid("step_id")
       .references(() => mapSteps.id, { onDelete: "cascade" })
       .notNull(),
     name: varchar("name", { length: 255 }).notNull(),
@@ -151,14 +151,14 @@ export const mapTasks = pgTable(
     ),
     // Internal team that owns the item (Admin › Team & People › Teams).
     // Responsibility only: it never grants access to the project.
-    assignedToTeamId: integer("assigned_to_team_id").references(() => teams.id, {
+    assignedToTeamId: uuid("assigned_to_team_id").references(() => teams.id, {
       onDelete: "set null",
     }),
     startDate: timestamp("start_date"),
     dueDate: timestamp("due_date"),
     completedDate: timestamp("completed_date"),
     sendExternalEmails: boolean("send_external_emails").default(true).notNull(),
-    dependsOnTaskId: integer("depends_on_task_id").references(
+    dependsOnTaskId: uuid("depends_on_task_id").references(
       (): AnyPgColumn => mapTasks.id,
     ),
     isDemo: boolean("is_demo").default(false).notNull(),
@@ -181,12 +181,12 @@ export const mapTasks = pgTable(
 export const mapLinks = pgTable(
   "map_links",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     entityType: varchar("entity_type", { length: 50 }).notNull(),
-    entityId: integer("entity_id").notNull(),
+    entityId: uuid("entity_id").notNull(),
     targetType: varchar("target_type", { length: 50 }).notNull(),
     targetIdOrUrl: text("target_id_or_url").notNull(),
     label: varchar("label", { length: 255 }),
@@ -203,7 +203,7 @@ export const mapLinks = pgTable(
 export const mapTemplates = pgTable(
   "map_templates",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     icon: varchar("icon", { length: 100 }),
@@ -212,7 +212,7 @@ export const mapTemplates = pgTable(
       .default("private")
       .notNull(),
     solutionIds: jsonb("solution_ids"),
-    customerId: integer("customer_id").references(() => customers.id),
+    customerId: uuid("customer_id").references(() => customers.id),
     // Soft ref to users.id (FK dropped in migration 036). Nullable so
     // platform-owned templates (e.g. the canonical "Standard Technical
     // Validation" seed) can be represented as `NULL` rather than a fake
@@ -239,17 +239,17 @@ export const mapTemplates = pgTable(
 export const mapTemplatePhases = pgTable(
   "map_template_phases",
   {
-    id: serial("id").primaryKey(),
-    templateId: integer("template_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: uuid("template_id")
       .references(() => mapTemplates.id, { onDelete: "cascade" })
       .notNull(),
     localKey: varchar("local_key", { length: 100 })
       .notNull()
-      .default(sql`'phase_' || currval('map_template_phases_id_seq')::text`),
+      .default(sql`'phase_' || gen_random_uuid()::text`),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     orderIndex: integer("order_index").notNull().default(0),
-    stageId: integer("stage_id").references(() => journeyStages.id, { onDelete: "set null" }),
+    stageId: uuid("stage_id").references(() => journeyStages.id, { onDelete: "set null" }),
     expectedDays: integer("expected_days").default(0),
     sendExternalEmails: boolean("send_external_emails").default(true).notNull(),
     defaultStartOffsetDays: integer("default_start_offset_days").default(0),
@@ -270,14 +270,14 @@ export const mapTemplatePhases = pgTable(
 export const mapTemplateSteps = pgTable(
   "map_template_steps",
   {
-    id: serial("id").primaryKey(),
-    templateId: integer("template_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: uuid("template_id")
       .references(() => mapTemplates.id, { onDelete: "cascade" })
       .notNull(),
     phaseLocalKey: varchar("phase_local_key", { length: 100 }).notNull(),
     localKey: varchar("local_key", { length: 100 })
       .notNull()
-      .default(sql`'step_' || currval('map_template_steps_id_seq')::text`),
+      .default(sql`'step_' || gen_random_uuid()::text`),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     orderIndex: integer("order_index").notNull().default(0),
@@ -310,8 +310,8 @@ export const mapTemplateSteps = pgTable(
 export const mapTemplateTasks = pgTable(
   "map_template_tasks",
   {
-    id: serial("id").primaryKey(),
-    templateId: integer("template_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: uuid("template_id")
       .references(() => mapTemplates.id, { onDelete: "cascade" })
       .notNull(),
     phaseLocalKey: varchar("phase_local_key", { length: 100 }).notNull(),
@@ -356,11 +356,11 @@ export const mapTemplateTasks = pgTable(
 export const mapTemplateApplications = pgTable(
   "map_template_applications",
   {
-    id: serial("id").primaryKey(),
-    templateId: integer("template_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: uuid("template_id")
       .references(() => mapTemplates.id, { onDelete: "cascade" })
       .notNull(),
-    projectId: integer("project_id")
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     appliedAt: timestamp("applied_at").defaultNow(),
@@ -378,8 +378,8 @@ export const mapTemplateApplications = pgTable(
 export const projectMaps = pgTable(
   "project_maps",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull()
       .unique(),
@@ -397,8 +397,8 @@ export const projectMaps = pgTable(
 export const mapAutomationConfig = pgTable(
   "map_automation_config",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .unique(),
     autoCompleteStepsEnabled: boolean("auto_complete_steps_enabled")
@@ -521,12 +521,12 @@ export const mapAutomationConfig = pgTable(
 export const mapAssignmentOverrides = pgTable(
   "map_assignment_overrides",
   {
-    id: serial("id").primaryKey(),
-    projectId: integer("project_id")
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
       .references(() => projects.id, { onDelete: "cascade" })
       .notNull(),
     entityType: varchar("entity_type", { length: 50 }).notNull(),
-    entityId: integer("entity_id").notNull(),
+    entityId: uuid("entity_id").notNull(),
     fieldName: varchar("field_name", { length: 100 }).notNull(),
     overriddenAt: timestamp("overridden_at").defaultNow(),
     overriddenByUserId: varchar("overridden_by_user_id").references(
@@ -586,13 +586,13 @@ export const insertMapTaskSchema = createInsertSchema(mapTasks)
 export const outlookMapEvents = pgTable(
   "outlook_map_events",
   {
-    id: serial("id").primaryKey(),
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: varchar("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     itemType: varchar("item_type", { length: 8 }).notNull(),
-    itemId: integer("item_id").notNull(),
-    projectId: integer("project_id")
+    itemId: uuid("item_id").notNull(),
+    projectId: uuid("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     graphEventId: text("graph_event_id").notNull(),
@@ -765,7 +765,7 @@ export type MapProgressData = {
   projectPercent: number;
   phasePercent: number;
   phases: Array<{
-    id: number;
+    id: string;
     name: string;
     progress: number;
     stepCount: number;
@@ -775,11 +775,11 @@ export type MapProgressData = {
 };
 
 export type MapNotificationContext = {
-  project: { id: number; name: string; url: string; code?: string };
-  phase?: { id: number; name: string; url: string };
-  step?: { id: number; name: string; url: string; status: string };
+  project: { id: string; name: string; url: string; code?: string };
+  phase?: { id: string; name: string; url: string };
+  step?: { id: string; name: string; url: string; status: string };
   task?: {
-    id: number;
+    id: string;
     title: string;
     url: string;
     status: string;

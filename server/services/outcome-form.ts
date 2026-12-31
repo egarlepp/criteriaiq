@@ -8,7 +8,7 @@ import { buildOutcomeSnapshot } from "../lib/outcome-snapshot";
 import { buildDraftPrompt, parseDraft, type DraftOutcomeType } from "../lib/outcome-ai-draft";
 
 /** The project as it is now, as a close snapshot. Null when the project is gone. */
-export async function takeOutcomeSnapshot(projectId: number, now = new Date()): Promise<OutcomeSnapshot | null> {
+export async function takeOutcomeSnapshot(projectId: string, now = new Date()): Promise<OutcomeSnapshot | null> {
   const input = await storage.getOutcomeSnapshotInput(projectId);
   return input ? buildOutcomeSnapshot(input, now) : null;
 }
@@ -18,7 +18,7 @@ export async function takeOutcomeSnapshot(projectId: number, now = new Date()): 
  * was detected, else one taken now (a project recorded before it closed, or
  * closed before snapshots existed).
  */
-export async function snapshotForOutcome(projectId: number): Promise<OutcomeSnapshot | null> {
+export async function snapshotForOutcome(projectId: string): Promise<OutcomeSnapshot | null> {
   const request = await storage.getOutcomeRequest(projectId);
   return request?.snapshot ?? (await takeOutcomeSnapshot(projectId));
 }
@@ -40,7 +40,7 @@ async function activeReasonCodes(outcomeType: DraftOutcomeType): Promise<Array<{
  * criteria, gaps and competitors. One AI call; nothing is stored.
  */
 export async function draftOutcomeWithAi(
-  projectId: number,
+  projectId: string,
   outcomeType: DraftOutcomeType,
   language: string,
 ): Promise<AiDraftResponse | null> {

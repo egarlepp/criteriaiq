@@ -13,8 +13,8 @@ import { teamsForUser, type TeamSummary } from "@shared/teams";
 export const NO_TEAM_FILTER = "none";
 
 export interface UserTeamsDraft {
-  teamIds: number[];
-  defaultTeamId: number | null;
+  teamIds: string[];
+  defaultTeamId: string | null;
 }
 
 export const EMPTY_USER_TEAMS: UserTeamsDraft = { teamIds: [], defaultTeamId: null };
@@ -26,8 +26,8 @@ export function userTeamsDraft(teams: readonly TeamSummary[], userId: string): U
 }
 
 export function sameUserTeams(a: UserTeamsDraft, b: UserTeamsDraft): boolean {
-  const x = [...a.teamIds].sort((m, n) => m - n);
-  const y = [...b.teamIds].sort((m, n) => m - n);
+  const x = [...a.teamIds].sort();
+  const y = [...b.teamIds].sort();
   return a.defaultTeamId === b.defaultTeamId && x.length === y.length && x.every((id, i) => id === y[i]);
 }
 
@@ -124,7 +124,7 @@ export function UserTeamsPicker({
     return <p className="text-sm text-muted-foreground">{t("teams.users.noTeamsYet")}</p>;
   }
 
-  const toggle = (teamId: number, checked: boolean) => {
+  const toggle = (teamId: string, checked: boolean) => {
     const teamIds = checked ? [...value.teamIds, teamId] : value.teamIds.filter((id) => id !== teamId);
     let defaultTeamId = value.defaultTeamId;
     if (defaultTeamId !== null && !teamIds.includes(defaultTeamId)) defaultTeamId = null;
@@ -157,7 +157,7 @@ export function UserTeamsPicker({
           <Label>{t("teams.users.defaultTeam")}</Label>
           <Select
             value={value.defaultTeamId === null ? undefined : String(value.defaultTeamId)}
-            onValueChange={(v) => onChange({ ...value, defaultTeamId: Number(v) })}
+            onValueChange={(v) => onChange({ ...value, defaultTeamId: v })}
           >
             <SelectTrigger>
               <SelectValue placeholder={t("teams.users.defaultTeam")} />

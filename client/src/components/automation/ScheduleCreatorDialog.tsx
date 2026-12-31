@@ -295,7 +295,7 @@ export function ScheduleCreatorDialog({
       };
       
       if (actionType === 'email_digest' && actionConfig.ruleId) {
-        payload.ruleId = parseInt(actionConfig.ruleId);
+        payload.ruleId = actionConfig.ruleId;
       }
       
       await apiRequest('POST', '/api/email-automation/schedules', payload);
@@ -550,10 +550,10 @@ export function ScheduleCreatorDialog({
                 <Select
                   value={actionConfig.rulesetId?.toString() || ''}
                   onValueChange={(val) => {
-                    const ruleset = assessmentRulesets.find((r: any) => r.id === parseInt(val));
+                    const ruleset = assessmentRulesets.find((r: any) => r.id === val);
                     setActionConfig({ 
                       ...actionConfig, 
-                      rulesetId: parseInt(val),
+                      rulesetId: val,
                       rulesetName: ruleset?.name || 'Unknown'
                     });
                   }}
@@ -631,7 +631,7 @@ export function ScheduleCreatorDialog({
                           onClick={() => {
                             const current = actionConfig.projectIds || [];
                             const updated = isSelected
-                              ? current.filter((id: number) => id !== project.id)
+                              ? current.filter((id: string) => id !== project.id)
                               : [...current, project.id];
                             setActionConfig({ ...actionConfig, projectIds: updated });
                           }}
@@ -730,7 +730,7 @@ export function ScheduleCreatorDialog({
                             onClick={() => {
                               const current = actionConfig.configIds || [];
                               const updated = isSelected
-                                ? current.filter((id: number) => id !== config.id)
+                                ? current.filter((id: string) => id !== config.id)
                                 : [...current, config.id];
                               setActionConfig({ ...actionConfig, configIds: updated });
                             }}

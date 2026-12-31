@@ -3,6 +3,7 @@
 // GET /api/files/<key> serves a file only to someone who may see the account
 // or document it belongs to; shared pictures load for every signed-in user.
 
+import { testId } from "../../../test/ids";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import fs from "node:fs";
@@ -19,16 +20,16 @@ const state = vi.hoisted(() => ({ user: null as SessionUser | null, documents: [
 vi.mock("../../storage", () => ({
   storage: {
     getAllCustomersIncludingInactive: async () => [
-      { id: 7, contactUsers: [{ userId: "buyer-7" }] },
-      { id: 8, contactUsers: [{ userId: "buyer-8" }] },
+      { id: testId(7), contactUsers: [{ userId: "buyer-7" }] },
+      { id: testId(8), contactUsers: [{ userId: "buyer-8" }] },
     ],
     getUserAccounts: async () => [],
     getProjectIdsWithHiddenArtifacts: async () => [],
     getProjectAccessRows: async () => [],
     getUser: async () => undefined,
     // A partner who was given one project of account 7.
-    getAccessibleCustomerIds: async (userId: string) => (userId === "partner" ? [7] : []),
-    getAccountIdsByLogoKey: async (key: string) => (key === "accounts/logos/seven.png" ? [7] : []),
+    getAccessibleCustomerIds: async (userId: string) => (userId === "partner" ? [testId(7)] : []),
+    getAccountIdsByLogoKey: async (key: string) => (key === "accounts/logos/seven.png" ? [testId(7)] : []),
     getDocumentsByObjectKey: async (key: string) => state.documents.filter((d) => d.gcsPath === key),
   },
 }));
@@ -56,10 +57,10 @@ const FILES = [
   "system/flight-deck/banner.png",
   "system/solution-icons/My Icon.png",
   "accounts/logos/seven.png",
-  "accounts/7/logo/new.png",
-  "accounts/7/documents/plan.pdf",
-  "accounts/7/documents/orphan.pdf",
-  "accounts/7/support-attachments/log.txt",
+  `accounts/${testId(7)}/logo/new.png`,
+  `accounts/${testId(7)}/documents/plan.pdf`,
+  `accounts/${testId(7)}/documents/orphan.pdf`,
+  `accounts/${testId(7)}/support-attachments/log.txt`,
   "system/documents/staff/datasheet.pdf",
   "system/documents/staff/battlecard.pdf",
   "system/documents/staff/deleted.pdf",
@@ -105,7 +106,7 @@ afterAll(async () => {
 beforeEach(() => {
   state.user = null;
   state.documents = [
-    { gcsPath: "accounts/7/documents/plan.pdf", customerId: 7, accountIds: [7] },
+    { gcsPath: `accounts/${testId(7)}/documents/plan.pdf`, customerId: testId(7), accountIds: [testId(7)] },
     { gcsPath: "system/documents/staff/datasheet.pdf", accountIds: [], documentType: "Datasheet" },
     { gcsPath: "system/documents/staff/battlecard.pdf", accountIds: [], documentType: "Battlecard" },
     { gcsPath: "system/documents/staff/deleted.pdf", accountIds: [], deletedAt: new Date() },
@@ -128,7 +129,7 @@ describe("GET /api/files/<key>", () => {
     for (const user of [BUYER_7, BUYER_8, PARTNER, STAFF]) expect(await open(user, key)).toBe(200);
   });
 
-  it.each(["accounts/logos/seven.png", "accounts/7/logo/new.png"])("shows the logo %s to its account, its project members and staff", async (key) => {
+  it.each(["accounts/logos/seven.png", `accounts/${testId(7)}/logo/new.png`])("shows the logo %s to its account, its project members and staff", async (key) => {
     expect(await open(BUYER_7, key)).toBe(200);
     expect(await open(PARTNER, key)).toBe(200);
     expect(await open(STAFF, key)).toBe(200);
@@ -136,23 +137,23 @@ describe("GET /api/files/<key>", () => {
   });
 
   it("serves a document by the library's rule", async () => {
-    expect(await open(BUYER_7, "accounts/7/documents/plan.pdf")).toBe(200);
-    expect(await open(STAFF, "accounts/7/documents/plan.pdf")).toBe(200);
-    expect(await open(BUYER_8, "accounts/7/documents/plan.pdf")).toBe(404);
+    expect(await open(BUYER_7, `accounts/${testId(7)}/documents/plan.pdf`)).toBe(200);
+    expect(await open(STAFF, `accounts/${testId(7)}/documents/plan.pdf`)).toBe(200);
+    expect(await open(BUYER_8, `accounts/${testId(7)}/documents/plan.pdf`)).toBe(404);
     expect(await open(BUYER_8, "system/documents/staff/datasheet.pdf")).toBe(200);
     expect(await open(BUYER_8, "system/documents/staff/battlecard.pdf")).toBe(404);
     expect(await open(STAFF, "system/documents/staff/battlecard.pdf")).toBe(200);
   });
 
   it("follows the document when it is moved to another account", async () => {
-    state.documents = [{ gcsPath: "accounts/7/documents/plan.pdf", accountIds: [8] }];
-    expect(await open(BUYER_7, "accounts/7/documents/plan.pdf")).toBe(404);
-    expect(await open(BUYER_8, "accounts/7/documents/plan.pdf")).toBe(200);
+    state.documents = [{ gcsPath: `accounts/${testId(7)}/documents/plan.pdf`, accountIds: [testId(8)] }];
+    expect(await open(BUYER_7, `accounts/${testId(7)}/documents/plan.pdf`)).toBe(404);
+    expect(await open(BUYER_8, `accounts/${testId(7)}/documents/plan.pdf`)).toBe(200);
   });
 
   it("serves support attachments to their account, or to staff when they have none", async () => {
-    expect(await open(BUYER_7, "accounts/7/support-attachments/log.txt")).toBe(200);
-    expect(await open(BUYER_8, "accounts/7/support-attachments/log.txt")).toBe(404);
+    expect(await open(BUYER_7, `accounts/${testId(7)}/support-attachments/log.txt`)).toBe(200);
+    expect(await open(BUYER_8, `accounts/${testId(7)}/support-attachments/log.txt`)).toBe(404);
     expect(await open(STAFF, "system/support-attachments/log.txt")).toBe(200);
     expect(await open(BUYER_7, "system/support-attachments/log.txt")).toBe(404);
   });
@@ -164,20 +165,20 @@ describe("GET /api/files/<key>", () => {
   });
 
   it("refuses deleted, unlinked and unknown files for everyone", async () => {
-    for (const key of ["system/documents/staff/deleted.pdf", "accounts/7/documents/orphan.pdf", "other/file.txt"]) {
+    for (const key of ["system/documents/staff/deleted.pdf", `accounts/${testId(7)}/documents/orphan.pdf`, "other/file.txt"]) {
       expect(await open(STAFF, key), key).toBe(404);
     }
   });
 
   it("refuses other spellings of a path", async () => {
     for (const key of [
-      "system/branding/login_logo/../../../accounts/7/documents/plan.pdf",
-      "system/branding/../../accounts/7/documents/plan.pdf",
-      "system//branding/../../accounts/7/documents/plan.pdf",
+      `system/branding/login_logo/../../../accounts/${testId(7)}/documents/plan.pdf`,
+      `system/branding/../../accounts/${testId(7)}/documents/plan.pdf`,
+      `system//branding/../../accounts/${testId(7)}/documents/plan.pdf`,
       "accounts/./7/documents/plan.pdf",
       "accounts//7/documents/plan.pdf",
       "system/branding/..\\..\\accounts\\7\\documents\\plan.pdf",
-      "system/branding/%2e%2e/%2e%2e/accounts/7/documents/plan.pdf",
+      `system/branding/%2e%2e/%2e%2e/accounts/${testId(7)}/documents/plan.pdf`,
     ]) {
       expect(await open(BUYER_8, key), key).toBe(404);
       expect(await open(null, key), key).toBe(401);
@@ -187,7 +188,7 @@ describe("GET /api/files/<key>", () => {
   it("accepts slashes written plainly in the URL", async () => {
     state.user = BUYER_8;
     expect((await fetch(`${baseUrl}/api/files/system/solution-icons/My%20Icon.png`)).status).toBe(200);
-    expect((await fetch(`${baseUrl}/api/files/accounts/7/documents/plan.pdf`)).status).toBe(404);
+    expect((await fetch(`${baseUrl}/api/files/accounts/${testId(7)}/documents/plan.pdf`)).status).toBe(404);
   });
 });
 

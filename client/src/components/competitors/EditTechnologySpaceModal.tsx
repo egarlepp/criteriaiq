@@ -17,7 +17,7 @@ import { Orbit, X } from "lucide-react";
 import { ColorPicker } from "@/components/ui/color-picker";
 
 interface TechnologySpace {
-  id: number;
+  id: string;
   code: string;
   name: string;
   description?: string;

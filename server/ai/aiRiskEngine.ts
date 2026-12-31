@@ -105,7 +105,7 @@ export class AIRiskEngine {
     }
   }
 
-  async analyzeProject(project: PocWithRelations, rulesetId?: number): Promise<RiskAnalysisResult> {
+  async analyzeProject(project: PocWithRelations, rulesetId?: string): Promise<RiskAnalysisResult> {
     try {
       const rawCriteria = rulesetId 
         ? await storage.getRulesetCriteria(rulesetId)
@@ -186,10 +186,10 @@ export class AIRiskEngine {
     }
   }
 
-  async analyzeMultipleProjects(projects: PocWithRelations[], rulesetId?: number): Promise<{
+  async analyzeMultipleProjects(projects: PocWithRelations[], rulesetId?: string): Promise<{
     success: number;
     failed: number;
-    results: Array<{ projectId: number; success: boolean; error?: string }>;
+    results: Array<{ projectId: string; success: boolean; error?: string }>;
   }> {
     const results = [];
     let success = 0;
@@ -215,7 +215,7 @@ export class AIRiskEngine {
     return { success, failed, results };
   }
 
-  private async savePrediction(projectId: number, analysis: RiskAnalysisResult, rulesetId?: number): Promise<void> {
+  private async savePrediction(projectId: string, analysis: RiskAnalysisResult, rulesetId?: string): Promise<void> {
     const predictionData = {
       projectId,
       rulesetId: rulesetId || null,

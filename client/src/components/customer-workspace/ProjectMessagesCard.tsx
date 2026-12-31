@@ -8,7 +8,7 @@ import { BentoCard } from "./BentoTiles";
 import { ProjectMessageThread } from "./ProjectMessageThread";
 
 interface ProjectMessagesCardProps {
-  projectId: number;
+  projectId: string;
   /** The signed-in user is a Customer, Partner or Guest. */
   isExternalViewer: boolean;
   /** Account name, for the side labels ("Acme" vs "Project team"). */

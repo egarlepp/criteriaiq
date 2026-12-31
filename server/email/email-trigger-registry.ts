@@ -265,7 +265,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     description: "Triggered when a project is assigned to an engineer",
     metadataSchema: {
       role: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       assignedBy: "string",
       assignedTo: "string",
@@ -281,7 +281,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     description: "Triggered when a project deadline is approaching",
     metadataSchema: {
       deadline: "ISO8601 datetime",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       projectName: "string",
       daysRemaining: "number"
@@ -309,7 +309,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a project is marked as completed",
     metadataSchema: {
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       completedBy: "string",
       projectName: "string",
@@ -373,10 +373,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP phase is started",
     metadataSchema: {
-      mapId: "number",
-      phaseId: "number",
+      mapId: "string",
+      phaseId: "string",
       phaseName: "string",
-      projectId: "number",
+      projectId: "string",
       startedBy: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -389,10 +389,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP phase is completed",
     metadataSchema: {
-      mapId: "number",
-      phaseId: "number",
+      mapId: "string",
+      phaseId: "string",
       phaseName: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       completedBy: "string"
     }
@@ -452,8 +452,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
       phaseId: "string",
       phaseName: "string",
       projectId: "string",
-      assignedTeamId: "number",
-      previousTeamId: "number"
+      assignedTeamId: "string",
+      previousTeamId: "string"
     }
   },
   {
@@ -495,11 +495,11 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP step is started",
     metadataSchema: {
-      mapId: "number",
-      stepId: "number",
-      phaseId: "number",
+      mapId: "string",
+      stepId: "string",
+      phaseId: "string",
       stepName: "string",
-      projectId: "number",
+      projectId: "string",
       startedBy: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -512,11 +512,11 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP step is completed",
     metadataSchema: {
-      mapId: "number",
-      stepId: "number",
-      phaseId: "number",
+      mapId: "string",
+      stepId: "string",
+      phaseId: "string",
       stepName: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       completedBy: "string"
     }
@@ -580,8 +580,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
       stepId: "string",
       stepName: "string",
       projectId: "string",
-      assignedTeamId: "number",
-      previousTeamId: "number"
+      assignedTeamId: "string",
+      previousTeamId: "string"
     }
   },
   {
@@ -623,10 +623,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP task is assigned to a user",
     metadataSchema: {
-      mapId: "number",
-      taskId: "number",
+      mapId: "string",
+      taskId: "string",
       taskName: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       assignedBy: "string",
       assignedTo: "string"
@@ -640,10 +640,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP task is completed",
     metadataSchema: {
-      mapId: "number",
-      taskId: "number",
+      mapId: "string",
+      taskId: "string",
       taskName: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       completedBy: "string"
     }
@@ -656,11 +656,11 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a MAP task becomes overdue",
     metadataSchema: {
-      mapId: "number",
-      taskId: "number",
+      mapId: "string",
+      taskId: "string",
       dueDate: "ISO8601 datetime",
       taskName: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       assignedTo: "string"
     }
@@ -723,8 +723,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
       taskId: "string",
       taskName: "string",
       projectId: "string",
-      assignedTeamId: "number",
-      previousTeamId: "number"
+      assignedTeamId: "string",
+      previousTeamId: "string"
     }
   },
   {
@@ -766,10 +766,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when the overall MAP status changes",
     metadataSchema: {
-      mapId: "number",
+      mapId: "string",
       changedBy: "string",
       newStatus: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       previousStatus: "string"
     }
@@ -787,8 +787,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     description: "Triggered when a comment is added to a project",
     metadataSchema: {
       authorId: "string",
-      commentId: "number",
-      projectId: "number",
+      commentId: "string",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       commentText: "string"
     }
@@ -802,7 +802,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     description: "Triggered when a user is mentioned in a comment or note",
     metadataSchema: {
       context: "string",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       mentionedBy: "string",
       mentionedUserId: "string"
@@ -816,10 +816,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a file is uploaded to a project",
     metadataSchema: {
-      fileId: "number",
+      fileId: "string",
       fileName: "string",
       fileSize: "number",
-      projectId: "number",
+      projectId: "string",
       timestamp: "ISO8601 datetime",
       uploadedBy: "string"
     }
@@ -994,7 +994,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a report is generated",
     metadataSchema: {
-      reportId: "number",
+      reportId: "string",
       timestamp: "ISO8601 datetime",
       reportType: "string",
       generatedBy: "string"
@@ -1008,7 +1008,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a report is shared with users",
     metadataSchema: {
-      reportId: "number",
+      reportId: "string",
       sharedBy: "string",
       timestamp: "ISO8601 datetime",
       sharedWith: "array"
@@ -1138,7 +1138,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a system announcement is published",
     metadataSchema: {
-      announcementId: "number",
+      announcementId: "string",
       title: "string",
       severity: "string",
       targetRoles: "array",
@@ -1163,7 +1163,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a Salesforce sync run completes successfully",
     metadataSchema: {
-      syncRunId: "number",
+      syncRunId: "string",
       syncType: "string",
       entity: "string",
       recordsProcessed: "number",
@@ -1182,7 +1182,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a Salesforce sync run fails with errors",
     metadataSchema: {
-      syncRunId: "number",
+      syncRunId: "string",
       syncType: "string",
       entity: "string",
       errorMessage: "string",
@@ -1233,7 +1233,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a workflow automation pushes an update to Salesforce",
     metadataSchema: {
-      ruleId: "number",
+      ruleId: "string",
       ruleName: "string",
       objectType: "string",
       salesforceId: "string",
@@ -1250,7 +1250,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a workflow Salesforce update action fails",
     metadataSchema: {
-      ruleId: "number",
+      ruleId: "string",
       ruleName: "string",
       objectType: "string",
       salesforceId: "string",
@@ -1284,7 +1284,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when an admin creates, updates, or deletes a field mapping",
     metadataSchema: {
-      mappingId: "number",
+      mappingId: "string",
       action: "string",
       entity: "string",
       cqiField: "string",
@@ -1306,12 +1306,12 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a webhook is successfully delivered to the endpoint",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       endpointUrl: "string",
       httpStatus: "number",
       responseTime: "number",
-      ruleId: "number",
+      ruleId: "string",
       projectId: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -1324,14 +1324,14 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a webhook delivery attempt fails",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       endpointUrl: "string",
       httpStatus: "number",
       errorMessage: "string",
       retryAttempt: "number",
       maxRetries: "number",
-      ruleId: "number",
+      ruleId: "string",
       projectId: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -1344,14 +1344,14 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when all webhook retry attempts have been exhausted",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       endpointUrl: "string",
       totalAttempts: "number",
       lastErrorMessage: "string",
       firstAttemptAt: "ISO8601 datetime",
       lastAttemptAt: "ISO8601 datetime",
-      ruleId: "number",
+      ruleId: "string",
       projectId: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -1364,12 +1364,12 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a webhook endpoint is unreachable (network/DNS failure)",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       endpointUrl: "string",
       errorType: "string",
       errorMessage: "string",
-      ruleId: "number",
+      ruleId: "string",
       timestamp: "ISO8601 datetime"
     }
   },
@@ -1381,12 +1381,12 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a webhook endpoint returns an error response (4xx/5xx)",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       endpointUrl: "string",
       httpStatus: "number",
       responseBody: "string",
-      ruleId: "number",
+      ruleId: "string",
       projectId: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -1399,7 +1399,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a new webhook configuration is created",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       webhookType: "string",
       endpointUrl: "string",
@@ -1415,7 +1415,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a webhook configuration is modified",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       updatedFields: "array",
       updatedBy: "string",
@@ -1430,7 +1430,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a webhook is disabled or deactivated",
     metadataSchema: {
-      webhookId: "number",
+      webhookId: "string",
       webhookName: "string",
       disabledBy: "string",
       reason: "string",
@@ -1449,10 +1449,10 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a new AI assessment is created for a project",
     metadataSchema: {
-      assessmentId: "number",
-      projectId: "number",
+      assessmentId: "string",
+      projectId: "string",
       projectName: "string",
-      rulesetId: "number",
+      rulesetId: "string",
       createdBy: "string",
       timestamp: "ISO8601 datetime"
     }
@@ -1465,8 +1465,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when an AI assessment scoring is completed",
     metadataSchema: {
-      assessmentId: "number",
-      projectId: "number",
+      assessmentId: "string",
+      projectId: "string",
       projectName: "string",
       overallScore: "number",
       riskLevel: "string",
@@ -1481,8 +1481,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when an AI assessment fails due to provider error or timeout",
     metadataSchema: {
-      assessmentId: "number",
-      projectId: "number",
+      assessmentId: "string",
+      projectId: "string",
       errorMessage: "string",
       provider: "string",
       timestamp: "ISO8601 datetime"
@@ -1496,7 +1496,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when an AI provider is configured or updated",
     metadataSchema: {
-      providerId: "number",
+      providerId: "string",
       providerName: "string",
       model: "string",
       configuredBy: "string",
@@ -1511,7 +1511,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when an AI provider returns an error during API call",
     metadataSchema: {
-      providerId: "number",
+      providerId: "string",
       providerName: "string",
       errorCode: "string",
       errorMessage: "string",
@@ -1527,8 +1527,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when AI generates recommendations or predictions for a project",
     metadataSchema: {
-      assessmentId: "number",
-      projectId: "number",
+      assessmentId: "string",
+      projectId: "string",
       projectName: "string",
       recommendationType: "string",
       confidence: "number",
@@ -1547,8 +1547,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a new gap analysis is created for a project",
     metadataSchema: {
-      gapAnalysisId: "number",
-      projectId: "number",
+      gapAnalysisId: "string",
+      projectId: "string",
       projectName: "string",
       createdBy: "string",
       timestamp: "ISO8601 datetime"
@@ -1562,8 +1562,8 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a gap analysis is completed with findings",
     metadataSchema: {
-      gapAnalysisId: "number",
-      projectId: "number",
+      gapAnalysisId: "string",
+      projectId: "string",
       projectName: "string",
       totalGaps: "number",
       criticalGaps: "number",
@@ -1579,9 +1579,9 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when an identified gap is marked as resolved",
     metadataSchema: {
-      gapAnalysisId: "number",
-      gapId: "number",
-      projectId: "number",
+      gapAnalysisId: "string",
+      gapId: "string",
+      projectId: "string",
       gapTitle: "string",
       resolvedBy: "string",
       resolution: "string",
@@ -1600,7 +1600,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a project closure process is initiated",
     metadataSchema: {
-      projectId: "number",
+      projectId: "string",
       projectName: "string",
       initiatedBy: "string",
       closureType: "string",
@@ -1615,7 +1615,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a project closure is finalized with outcome recorded",
     metadataSchema: {
-      projectId: "number",
+      projectId: "string",
       projectName: "string",
       outcome: "string",
       closedBy: "string",
@@ -1631,7 +1631,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a project outcome intelligence record is saved",
     metadataSchema: {
-      projectId: "number",
+      projectId: "string",
       projectName: "string",
       outcomeType: "string",
       recordedBy: "string",
@@ -1651,7 +1651,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a documentation sync from GitHub completes successfully",
     metadataSchema: {
-      repositoryId: "number",
+      repositoryId: "string",
       repositoryName: "string",
       filesProcessed: "number",
       filesUpdated: "number",
@@ -1667,7 +1667,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a documentation sync fails due to errors",
     metadataSchema: {
-      repositoryId: "number",
+      repositoryId: "string",
       repositoryName: "string",
       errorMessage: "string",
       errorType: "string",
@@ -1682,7 +1682,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a new documentation repository is configured for syncing",
     metadataSchema: {
-      repositoryId: "number",
+      repositoryId: "string",
       repositoryName: "string",
       owner: "string",
       branch: "string",
@@ -1703,7 +1703,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     description: "Triggered when a project, customer, or user is archived (soft-deleted)",
     metadataSchema: {
       entityType: "string",
-      entityId: "number",
+      entityId: "string",
       entityName: "string",
       archivedBy: "string",
       reason: "string",
@@ -1719,7 +1719,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     description: "Triggered when an archived item is restored from the archive",
     metadataSchema: {
       entityType: "string",
-      entityId: "number",
+      entityId: "string",
       entityName: "string",
       restoredBy: "string",
       timestamp: "ISO8601 datetime"
@@ -1752,7 +1752,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a new compliance regulation is added to the system",
     metadataSchema: {
-      regulationId: "number",
+      regulationId: "string",
       regulationName: "string",
       category: "string",
       addedBy: "string",
@@ -1767,7 +1767,7 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a compliance regulation is updated or modified",
     metadataSchema: {
-      regulationId: "number",
+      regulationId: "string",
       regulationName: "string",
       updatedFields: "array",
       updatedBy: "string",
@@ -1782,9 +1782,9 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a project's compliance status changes",
     metadataSchema: {
-      projectId: "number",
+      projectId: "string",
       projectName: "string",
-      regulationId: "number",
+      regulationId: "string",
       oldStatus: "string",
       newStatus: "string",
       changedBy: "string",
@@ -1799,9 +1799,9 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a compliance review deadline is approaching",
     metadataSchema: {
-      regulationId: "number",
+      regulationId: "string",
       regulationName: "string",
-      projectId: "number",
+      projectId: "string",
       dueDate: "ISO8601 datetime",
       daysRemaining: "number",
       timestamp: "ISO8601 datetime"
@@ -1815,9 +1815,9 @@ export const SYSTEM_TRIGGERS: TriggerDefinition[] = [
     defaultEnabled: true,
     description: "Triggered when a compliance violation or non-conformity is detected",
     metadataSchema: {
-      regulationId: "number",
+      regulationId: "string",
       regulationName: "string",
-      projectId: "number",
+      projectId: "string",
       projectName: "string",
       severity: "string",
       description: "string",

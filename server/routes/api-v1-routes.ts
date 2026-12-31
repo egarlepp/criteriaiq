@@ -23,6 +23,7 @@
 //
 // Shape: shared/project-summary.ts (ProjectSummaryV1). Contract, versioning
 // rules and examples: docs/features/project-summary-api.md.
+import { isUuid } from "@shared/ids";
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { storage } from "../storage";
@@ -45,10 +46,8 @@ function sessionUser(req: Request): SessionUser {
   return (req as Request & { session: { user: SessionUser } }).session.user;
 }
 
-function parseId(raw: unknown): number | null {
-  if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+function parseId(raw: unknown): string | null {
+  return isUuid(raw) ? raw : null;
 }
 
 const personEmailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));

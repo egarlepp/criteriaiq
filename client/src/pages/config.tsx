@@ -135,7 +135,7 @@ function ConfigTabFallback() {
 const fallbackT = (key: string, defaultValue?: string) => defaultValue || key;
 
 interface StatusConfig {
-  id: number;
+  id: string;
   name: string;
   color: string;
   icon?: string;
@@ -172,7 +172,7 @@ interface User {
 }
 
 interface UserPermission {
-  id: number;
+  id: string;
   userId: string;
   section: string;
   permission: string;
@@ -181,7 +181,7 @@ interface UserPermission {
 }
 
 interface Role {
-  id: number;
+  id: string;
   name: string;
   displayName: string;
   description?: string;
@@ -194,8 +194,8 @@ interface Role {
 }
 
 interface RolePermission {
-  id: number;
-  roleId: number;
+  id: string;
+  roleId: string;
   section: string;
   permission: string;
   createdAt?: Date;
@@ -203,7 +203,7 @@ interface RolePermission {
 }
 
 interface ArchiveLogEntry {
-  id: number;
+  id: string;
   entityType: string;
   entityId: string;
   entityName: string;
@@ -237,7 +237,7 @@ const colorOptions = [
 
 // Shape of an audit-login row returned from the API and rendered in this section.
 interface AuditLogEntry {
-  id: number | string;
+  id: string;
   userId?: string | null;
   userEmail?: string | null;
   userAgent?: string | null;
@@ -749,7 +749,7 @@ function UserManagementTableSection({
   
   // Confirmation dialog states for deletions
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | string | null>(null);
   const [pendingDeleteType, setPendingDeleteType] = useState<"se" | "user" | null>(null);
 
   // Sorting state for users
@@ -1007,7 +1007,7 @@ function UserManagementTableSection({
     setIsEditDialogOpen(true);
   };
 
-  const handleDeleteSE = (id: number) => {
+  const handleDeleteSE = (id: string) => {
     setPendingDeleteId(id);
     setPendingDeleteType("se");
     setDeleteConfirmOpen(true);
@@ -1020,7 +1020,7 @@ function UserManagementTableSection({
   };
 
   const confirmDelete = () => {
-    if (pendingDeleteType === "se" && typeof pendingDeleteId === "number") {
+    if (pendingDeleteType === "se" && typeof pendingDeleteId === "string") {
       deleteSEMutation.mutate(String(pendingDeleteId));
     } else if (pendingDeleteType === "user" && typeof pendingDeleteId === "string") {
       deleteUserMutation.mutate(pendingDeleteId);
@@ -1526,7 +1526,7 @@ function UserManagementTableSection({
 
 
 interface EditingTagDraft {
-  id: number;
+  id: string;
   name: string;
   description?: string | null;
   color: string;
@@ -1643,7 +1643,7 @@ export default function ConfigPage() {
     name: "", 
     description: "", 
     icon: "Building2",
-    complianceRegulations: [] as number[],
+    complianceRegulations: [] as string[],
     allRegulationsApply: false 
   });
   const [isLoadingComplianceRegulations, setIsLoadingComplianceRegulations] = useState(false);
@@ -1665,13 +1665,13 @@ export default function ConfigPage() {
 
   // Confirmation dialog states for deletions
   const [deleteTagConfirmOpen, setDeleteTagConfirmOpen] = useState(false);
-  const [pendingDeleteTagId, setPendingDeleteTagId] = useState<number | null>(null);
+  const [pendingDeleteTagId, setPendingDeleteTagId] = useState<string | null>(null);
   const [deleteSystemTagConfirmOpen, setDeleteSystemTagConfirmOpen] = useState(false);
   const [pendingDeleteSystemTagName, setPendingDeleteSystemTagName] = useState<string | null>(null);
   const [deleteIndustryConfirmOpen, setDeleteIndustryConfirmOpen] = useState(false);
-  const [pendingDeleteIndustryId, setPendingDeleteIndustryId] = useState<number | null>(null);
+  const [pendingDeleteIndustryId, setPendingDeleteIndustryId] = useState<string | null>(null);
   const [deleteRoleConfirmOpen, setDeleteRoleConfirmOpen] = useState(false);
-  const [pendingDeleteRoleId, setPendingDeleteRoleId] = useState<number | null>(null);
+  const [pendingDeleteRoleId, setPendingDeleteRoleId] = useState<string | null>(null);
 
   // User approvals expandable card state
   const [approvalsExpanded, setApprovalsExpanded] = useState(false);
@@ -1924,7 +1924,7 @@ export default function ConfigPage() {
   });
 
   const deleteTagMutation = useMutation({
-    mutationFn: async (tagId: number) => {
+    mutationFn: async (tagId: string) => {
       return await apiRequest("DELETE", `/api/tags/${tagId}`);
     },
     onSuccess: () => {
@@ -1939,7 +1939,7 @@ export default function ConfigPage() {
 
   // Industry mutations
   const createIndustryMutation = useMutation({
-    mutationFn: async (industryData: { name: string; description?: string; icon?: string; complianceRegulations?: number[]; allRegulationsApply?: boolean }) => {
+    mutationFn: async (industryData: { name: string; description?: string; icon?: string; complianceRegulations?: string[]; allRegulationsApply?: boolean }) => {
       return await apiRequest("POST", "/api/industries", industryData);
     },
     onSuccess: () => {
@@ -1954,7 +1954,7 @@ export default function ConfigPage() {
   });
 
   const updateIndustryMutation = useMutation({
-    mutationFn: async ({ id, updates }: { id: number; updates: { name: string; description?: string; icon?: string; complianceRegulations?: number[]; allRegulationsApply?: boolean } }) => {
+    mutationFn: async ({ id, updates }: { id: string; updates: { name: string; description?: string; icon?: string; complianceRegulations?: string[]; allRegulationsApply?: boolean } }) => {
       return await apiRequest("PUT", `/api/industries/${id}`, updates);
     },
     onSuccess: () => {
@@ -1969,7 +1969,7 @@ export default function ConfigPage() {
   });
 
   const deleteIndustryMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/industries/${id}`);
     },
     onSuccess: () => {
@@ -2003,7 +2003,7 @@ export default function ConfigPage() {
     }
   };
 
-  const handleDeleteTag = (tagId: number) => {
+  const handleDeleteTag = (tagId: string) => {
     setPendingDeleteTagId(tagId);
     setDeleteTagConfirmOpen(true);
   };
@@ -2023,7 +2023,7 @@ export default function ConfigPage() {
 
   // Mutation to update custom tags
   const updateCustomTagMutation = useMutation({
-    mutationFn: async (tagData: { id: number; name: string; description?: string; color: string }) => {
+    mutationFn: async (tagData: { id: string; name: string; description?: string; color: string }) => {
       return await apiRequest("PUT", `/api/tags/${tagData.id}`, {
         name: tagData.name.trim(),
         description: tagData.description?.trim() || null,
@@ -2160,7 +2160,7 @@ export default function ConfigPage() {
     });
   };
 
-  const handleDeleteIndustry = (id: number) => {
+  const handleDeleteIndustry = (id: string) => {
     setPendingDeleteIndustryId(id);
     setDeleteIndustryConfirmOpen(true);
   };
@@ -2681,7 +2681,7 @@ export default function ConfigPage() {
 
   // Update role mutation
   const updateRoleMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
       return fetch(`/api/roles/${id}`, {
         method: "PUT",
         headers: {
@@ -2706,7 +2706,7 @@ export default function ConfigPage() {
 
   // Delete role mutation
   const deleteRoleMutation = useMutation({
-    mutationFn: async (id: number) => {
+    mutationFn: async (id: string) => {
       return apiRequest("DELETE", `/api/roles/${id}`);
     },
     onSuccess: () => {
@@ -2727,7 +2727,7 @@ export default function ConfigPage() {
 
   // Update role permissions mutation
   const updateRolePermissionsMutation = useMutation({
-    mutationFn: async ({ roleId, permissions, applyToUsers }: { roleId: number; permissions: { section: string; permission: string }[]; applyToUsers: boolean }) => {
+    mutationFn: async ({ roleId, permissions, applyToUsers }: { roleId: string; permissions: { section: string; permission: string }[]; applyToUsers: boolean }) => {
       return apiRequest("PUT", `/api/roles/${roleId}/permissions`, { permissions, applyToUsers }) as Promise<{ updatedUsers?: number }>;
     },
     onSuccess: (result) => {
