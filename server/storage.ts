@@ -550,7 +550,6 @@ interface IStorageLegacy {
   getProject(id: number | string): Promise<any>;
   getCustomerAccess(customerId: number | string): Promise<any[]>;
   getUsers(): Promise<any[]>;
-  getUserById(id: string): Promise<any>;
   getProjectsUsingCriteria(id: number): Promise<any[]>;
   getProjectsUsingOutcome(id: number): Promise<any[]>;
   getProjectsUsingAction(id: number): Promise<any[]>;

@@ -33,33 +33,25 @@ import { storage } from "../storage";
 import { notifySupportRequestUpdated } from "../services/notifications";
 import { isAuthenticated } from "../auth/simpleAuth";
 import { insertSupportRequestSchema } from "@shared/schema";
-import {
-  sendNewSupportRequestNotification,
-  sendSupportRequestUpdateNotification,
-} from "../email/email";
+import { emailNewSupportRequest, emailSupportRequestStatusChange } from "../services/support-request-emails";
 import {
   hasCustomerAccess,
   getUserAccessibleCustomers,
 } from "../lib/customer-access";
 import { requireInternalUser } from "../lib/internal-access";
+import { isSupportStaffRole } from "../lib/support-roles";
 import { demoLoginUploadGuard } from "../lib/demo-login-guard";
 import { buildSupportPath, normalizeFilename, discardQuarantinedUpload } from "../lib/upload-config";
 import { processUpload } from "../lib/upload-processor";
 
 const uploadsDir = path.join(process.cwd(), "attached_assets");
 
-const INTERNAL_ROLES = ["Admin", "Engineer", "ProServ", "Support"] as const;
-
-function isInternalRole(role: string | null | undefined): boolean {
-  return INTERNAL_ROLES.some((r) => r === role);
-}
-
 /**
  * Filter response fields based on user role. Internal roles see all
  * fields; external roles get the response with `internalNotes` stripped.
  */
 function filterSupportRequestFields(request: any, userRole: string) {
-  if (INTERNAL_ROLES.includes(userRole as (typeof INTERNAL_ROLES)[number])) {
+  if (isSupportStaffRole(userRole)) {
     return request;
   }
   // External users cannot see internal notes
@@ -179,43 +171,7 @@ export function registerSupportRequestsRoutes(
         }
       }
 
-      // Send notification email for new submissions
-      try {
-        // Get user details for the submitter
-        const submitterUser = await storage.getUserById(userId);
-        const customerDetails = validatedData.customerId ? await storage.getCustomer(validatedData.customerId) : null;
-        const projectDetails = (validatedData as any).projectId ? await storage.getPoc((validatedData as any).projectId) : null;
-
-        if (submitterUser) {
-          // Prepare notification details
-          const notificationDetails: any = {
-            id: newRequest.id,
-            type: newRequest.type,
-            priority: newRequest.priority,
-            subject: newRequest.title,
-            description: newRequest.description,
-            submitterName: `${submitterUser.firstName} ${submitterUser.lastName}`,
-            submitterEmail: submitterUser.email,
-            customerName: (customerDetails as any)?.name,
-            projectName: projectDetails?.name
-          };
-
-          // Get internal team members to notify (Admin, Engineer, ProServ, Support roles)
-          const allUsers = await storage.getAllUsers();
-          const internalUsers = allUsers.filter(user => ['Admin', 'Engineer', 'ProServ', 'Support'].includes(user.role as string));
-
-          // Send notifications to internal team members
-          for (const internalUser of internalUsers) {
-            if (internalUser.email && (internalUser as any).receiveEmails !== false) {
-              sendNewSupportRequestNotification(notificationDetails, internalUser.email)
-                .catch(error => console.error(`Failed to send notification to ${internalUser.email}:`, error));
-            }
-          }
-        }
-      } catch (emailError) {
-        console.error("Error sending new request notification:", emailError);
-        // Don't fail the request creation if email fails
-      }
+      void emailNewSupportRequest(newRequest);
 
       // Filter response based on user role
       const responseData = filterSupportRequestFields(newRequest, userRole);
@@ -248,7 +204,7 @@ export function registerSupportRequestsRoutes(
 
       let requests;
 
-      if (INTERNAL_ROLES.includes(userRole as (typeof INTERNAL_ROLES)[number])) {
+      if (isSupportStaffRole(userRole)) {
         // Internal roles can see all requests with full search
         requests = await storage.getSupportRequests({
           userId: filterUserId,
@@ -337,7 +293,7 @@ export function registerSupportRequestsRoutes(
 
       let updatedRequest;
 
-      if (!INTERNAL_ROLES.includes(userRole as (typeof INTERNAL_ROLES)[number])) {
+      if (!isSupportStaffRole(userRole)) {
         // External users can only update limited fields
         const allowedFields = ['title', 'description', 'attachmentUrl'];
         const filteredUpdates = Object.keys(updates)
@@ -358,57 +314,7 @@ export function registerSupportRequestsRoutes(
       }
 
       notifySupportRequestUpdated(existingRequest, updatedRequest, userId);
-
-      // Send notification email for status changes
-      try {
-        // Check if status changed and send notification to submitter
-        if (updates.status && updates.status !== existingRequest.status) {
-          const submitterUser = await storage.getUserById(existingRequest.submittedByUserId);
-          const updaterUser = await storage.getUserById(userId);
-          const customerDetails = existingRequest.customerId ? await storage.getCustomer(existingRequest.customerId) : null;
-          const projectDetails = (existingRequest as any).projectId ? await storage.getPoc((existingRequest as any).projectId) : null;
-          const assignedUser = updatedRequest.assignedToUserId ? await storage.getUserById(updatedRequest.assignedToUserId) : null;
-
-          if (submitterUser && updaterUser) {
-            const updateNotificationDetails: any = {
-              id: existingRequest.id,
-              type: existingRequest.type,
-              priority: existingRequest.priority,
-              subject: existingRequest.title,
-              description: existingRequest.description,
-              submitterName: `${submitterUser.firstName} ${submitterUser.lastName}`,
-              submitterEmail: submitterUser.email,
-              customerName: (customerDetails as any)?.name,
-              projectName: projectDetails?.name,
-              oldStatus: existingRequest.status,
-              newStatus: updates.status,
-              assignedToName: assignedUser ? `${assignedUser.firstName} ${assignedUser.lastName}` : undefined,
-              updatedByName: `${updaterUser.firstName} ${updaterUser.lastName}`,
-            };
-            // The note is the request's internal notes, so only the roles that
-            // may read those in the app get it by email.
-            const detailsFor = (role: string | null | undefined) =>
-              isInternalRole(role)
-                ? { ...updateNotificationDetails, updateNote: updates.internalNotes }
-                : updateNotificationDetails;
-
-            // Send notification to the original submitter
-            if (submitterUser.email && submitterUser.receiveEmails !== false) {
-              sendSupportRequestUpdateNotification(detailsFor(submitterUser.role), submitterUser.email, isInternalRole(submitterUser.role))
-                .catch((error: any) => console.error(`Failed to send update notification to ${submitterUser.email}:`, error));
-            }
-
-            // If assigned to someone, also notify the assignee (if different from submitter)
-            if (assignedUser && assignedUser.id !== submitterUser.id && assignedUser.email && assignedUser.receiveEmails !== false) {
-              sendSupportRequestUpdateNotification(detailsFor(assignedUser.role), assignedUser.email, isInternalRole(assignedUser.role))
-                .catch(error => console.error(`Failed to send assignment notification to ${assignedUser.email}:`, error));
-            }
-          }
-        }
-      } catch (emailError) {
-        console.error("Error sending update notification:", emailError);
-        // Don't fail the update if email fails
-      }
+      void emailSupportRequestStatusChange(existingRequest, updatedRequest, userId);
 
       // Filter response based on user role
       const responseData = filterSupportRequestFields(updatedRequest, userRole);
@@ -472,7 +378,7 @@ export function registerSupportRequestsRoutes(
 
       let count;
 
-      if (INTERNAL_ROLES.includes(userRole as (typeof INTERNAL_ROLES)[number])) {
+      if (isSupportStaffRole(userRole)) {
         // Internal roles can see count for all requests
         count = await storage.getSupportRequestsCount({
           userId: filterUserId,
