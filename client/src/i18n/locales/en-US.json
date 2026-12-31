@@ -307,8 +307,6 @@
     "projectNotFoundMessage": "The project you're looking for doesn't exist or you don't have access to it.",
     "accessDenied": "Access Denied",
     "accessDeniedMessage": "You don't have permission to view this project.",
-    "downloadPDF": "Download PDF",
-    "downloadPDFTooltip": "Download project details as PDF",
     "generating": "Generating...",
     "saveUpdatesTooltip": "Save all pending changes",
     "projectOverview": "Project Overview",
@@ -8663,6 +8661,40 @@
       "colStarted": "Started"
     }
   },
+  "comments": {
+    "button": {
+      "none": "Staff comments",
+      "count_one": "{{count}} staff comment",
+      "count_other": "{{count}} staff comments"
+    },
+    "title": {
+      "project": "Project comments",
+      "gap": "Gap comments",
+      "criterion": "Criterion comments",
+      "map_task": "Task comments"
+    },
+    "staffOnly": "Staff only. Customers, partners and guests can't see these comments.",
+    "empty": "No comments yet. Start the discussion below.",
+    "loadFailed": "Couldn't load the comments. Try again in a moment.",
+    "unknownAuthor": "Former user",
+    "deleted": "Comment deleted",
+    "delete": "Delete comment",
+    "deleteTitle": "Delete this comment?",
+    "deleteDescription": "Its text is removed for everyone. Replies stay. This can't be undone.",
+    "inputLabel": "Write a comment",
+    "placeholder": "Write to your team…",
+    "mentionHint": "Type @ to mention someone.",
+    "people": "People to mention",
+    "post": "Comment",
+    "reply": "Reply",
+    "replyLabel": "Write a reply",
+    "replyPlaceholder": "Write a reply…",
+    "tooLong": "Keep it under {{max}} characters.",
+    "postFailedTitle": "Couldn't post the comment",
+    "postFailed": "Check your connection and try again.",
+    "deleteFailedTitle": "Couldn't delete the comment",
+    "deleteFailed": "Try again in a moment."
+  },
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all read",
@@ -8707,6 +8739,12 @@
       "outcomeOverdue": "The outcome of {{project}} is overdue. Your team member hasn't recorded it yet.",
       "linkExceptionRequested": "{{requester}} asked to create {{account}} without a CRM link: {{reason}}",
       "messagePosted": "{{author}} wrote on {{project}}: \"{{excerpt}}\"",
+      "commentPosted": "{{author}} commented on {{project}}: \"{{excerpt}}\"",
+      "commentPostedOnItem": "{{author}} commented on \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
+      "commentReply": "{{author}} replied on {{project}}: \"{{excerpt}}\"",
+      "commentReplyOnItem": "{{author}} replied on \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
+      "commentMention": "{{author}} mentioned you on {{project}}: \"{{excerpt}}\"",
+      "commentMentionOnItem": "{{author}} mentioned you on \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
       "customerActionCompleted": "{{person}} marked \"{{item}}\" done on {{project}}.",
       "criteriaAgreementRequested": "{{person}} asked you to agree to the success criteria on {{project}}.",
       "criteriaAgreed": "{{person}} agreed to the success criteria on {{project}}."

@@ -28,6 +28,7 @@ A light card surface edge to edge under the app header. It shows:
   greyed-out picker.
 - Internal Project Status (`StatusBadge`, `solid`) and the sales stage, for
   internal users only. The sales stage is hidden from Customer and Guest.
+- The project's [staff comments](comments.md), for internal users only.
 - TAP and the Share / hide project tabs button (Engineer and Admin), and
   Save Updates (edit access).
 - On every tab but Overview, a ring with the share of active validation
@@ -250,12 +251,3 @@ A new route that returns a tab's data needs `requireSharedTab(tab, param)`, or
 `hasTabEditAccess` for a change. `server/__tests__/shared-tabs-db.test.ts`
 turns each tab off and on and looks for its data in every read route; add the
 route there.
-
-## Download PDF
-
-The Download PDF and Back buttons were removed from the page header in
-November 2026 (the sidebar and the browser's Back cover navigation). The
-export code in `project-detail.tsx` still listens for the
-`downloadProjectPDF` event but nothing sends it; see the backlog. When it
-ran, it captured the header, then each visible tab in turn
-(`.pdf-capture-area`, `.pdf-tabs-section`, triggers with `data-tab-value`).

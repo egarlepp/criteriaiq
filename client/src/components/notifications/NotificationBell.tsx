@@ -23,6 +23,8 @@ import {
   XCircle,
   ShieldAlert,
   Handshake,
+  AtSign,
+  MessageSquareLock,
   type LucideIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -67,6 +69,9 @@ const kindIcons: Record<string, { icon: LucideIcon; className: string }> = {
   criteria_agreement_requested: { icon: Handshake, className: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300' },
   criteria_agreed: { icon: Handshake, className: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300' },
   project_message_posted: { icon: MessagesSquare, className: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300' },
+  comment_posted: { icon: MessageSquareLock, className: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
+  comment_reply: { icon: MessageSquareLock, className: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200' },
+  comment_mention: { icon: AtSign, className: 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300' },
   customer_action_completed: { icon: ListChecks, className: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300' },
 };
 
@@ -199,6 +204,13 @@ export function NotificationBell({ enabled, announcementsEnabled }: Notification
           author: p.authorName || t('notifications.someone'),
           excerpt: p.excerpt || '',
         });
+      case 'comment_posted':
+      case 'comment_reply':
+      case 'comment_mention': {
+        const vars = { author: p.authorName || t('notifications.someone'), project, item: p.itemName ?? '', excerpt: p.excerpt || '' };
+        const kind = { comment_posted: 'commentPosted', comment_reply: 'commentReply', comment_mention: 'commentMention' }[n.kind];
+        return t(`notifications.kinds.${kind}${p.itemName ? 'OnItem' : ''}`, vars);
+      }
       case 'criteria_agreement_requested':
         return t('notifications.kinds.criteriaAgreementRequested', { project, person: p.actorName || t('notifications.someone') });
       case 'criteria_agreed':

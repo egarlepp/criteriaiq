@@ -293,8 +293,6 @@
     "projectNotFoundMessage": "El proyecto que buscas no existe o no tienes acceso a él.",
     "accessDenied": "Acceso Denegado",
     "accessDeniedMessage": "No tienes permiso para ver este proyecto.",
-    "downloadPDF": "Descargar PDF",
-    "downloadPDFTooltip": "Descargar detalles del proyecto como PDF",
     "generating": "Generando...",
     "saveUpdatesTooltip": "Guardar todos los cambios pendientes",
     "projectOverview": "Resumen del Proyecto",
@@ -8611,6 +8609,41 @@
       "colActions": "Acciones"
     }
   },
+  "comments": {
+    "button": {
+      "none": "Comentarios internos",
+      "count_one": "{{count}} comentario interno",
+      "count_many": "{{count}} comentarios internos",
+      "count_other": "{{count}} comentarios internos"
+    },
+    "title": {
+      "project": "Comentarios del proyecto",
+      "gap": "Comentarios de la brecha",
+      "criterion": "Comentarios del criterio",
+      "map_task": "Comentarios de la tarea"
+    },
+    "staffOnly": "Solo para el equipo interno. Los clientes, socios e invitados no ven estos comentarios.",
+    "empty": "Aún no hay comentarios. Empieza la conversación aquí abajo.",
+    "loadFailed": "No se pudieron cargar los comentarios. Inténtalo de nuevo en un momento.",
+    "unknownAuthor": "Antiguo usuario",
+    "deleted": "Comentario eliminado",
+    "delete": "Eliminar comentario",
+    "deleteTitle": "¿Eliminar este comentario?",
+    "deleteDescription": "El texto se elimina para todos. Las respuestas se conservan. No se puede deshacer.",
+    "inputLabel": "Escribe un comentario",
+    "placeholder": "Escribe a tu equipo…",
+    "mentionHint": "Escribe @ para mencionar a alguien.",
+    "people": "Personas que puedes mencionar",
+    "post": "Comentar",
+    "reply": "Responder",
+    "replyLabel": "Escribe una respuesta",
+    "replyPlaceholder": "Escribe una respuesta…",
+    "tooLong": "No superes los {{max}} caracteres.",
+    "postFailedTitle": "No se pudo publicar el comentario",
+    "postFailed": "Comprueba tu conexión e inténtalo de nuevo.",
+    "deleteFailedTitle": "No se pudo eliminar el comentario",
+    "deleteFailed": "Inténtalo de nuevo en un momento."
+  },
   "notifications": {
     "title": "Notificaciones",
     "markAllRead": "Marcar todo como leído",
@@ -8655,6 +8688,12 @@
       "outcomeOverdue": "El resultado de {{project}} está atrasado. Su compañero de equipo aún no lo ha registrado.",
       "linkExceptionRequested": "{{requester}} pidió crear {{account}} sin vínculo con el CRM: {{reason}}",
       "messagePosted": "{{author}} escribió en {{project}}: \"{{excerpt}}\"",
+      "commentPosted": "{{author}} comentó en {{project}}: \"{{excerpt}}\"",
+      "commentPostedOnItem": "{{author}} comentó en \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
+      "commentReply": "{{author}} respondió en {{project}}: \"{{excerpt}}\"",
+      "commentReplyOnItem": "{{author}} respondió en \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
+      "commentMention": "{{author}} te mencionó en {{project}}: \"{{excerpt}}\"",
+      "commentMentionOnItem": "{{author}} te mencionó en \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
       "customerActionCompleted": "{{person}} marcó \"{{item}}\" como hecha en {{project}}.",
       "criteriaAgreementRequested": "{{person}} le pidió que acepte los criterios de éxito de {{project}}.",
       "criteriaAgreed": "{{person}} aceptó los criterios de éxito de {{project}}."

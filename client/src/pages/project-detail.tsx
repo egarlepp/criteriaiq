@@ -20,23 +20,6 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 import { apiRequest } from "@/lib/queryClient";
 import { UploadDocumentDialog } from "@/components/artifacts/UploadDocumentDialog";
-// jsPDF (~400 kB) and html2canvas (~200 kB) are only needed when the user
-// clicks "Download PDF". They are dynamically imported inside `downloadPDF`
-// below so they stay out of the initial project-detail bundle.
-type Html2CanvasFn = typeof import("html2canvas").default;
-type JsPDFCtor = typeof import("jspdf").default;
-type JsPDFInstance = InstanceType<JsPDFCtor>;
-
-async function loadPdfTooling(): Promise<{
-  html2canvas: Html2CanvasFn;
-  jsPDF: JsPDFCtor;
-}> {
-  const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-    import("html2canvas"),
-    import("jspdf"),
-  ]);
-  return { html2canvas, jsPDF };
-}
 import { formatFullName } from "@/lib/nameUtils";
 import { MapDrawer } from "@/components/project-form/MapDrawer";
 import { MapProgressIndicator } from "@/components/map/MapProgressIndicator";
@@ -65,6 +48,8 @@ import { HandoffTeamCard } from "@/components/value-journey/HandoffTeamCard";
 import { AfterActionReviewCard } from "@/components/value-journey/AfterActionReviewCard";
 import { ProjectBriefCard } from "@/components/customer-workspace/ProjectBriefCard";
 import { teamContacts } from "@/components/customer-workspace/workspace-utils";
+import { CommentButton } from "@/components/comments/CommentButton";
+import { CommentsProvider } from "@/components/comments/CommentsProvider";
 import { criteriaProgress, scheduleProgress } from "@/components/project-detail/project-overview-utils";
 import { customerActionsKey, type CustomerActionRow } from "@/lib/customer-actions";
 import { CriteriaAgreementBar } from "@/components/value-journey/CriteriaAgreementBar";
@@ -215,7 +200,6 @@ export default function ProjectDetail() {
   };
   const [customerStatusValue, setCustomerStatusValue] = useState('');
   const [uploading, setUploading] = useState(false);
-  const [downloadingPDF, setDownloadingPDF] = useState(false);
   const [isMapOpen, setIsMapOpen] = useState(false);
   const [visibilityModalOpen, setVisibilityModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
@@ -271,142 +255,6 @@ export default function ProjectDetail() {
   };
 
   const backNavigation = getBackNavigation();
-
-  // PDF download function
-  const downloadPDF = async () => {
-    if (!project) return;
-
-    setDownloadingPDF(true);
-
-    // Helper: sleep
-    const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-    // Lazy-load the PDF/canvas libraries on first use.
-    const { html2canvas, jsPDF } = await loadPdfTooling();
-
-    // Helper: add a canvas to the PDF, splitting across A4 pages as needed
-    const addCanvasToPDF = (canvas: HTMLCanvasElement, pdf: JsPDFInstance, isFirst: boolean) => {
-      const imgData = canvas.toDataURL('image/png');
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const pageHeight = 297; // A4 height in mm
-
-      if (imgHeight > pageHeight) {
-        const totalPages = Math.ceil(imgHeight / pageHeight);
-        for (let i = 0; i < totalPages; i++) {
-          if (!isFirst || i > 0) pdf.addPage();
-          const yPosition = -(i * pageHeight * canvas.width / imgWidth);
-          pdf.addImage(imgData, 'PNG', 0, yPosition, imgWidth, imgHeight);
-        }
-      } else {
-        if (!isFirst) pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      }
-    };
-
-    try {
-      const originalScrollY = window.scrollY;
-      const originalActiveTab = activeTab;
-
-      // Scroll to top before any capture
-      window.scrollTo(0, 0);
-      await sleep(150);
-
-      const captureArea = document.querySelector('.pdf-capture-area') as HTMLElement;
-      const tabsSection = document.querySelector('.pdf-tabs-section') as HTMLElement;
-
-      if (!captureArea) throw new Error('PDF capture area not found');
-
-      // ── Step 1: Capture the header section (hide tabs section temporarily) ──
-      if (tabsSection) {
-        tabsSection.style.visibility = 'hidden';
-        tabsSection.style.height = '0px';
-        tabsSection.style.overflow = 'hidden';
-        tabsSection.style.marginTop = '0px';
-      }
-      await sleep(100);
-
-      const headerCanvas = await html2canvas(captureArea, {
-        scale: 1.5,
-        useCORS: true,
-        allowTaint: true,
-        height: captureArea.scrollHeight,
-        width: captureArea.scrollWidth,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: captureArea.scrollWidth,
-        windowHeight: captureArea.scrollHeight,
-      });
-
-      // Restore tabs section
-      if (tabsSection) {
-        tabsSection.style.visibility = '';
-        tabsSection.style.height = '';
-        tabsSection.style.overflow = '';
-        tabsSection.style.marginTop = '';
-      }
-      await sleep(150);
-
-      // ── Step 2: Discover visible tab triggers (DOM-only = role-gated tabs auto-excluded) ──
-      const tabTriggers = Array.from(
-        document.querySelectorAll('[role="tab"]')
-      ) as HTMLElement[];
-
-      // ── Step 3: Capture each visible tab's content ──
-      const tabCanvases: HTMLCanvasElement[] = [];
-
-      for (const trigger of tabTriggers) {
-        const tabValue = (trigger as HTMLElement).dataset.tabValue;
-        if (!tabValue) continue;
-
-        // Use React's state setter directly — .click() does not reliably fire
-        // Radix UI's onValueChange from JavaScript, so the active tab would never change.
-        setActiveTab(tabValue);
-
-        // Wait for React to commit the state change and for the browser to repaint
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        await sleep(300);
-
-        const captureTarget = tabsSection;
-        if (!captureTarget) continue;
-
-        const canvas = await html2canvas(captureTarget, {
-          scale: 1.5,
-          useCORS: true,
-          allowTaint: true,
-          height: captureTarget.scrollHeight,
-          width: captureTarget.scrollWidth,
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: captureTarget.scrollWidth,
-          windowHeight: captureTarget.scrollHeight,
-        });
-        tabCanvases.push(canvas);
-      }
-
-      // ── Step 4: Restore original tab and scroll position ──
-      setActiveTab(originalActiveTab);
-      window.scrollTo(0, originalScrollY);
-
-      // ── Step 5: Build PDF ──
-      const pdf = new jsPDF('p', 'mm', 'a4');
-
-      addCanvasToPDF(headerCanvas, pdf, true);
-      for (const canvas of tabCanvases) {
-        addCanvasToPDF(canvas, pdf, false);
-      }
-
-      const filename = `${project.customerName}_Project_${project.businessObjective || 'Details'}_${new Date().toISOString().split('T')[0]}.pdf`;
-      pdf.save(filename);
-
-      showSuccessToast("PDF Downloaded", "Project details saved as PDF — header + all visible tabs included");
-    } catch (error) {
-      console.error('Error generating PDF:', error);
-      showErrorToast("Download Failed", "Unable to generate PDF. Please try again.");
-    } finally {
-      setDownloadingPDF(false);
-    }
-  };
 
   // Fetch project details
   const { data: project, isLoading } = useQuery({
@@ -781,10 +629,6 @@ export default function ProjectDetail() {
 
   // Add event listeners for header button actions
   useEffect(() => {
-    const handleDownloadPDF = () => {
-      downloadPDF();
-    };
-
     const handleSaveUpdates = () => {
       if (Object.keys(criteriaUpdates).length > 0) {
         const updates = Object.entries(criteriaUpdates).map(([id, status]) => ({
@@ -801,7 +645,6 @@ export default function ProjectDetail() {
     };
 
     // Add event listeners
-    window.addEventListener('downloadProjectPDF', handleDownloadPDF);
     window.addEventListener('saveProjectUpdates', handleSaveUpdates);
     window.addEventListener('navigateBackFromProject', handleNavigateBack);
 
@@ -813,11 +656,10 @@ export default function ProjectDetail() {
 
     // Cleanup event listeners
     return () => {
-      window.removeEventListener('downloadProjectPDF', handleDownloadPDF);
       window.removeEventListener('saveProjectUpdates', handleSaveUpdates);
       window.removeEventListener('navigateBackFromProject', handleNavigateBack);
     };
-  }, [criteriaUpdates, accessLevel, downloadPDF, updateCriteriaMutation, getBackNavigation]);
+  }, [criteriaUpdates, accessLevel, updateCriteriaMutation, getBackNavigation]);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -1020,7 +862,6 @@ export default function ProjectDetail() {
     return (
       <TabsTrigger
         value={value}
-        data-tab-value={value}
         className={`${HERO_TAB_CLASS}${hiddenFromOutside ? ` ${HERO_TAB_HIDDEN_CLASS}` : ''}`}
         title={hiddenFromOutside ? t('projectView.tabs.hiddenFromCustomers') : undefined}
       >
@@ -1031,9 +872,10 @@ export default function ProjectDetail() {
   };
 
   return (
+    <CommentsProvider projectId={project.id} enabled={!!user && !isExternalRole} timezone={userTimezone}>
     <div className="min-h-screen">
       <Tabs value={shownTab} onValueChange={setActiveTab} className="w-full">
-      <div className="w-full max-w-none mx-auto pdf-capture-area">
+      <div className="w-full max-w-none mx-auto">
         <ProjectHero
           eyebrow={
             <>
@@ -1073,6 +915,7 @@ export default function ProjectDetail() {
           }
           actions={
             <div className="flex items-center gap-2">
+              <CommentButton type="project" id={project.id} className="h-8 px-2" />
               {/* TAP Button - visible only to Engineer and Admin */}
               {canManageSharing && <div className="text-foreground"><TAPButton onClick={() => setIsTAPDrawerOpen(true)} /></div>}
               {canManageSharing && (
@@ -1113,7 +956,7 @@ export default function ProjectDetail() {
           percentLabel={t('projectView.hero.ringLabel', { met: criteriaStats.met, total: criteriaStats.total })}
           tabs={
             <TabsList className={HERO_TABS_LIST_CLASS}>
-              <TabsTrigger value="overview" data-tab-value="overview" className={HERO_TAB_CLASS}>
+              <TabsTrigger value="overview" className={HERO_TAB_CLASS}>
                 <LayoutList className="h-4 w-4" />
                 {t('projectView.tabs.overview')}
               </TabsTrigger>
@@ -1122,7 +965,7 @@ export default function ProjectDetail() {
                   {heroTab('map', 'map', <Waypoints className="h-4 w-4" />, t('projectView.tabs.map'))}
                   {heroTab('success-criteria', 'success-criteria', <CircleCheckBig className="h-4 w-4" />, t('projectView.tabs.successCriteria'))}
                   {!isExternalRole && (
-                    <TabsTrigger value="assumptions-dependencies" data-tab-value="assumptions-dependencies" className={HERO_TAB_CLASS}>
+                    <TabsTrigger value="assumptions-dependencies" className={HERO_TAB_CLASS}>
                       <ShieldCheck className="h-4 w-4" />
                       {t('projectView.tabs.assumptions')}
                     </TabsTrigger>
@@ -1136,7 +979,7 @@ export default function ProjectDetail() {
           }
         />
       </div>
-      <div className="pdf-tabs-section">
+      <div>
           <TabsContent value="overview" className="mt-0">
         <ProjectWorkspaceOverview
           projectId={project.id}
@@ -1216,7 +1059,7 @@ export default function ProjectDetail() {
         {showDeliverableTabs && (
           <>
             {shownTab !== 'overview' && (
-              <div className="flex justify-end empty:hidden" data-html2canvas-ignore="true">
+              <div className="flex justify-end empty:hidden">
                 <JourneyStageTrack projectId={project.id} />
               </div>
             )}
@@ -1434,6 +1277,7 @@ export default function ProjectDetail() {
                                             disabled={criterionPlacementMutation.isPending}
                                             data-testid={`criterion-priority-${criteriaItem.id}`}
                                           />
+                                          <CommentButton type="criterion" id={criteriaItem.id} name={criteriaItem.criterion} />
                                         </div>
                                       </td>
                                     </tr>
@@ -2046,5 +1890,6 @@ export default function ProjectDetail() {
         }
       />
     </div>
+    </CommentsProvider>
   );
 }

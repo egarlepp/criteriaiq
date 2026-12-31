@@ -26,6 +26,7 @@ Code: `server/services/notifications.ts` (who is told what),
 | `support_request_status_changed` / `support_request_assigned` | The submitter / the new assignee |
 | `evaluation_request_submitted` | The account's representative and engineer |
 | `evaluation_request_status_changed` | The person who asked for it (closed or reopened) |
+| `comment_mention` / `comment_reply` / `comment_posted` | Staff only, see [Staff Comments](comments.md) |
 | `outcome_requested` / `outcome_reminder` / `outcome_overdue` | See [Outcome Intelligence](outcome-intelligence-system.md) |
 
 The person who made the change is never told about it. Every recipient must

@@ -50,7 +50,7 @@ import { toPageValues, validatePermissionPayload } from "@shared/permissions";
 import { EXTERNAL_ROLES, isExternalRole, isInternalAccount } from "../lib/internal-access";
 import { parseRequestedAccountId, resolveAccountAssignment } from "../lib/user-account-assignment";
 import { revokeUserAccess, type RevocationReason } from "../auth/session-revocation";
-import { isDemoUserEmail } from "../lib/demo-story";
+import { isDemoPerson } from "../lib/demo-story";
 import { personForViewer } from "../lib/external-fields";
 
 import {
@@ -77,11 +77,6 @@ import {
 /** Random first sign-in password. The fixed ends satisfy the password rules (upper, lower, digit, symbol). */
 function generateTemporaryPassword(): string {
   return `CrIQ_${crypto.randomBytes(12).toString("base64url")}7!`;
-}
-
-/** Demo Staff, demo Customer users and the demo logins. */
-function isDemoPerson(user: { email?: string | null; demoLogin?: string | null }): boolean {
-  return !!user.demoLogin || isDemoUserEmail(user.email);
 }
 
 // Validates an optional `allowedLoginMethods` field on the user CRUD

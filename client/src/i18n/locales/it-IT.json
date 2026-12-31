@@ -294,8 +294,6 @@
     "projectNotFoundMessage": "Il progetto che stai cercando non esiste o non hai accesso ad esso.",
     "accessDenied": "Accesso Negato",
     "accessDeniedMessage": "Non hai il permesso di visualizzare questo progetto.",
-    "downloadPDF": "Scarica PDF",
-    "downloadPDFTooltip": "Scarica i dettagli del progetto come PDF",
     "generating": "Generazione...",
     "saveUpdatesTooltip": "Salva tutte le modifiche in sospeso",
     "projectOverview": "Panoramica Progetto",
@@ -8598,6 +8596,41 @@
       "colActions": "Azioni"
     }
   },
+  "comments": {
+    "button": {
+      "none": "Commenti interni",
+      "count_one": "{{count}} commento interno",
+      "count_many": "{{count}} commenti interni",
+      "count_other": "{{count}} commenti interni"
+    },
+    "title": {
+      "project": "Commenti sul progetto",
+      "gap": "Commenti sul gap",
+      "criterion": "Commenti sul criterio",
+      "map_task": "Commenti sull'attività"
+    },
+    "staffOnly": "Solo per il personale interno. Clienti, partner e ospiti non vedono questi commenti.",
+    "empty": "Ancora nessun commento. Inizia la discussione qui sotto.",
+    "loadFailed": "Impossibile caricare i commenti. Riprova tra poco.",
+    "unknownAuthor": "Ex utente",
+    "deleted": "Commento eliminato",
+    "delete": "Elimina commento",
+    "deleteTitle": "Eliminare questo commento?",
+    "deleteDescription": "Il testo viene rimosso per tutti. Le risposte restano. L'operazione non può essere annullata.",
+    "inputLabel": "Scrivi un commento",
+    "placeholder": "Scrivi al tuo team…",
+    "mentionHint": "Digita @ per menzionare qualcuno.",
+    "people": "Persone da menzionare",
+    "post": "Commenta",
+    "reply": "Rispondi",
+    "replyLabel": "Scrivi una risposta",
+    "replyPlaceholder": "Scrivi una risposta…",
+    "tooLong": "Non superare i {{max}} caratteri.",
+    "postFailedTitle": "Impossibile pubblicare il commento",
+    "postFailed": "Controlla la connessione e riprova.",
+    "deleteFailedTitle": "Impossibile eliminare il commento",
+    "deleteFailed": "Riprova tra poco."
+  },
   "notifications": {
     "title": "Notifiche",
     "markAllRead": "Segna tutto come letto",
@@ -8642,6 +8675,12 @@
       "outcomeOverdue": "Il risultato di {{project}} è in ritardo. Il membro del tuo team non l'ha ancora registrato.",
       "linkExceptionRequested": "{{requester}} ha chiesto di creare {{account}} senza collegamento CRM: {{reason}}",
       "messagePosted": "{{author}} ha scritto su {{project}}: \"{{excerpt}}\"",
+      "commentPosted": "{{author}} ha commentato {{project}}: \"{{excerpt}}\"",
+      "commentPostedOnItem": "{{author}} ha commentato \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
+      "commentReply": "{{author}} ha risposto su {{project}}: \"{{excerpt}}\"",
+      "commentReplyOnItem": "{{author}} ha risposto su \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
+      "commentMention": "{{author}} ti ha menzionato su {{project}}: \"{{excerpt}}\"",
+      "commentMentionOnItem": "{{author}} ti ha menzionato su \"{{item}}\" ({{project}}): \"{{excerpt}}\"",
       "customerActionCompleted": "{{person}} ha segnato \"{{item}}\" come fatta su {{project}}.",
       "criteriaAgreementRequested": "{{person}} ti chiede di approvare i criteri di successo di {{project}}.",
       "criteriaAgreed": "{{person}} ha approvato i criteri di successo di {{project}}."

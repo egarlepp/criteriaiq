@@ -14,8 +14,6 @@ is left. When an item becomes real work, give it its own plan in this folder.
 
 | Item | Notes |
 |---|---|
-| Comments and threads | Timestamped, attributed comments on projects, gaps, criteria and MAP tasks, alongside the existing notes fields. Optional reply threading. |
-| @mentions | Tag a user in a comment or note; delivers through the `user_notifications` bell list shipped in v0.11.0. |
 | Browser push notifications | Service worker + Web Push for critical alerts when the tab is closed, opt-in per user. The in-app list and daily digest already exist. |
 | Action items for engineers and customers | A personal to-do list that spans projects. |
 | Activity feed dashboard widget | New dashboard widget reading `activity_logs` across projects (mine / my team / all). |
@@ -33,7 +31,7 @@ is left. When an item becomes real work, give it its own plan in this folder.
 | Value Journey: hard agreement gate | The agreement gate only warns. Decide whether to block starting the gate stage's MAP work (or the Build phase status change) until the customer has agreed. |
 | MAP: stored roll-up status | Phases and steps show a status rolled up from their children but store their own. Decide whether to save the rolled-up status automatically (and what automation triggers that fires). |
 | Customer workspace, follow-ups | Tick to-dos from the roadmap pins, update project messages over the websocket instead of the 30-second refresh, and add a rate limit on posting messages. See [`../features/project-page.md`](../features/project-page.md). |
-| Fix or remove project Download PDF | The project page has no Download PDF button, so the export can't be started; decide whether to bring it back elsewhere (fixed) or delete `downloadPDF` from `project-detail.tsx`. It stopped at the first capture: `html2canvas` 1.4.1 throws "unsupported color function oklch" on Tailwind 4 colors, and the error path leaves the tab area hidden. Swap to a fork that reads `oklch`/`color-mix` (for example `html2canvas-pro`) or print the page instead. |
+| Project Board PNG and PDF export | Both buttons fail: `project-board-utils.ts` loads `html2canvas` and jsPDF from cdnjs, which the Content Security Policy blocks. Bundling `html2canvas` 1.4.1 instead is not enough, because it can't read Tailwind 4's `oklch` colors. Use a fork that can (for example `html2canvas-pro`), or remove the buttons. |
 | Sortable workload table | The Detailed User Workloads table on the MAP drawer's Assignments tab (`MapAssignmentTracker.tsx`) still uses plain header cells, not `SortableTableHead`. |
 | Image lazy loading | `loading="lazy"` on below-the-fold images. |
 | Smaller ideas | PWA install/offline, PDF export of project reports and dashboards, keyboard shortcut reference, onboarding tours, virtual scrolling for large tables, high-contrast mode. |

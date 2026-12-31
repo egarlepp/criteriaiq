@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { apiRequest } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
+import { CommentsProvider } from "@/components/comments/CommentsProvider";
 import { MapTemplateSelector } from "./MapTemplateSelector";
 import { MapAssignmentDialog } from "@/components/map/MapAssignmentDialog";
 import { MapAssignmentTracker } from "@/components/map/MapAssignmentTracker";
@@ -162,7 +163,7 @@ export function MapDrawer({ projectId, open, onOpenChange, accessLevel = "view" 
   };
 
   return (
-    <>
+    <CommentsProvider projectId={projectId} enabled={open && !!role && !isExternal} timezone={user?.timezone}>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="right"
@@ -401,6 +402,6 @@ export function MapDrawer({ projectId, open, onOpenChange, accessLevel = "view" 
           }}
         />
       )}
-    </>
+    </CommentsProvider>
   );
 }
