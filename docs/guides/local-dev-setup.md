@@ -183,6 +183,7 @@ npm run test:db -- fk-drift    # one suite
 - Move `data/db-config.json` away while you run them. It outranks `DATABASE_URL`, so the run stops with an error if it is there.
 - To add a suite, gate it with `describe.skipIf(!dbReady)`. The run finds it on its own.
 - A skipped test fails the run, except when you filter by name with `-t`.
+- `upgrade-path-db.test.ts` covers existing installs. It restores the v0.12.0 database (`test/db/upgrade-baseline.sql`), applies the newer migrations and compares the result with a fresh install. If it fails after a schema change, the migration is missing or doesn't match `shared/schema/`. Fix the migration, not the baseline file.
 - Don't set `DATABASE_URL` for a plain `npx vitest run`: the same suites would then run against that database directly.
 
 ---
