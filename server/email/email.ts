@@ -20,9 +20,8 @@
  * 
  * 3. SUPPORT & FEATURES:
  *    - sendNewSupportRequestNotification() - New support request alerts
- *      Used in: routes.ts (POST /api/support-requests)
  *    - sendSupportRequestUpdateNotification() - Support request status changes
- *      Used in: routes.ts (PATCH /api/support-requests/:id)
+ *      Used in: services/support-request-emails.ts, which picks the recipients
  * 
  * 4. MAP NOTIFICATIONS:
  *    Only through Workflow Automation rules: emitMapItemUpdated() and the
@@ -65,6 +64,7 @@ import { storage } from '../storage';
 import { decryptText } from '../auth/mfaUtils';
 import { getEmailSender, type EmailSender } from './email-sender';
 import { getPublicAppUrl } from '../lib/app-config';
+import { escapeHtml } from './digest-utils';
 import fs from 'fs';
 import path from 'path';
 import puppeteer from 'puppeteer';
@@ -519,7 +519,9 @@ export async function sendEmail(params: EmailParams): Promise<EmailResult> {
         
         if (defaultDesign && defaultDesign.htmlRaw && defaultDesign.htmlRaw.includes('{{BODY_TEXT_CONTENT}}')) {
           // First, replace the body content placeholder with email content
-          let tempHtml = defaultDesign.htmlRaw.replace(/\{\{BODY_TEXT_CONTENT\}\}/g, params.html);
+          // A function, so that "$&" in someone's text isn't read as a pattern.
+          const bodyHtml = params.html;
+          let tempHtml = defaultDesign.htmlRaw.replace(/\{\{BODY_TEXT_CONTENT\}\}/g, () => bodyHtml);
           // Then, process design variables (logo, footer, colors, etc.)
           wrappedHtml = processEmailDesignVariables(tempHtml, defaultDesign.designVariables || {});
         } else {
@@ -922,6 +924,9 @@ export async function sendWelcomeEmail(
 /** Admin screen that lists every support request; internal roles only. */
 const SUPPORT_REQUESTS_PATH = "/admin?tab=support-requests";
 
+/** "issue" and "feature" as the request form names them. */
+const requestTypeLabel = (type: string): string => (type === 'feature' ? 'Feature' : 'Support');
+
 // Send notification email for new support request submission
 export async function sendNewSupportRequestNotification(
   requestDetails: {
@@ -933,11 +938,11 @@ export async function sendNewSupportRequestNotification(
     submitterName: string;
     submitterEmail: string;
     customerName?: string;
-    projectName?: string;
   },
   recipientEmail: string
 ): Promise<boolean> {
   const supportUrl = `${getPublicAppUrl()}${SUPPORT_REQUESTS_PATH}`;
+  const typeLabel = requestTypeLabel(requestDetails.type);
   const priorityColors: Record<string, string> = {
     'low': '#28a745',
     'medium': '#fd7e14', 
@@ -957,23 +962,22 @@ export async function sendNewSupportRequestNotification(
       <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background-color: #212166; color: white; padding: 20px; text-align: center;">
           <h2 style="margin: 0; color: white;">CriteriaIQ Support & Features</h2>
-          <p style="margin: 10px 0 0 0; color: white;">New ${requestDetails.type} Request Submitted</p>
+          <p style="margin: 10px 0 0 0; color: white;">New ${typeLabel} Request Submitted</p>
         </div>
         <div style="padding: 20px; background-color: #f9f9f9;">
           <p style="margin: 0 0 15px 0;">Hello,</p>
-          <p style="margin: 0 0 15px 0;">A new ${requestDetails.type.toLowerCase()} request has been submitted and requires attention.</p>
+          <p style="margin: 0 0 15px 0;">A new ${typeLabel.toLowerCase()} request has been submitted and requires attention.</p>
           
           <div style="background-color: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 15px 0;">
             <h3 style="margin-top: 0; color: #333;">Request Details</h3>
             <p style="margin: 5px 0;"><strong>ID:</strong> #${requestDetails.id}</p>
-            <p style="margin: 5px 0;"><strong>Type:</strong> ${requestDetails.type}</p>
-            <p style="margin: 5px 0;"><strong>Priority:</strong> <span style="display: inline-block; background-color: ${priorityColor}; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; text-transform: uppercase;">${requestDetails.priority}</span></p>
-            <p style="margin: 5px 0;"><strong>Subject:</strong> ${requestDetails.subject}</p>
-            <p style="margin: 5px 0;"><strong>Submitted by:</strong> ${requestDetails.submitterName} (${requestDetails.submitterEmail})</p>
-            ${requestDetails.customerName ? `<p style="margin: 5px 0;"><strong>Customer:</strong> ${requestDetails.customerName}</p>` : ''}
-            ${requestDetails.projectName ? `<p style="margin: 5px 0;"><strong>Project:</strong> ${requestDetails.projectName}</p>` : ''}
+            <p style="margin: 5px 0;"><strong>Type:</strong> ${typeLabel}</p>
+            <p style="margin: 5px 0;"><strong>Priority:</strong> <span style="display: inline-block; background-color: ${priorityColor}; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; text-transform: uppercase;">${escapeHtml(requestDetails.priority)}</span></p>
+            <p style="margin: 5px 0;"><strong>Subject:</strong> ${escapeHtml(requestDetails.subject)}</p>
+            <p style="margin: 5px 0;"><strong>Submitted by:</strong> ${escapeHtml(requestDetails.submitterName)} (${escapeHtml(requestDetails.submitterEmail)})</p>
+            ${requestDetails.customerName ? `<p style="margin: 5px 0;"><strong>Customer:</strong> ${escapeHtml(requestDetails.customerName)}</p>` : ''}
             <p style="margin: 10px 0 5px 0;"><strong>Description:</strong></p>
-            <p style="background-color: #f8f9fa; padding: 10px; border-radius: 4px; font-style: italic; margin: 5px 0;">${requestDetails.description}</p>
+            <p style="background-color: #f8f9fa; padding: 10px; border-radius: 4px; font-style: italic; white-space: pre-line; margin: 5px 0;">${escapeHtml(requestDetails.description)}</p>
           </div>
           
           <p style="margin: 0 0 15px 0;">Please review and assign this request as appropriate.</p>
@@ -1018,17 +1022,16 @@ export async function sendNewSupportRequestNotification(
     </html>
   `;
 
-  const textContent = `CriteriaIQ Support & Features - New ${requestDetails.type} Request
+  const textContent = `CriteriaIQ Support & Features - New ${typeLabel} Request
 
-A new ${requestDetails.type.toLowerCase()} request has been submitted:
+A new ${typeLabel.toLowerCase()} request has been submitted:
 
 Request ID: #${requestDetails.id}
-Type: ${requestDetails.type}
+Type: ${typeLabel}
 Priority: ${requestDetails.priority}
 Subject: ${requestDetails.subject}
 Submitted by: ${requestDetails.submitterName} (${requestDetails.submitterEmail})
 ${requestDetails.customerName ? `Customer: ${requestDetails.customerName}
-` : ''}${requestDetails.projectName ? `Project: ${requestDetails.projectName}
 ` : ''}
 Description:
 ${requestDetails.description}
@@ -1041,7 +1044,7 @@ Data Security that Starts with Identity™`;
   const result = await sendEmail({
     to: recipientEmail,
     from: process.env.GMAIL_USER || 'noreply@example.com',
-    subject: `New ${requestDetails.type} Request #${requestDetails.id}: ${requestDetails.subject}`,
+    subject: `New ${typeLabel} Request #${requestDetails.id}: ${requestDetails.subject}`,
     text: textContent,
     html: htmlContent,
     emailType: 'support_request_new'
@@ -1061,25 +1064,32 @@ export async function sendSupportRequestUpdateNotification(
     submitterName: string;
     submitterEmail: string;
     customerName?: string;
-    projectName?: string;
     oldStatus: string;
     newStatus: string;
     assignedToName?: string;
     updatedByName: string;
     updateNote?: string;
   },
-  recipientEmail: string,
-  /** False for outside users, who have no screen to open the request on. */
-  canOpenRequest: boolean,
+  recipient: {
+    email: string;
+    name: string;
+    /** False for the assignee, whose request it isn't. */
+    isSubmitter: boolean;
+    /** False for outside users, who have no screen to open the request on. */
+    canOpenRequest: boolean;
+  },
 ): Promise<boolean> {
   const supportUrl = `${getPublicAppUrl()}${SUPPORT_REQUESTS_PATH}`;
+  const typeLabel = requestTypeLabel(requestDetails.type);
   const statusColors: Record<string, string> = {
-    'open': '#17a2b8',
-    'in_progress': '#fd7e14',
-    'resolved': '#28a745',
-    'closed': '#6c757d'
+    'Under Review': '#0b7285',
+    'In Progress': '#b54708',
+    'Completed': '#1e7e34',
+    'Implemented': '#1e7e34',
+    'Rejected': '#c82333',
   };
-  const statusColor = statusColors[requestDetails.newStatus.toLowerCase()] || '#6c757d';
+  const updatedLine = `${recipient.isSubmitter ? 'Your' : 'A'} ${typeLabel.toLowerCase()} request ${recipient.isSubmitter ? 'has' : 'assigned to you has'} been updated`;
+  const statusColor = statusColors[requestDetails.newStatus] || '#6c757d';
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -1092,30 +1102,29 @@ export async function sendSupportRequestUpdateNotification(
       <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background-color: #212166; color: white; padding: 20px; text-align: center;">
           <h2 style="margin: 0; color: white;">CriteriaIQ Support & Features</h2>
-          <p style="margin: 10px 0 0 0; color: white;">${requestDetails.type} Request #${requestDetails.id} Updated</p>
+          <p style="margin: 10px 0 0 0; color: white;">${typeLabel} Request #${requestDetails.id} Updated</p>
         </div>
         <div style="padding: 20px; background-color: #f9f9f9;">
-          <p style="margin: 0 0 15px 0;">Hello ${requestDetails.submitterName},</p>
-          <p style="margin: 0 0 15px 0;">Your ${requestDetails.type.toLowerCase()} request has been updated.</p>
+          <p style="margin: 0 0 15px 0;">Hello ${escapeHtml(recipient.name)},</p>
+          <p style="margin: 0 0 15px 0;">${updatedLine}.</p>
           
           <div style="background-color: #fff; border-left: 4px solid ${statusColor}; padding: 15px; margin: 15px 0; border-radius: 0 5px 5px 0;">
             <h3 style="margin-top: 0; color: #333;">Status Update</h3>
-            <p style="margin: 5px 0;"><strong>Previous Status:</strong> ${requestDetails.oldStatus.replace('_', ' ').toUpperCase()}</p>
-            <p style="margin: 5px 0;"><strong>New Status:</strong> <span style="display: inline-block; background-color: ${statusColor}; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; text-transform: uppercase;">${requestDetails.newStatus.replace('_', ' ')}</span></p>
-            <p style="margin: 5px 0;"><strong>Updated by:</strong> ${requestDetails.updatedByName}</p>
-            ${requestDetails.assignedToName ? `<p style="margin: 5px 0;"><strong>Assigned to:</strong> ${requestDetails.assignedToName}</p>` : ''}
-            ${requestDetails.updateNote ? `<p style="margin: 5px 0;"><strong>Update Note:</strong> ${requestDetails.updateNote}</p>` : ''}
+            <p style="margin: 5px 0;"><strong>Previous Status:</strong> ${escapeHtml(requestDetails.oldStatus)}</p>
+            <p style="margin: 5px 0;"><strong>New Status:</strong> <span style="display: inline-block; background-color: ${statusColor}; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; text-transform: uppercase;">${escapeHtml(requestDetails.newStatus)}</span></p>
+            <p style="margin: 5px 0;"><strong>Updated by:</strong> ${escapeHtml(requestDetails.updatedByName)}</p>
+            ${requestDetails.assignedToName ? `<p style="margin: 5px 0;"><strong>Assigned to:</strong> ${escapeHtml(requestDetails.assignedToName)}</p>` : ''}
+            ${requestDetails.updateNote ? `<p style="margin: 5px 0;"><strong>Update Note:</strong> ${escapeHtml(requestDetails.updateNote)}</p>` : ''}
           </div>
           
           <div style="background-color: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 15px 0;">
             <h3 style="margin-top: 0; color: #333;">Request Summary</h3>
-            <p style="margin: 5px 0;"><strong>Subject:</strong> ${requestDetails.subject}</p>
-            <p style="margin: 5px 0;"><strong>Priority:</strong> ${requestDetails.priority}</p>
-            ${requestDetails.customerName ? `<p style="margin: 5px 0;"><strong>Customer:</strong> ${requestDetails.customerName}</p>` : ''}
-            ${requestDetails.projectName ? `<p style="margin: 5px 0;"><strong>Project:</strong> ${requestDetails.projectName}</p>` : ''}
+            <p style="margin: 5px 0;"><strong>Subject:</strong> ${escapeHtml(requestDetails.subject)}</p>
+            <p style="margin: 5px 0;"><strong>Priority:</strong> ${escapeHtml(requestDetails.priority)}</p>
+            ${requestDetails.customerName ? `<p style="margin: 5px 0;"><strong>Customer:</strong> ${escapeHtml(requestDetails.customerName)}</p>` : ''}
           </div>
           
-          ${canOpenRequest ? `<p style="margin: 0 0 15px 0;">You can view the full details and any updates by clicking the link below:</p>
+          ${recipient.canOpenRequest ? `<p style="margin: 0 0 15px 0;">You can view the full details and any updates by clicking the link below:</p>
           
           <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;">
             <tr>
@@ -1159,29 +1168,28 @@ export async function sendSupportRequestUpdateNotification(
 
   const textContent = `CriteriaIQ Support & Features - Request #${requestDetails.id} Updated
 
-Hello ${requestDetails.submitterName},
+Hello ${recipient.name},
 
-Your ${requestDetails.type.toLowerCase()} request has been updated:
+${updatedLine}:
 
 Subject: ${requestDetails.subject}
-Previous Status: ${requestDetails.oldStatus.replace('_', ' ').toUpperCase()}
-New Status: ${requestDetails.newStatus.replace('_', ' ').toUpperCase()}
+Previous Status: ${requestDetails.oldStatus}
+New Status: ${requestDetails.newStatus}
 Updated by: ${requestDetails.updatedByName}
 ${requestDetails.assignedToName ? `Assigned to: ${requestDetails.assignedToName}
 ` : ''}${requestDetails.updateNote ? `Update Note: ${requestDetails.updateNote}
 ` : ''}
 ${requestDetails.customerName ? `Customer: ${requestDetails.customerName}
-` : ''}${requestDetails.projectName ? `Project: ${requestDetails.projectName}
 ` : ''}
-${canOpenRequest ? `View full details at: ${supportUrl}
+${recipient.canOpenRequest ? `View full details at: ${supportUrl}
 ` : ""}
 CriteriaIQ Technical Validation
 Data Security that Starts with Identity™`;
 
   const result = await sendEmail({
-    to: recipientEmail,
+    to: recipient.email,
     from: process.env.GMAIL_USER || 'noreply@example.com',
-    subject: `Request #${requestDetails.id} ${requestDetails.newStatus.replace('_', ' ').toUpperCase()}: ${requestDetails.subject}`,
+    subject: `Request #${requestDetails.id} ${requestDetails.newStatus}: ${requestDetails.subject}`,
     text: textContent,
     html: htmlContent,
     emailType: 'support_request_update'
