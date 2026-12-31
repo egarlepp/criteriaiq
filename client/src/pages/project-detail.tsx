@@ -65,6 +65,8 @@ import { HandoffTeamCard } from "@/components/value-journey/HandoffTeamCard";
 import { AfterActionReviewCard } from "@/components/value-journey/AfterActionReviewCard";
 import { ProjectBriefCard } from "@/components/customer-workspace/ProjectBriefCard";
 import { teamContacts } from "@/components/customer-workspace/workspace-utils";
+import { CommentButton } from "@/components/comments/CommentButton";
+import { CommentsProvider } from "@/components/comments/CommentsProvider";
 import { criteriaProgress, scheduleProgress } from "@/components/project-detail/project-overview-utils";
 import { customerActionsKey, type CustomerActionRow } from "@/lib/customer-actions";
 import { CriteriaAgreementBar } from "@/components/value-journey/CriteriaAgreementBar";
@@ -1031,6 +1033,7 @@ export default function ProjectDetail() {
   };
 
   return (
+    <CommentsProvider projectId={project.id} enabled={!!user && !isExternalRole} timezone={userTimezone}>
     <div className="min-h-screen">
       <Tabs value={shownTab} onValueChange={setActiveTab} className="w-full">
       <div className="w-full max-w-none mx-auto pdf-capture-area">
@@ -1073,6 +1076,7 @@ export default function ProjectDetail() {
           }
           actions={
             <div className="flex items-center gap-2">
+              <CommentButton type="project" id={project.id} className="h-8 px-2" />
               {/* TAP Button - visible only to Engineer and Admin */}
               {canManageSharing && <div className="text-foreground"><TAPButton onClick={() => setIsTAPDrawerOpen(true)} /></div>}
               {canManageSharing && (
@@ -1434,6 +1438,7 @@ export default function ProjectDetail() {
                                             disabled={criterionPlacementMutation.isPending}
                                             data-testid={`criterion-priority-${criteriaItem.id}`}
                                           />
+                                          <CommentButton type="criterion" id={criteriaItem.id} name={criteriaItem.criterion} />
                                         </div>
                                       </td>
                                     </tr>
@@ -2046,5 +2051,6 @@ export default function ProjectDetail() {
         }
       />
     </div>
+    </CommentsProvider>
   );
 }

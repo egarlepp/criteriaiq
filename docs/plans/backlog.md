@@ -13,8 +13,6 @@ work, give it its own plan in this folder.
 
 | Item | Notes |
 |---|---|
-| Comments and threads | Timestamped, attributed comments on projects, gaps, criteria and MAP tasks, alongside the existing notes fields. Optional reply threading. |
-| @mentions | Tag a user in a comment or note; delivers through the `user_notifications` bell list shipped in v0.11.0. |
 | Browser push notifications | Service worker + Web Push for critical alerts when the tab is closed, opt-in per user. The in-app list and daily digest already exist. |
 | Action items for engineers and customers | A personal to-do list that spans projects. |
 | Activity feed dashboard widget | New dashboard widget reading `activity_logs` across projects (mine / my team / all). |

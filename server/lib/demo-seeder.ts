@@ -53,6 +53,7 @@ import {
   projectMaps,
   mapTemplateApplications,
   projectMessages,
+  comments,
 } from "@shared/schema";
 import { DEMO_CATALOG, demoQuickPlanStageId, seedDemoLibrary, type DemoSolution } from "./demo-library";
 import { seedDemoTeams } from "./demo-teams";
@@ -94,6 +95,7 @@ import {
   validationProgress,
   planMapItems,
   planMessages,
+  planComments,
   criterionPriorityFor,
   demoAgreementFor,
   planNotifications,
@@ -466,6 +468,7 @@ export async function seedDemoData(
   // ─── Demo Staff own every demo project (never real engineers, so no
   //     real person is attached to fake work). See demo-story.ts.
   const staff = await ensureDemoStaff();
+  const specialistName = demoStaffName(staff.specialist) ?? "";
   result.users += staff.all.length;
 
   // Demo teams and subteams staffed by Demo Staff; each demo project is
@@ -1241,6 +1244,32 @@ export async function seedDemoData(
             createdAt: new Date(Date.now() - m.hoursAgo * 3_600_000),
           })),
         );
+      }
+
+      // Staff comments, a short thread per item (cascade with the project).
+      const commentTargets = {
+        project: {},
+        criterion: criterionRows[0] && { criterionId: criterionRows[0].id },
+        gap: projectGapRows[0] && { gapId: projectGapRows[0].id },
+        task: testPhase?.taskIds[0] !== undefined ? { mapTaskId: testPhase.taskIds[0] } : undefined,
+      };
+      let threadId: number | null = null;
+      for (const planned of planComments(stage)) {
+        const target = commentTargets[planned.on];
+        if (!target) continue;
+        const inserted: Array<{ id: number }> = await db
+          .insert(comments)
+          .values({
+            projectId: project.id,
+            ...target,
+            parentId: planned.reply ? threadId : null,
+            authorUserId: planned.from === "engineer" ? primaryEngineerId : staff.specialist,
+            body: planned.body(specialistName),
+            mentionedUserIds: planned.mentionsSpecialist ? [staff.specialist] : [],
+            createdAt: new Date(Date.now() - planned.hoursAgo * 3_600_000),
+          })
+          .returning({ id: comments.id });
+        if (!planned.reply) threadId = inserted[0].id;
       }
 
       const notes = planNotifications({ id: project.id, solutionName, customerName: customer.accountName }, stage);
