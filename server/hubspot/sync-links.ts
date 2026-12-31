@@ -127,6 +127,6 @@ export async function ensureHubspotLink(entity: LinkEntity, cqiRecordId: string,
       await storage.db.insert(links).values({ cqiEntityType: entity, cqiRecordId, ...fresh });
     }
   } catch (error) {
-    console.error(`[HubSpot Sync] Failed to update the link for ${entity} ${cqiRecordId}:`, error);
+    console.error("[HubSpot Sync] Failed to update the link for %s %s:", entity, cqiRecordId, error);
   }
 }

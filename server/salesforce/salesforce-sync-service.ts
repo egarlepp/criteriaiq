@@ -498,7 +498,7 @@ class SalesforceSyncService {
       if (mappings.length === 0) return;
       await this.queueSync(entity, cqiRecordId, 'outbound', userId);
     } catch (error) {
-      console.error(`[Salesforce Sync] Failed to queue outbound sync for ${entity} ${cqiRecordId}:`, error);
+      console.error('[Salesforce Sync] Failed to queue outbound sync for %s %s:', entity, cqiRecordId, error);
     }
   }
 

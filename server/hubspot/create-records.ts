@@ -197,7 +197,7 @@ export async function createHubspotRecordFor(entity: CreatableEntity, recordId: 
     console.log(`[HubSpot Sync] Created ${objectType} ${newId} for ${entity} ${recordId} (user ${userId})`);
     return { ok: true, objectType, id: newId, url, companyId };
   } catch (error) {
-    console.error(`[HubSpot Sync] Could not create the HubSpot record for ${entity} ${recordId}:`, error);
+    console.error("[HubSpot Sync] Could not create the HubSpot record for %s %s:", entity, recordId, error);
     return classify(error);
   } finally {
     inFlight.delete(key);

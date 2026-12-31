@@ -102,7 +102,7 @@ async function pullLinkedAccount<T>(customerId: string, userId: string, saved: T
     const outcome = await refreshAccountFromCrm(customerId, userId);
     if (outcome.status === "refreshed" || outcome.status === "missing") return outcome.customer as T;
   } catch (error) {
-    console.error(`[accounts] could not pull CRM fields for account ${customerId}:`, error);
+    console.error("[accounts] could not pull CRM fields for account %s:", customerId, error);
   }
   return saved;
 }

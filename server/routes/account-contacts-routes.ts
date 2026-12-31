@@ -78,7 +78,7 @@ export function registerAccountContactsRoutes(app: Express): void {
         if (result.status !== "ok") return refuse(res, result.status);
         res.json(result);
       } catch (error) {
-        console.error(`[accounts] CRM contacts of account ${id} failed:`, error);
+        console.error("[accounts] CRM contacts of account %s failed:", id, error);
         res.status(502).json({ message: "The CRM could not be reached", errorCode: "crm_unreachable" });
       }
     },
@@ -101,7 +101,7 @@ export function registerAccountContactsRoutes(app: Express): void {
         if (result.status !== "ok") return refuse(res, result.status);
         res.json(result);
       } catch (error) {
-        console.error(`[accounts] importing CRM contacts into account ${id} failed:`, error);
+        console.error("[accounts] importing CRM contacts into account %s failed:", id, error);
         res.status(502).json({ message: "The contacts could not be imported", errorCode: "crm_unreachable" });
       }
     },

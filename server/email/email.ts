@@ -183,13 +183,17 @@ async function generateProjectPdf(projectId: string): Promise<Buffer | null> {
 
   let browser;
   try {
+    // The URL takes the id from the stored project, never from the request.
+    const project = await storage.getPoc(projectId);
+    if (!project) return null;
+
     browser = await puppeteer.launch({
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     });
 
     const page = await browser.newPage();
-    const projectUrl = `${getPublicAppUrl()}/project/${projectId}`;
+    const projectUrl = `${getPublicAppUrl()}/project/${project.id}`;
 
     // Set viewport and navigate to project page
     await page.setViewport({ width: 1200, height: 800 });

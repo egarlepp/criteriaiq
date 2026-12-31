@@ -291,7 +291,7 @@ export async function deliverScheduledReport(
     if (check.skipped.length) parts.push(`skipped ${describeSkipped(check.skipped)}`);
     return { success: true, message: parts.join("; "), details };
   } catch (err) {
-    console.error(`[ScheduledReport] Schedule ${scheduleId ?? "?"} failed:`, err);
+    console.error("[ScheduledReport] Schedule %s failed:", scheduleId ?? "?", err);
     return fail(err instanceof Error ? err.message : "Report delivery failed");
   }
 }
