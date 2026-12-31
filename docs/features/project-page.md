@@ -251,12 +251,3 @@ A new route that returns a tab's data needs `requireSharedTab(tab, param)`, or
 `hasTabEditAccess` for a change. `server/__tests__/shared-tabs-db.test.ts`
 turns each tab off and on and looks for its data in every read route; add the
 route there.
-
-## Download PDF
-
-The Download PDF and Back buttons were removed from the page header in
-November 2026 (the sidebar and the browser's Back cover navigation). The
-export code in `project-detail.tsx` still listens for the
-`downloadProjectPDF` event but nothing sends it; see the backlog. When it
-ran, it captured the header, then each visible tab in turn
-(`.pdf-capture-area`, `.pdf-tabs-section`, triggers with `data-tab-value`).

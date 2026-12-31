@@ -109,7 +109,7 @@ export function ProjectHero({
           ) : null}
         </div>
       </div>
-      <div className="pb-3 print:hidden" data-html2canvas-ignore="true">
+      <div className="pb-3 print:hidden">
         {tabs}
       </div>
     </div>
