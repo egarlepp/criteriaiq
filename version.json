@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.17",
+  "version": "v0.13.18",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T20:22:27Z",
-  "gitCommit": "e8ca2e1",
+  "buildDate": "2026-12-31T20:38:27Z",
+  "gitCommit": "d330ead",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.18",
+      "date": "2026-12-31",
+      "pr": 61,
+      "title": "Every record now has a UUID key",
+      "category": "feature"
+    },
     {
       "version": "v0.13.17",
       "date": "2026-12-31",
