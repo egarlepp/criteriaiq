@@ -20,6 +20,7 @@ const RECORD_ID_PARAMS = [
   "dateId",
   "itemId",
   "pocId",
+  "commentId",
 ] as const;
 
 /** Routes whose `:id` is not a UUID: people, and connections kept in a config file. */

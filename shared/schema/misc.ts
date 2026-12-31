@@ -13,6 +13,7 @@ import {
   date,
   primaryKey,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql, relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -22,7 +23,8 @@ import { projects } from "./projects";
 import { customers, documents } from "./customers";
 import { emailRules, emailTemplates } from "./email";
 import { industries } from "./config";
-import { products } from "./products";
+import { products, successCriteria } from "./products";
+import { mapTasks } from "./map";
 import {
   aiAssistSchema,
   MAX_SECONDARY_REASONS,
@@ -1056,6 +1058,42 @@ export const insertGapSchema = z.object({
 
 export type InsertGap = z.infer<typeof insertGapSchema>;
 export type Gap = typeof projectGaps.$inferSelect;
+
+// Staff comments on a project, or on one gap, success criterion or MAP task of
+// it (shared/comments.ts). Never sent to Customer, Partner or Guest users. At
+// most one of gap_id, criterion_id and map_task_id is set; none means the
+// comment is on the project. Replies point at a top-level comment. Deleting
+// sets deleted_at and clears the text. Migration 141.
+export const comments = pgTable(
+  "comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .references(() => projects.id, { onDelete: "cascade" })
+      .notNull(),
+    gapId: uuid("gap_id").references(() => projectGaps.id, { onDelete: "cascade" }),
+    criterionId: uuid("criterion_id").references((): AnyPgColumn => successCriteria.id, { onDelete: "cascade" }),
+    mapTaskId: uuid("map_task_id").references((): AnyPgColumn => mapTasks.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references((): AnyPgColumn => comments.id, { onDelete: "cascade" }),
+    // Soft ref to users.id, like project_messages: archived users keep their comments.
+    authorUserId: varchar("author_user_id"),
+    body: text("body").notNull(),
+    /** Staff named with @ in the text. */
+    mentionedUserIds: text("mentioned_user_ids").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    deletedAt: timestamp("deleted_at"),
+  },
+  (table) => [
+    index("idx_comments_project_created").on(table.projectId, table.createdAt),
+    index("idx_comments_gap").on(table.gapId),
+    index("idx_comments_criterion").on(table.criterionId),
+    index("idx_comments_map_task").on(table.mapTaskId),
+    index("idx_comments_parent").on(table.parentId),
+  ],
+);
+
+export type Comment = typeof comments.$inferSelect;
+export type InsertComment = typeof comments.$inferInsert;
 
 export const OutcomeTypeEnum = z.enum(["won", "lost", "cancelled"]);
 

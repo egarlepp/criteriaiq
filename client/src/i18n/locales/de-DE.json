@@ -8597,6 +8597,40 @@
       "colActions": "Aktionen"
     }
   },
+  "comments": {
+    "button": {
+      "none": "Interne Kommentare",
+      "count_one": "{{count}} interner Kommentar",
+      "count_other": "{{count}} interne Kommentare"
+    },
+    "title": {
+      "project": "Kommentare zum Projekt",
+      "gap": "Kommentare zur Lücke",
+      "criterion": "Kommentare zum Kriterium",
+      "map_task": "Kommentare zur Aufgabe"
+    },
+    "staffOnly": "Nur für Mitarbeitende. Kunden, Partner und Gäste sehen diese Kommentare nicht.",
+    "empty": "Noch keine Kommentare. Starten Sie unten die Diskussion.",
+    "loadFailed": "Die Kommentare konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "unknownAuthor": "Ehemaliger Benutzer",
+    "deleted": "Kommentar gelöscht",
+    "delete": "Kommentar löschen",
+    "deleteTitle": "Diesen Kommentar löschen?",
+    "deleteDescription": "Der Text wird für alle entfernt. Antworten bleiben erhalten. Das kann nicht rückgängig gemacht werden.",
+    "inputLabel": "Kommentar schreiben",
+    "placeholder": "Schreiben Sie Ihrem Team…",
+    "mentionHint": "Mit @ erwähnen Sie jemanden.",
+    "people": "Personen zum Erwähnen",
+    "post": "Kommentieren",
+    "reply": "Antworten",
+    "replyLabel": "Antwort schreiben",
+    "replyPlaceholder": "Antwort schreiben…",
+    "tooLong": "Höchstens {{max}} Zeichen.",
+    "postFailedTitle": "Kommentar konnte nicht gesendet werden",
+    "postFailed": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "deleteFailedTitle": "Kommentar konnte nicht gelöscht werden",
+    "deleteFailed": "Versuchen Sie es gleich noch einmal."
+  },
   "notifications": {
     "title": "Benachrichtigungen",
     "markAllRead": "Alle als gelesen markieren",
@@ -8641,6 +8675,12 @@
       "outcomeOverdue": "Das Ergebnis von {{project}} ist überfällig. Ihr Teammitglied hat es noch nicht erfasst.",
       "linkExceptionRequested": "{{requester}} möchte {{account}} ohne CRM-Verknüpfung anlegen: {{reason}}",
       "messagePosted": "{{author}} hat in {{project}} geschrieben: „{{excerpt}}“",
+      "commentPosted": "{{author}} hat {{project}} kommentiert: „{{excerpt}}“",
+      "commentPostedOnItem": "{{author}} hat „{{item}}“ ({{project}}) kommentiert: „{{excerpt}}“",
+      "commentReply": "{{author}} hat in {{project}} geantwortet: „{{excerpt}}“",
+      "commentReplyOnItem": "{{author}} hat zu „{{item}}“ ({{project}}) geantwortet: „{{excerpt}}“",
+      "commentMention": "{{author}} hat Sie in {{project}} erwähnt: „{{excerpt}}“",
+      "commentMentionOnItem": "{{author}} hat Sie bei „{{item}}“ ({{project}}) erwähnt: „{{excerpt}}“",
       "customerActionCompleted": "{{person}} hat „{{item}}“ in {{project}} als erledigt markiert.",
       "criteriaAgreementRequested": "{{person}} bittet Sie, den Erfolgskriterien für {{project}} zuzustimmen.",
       "criteriaAgreed": "{{person}} hat den Erfolgskriterien für {{project}} zugestimmt."

@@ -29,6 +29,11 @@ export function isDemoUserEmail(email: string | null | undefined): boolean {
   return !!email && email.toLowerCase().endsWith(`@${DEMO_USER_EMAIL_DOMAIN}`);
 }
 
+/** Demo Staff, demo Customer users and the demo logins. */
+export function isDemoPerson(user: { email?: string | null; demoLogin?: string | null }): boolean {
+  return !!user.demoLogin || isDemoUserEmail(user.email);
+}
+
 // ── Demo Staff ──────────────────────────────────────────────────────────────
 
 type StaffSlot = "se" | "specialist" | "sales" | "lead" | "proserv";
@@ -930,6 +935,37 @@ export function planMessages(stage: DemoStage, solutionName: string): PlannedMes
     return [
       { from: "customer", body: "Our auditors liked the evidence report. Can we get the summary deck before the readout?", hoursAgo: 48 },
       { from: "team", body: "Yes, I'll share the readout deck by Thursday along with the success criteria results.", hoursAgo: 8 },
+    ];
+  }
+  return [];
+}
+
+export interface PlannedComment {
+  on: "project" | "criterion" | "gap" | "task";
+  from: "engineer" | "specialist";
+  /** Written around the name of the colleague it mentions, if any. */
+  body: (specialistName: string) => string;
+  mentionsSpecialist?: boolean;
+  /** Answers the comment before it. */
+  reply?: boolean;
+  hoursAgo: number;
+}
+
+/** Staff comments on a live project, one short thread per item. */
+export function planComments(stage: DemoStage): PlannedComment[] {
+  if (stage === "mid") {
+    return [
+      { on: "project", from: "engineer", body: (name) => `@${name} the security team wants a deeper look at the access model. Can you join Thursday's call?`, mentionsSpecialist: true, hoursAgo: 28 },
+      { on: "project", from: "specialist", body: () => "I'm in. I'll bring the reference architecture.", reply: true, hoursAgo: 25 },
+      { on: "criterion", from: "engineer", body: () => "Their test data is thin here. Let's agree on the pass threshold before we run it.", hoursAgo: 46 },
+      { on: "gap", from: "specialist", body: () => "Product confirmed the workaround holds for this version.", hoursAgo: 12 },
+      { on: "task", from: "specialist", body: () => "Ran this in our lab first. Allow about two hours for the initial load.", hoursAgo: 70 },
+    ];
+  }
+  if (stage === "late") {
+    return [
+      { on: "project", from: "engineer", body: (name) => `@${name} please review the readout deck before it goes out.`, mentionsSpecialist: true, hoursAgo: 10 },
+      { on: "task", from: "specialist", body: () => "Ran this in our lab first. Allow about two hours for the initial load.", hoursAgo: 70 },
     ];
   }
   return [];

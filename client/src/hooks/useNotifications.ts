@@ -11,7 +11,10 @@ export type NotificationKind =
   | 'project_message_posted'
   | 'customer_action_completed'
   | 'criteria_agreement_requested'
-  | 'criteria_agreed';
+  | 'criteria_agreed'
+  | 'comment_posted'
+  | 'comment_reply'
+  | 'comment_mention';
 
 export interface UserNotification {
   id: string;

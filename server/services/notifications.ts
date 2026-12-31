@@ -19,6 +19,7 @@
 //   • a customer marks their to-do done → the project's internal team
 //   • success criteria sent for agreement → the customer contacts chosen
 //   • a customer agrees to the success criteria → the project's internal team
+//   • a staff comment → see comment-notifications.ts (staff only)
 // The person who made the change is never told about it, and every recipient
 // must still pass hasProjectAccess (projects) or hasCustomerAccess (requests),
 // so an outside user only ever hears about records they can open.
@@ -47,7 +48,10 @@ export type NotificationKind =
   | "project_message_posted"
   | "customer_action_completed"
   | "criteria_agreement_requested"
-  | "criteria_agreed";
+  | "criteria_agreed"
+  | "comment_posted"
+  | "comment_reply"
+  | "comment_mention";
 
 export interface NotificationProject {
   id: string;
@@ -284,13 +288,15 @@ export async function notifyProjectPeople(input: {
 /**
  * Notifications about a project for named people (e.g. the customer contacts
  * asked to agree to the criteria). Skips the actor, inactive or unapproved
- * users and anyone who can't open the project. Never throws.
+ * users, anyone who can't open the project and, with `staffOnly`, outside
+ * users. Never throws.
  */
 export async function notifyProjectRecipients(input: {
   projectId: string;
   recipients: string[];
   kind: NotificationKind;
   actorUserId: string;
+  staffOnly?: boolean;
   params: Record<string, string | null>;
   linkPath: string;
 }): Promise<number> {
@@ -301,6 +307,7 @@ export async function notifyProjectRecipients(input: {
     for (const userId of Array.from(new Set(input.recipients)).filter((id) => id !== input.actorUserId)) {
       const user = await storage.getUser(userId);
       if (!user || user.isActive === false || user.isApproved === false) continue;
+      if (input.staffOnly && isExternalRole(user.role)) continue;
       if (!(await hasProjectAccess(user.id, user.role, user.email, project.id))) continue;
       rows.push({
         userId: user.id,

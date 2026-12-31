@@ -609,6 +609,11 @@ GET /api/projects/:id/outcome-request
 GET /api/projects/:id/risk-prediction
 PATCH /api/projects/:id/status
 PATCH /api/projects/:id/toggle-gaps
+GET /api/projects/:projectId/comments
+POST /api/projects/:projectId/comments
+DELETE /api/projects/:projectId/comments/:commentId
+GET /api/projects/:projectId/comments/counts
+GET /api/projects/:projectId/comments/people
 POST /api/projects/:projectId/criteria-agreement/request
 GET /api/projects/:projectId/handoff-team
 PUT /api/projects/:projectId/handoff-team

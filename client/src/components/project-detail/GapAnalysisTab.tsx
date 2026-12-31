@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { GapFormDialog } from "@/components/gap-analysis/GapFormDialog";
 import { AddGapDrawer } from "@/components/gap-analysis/AddGapDrawer";
+import { CommentButton } from "@/components/comments/CommentButton";
 import type { Gap } from "@shared/schema";
 import { AlignVerticalSpaceAround, Plus, Edit, Trash2, Eye, Building2, LinkIcon, Unlink } from "lucide-react";
 
@@ -183,6 +184,7 @@ export function GapAnalysisTab({
                       Linked
                     </Badge>
                   )}
+                  {gap.projectId === projectId && <CommentButton type="gap" id={gap.id} name={gap.gapName} />}
                 </div>
                 {gap.isLinked && gap.sourceProjectName && (
                   <div className="text-xs text-muted-foreground mt-0.5">

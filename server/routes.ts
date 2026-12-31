@@ -69,6 +69,7 @@ import { registerSystemHealthRoutes } from "./routes/system-health-routes";
 import { registerBackupRoutes } from "./routes/backup-routes";
 import { registerPageViewsRoutes } from "./routes/page-views-routes";
 import { registerCustomerWorkspaceRoutes } from "./routes/customer-workspace-routes";
+import { registerCommentsRoutes } from "./routes/comments-routes";
 import { registerViewAsRoutes } from "./routes/view-as-routes";
 import { registerHolidayCalendarRoutes } from "./routes/holiday-calendar-routes";
 import { registerWorkScheduleRoutes } from "./routes/work-schedule-routes";
@@ -695,6 +696,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerBackupRoutes(app);
   registerPageViewsRoutes(app);
   registerCustomerWorkspaceRoutes(app);
+  registerCommentsRoutes(app);
   registerViewAsRoutes(app);
   registerHolidayCalendarRoutes(app);
   registerWorkScheduleRoutes(app);

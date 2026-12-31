@@ -1,4 +1,4 @@
--- Migration 141: UUID primary keys
+-- Migration 142: UUID primary keys
 --
 -- Every record id becomes a uuid, with the columns that point at one. Names
 -- say which columns those are: `id`, `*_id`, `*_ids` and
