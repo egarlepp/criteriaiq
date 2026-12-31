@@ -223,7 +223,7 @@ export function MapAssignmentDialog({
   // Fetch roles for color mapping
   const { data: roles = [] } = useQuery<Array<{ name: string; color: string }>>({
     queryKey: ["/api/roles"],
-    enabled: true,
+    enabled: isOpen,
   });
 
   // Helper function to get role badge color

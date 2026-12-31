@@ -133,7 +133,9 @@ The same rule applies on the project page (`/project/:id`): the Internal
 Project Status field is hidden from outside users.
 
 The server sends outside users only the fields on the approved lists in
-`server/lib/external-fields.ts`, for projects, accounts and people. A new
+`server/lib/external-fields.ts`, for projects, accounts, people, solutions and
+MAP templates. Which routes they can call is a separate list, see
+[Outside User Access](outside-user-access.md). A new
 column stays with staff until it is added to a list there and to the exact
 field lists in `server/lib/__tests__/external-fields.test.ts`. Two values are
 worked out for them on each project:

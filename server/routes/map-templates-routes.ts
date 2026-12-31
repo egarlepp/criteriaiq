@@ -25,7 +25,9 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { storage } from "../storage";
 import { isAuthenticated } from "../auth/simpleAuth";
+import { mapTemplateForViewer } from "../lib/external-fields";
 import { requireInternalUser } from "../lib/internal-access";
+import { mapTemplateFilter } from "../lib/map-template-access";
 import { requireSectionEdit } from "../lib/section-permissions";
 import {
   insertMapTemplateSchema,
@@ -67,14 +69,10 @@ export function registerMapTemplatesRoutes(app: Express) {
   app.get('/api/map/templates', isAuthenticated, async (req, res) => {
     try {
       const includeStats = req.query.include === 'stats';
-
-      if (includeStats) {
-        const templates = await storage.getMapTemplatesWithStats();
-        res.json(templates);
-      } else {
-        const templates = await storage.getMapTemplates();
-        res.json(templates);
-      }
+      const templates = includeStats ? await storage.getMapTemplatesWithStats() : await storage.getMapTemplates();
+      const canUse = await mapTemplateFilter(req);
+      const role = req.session.user?.role;
+      res.json(templates.filter(canUse).map((template) => mapTemplateForViewer(role, template)));
     } catch (error: any) {
       console.error("Error fetching MAP templates:", error);
       res.status(500).json({ message: "Failed to fetch MAP templates" });
@@ -90,7 +88,7 @@ export function registerMapTemplatesRoutes(app: Express) {
       }
 
       const template = await storage.getMapTemplate(templateId);
-      if (!template) {
+      if (!template || !(await mapTemplateFilter(req))(template)) {
         return res.status(404).json({ message: "Template not found" });
       }
 
@@ -108,7 +106,7 @@ export function registerMapTemplatesRoutes(app: Express) {
         })
       );
 
-      res.json({ ...template, phases: phasesWithSteps });
+      res.json({ ...mapTemplateForViewer(req.session.user?.role, template), phases: phasesWithSteps });
     } catch (error: any) {
       console.error("Error fetching MAP template:", error);
       res.status(500).json({ message: "Failed to fetch MAP template" });
@@ -191,7 +189,7 @@ export function registerMapTemplatesRoutes(app: Express) {
       }
 
       const template = await storage.getMapTemplate(templateId);
-      if (!template) {
+      if (!template || !(await mapTemplateFilter(req))(template)) {
         return res.status(404).json({ message: "Template not found" });
       }
 
@@ -238,7 +236,7 @@ export function registerMapTemplatesRoutes(app: Express) {
 
       // Verify template exists
       const template = await storage.getMapTemplate(templateId);
-      if (!template) {
+      if (!template || !(await mapTemplateFilter(req))(template)) {
         return res.status(404).json({ message: "Template not found" });
       }
       const refusal = mapTemplateWriteRefusal({ id: userId, role: userRole }, template);

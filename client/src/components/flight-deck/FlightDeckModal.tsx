@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { apiRequest } from '@/lib/queryClient';
+import { useAuth } from '@/hooks/useAuth';
+import { isMapExternalRole } from '@shared/map-drawer-tabs';
 import { format } from 'date-fns';
 import {
   Dialog,
@@ -163,6 +165,7 @@ export function FlightDeckModal() {
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
+  const { user: viewer } = useAuth();
   // Per-session widget expansion overrides — admins set the DEFAULT
   // collapsed/expanded state on the rule; the user can override per
   // session by clicking the collapsed title strip to peek inside. Map
@@ -195,6 +198,7 @@ export function FlightDeckModal() {
 
   const { data: statusConfigs = [] } = useQuery<any[]>({
     queryKey: ['/api/status-configs'],
+    enabled: isOpen && !!viewer && !isMapExternalRole(viewer.role),
   });
 
   const {

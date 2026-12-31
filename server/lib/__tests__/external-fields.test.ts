@@ -6,8 +6,10 @@
 
 import { getTableColumns } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
-import { customers, projects, successCriteria, users } from "@shared/schema";
-import { customerForViewer, personForViewer, projectForViewer, projectsForViewer } from "../external-fields";
+import { customers, mapTemplates, products, projects, successCriteria, users } from "@shared/schema";
+import {
+  customerForViewer, mapTemplateForViewer, personForViewer, productForViewer, projectForViewer, projectsForViewer,
+} from "../external-fields";
 
 const OUTSIDE = ["Customer", "Guest", "Partner"] as const;
 
@@ -43,6 +45,14 @@ const project = {
   competitorCount: 1,
   auditCount: "4",
 };
+
+const PRODUCT_KEYS = [
+  "abbreviation", "createdAt", "description", "documentationLinkId", "id", "isActive", "name", "solutionIcon",
+  "solutionIconName", "solutionType", "tags", "updatedAt",
+];
+const MAP_TEMPLATE_KEYS = [
+  "createdAt", "description", "icon", "id", "isActive", "name", "scope", "solutionIds", "updatedAt",
+];
 
 const PROJECT_KEYS = [
   "accountRepresentative", "accountRepresentativeId", "additionalAccess", "additionalSupportingTeam", "businessProblem",
@@ -135,5 +145,29 @@ describe("personForViewer", () => {
 
   it("leaves staff rows unchanged", () => {
     expect(personForViewer("Admin", person)).toBe(person);
+  });
+});
+
+describe("productForViewer", () => {
+  const product = { ...fullRow(products), creatorFirstName: "Dana", creatorLastName: "Lee", creatorEmail: "dana@example.com" };
+
+  it.each([...OUTSIDE, null])("sends %s no creator details", (role) => {
+    expect(keys(productForViewer(role, product))).toEqual(PRODUCT_KEYS);
+  });
+
+  it("leaves staff rows unchanged", () => {
+    expect(productForViewer("Engineer", product)).toBe(product);
+  });
+});
+
+describe("mapTemplateForViewer", () => {
+  const template = { ...fullRow(mapTemplates), createdByUser: person, updatedByUser: person, usageCount: 3 };
+
+  it.each(OUTSIDE)("sends a %s no creator, account or usage", (role) => {
+    expect(keys(mapTemplateForViewer(role, template))).toEqual(MAP_TEMPLATE_KEYS);
+  });
+
+  it("leaves staff rows unchanged", () => {
+    expect(mapTemplateForViewer("Admin", template)).toBe(template);
   });
 });

@@ -24,6 +24,7 @@ import {
 import { getUserSecurityHealth, mfaEnforcementActive, mfaSetupRequiredFor, passesMfaGate } from "./mfa-enforcement";
 import { checkSessionUser, revokeUserAccess } from "./session-revocation";
 import { viewAsGuard } from "./view-as";
+import { externalAccessGuard } from "./external-access-guard";
 
 /**
  * Per-account / per-IP rate-limit budget for `/api/login`. Mirrors the
@@ -1493,6 +1494,10 @@ export async function setupSimpleAuth(app: Express) {
   // change and profile edits are covered too. See ../lib/demo-login-guard.ts.
   const { demoLoginGuard } = await import("../lib/demo-login-guard");
   app.use(demoLoginGuard);
+
+  // Customers, Partners and Guests may call approved routes only. Mounted
+  // before every route so a new one is covered. See ./external-access-guard.ts.
+  app.use(externalAccessGuard);
   registerDemoVisitorSignIn(app);
 
   // Login route for user authentication

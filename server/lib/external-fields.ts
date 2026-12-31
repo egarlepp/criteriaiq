@@ -1,5 +1,5 @@
 // What outside users (Customer, Guest, Partner) receive of a project, an
-// account or a person. These are approved lists: a field that isn't named
+// account, a person, a solution or a MAP template. These are approved lists: a field that isn't named
 // here is left out of the response, so a new column stays internal until
 // someone adds it. Staff get the row unchanged.
 //
@@ -157,6 +157,35 @@ export const EXTERNAL_ASSUMPTION_FIELDS = [
   "isActive",
 ] as const;
 
+/** A solution. Who created it, with their email, stays with staff. */
+export const EXTERNAL_PRODUCT_FIELDS = [
+  "id",
+  "name",
+  "abbreviation",
+  "description",
+  "solutionType",
+  "solutionIcon",
+  "solutionIconName",
+  "tags",
+  "isActive",
+  "documentationLinkId",
+  "createdAt",
+  "updatedAt",
+] as const;
+
+/** A MAP template, for the picker on a project the outside user may edit. */
+export const EXTERNAL_MAP_TEMPLATE_FIELDS = [
+  "id",
+  "name",
+  "description",
+  "icon",
+  "scope",
+  "solutionIds",
+  "isActive",
+  "createdAt",
+  "updatedAt",
+] as const;
+
 const EXTERNAL_CATEGORY_FIELDS = ["id", "name", "icon"] as const;
 
 const EXTERNAL_ACCOUNT_CONTACT_FIELDS = ["userId", "userEmail", "stakeholderTypes"] as const;
@@ -225,4 +254,13 @@ export function assumptionForViewer(role: string | null | undefined, item: objec
 
 export function personForViewer(role: string | null | undefined, person: object): object {
   return seesEverything(role) ? person : pick(person as Row, EXTERNAL_PERSON_FIELDS);
+}
+
+/** Also what the sign-in page gets, where nobody is signed in: pass no role. */
+export function productForViewer(role: string | null | undefined, product: object): object {
+  return seesEverything(role) ? product : pick(product as Row, EXTERNAL_PRODUCT_FIELDS);
+}
+
+export function mapTemplateForViewer(role: string | null | undefined, template: object): object {
+  return seesEverything(role) ? template : pick(template as Row, EXTERNAL_MAP_TEMPLATE_FIELDS);
 }

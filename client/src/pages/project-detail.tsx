@@ -516,10 +516,10 @@ export default function ProjectDetail() {
     enabled: isAuthenticated && projectId !== null,
   });
 
-  // Fetch status configurations for color mapping
+  // Internal statuses for color mapping, for staff only
   const { data: statusConfigs = [] } = useQuery({
     queryKey: ["/api/status-configs"],
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && !!user && !isExternalRole,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     staleTime: 0, // Always refetch when component mounts

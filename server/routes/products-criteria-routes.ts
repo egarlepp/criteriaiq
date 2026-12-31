@@ -16,6 +16,7 @@ import { eq, and, or, desc, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { storage } from "../storage";
 import { requireSectionEdit } from "../lib/section-permissions";
+import { productForViewer } from "../lib/external-fields";
 import { db } from "../db";
 import {
   productCriteria,
@@ -90,7 +91,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
         'X-Auth-Context': req.session?.user ? 'authenticated' : 'unauthenticated',
         'Content-Type': 'application/json',
         'Vary': 'Cookie'
-      }).json(filteredProducts);
+      }).json(filteredProducts.map((product) => productForViewer(null, product)));
       
     } catch (error: any) {
       console.error('Error in /api/public/products:', error);
@@ -144,7 +145,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
         console.log('API: FINAL SAFETY CHECK - Products after isActive filter:', finalProducts.length);
         console.log('API: FINAL PRODUCTS:', finalProducts.map(p => `${p.name}(active:${p.isActive})`));
         
-        return res.json(finalProducts);
+        return res.json(finalProducts.map((product) => productForViewer(req.session?.user?.role, product)));
       }
       
       // Regular authenticated access with showInactive option
@@ -152,8 +153,9 @@ export function registerProductsCriteriaRoutes(app: Express) {
         return res.status(401).json({ message: 'Authentication required' });
       }
       
+      const viewerRole = req.session.user.role;
       const products = await storage.getProducts(showInactive);
-      res.json(products);
+      res.json(products.map((product) => productForViewer(viewerRole, product)));
     } catch (error: any) {
       console.error("Error fetching products:", error);
       res.status(500).json({ message: "Failed to fetch products" });
@@ -207,7 +209,7 @@ export function registerProductsCriteriaRoutes(app: Express) {
       if (!product) {
         return res.status(404).json({ message: 'Product not found' });
       }
-      res.json(product);
+      res.json(productForViewer(req.session.user?.role, product));
     } catch (error: any) {
       console.error('Error fetching product:', error);
       res.status(500).json({ message: 'Failed to fetch product' });
