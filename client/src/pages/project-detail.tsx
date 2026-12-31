@@ -613,7 +613,7 @@ export default function ProjectDetail() {
       if (!res.ok) return [];
       return res.json();
     },
-    enabled: isAuthenticated && projectId !== null && canSeeTab('assumptions-dependencies'),
+    enabled: isAuthenticated && projectId !== null && !!user && !isExternalRole,
     staleTime: 30000,
   });
 
@@ -907,8 +907,10 @@ export default function ProjectDetail() {
   // the MAP tab is shared with them.
   const showPlanToViewer = canSeeTab('map');
   const showDeliverableTabs = !isExternalRole || (deliverablesVisibility?.cardVisible ?? true);
-  // A link to a tab that isn't shared (?tab=map) opens the Overview.
-  const shownTab = isDeliverableTab(activeTab) && !canSeeTab(activeTab) ? 'overview' : activeTab;
+  // Assumptions & Dependencies is for staff only and can't be shared.
+  const tabRefused = isDeliverableTab(activeTab) ? !canSeeTab(activeTab) : activeTab === 'assumptions-dependencies' && isExternalRole;
+  // A link to a tab the viewer can't see (?tab=map) opens the Overview.
+  const shownTab = tabRefused ? 'overview' : activeTab;
   const visibleCustomerActions: CustomerActionRow[] = showPlanToViewer ? customerActions : [];
   const internalStatusConfig = Array.isArray(statusConfigs)
     ? (statusConfigs as Array<{ name: string; color?: string | null; icon?: string | null }>).find((config) => {
@@ -1119,7 +1121,12 @@ export default function ProjectDetail() {
                 <>
                   {heroTab('map', 'map', <Waypoints className="h-4 w-4" />, t('projectView.tabs.map'))}
                   {heroTab('success-criteria', 'success-criteria', <CircleCheckBig className="h-4 w-4" />, t('projectView.tabs.successCriteria'))}
-                  {heroTab('assumptions-dependencies', 'assumptions-dependencies', <ShieldCheck className="h-4 w-4" />, t('projectView.tabs.assumptions'))}
+                  {!isExternalRole && (
+                    <TabsTrigger value="assumptions-dependencies" data-tab-value="assumptions-dependencies" className={HERO_TAB_CLASS}>
+                      <ShieldCheck className="h-4 w-4" />
+                      {t('projectView.tabs.assumptions')}
+                    </TabsTrigger>
+                  )}
                   {heroTab('artifacts', 'artifacts', <FolderOpen className="h-4 w-4" />, t('projectView.tabs.artifacts'))}
                   {heroTab('gaps', 'gaps', <AlignVerticalSpaceAround className="h-4 w-4" />, t('projectView.tabs.gaps'))}
                   {heroTab('projectiq-coach', 'projectiq-coach', <Bot className="h-4 w-4" />, t('projectView.tabs.coach'))}
@@ -1887,8 +1894,6 @@ export default function ProjectDetail() {
                     availableProducts={availableProds}
                     projectProductIds={projectProductIds}
                     projectStatus={project?.status ?? undefined}
-                    isExternalViewer={isExternalRole}
-                    showCriteriaLinks={canSeeTab('success-criteria')}
                     projectSuccessCriteria={
                       Array.isArray(project?.successCriteria)
                         ? (project.successCriteria as Array<{

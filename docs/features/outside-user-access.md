@@ -11,7 +11,7 @@ every route. For a signed-in outside user it compares the request's method and
 path with `EXTERNAL_ROUTES`:
 
 - The list covers what outside users open: sign-in, the Account Portal, the
-  project page with its MAP and Assumptions & Dependencies, and My Settings.
+  project page with its MAP, and My Settings.
 - A route parameter such as `:id` matches digits only, so an approved
   `/api/projects/:id` doesn't also open `/api/projects/export`.
 - Staff, API keys and people who aren't signed in are not affected.

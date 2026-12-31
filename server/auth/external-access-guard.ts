@@ -178,21 +178,6 @@ export const EXTERNAL_ROUTES: readonly string[] = [
   "PUT /api/map/steps/:id",
   "PUT /api/map/tasks/:id",
   "PUT /api/projects/:projectId/map/name",
-
-  // Project page: Assumptions & Dependencies. Changes and the library need a
-  // Role Management grant, which each route checks.
-  "GET /api/assumption-categories",
-  "GET /api/assumptions",
-  "GET /api/dependencies",
-  "GET /api/dependency-categories",
-  "GET /api/project-assumptions",
-  "GET /api/project-dependencies",
-  "DELETE /api/project-assumptions/:id",
-  "DELETE /api/project-dependencies/:id",
-  "PATCH /api/project-assumptions/:id",
-  "PATCH /api/project-dependencies/:id",
-  "POST /api/project-assumptions",
-  "POST /api/project-dependencies",
 ];
 
 /**
