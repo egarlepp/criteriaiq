@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.11",
+  "version": "v0.13.12",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T15:31:30Z",
-  "gitCommit": "8b12dc0",
+  "buildDate": "2026-12-31T16:15:51Z",
+  "gitCommit": "f870da0",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.12",
+      "date": "2026-12-31",
+      "pr": 55,
+      "title": "Support request emails are sent",
+      "category": "fix"
+    },
     {
       "version": "v0.13.11",
       "date": "2026-12-31",
