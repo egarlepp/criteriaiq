@@ -1511,19 +1511,19 @@ export default function CustomerDashboard() {
           }
           tabs={
             <TabsList className={HERO_TABS_LIST_CLASS}>
-              <TabsTrigger value="overview" data-tab-value="overview" className={HERO_TAB_CLASS}>
+              <TabsTrigger value="overview" className={HERO_TAB_CLASS}>
                 <LayoutGrid className="h-4 w-4" />
                 {t("accountPortal.tabs.projects")}
               </TabsTrigger>
-              <TabsTrigger value="projects-table" data-tab-value="projects-table" className={HERO_TAB_CLASS}>
+              <TabsTrigger value="projects-table" className={HERO_TAB_CLASS}>
                 <Building2 className="h-4 w-4" />
                 {t("accountPortal.tabs.allProjects", { count: customerProjects.length })}
               </TabsTrigger>
-              <TabsTrigger value="resources" data-tab-value="resources" className={HERO_TAB_CLASS}>
+              <TabsTrigger value="resources" className={HERO_TAB_CLASS}>
                 <BookOpen className="h-4 w-4" />
                 {t("accountPortal.tabs.resources")}
               </TabsTrigger>
-              <TabsTrigger value="cloudlabs" data-tab-value="cloudlabs" className={HERO_TAB_CLASS}>
+              <TabsTrigger value="cloudlabs" className={HERO_TAB_CLASS}>
                 <MonitorCloud className="h-4 w-4" />
                 {t("accountPortal.tabs.cloudlabs")}
               </TabsTrigger>

@@ -80,14 +80,6 @@ const SKIP_DIR_NAMES = new Set<string>([
 //     and `EmailContentEditorImpl.tsx` — the TinyMCE editor wrappers
 //     for the email template drawers; both are themselves dynamic-
 //     imported from their parent components.
-//   * `client/src/pages/project-detail.tsx` — owns the
-//     `loadPdfTooling()` helper that lazily imports jsPDF /
-//     html2canvas / jspdf-autotable. The static imports they're
-//     allowed to keep is the `typeof import(...)` type annotations
-//     used to type the helper's return value; those are erased by
-//     the transpile and add no runtime weight, but the entry is
-//     here defensively in case a future change needs a real static
-//     import inside the helper.
 //   * `client/src/components/projects/project-board-utils.ts` — the
 //     project-board export helpers that load jsPDF / html2canvas via
 //     CDN script tags. Listed defensively so a future swap to a real
@@ -102,7 +94,6 @@ export const DEFAULT_ALLOWED_FILES: readonly string[] = [
   "client/src/components/rich-text/editor-config.ts",
   "client/src/components/communications/email-templates/EmailDesignEditorImpl.tsx",
   "client/src/components/communications/email-templates/EmailContentEditorImpl.tsx",
-  "client/src/pages/project-detail.tsx",
   "client/src/components/projects/project-board-utils.ts",
 ];
 
@@ -370,7 +361,7 @@ export function formatReport(result: CheckResult): string {
   lines.push(
     `Fix: load the module behind a dynamic \`import("${result.violations[0]!.specifier}")\` ` +
       `(or one of the existing helpers — \`loadPdfTooling()\` in ` +
-      `client/src/pages/project-detail.tsx, the dynamic editor mount ` +
+      `client/src/components/projects/project-board-utils.ts, the dynamic editor mount ` +
       `in client/src/components/rich-text/TiptapEditor.tsx, or the ` +
       `lazy TinyMCE wrappers under ` +
       `client/src/components/communications/email-templates/). ` +

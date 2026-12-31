@@ -62,9 +62,8 @@ describe("checkHeavyImportBoundaries", () => {
     // imports these libs, so it's deliberately out of scope.
     expect(DEFAULT_SCAN_ROOT).toBe("client/src");
     // Spot-check the allow-list shape: the two Tiptap entry points,
-    // the two TinyMCE wrappers, the two PDF-export pages, and the
-    // project-board util module must all remain exempt or the real-
-    // repo assertion above would never pass.
+    // the two TinyMCE wrappers, and the project-board util module must
+    // all remain exempt or the real-repo assertion above would never pass.
     expect(DEFAULT_ALLOWED_FILES).toContain(
       "client/src/components/rich-text/TiptapEditor.tsx",
     );
@@ -76,9 +75,6 @@ describe("checkHeavyImportBoundaries", () => {
     );
     expect(DEFAULT_ALLOWED_FILES).toContain(
       "client/src/components/communications/email-templates/EmailContentEditorImpl.tsx",
-    );
-    expect(DEFAULT_ALLOWED_FILES).toContain(
-      "client/src/pages/project-detail.tsx",
     );
     expect(DEFAULT_ALLOWED_FILES).toContain(
       "client/src/components/projects/project-board-utils.ts",
