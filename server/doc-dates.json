@@ -1,6 +1,6 @@
 {
   "PROJECT_REFERENCE.md": {
-    "updated": "2026-12-30T18:04:57Z",
+    "updated": "2026-12-31T00:08:57Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/demo-mode.md": {
@@ -84,7 +84,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/flight-deck.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T00:08:57Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/gap-analysis-system.md": {
@@ -240,7 +240,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/self-hosting.md": {
-    "updated": "2026-11-18T16:38:56Z",
+    "updated": "2026-12-31T00:08:57Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/sorting-docs.md": {
@@ -260,7 +260,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/plans/backlog.md": {
-    "updated": "2026-12-30T22:33:28Z",
+    "updated": "2026-12-31T00:08:57Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "migrations/db_refactor/README.md": {
