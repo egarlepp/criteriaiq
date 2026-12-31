@@ -1,10 +1,31 @@
 {
-  "version": "v0.13.12",
+  "version": "v0.13.15",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T16:15:51Z",
-  "gitCommit": "f870da0",
+  "buildDate": "2026-12-31T19:36:26Z",
+  "gitCommit": "1ff4c16",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.15",
+      "date": "2026-12-31",
+      "pr": 58,
+      "title": "Add staff comments and @mentions",
+      "category": "feature"
+    },
+    {
+      "version": "v0.13.14",
+      "date": "2026-12-31",
+      "pr": 57,
+      "title": "Test that existing installs upgrade cleanly",
+      "category": "improvement"
+    },
+    {
+      "version": "v0.13.13",
+      "date": "2026-12-31",
+      "pr": 56,
+      "title": "perf(map): load MAP Management in one request instead of two per project",
+      "category": "improvement"
+    },
     {
       "version": "v0.13.12",
       "date": "2026-12-31",

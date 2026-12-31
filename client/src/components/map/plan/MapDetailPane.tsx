@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { MapStatus } from "@/types/map";
 import { cn } from "@/lib/utils";
+import { CommentButton } from "@/components/comments/CommentButton";
 import { MapAssigneeChips } from "./MapAssignees";
 import { MapDueVariance, MapStatusPill, MapStatusSelect } from "./MapStatusPill";
 import { useParents, usePlanLabels } from "./MapPlanViews";
@@ -72,6 +73,7 @@ export function MapDetailPane(props: MapDetailPaneProps) {
               {t("mapPlan.detail.position", { index: props.position.index + 1, total: props.position.total })}
             </span>
           )}
+          {found?.ref.kind === "task" && <CommentButton type="map_task" id={found.ref.id} name={found.item.name} />}
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={props.onPrev} disabled={!found} aria-label={t("mapPlan.detail.previous")}>
             <ArrowUp className="h-4 w-4" />
           </Button>

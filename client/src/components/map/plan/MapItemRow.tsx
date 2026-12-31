@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { CommentButton } from "@/components/comments/CommentButton";
 import { MapAvatarStack, type InheritSource } from "./MapAssignees";
 import { MapDueDate, MapStatusPill } from "./MapStatusPill";
 import type { MapPeople } from "./use-map-people";
@@ -130,6 +131,7 @@ export function MapItemRow({
           </span>
           {kind === "phase" && <MapStageChip stageId={item.stageId} className="flex-none" />}
           {kind === "task" && <MapTaskCriteriaChips taskId={item.id} />}
+          {kind === "task" && <CommentButton type="map_task" id={item.id} name={item.name} hideWhenEmpty className="h-5" />}
         </span>
         {sublabel && <span className="block truncate text-[11px] text-gray-500 dark:text-gray-400">{sublabel}</span>}
       </span>

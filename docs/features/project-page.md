@@ -28,6 +28,7 @@ A light card surface edge to edge under the app header. It shows:
   greyed-out picker.
 - Internal Project Status (`StatusBadge`, `solid`) and the sales stage, for
   internal users only. The sales stage is hidden from Customer and Guest.
+- The project's [staff comments](comments.md), for internal users only.
 - TAP and the Share / hide project tabs button (Engineer and Admin), and
   Save Updates (edit access).
 - On every tab but Overview, a ring with the share of active validation

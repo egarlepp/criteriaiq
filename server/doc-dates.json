@@ -1,6 +1,6 @@
 {
   "PROJECT_REFERENCE.md": {
-    "updated": "2026-12-31T00:08:57Z",
+    "updated": "2026-12-31T16:38:28Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/demo-mode.md": {
@@ -204,7 +204,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/local-dev-setup.md": {
-    "updated": "2026-12-30T18:04:57Z",
+    "updated": "2026-12-31T16:38:28Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/memory-management-guide.md": {
@@ -260,7 +260,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/plans/backlog.md": {
-    "updated": "2026-12-31T16:39:12Z",
+    "updated": "2026-12-31T16:44:10Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "migrations/db_refactor/README.md": {

@@ -7,3 +7,6 @@
 # (The gate also normalizes EOLs defensively, but pinning keeps the
 # working copy consistent so the file isn't churned on checkout.)
 server/doc-dates.json text eol=lf
+
+# A generated database dump; keep it out of diffs and language stats.
+test/db/upgrade-baseline.sql text eol=lf linguist-generated=true
