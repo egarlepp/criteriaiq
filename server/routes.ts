@@ -143,6 +143,7 @@ import { warnIfSlowSave } from "./lib/slow-save-warn";
 import { withEnvVars, withOverviewCounts } from "./lib/system-health-env-rollup";
 import { aiRiskEngine } from "./ai/aiRiskEngine";
 import { trackProjectChanges, cleanupSpuriousAuditEntries } from "./auditHelper";
+import { mapLiveAudience } from "./lib/map-live-audience";
 import { initializeBroadcaster, getBroadcaster } from "./services/websocket-broadcaster";
 import { healthMonitor } from "./services/health-monitor";
 import multer from "multer";
@@ -868,7 +869,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Initialize the WebSocket broadcaster for MAP real-time updates
-  initializeBroadcaster(wss);
+  initializeBroadcaster(wss, mapLiveAudience);
   const broadcaster = getBroadcaster();
 
   wss.on('connection', async (ws: any, req: any) => {
@@ -885,19 +886,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`Client connected to WebSocket: ${verifiedUser.email}`);
 
     // Wire broadcaster identity from the SERVER-VERIFIED user — never
-    // from the client message — and pre-compute their accessible
-    // projects up front for the channel filter.
-    try {
-      const userProjects = await storage.getUserAccessibleProjects(verifiedUser.id);
-      const authorizedProjects = new Set(userProjects.map(p => p.id));
-      if (broadcaster) {
-        broadcaster.setClientAuth(ws, verifiedUser.id, verifiedUser.role, verifiedUser.email, authorizedProjects);
-      }
-    } catch (err) {
-      console.error('WebSocket connection failed to resolve accessible projects:', err);
-      ws.close(1011, 'Authorization lookup failed');
-      return;
-    }
+    // from the client message. Which projects' updates they get is checked
+    // on every update (server/lib/map-live-audience.ts).
+    broadcaster?.setClientAuth(ws, verifiedUser.id, verifiedUser.role, verifiedUser.email);
 
     let isAuthenticated = true;
 

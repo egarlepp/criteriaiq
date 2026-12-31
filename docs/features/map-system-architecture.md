@@ -200,17 +200,14 @@ MAP items use the 8 statuses in `shared/map-status.ts` (`MAP_ITEM_STATUSES`): `n
 
 ### Real-Time Synchronization
 
-**WebSocket Integration:**
-- Broadcasts MAP changes across all connected clients
-- Event types: `map:phase:updated`, `map:step:updated`, `map:task:updated`
-- Automatic query invalidation triggers UI updates
-- Event deduplication prevents duplicate processing
+A change to a plan shows up for everyone who has it open, in any role, without a reload.
 
-**Event Fingerprinting:**
-```typescript
-const fingerprint = `${eventType}:${data.id}:${data.projectId}`;
-// Prevents duplicate event processing across multiple hook instances
-```
+- **What sends an update:** adding, editing or deleting a phase, step or task, starting a plan (template or Quick plan), renaming it, changing its assignment roles, linking a task to criteria, and a customer marking a to-do done. Each sends one `map_update` message (`server/services/websocket-broadcaster.ts`).
+- **Who receives it:** the people who can open that plan, checked on every update (`mapLiveAudience` in `server/lib/map-live-audience.ts`): they can open the project, and for Customer, Partner and Guest users the MAP tab is shared. New projects and changes in access count right away, with no need to reconnect. Outside users are told that the plan changed, not what changed.
+- **What the page does:** `useMapRealtime` (`client/src/hooks/useMapRealtime.ts`) refetches the plan and what is worked out from it: progress, activity, to-dos and the value journey. The data comes from the normal API routes, with their own access checks. Updates for one project within 100 ms cause one refresh.
+- **Where it runs:** the MAP drawer, the project page, MAP Management and the Account Portal.
+
+Tests: `server/__tests__/map-live-updates-db.test.ts`, `server/services/__tests__/websocket-broadcaster.test.ts`, `client/src/hooks/__tests__/useMapRealtime.test.tsx`.
 
 ## API Endpoints
 

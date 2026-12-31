@@ -2,8 +2,11 @@
  * Real-time MAP Updates Hook
  * Listens for WebSocket events related to MAP changes and triggers data refreshes
  */
-import { useEffect, useCallback, useRef } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useCallback } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { invalidateProjectJourney } from '@/components/value-journey/use-value-journey';
+import { customerActionsKey } from '@/lib/customer-actions';
+import { WebSocketManager } from '@/lib/websocket-manager';
 import { useWebSocket } from './useWebSocket';
 
 interface MapUpdateEvent {
@@ -36,9 +39,20 @@ function getEventFingerprint(event: MapUpdateEvent, hookProjectId?: number | nul
   return `${event.type}-${event.action}-${event.targetType}-${event.targetId}-${event.timestamp}-${scope}`;
 }
 
+/** Everything on screen that is worked out from a project's MAP. */
+function invalidateMapQueries(queryClient: QueryClient, projectId: number) {
+  void queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'map'] });
+  void queryClient.invalidateQueries({ queryKey: ['project-activities', projectId] });
+  void queryClient.invalidateQueries({ queryKey: ['map-analytics', projectId] });
+  void queryClient.invalidateQueries({ queryKey: ['map-assignment-analytics', projectId] });
+  void queryClient.invalidateQueries({ queryKey: customerActionsKey('projects', projectId) });
+  void queryClient.invalidateQueries({ queryKey: ['/api/customer-actions'] });
+  invalidateProjectJourney(queryClient, projectId);
+}
+
 export function useMapRealtime({ projectId, onUpdate }: UseMapRealtimeOptions = {}) {
   const queryClient = useQueryClient();
-  const { lastMessage, isConnected } = useWebSocket();
+  const { isConnected } = useWebSocket();
 
   const handleMapUpdate = useCallback((event: MapUpdateEvent) => {
     // If projectId is specified, only handle updates for that project
@@ -67,47 +81,16 @@ export function useMapRealtime({ projectId, onUpdate }: UseMapRealtimeOptions = 
     }, 5000);
     eventCleanupTimers.set(fingerprint, cleanupTimer);
 
-    // Handle cascade_complete action with debounced invalidation
-    if (event.action === 'cascade_complete') {
-      console.log(`Cascade complete: ${event.data?.count || 0} ${event.data?.entity || 'entities'} updated`);
-      
-      // Debounce invalidation to prevent rapid successive calls
-      if (event.projectId) {
-        // Clear existing timer for this project
-        if (invalidationTimers.has(event.projectId)) {
-          clearTimeout(invalidationTimers.get(event.projectId)!);
-        }
-        
-        // Set new timer - invalidate after 100ms of no new events
-        const timer = setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: ['/api/projects', event.projectId, 'map'] });
-          invalidationTimers.delete(event.projectId);
-        }, 100);
-        
-        invalidationTimers.set(event.projectId, timer);
-      }
-      
-      // Call the optional update callback
-      if (onUpdate) {
-        onUpdate(event);
-      }
-      return;
-    }
-
-    // Standard handling for individual updates with debouncing
+    // One refresh per project, 100ms after its last event
     if (event.projectId) {
-      // Clear existing timer for this project
-      if (invalidationTimers.has(event.projectId)) {
-        clearTimeout(invalidationTimers.get(event.projectId)!);
-      }
-      
-      // Set new timer - invalidate after 100ms of no new events
+      const pending = invalidationTimers.get(event.projectId);
+      if (pending) clearTimeout(pending);
+
       const timer = setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['/api/projects', event.projectId, 'map'] });
-        queryClient.invalidateQueries({ queryKey: ['project-activities', event.projectId] });
+        invalidateMapQueries(queryClient, event.projectId);
         invalidationTimers.delete(event.projectId);
       }, 100);
-      
+
       invalidationTimers.set(event.projectId, timer);
     }
 
@@ -117,14 +100,13 @@ export function useMapRealtime({ projectId, onUpdate }: UseMapRealtimeOptions = 
     }
   }, [projectId, queryClient, onUpdate]);
 
+  // Listens on the connection itself: useWebSocket's lastMessage keeps only the
+  // newest message, so an update followed at once by another message is lost.
   useEffect(() => {
-    if (lastMessage && typeof lastMessage === 'object') {
-      // Check if this is a MAP update event
-      if (lastMessage.type === 'map_update') {
-        handleMapUpdate(lastMessage as MapUpdateEvent);
-      }
-    }
-  }, [lastMessage, handleMapUpdate]);
+    const wsManager = WebSocketManager.getInstance();
+    wsManager.on('map_update', handleMapUpdate);
+    return () => wsManager.off('map_update', handleMapUpdate);
+  }, [handleMapUpdate]);
 
   return {
     isConnected,

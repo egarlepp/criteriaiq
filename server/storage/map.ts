@@ -825,7 +825,7 @@ export class MapStorageMixin {
     // Send single batch notification for cascade completion instead of individual broadcasts
     const broadcaster = getBroadcaster();
     if (broadcaster && updatedSteps.length > 0) {
-      broadcaster.broadcastMapUpdate({
+      void broadcaster.broadcastMapUpdate({
         type: 'map_update',
         action: 'cascade_complete',
         targetType: 'map_phase',
@@ -962,7 +962,7 @@ export class MapStorageMixin {
     // Send single batch notification for cascade completion instead of individual broadcasts
     const broadcaster = getBroadcaster();
     if (broadcaster && updatedTasks.length > 0) {
-      broadcaster.broadcastMapUpdate({
+      void broadcaster.broadcastMapUpdate({
         type: 'map_update',
         action: 'cascade_complete',
         targetType: 'map_step',

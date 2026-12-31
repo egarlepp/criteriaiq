@@ -484,7 +484,7 @@ export function registerProjectsRoutes(app: Express) {
       // Broadcast WebSocket event
       const broadcaster = getBroadcaster();
       if (broadcaster) {
-        broadcaster.broadcastMapUpdate({
+        void broadcaster.broadcastMapUpdate({
           type: 'map_update',
           action: 'updated',
           targetType: 'map_project',

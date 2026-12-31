@@ -52,7 +52,6 @@ work, give it its own plan in this folder.
 | Enforce the outside user route list | `EXTERNAL_ACCESS_GUARD` only logs by default. After about a week of records in Admin › Error Log, add any route outside users need, then make `enforce` the default. See [`../features/outside-user-access.md`](../features/outside-user-access.md). |
 | SSO v2 for outside users | Customer-tenant SAML 2.0 / per-organization IdPs for Customer, Partner and Guest, plus SCIM provisioning. v1 (Okta and Entra ID OIDC for internal users) is live. |
 | Access codes set allowed login methods | Let an access code pre-set Okta only / Okta + password / password only for invitees. |
-| Live updates for non-Admins | `storage.getUserAccessibleProjects` fails for every role but Admin (it selects columns `projects` does not have, and compares the user id with an email), so it returns no projects: only Admins get live MAP updates, and `GET /api/map/management` is empty for everyone else. Use the rules in `server/lib/project-list-access.ts`. |
 | Send support request emails | The new-request and status-change emails in `support-requests-routes.ts` look people up with `storage.getUserById`, which the storage layer doesn't have, so no email goes out. Decide who should get them, then use `storage.getUser`. |
 
 ## Integrations

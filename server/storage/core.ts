@@ -148,6 +148,24 @@ export class CoreStorageMixin {
       .from(projects);
   }
 
+  /** The fields that decide who may open one project and see its MAP. */
+  async getProjectMapAccessRow(projectId: number) {
+    const [row] = await db
+      .select({
+        id: projects.id,
+        primaryEngineerId: projects.primaryEngineerId,
+        specialistEngineerId: projects.specialistEngineerId,
+        supportingEngineers: projects.supportingEngineers,
+        customerUsers: projects.customerUsers,
+        additionalAccess: projects.additionalAccess,
+        deliverablesVisibility: projects.deliverablesVisibility,
+      })
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .limit(1);
+    return row ? { ...row, deliverablesVisibility: row.deliverablesVisibility as DeliverablesVisibility | null } : undefined;
+  }
+
   /** Projects whose Artifacts tab is not shared with outside users. */
   async getProjectIdsWithHiddenArtifacts(): Promise<number[]> {
     const rows = await db
