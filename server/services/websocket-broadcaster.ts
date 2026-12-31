@@ -4,6 +4,7 @@
 import { WebSocketServer } from 'ws';
 import WebSocket from 'ws';
 import { isExternalRole } from '../lib/internal-access';
+import type { LiveViewer } from '../lib/map-live-audience';
 
 export interface MapUpdateEvent {
   type: 'map_update';
@@ -47,20 +48,28 @@ interface AuthenticatedWebSocket extends WebSocket {
   userId?: string;
   userRole?: string;
   userEmail?: string;
-  authorizedProjects?: Set<number>;
 }
+
+/**
+ * The connected users who may receive an update to a project's MAP, with their
+ * current role. Passed in from routes.ts: the storage layer imports this file,
+ * so importing the lookup here would be a cycle.
+ */
+export type MapAudienceLookup = (projectId: number, viewers: LiveViewer[]) => Promise<Map<string, string>>;
 
 export class WebSocketBroadcaster {
   private wss: WebSocketServer;
 
-  constructor(wss: WebSocketServer) {
+  constructor(wss: WebSocketServer, private readonly findMapAudience: MapAudienceLookup) {
     this.wss = wss;
   }
 
   /**
-   * Broadcast MAP updates to authorized connected clients only
+   * Broadcast MAP updates to the connected clients who may see the MAP.
+   * Callers don't wait for it: it never rejects, and a failed lookup sends
+   * the update to nobody.
    */
-  broadcastMapUpdate(event: Omit<MapUpdateEvent, 'timestamp'>): void {
+  async broadcastMapUpdate(event: Omit<MapUpdateEvent, 'timestamp'>): Promise<void> {
     const message: MapUpdateEvent = {
       ...event,
       timestamp: new Date().toISOString()
@@ -81,11 +90,19 @@ export class WebSocketBroadcaster {
     // refreshes, but not what changed.
     const externalMessage: MapUpdateEvent = { ...message, data: {} };
 
-    // Broadcast only to authenticated clients with access to the project
+    let audience: Map<string, string>;
+    try {
+      audience = await this.findMapAudience(event.projectId, this.connectedViewers());
+    } catch (error) {
+      console.error('Error finding who may receive a MAP update:', error);
+      return;
+    }
+
     this.wss.clients.forEach((client: AuthenticatedWebSocket) => {
-      if (client.readyState === 1 && this.hasProjectAccess(client, event.projectId)) {
+      const role = client.userId ? audience.get(client.userId) : undefined;
+      if (client.readyState === 1 && role) {
         try {
-          client.send(JSON.stringify(isExternalRole(client.userRole) ? externalMessage : message));
+          client.send(JSON.stringify(isExternalRole(role) ? externalMessage : message));
           broadcastCount++;
         } catch (error) {
           console.error('Error broadcasting WebSocket message:', error);
@@ -97,28 +114,27 @@ export class WebSocketBroadcaster {
   }
 
   /**
-   * Check if a WebSocket client has access to a specific project
+   * The people with an open connection, once each however many tabs they have
    */
-  private hasProjectAccess(client: AuthenticatedWebSocket, projectId: number): boolean {
-    // If not authenticated, no access
-    if (!client.userId || !client.authorizedProjects) {
-      return false;
-    }
-
-    // Check if project is in authorized projects set
-    return client.authorizedProjects.has(projectId);
+  private connectedViewers(): LiveViewer[] {
+    const viewers = new Map<string, LiveViewer>();
+    this.wss.clients.forEach((client: AuthenticatedWebSocket) => {
+      if (client.readyState === 1 && client.userId) {
+        viewers.set(client.userId, { id: client.userId, email: client.userEmail });
+      }
+    });
+    return [...viewers.values()];
   }
 
   /**
-   * Set authentication and project access for a WebSocket client
+   * Set the signed-in user of a WebSocket client
    */
-  setClientAuth(client: AuthenticatedWebSocket, userId: string, userRole: string, userEmail: string, authorizedProjects: Set<number>): void {
+  setClientAuth(client: AuthenticatedWebSocket, userId: string, userRole: string, userEmail: string): void {
     client.userId = userId;
     client.userRole = userRole;
     client.userEmail = userEmail;
-    client.authorizedProjects = authorizedProjects;
 
-    console.log(`WebSocket client authenticated: ${userEmail} with access to ${authorizedProjects.size} projects`);
+    console.log(`WebSocket client authenticated: ${userEmail}`);
   }
 
   /**
@@ -156,7 +172,7 @@ export class WebSocketBroadcaster {
    * Broadcast phase updates
    */
   broadcastPhaseUpdate(action: MapUpdateEvent['action'], phase: any, userId: string): void {
-    this.broadcastMapUpdate({
+    void this.broadcastMapUpdate({
       type: 'map_update',
       action,
       targetType: 'map_phase',
@@ -180,7 +196,7 @@ export class WebSocketBroadcaster {
    * Broadcast step updates
    */
   broadcastStepUpdate(action: MapUpdateEvent['action'], step: any, userId: string): void {
-    this.broadcastMapUpdate({
+    void this.broadcastMapUpdate({
       type: 'map_update',
       action,
       targetType: 'map_step',
@@ -205,7 +221,7 @@ export class WebSocketBroadcaster {
    * Broadcast task updates
    */
   broadcastTaskUpdate(action: MapUpdateEvent['action'], task: any, userId: string): void {
-    this.broadcastMapUpdate({
+    void this.broadcastMapUpdate({
       type: 'map_update',
       action,
       targetType: 'map_task',
@@ -231,7 +247,7 @@ export class WebSocketBroadcaster {
    * Broadcast project MAP updates (when entire MAP is created/updated)
    */
   broadcastProjectMapUpdate(action: MapUpdateEvent['action'], projectId: number, userId: string, data: any): void {
-    this.broadcastMapUpdate({
+    void this.broadcastMapUpdate({
       type: 'map_update',
       action,
       targetType: 'map_project',
@@ -340,8 +356,8 @@ export class WebSocketBroadcaster {
 // Singleton instance will be initialized in routes.ts
 export let broadcaster: WebSocketBroadcaster | null = null;
 
-export function initializeBroadcaster(wss: WebSocketServer): void {
-  broadcaster = new WebSocketBroadcaster(wss);
+export function initializeBroadcaster(wss: WebSocketServer, findMapAudience: MapAudienceLookup): void {
+  broadcaster = new WebSocketBroadcaster(wss, findMapAudience);
   console.log('WebSocket broadcaster initialized');
 }
 

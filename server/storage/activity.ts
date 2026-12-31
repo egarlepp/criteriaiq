@@ -7,7 +7,7 @@
 //                             can trace who-moved-what-when across boards)
 //   Project Activities       (per-project activity log feed with optional
 //                             targetType filter and pagination)
-//   User Accessible Projects (RLS lookup for external/customer-side users)
+//   User Accessible Projects (the projects a user sees in lists)
 //   Audit Logins by User     (per-user login audit trail)
 //   User Sessions            (active session list per user + create/update/
 //                             revoke; pool-acquired client for the
@@ -21,13 +21,13 @@ import { eq, and, or, desc, inArray } from "drizzle-orm";
 import {
   users,
   projects,
-  customerAccess,
   activityLogs,
   auditLogins,
   userSessions,
   userBoardPreferences,
   kanbanAuditEvents,
 } from "@shared/schema";
+import { filterProjectsForViewer } from "../lib/project-list-access";
 import type {
   ActivityLog,
   AuditLogin,
@@ -180,50 +180,15 @@ export class ActivityStorageMixin {
     })) as (ActivityLog & { user: User | null })[];
   }
 
+  /** Every project this user sees in project lists (rules in lib/project-list-access.ts). */
   async getUserAccessibleProjects(userId: string): Promise<Project[]> {
-    try {
-      // Get user role first
-      const user = await db
-        .select({ role: users.role })
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1);
-
-      if (!user.length) {
-        return [];
-      }
-
-      const userRole = user[0].role;
-
-      // Admins can access all projects
-      if (userRole === 'Admin') {
-        return await db.select().from(projects);
-      }
-
-      // Non-admins: get projects they have explicit access to
-      const accessibleProjects = await db
-        .select({
-          id: projects.id,
-          customerName: projects.customerName,
-          businessFunction: (projects as any).businessFunction,
-          title: (projects as any).title,
-          description: (projects as any).description,
-          status: projects.status,
-          priority: (projects as any).priority,
-          startDate: projects.startDate,
-          endDate: projects.endDate,
-          createdAt: projects.createdAt,
-          updatedAt: projects.updatedAt
-        })
-        .from(projects)
-        .innerJoin(customerAccess, eq(customerAccess.projectId, projects.id))
-        .where(eq(customerAccess.userEmail, userId)); // Assuming userId is email for customer access
-
-      return accessibleProjects as unknown as PocWithRelations[];
-    } catch (error) {
-      console.error('Error getting user accessible projects:', error);
-      return [];
-    }
+    const [user] = await db
+      .select({ role: users.role, email: users.email })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    if (!user) return [];
+    return filterProjectsForViewer(await db.select().from(projects), userId, user.role, user.email);
   }
 
   async getAuditLoginsByUserId(userId: string, limit: number = 10): Promise<AuditLogin[]> {

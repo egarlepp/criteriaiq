@@ -467,6 +467,8 @@ export function registerMapProjectRoutes(app: Express) {
           targetId: projectId,
         });
 
+        getBroadcaster()?.broadcastProjectMapUpdate('created', projectId, userId, {});
+
         res.json({ message: "Project MAP created successfully from template" });
       } else {
         res.status(500).json({ message: "Failed to create project MAP from template" });
@@ -606,6 +608,7 @@ export function registerMapProjectRoutes(app: Express) {
         targetType: "map_project",
         targetId: projectId,
       });
+      getBroadcaster()?.broadcastProjectMapUpdate('updated', projectId, userId, {});
 
       res.json({ metadata: updatedMetadata });
     } catch (error: any) {
@@ -640,6 +643,7 @@ export function registerMapProjectRoutes(app: Express) {
         targetType: "map_project",
         targetId: projectId,
       });
+      getBroadcaster()?.broadcastProjectMapUpdate('updated', projectId, userId, {});
 
       res.json({ metadata });
     } catch (error: any) {

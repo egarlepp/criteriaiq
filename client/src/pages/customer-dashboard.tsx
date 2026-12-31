@@ -5,6 +5,7 @@ import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useMapRealtime } from "@/hooks/useMapRealtime";
 import { useToast } from "@/hooks/use-toast";
 import { showErrorToast, showInfoToast, showSuccessToast, showWarningToast } from "@/lib/toast-helper";
 import { useCustomerStatusConfigRealtime } from "@/hooks/useConfigRealtime";
@@ -406,6 +407,8 @@ export default function CustomerDashboard() {
   // Admin-chosen name for the validation record (Evaluation, POC, POV, ...).
   const validationRecordName = useValidationRecordLabel();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  // Plan changes on any of the account's projects refresh the roadmap and to-dos.
+  useMapRealtime();
   const { toast } = useToast();
   // Customer, Partner and Guest never see Internal Project Status or
   // internal-only links (server/lib/internal-access.ts EXTERNAL_ROLES).

@@ -24,6 +24,7 @@ import { hasProjectAccess, hasProjectEditAccess } from "../lib/project-access";
 import { journeyForOutsideUser, requireSharedTab } from "../lib/project-tab-access";
 import type { DeliverablesVisibility } from "@shared/deliverables-visibility";
 import { customerUserIds, notifyProjectPeople, notifyProjectRecipients, type NotificationProject } from "../services/notifications";
+import { getBroadcaster } from "../services/websocket-broadcaster";
 import { ValueJourneyError } from "../storage/value-journey";
 import {
   criteriaAgreementAgreeSchema,
@@ -302,7 +303,9 @@ export function registerValueJourneyRoutes(app: Express) {
       if (!(await hasProjectEditAccess(user.id, user.role, user.email, task.projectId))) {
         return res.status(403).json({ message: "Access denied - insufficient project permissions" });
       }
-      res.json(await storage.setTaskCriteria(taskId.data, body.data.criterionIds));
+      const linked = await storage.setTaskCriteria(taskId.data, body.data.criterionIds);
+      getBroadcaster()?.broadcastTaskUpdate("updated", task, user.id);
+      res.json(linked);
     } catch (error) {
       fail(res, error, "Failed to link the task to criteria");
     }
