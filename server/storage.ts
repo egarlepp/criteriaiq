@@ -319,6 +319,7 @@ import { OutlookStorageMixin } from "./storage/outlook";
 import { WorkScheduleStorageMixin } from "./storage/work-schedule";
 import { InfrastructureProfilesStorageMixin } from "./storage/infrastructure-profiles";
 import { ProjectMessagesStorageMixin } from "./storage/project-messages";
+import { CommentsStorageMixin } from "./storage/comments";
 import { ValueJourneyStorageMixin } from "./storage/value-journey";
 import { PortalResourcesStorageMixin } from "./storage/portal-resources";
 import {
@@ -492,6 +493,7 @@ export interface DatabaseStorage extends
   WorkScheduleStorageMixin,
   InfrastructureProfilesStorageMixin,
   ProjectMessagesStorageMixin,
+  CommentsStorageMixin,
   ValueJourneyStorageMixin,
   PortalResourcesStorageMixin {}
 
@@ -542,6 +544,7 @@ applyMixins(DatabaseStorage, [
   WorkScheduleStorageMixin,
   InfrastructureProfilesStorageMixin,
   ProjectMessagesStorageMixin,
+  CommentsStorageMixin,
   ValueJourneyStorageMixin,
   PortalResourcesStorageMixin,
 ]);

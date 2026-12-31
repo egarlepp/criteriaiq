@@ -654,6 +654,23 @@
     "uniqueConstraints": [],
     "primaryKeys": []
   },
+  "comments": {
+    "columns": {
+      "author_user_id": "varchar",
+      "body": "text NOT NULL",
+      "created_at": "timestamp NOT NULL DEFAULT",
+      "criterion_id": "integer",
+      "deleted_at": "timestamp",
+      "gap_id": "integer",
+      "id": "serial NOT NULL DEFAULT PK",
+      "map_task_id": "integer",
+      "mentioned_user_ids": "text[] NOT NULL DEFAULT",
+      "parent_id": "integer",
+      "project_id": "integer NOT NULL"
+    },
+    "uniqueConstraints": [],
+    "primaryKeys": []
+  },
   "competitor_activity": {
     "columns": {
       "activity_type": "varchar(100)",

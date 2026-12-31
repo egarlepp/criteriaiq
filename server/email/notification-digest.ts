@@ -22,6 +22,11 @@ function quoted(value: string | null | undefined, fallback: string): string {
   return value ? `"${value}"` : fallback;
 }
 
+/** Where a comment is: the project, or an item of it. */
+function commentPlace(p: Params, project: string): string {
+  return p.itemName ? `"${p.itemName}" (${project})` : project;
+}
+
 /** One line of English for a notification row. */
 export function describeNotification(row: Pick<UserNotification, "kind" | "params">): string {
   const p = (row.params ?? {}) as Params;
@@ -45,6 +50,12 @@ export function describeNotification(row: Pick<UserNotification, "kind" | "param
       return `${p.actorName ?? "Your team"} asked you to agree to the success criteria for ${project}.`;
     case "criteria_agreed":
       return `${p.actorName ?? "The customer"} agreed to the success criteria for ${project}.`;
+    case "comment_posted":
+      return `${p.authorName ?? "Someone"} commented on ${commentPlace(p, project)}: ${quoted(p.excerpt, "")}`.trim();
+    case "comment_reply":
+      return `${p.authorName ?? "Someone"} replied on ${commentPlace(p, project)}: ${quoted(p.excerpt, "")}`.trim();
+    case "comment_mention":
+      return `${p.authorName ?? "Someone"} mentioned you on ${commentPlace(p, project)}: ${quoted(p.excerpt, "")}`.trim();
     case "criterion_completed":
       return `Success criterion ${quoted(p.criterionName, "")} was completed on ${project}.`.replace("  ", " ");
     case "support_request_status_changed":

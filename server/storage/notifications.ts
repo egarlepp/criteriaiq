@@ -6,9 +6,11 @@
 import { db } from "../db";
 import { isCurrentRequestDemo } from "../lib/demo-mode";
 import { applyDemoFilterByProject } from "../lib/demo-storage";
-import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, notInArray, or, sql } from "drizzle-orm";
 import { userEmailPreferences, userNotifications, users } from "@shared/schema";
 import type { InsertUserNotification, UserNotification } from "@shared/schema";
+import { COMMENT_NOTIFICATION_KINDS } from "@shared/comments";
+import { EXTERNAL_ROLES } from "../lib/internal-access";
 
 export type NotificationDigestSetting = "off" | "daily";
 
@@ -16,6 +18,20 @@ export interface DigestRecipient {
   userId: string;
   email: string;
   firstName: string | null;
+}
+
+/**
+ * The rows a user may see. Notifications about staff comments quote them, so
+ * they disappear for someone whose role has since changed to an outside one.
+ */
+function visibleTo(userId: string) {
+  return and(
+    eq(userNotifications.userId, userId),
+    or(
+      notInArray(userNotifications.kind, [...COMMENT_NOTIFICATION_KINDS]),
+      sql`exists (select 1 from ${users} where ${users.id} = ${userId} and ${notInArray(users.role, [...EXTERNAL_ROLES])})`,
+    ),
+  );
 }
 
 export class NotificationsStorageMixin {
@@ -43,7 +59,7 @@ export class NotificationsStorageMixin {
       .select()
       .from(userNotifications)
       // Demo Mode: the bell shows notifications about projects of the current mode.
-      .where(and(eq(userNotifications.userId, userId), applyDemoFilterByProject(userNotifications.projectId)))
+      .where(and(visibleTo(userId), applyDemoFilterByProject(userNotifications.projectId)))
       .orderBy(desc(userNotifications.createdAt), desc(userNotifications.id))
       .limit(limit);
   }
@@ -54,7 +70,7 @@ export class NotificationsStorageMixin {
       .from(userNotifications)
       .where(
         and(
-          eq(userNotifications.userId, userId),
+          visibleTo(userId),
           isNull(userNotifications.readAt),
           applyDemoFilterByProject(userNotifications.projectId),
         ),
@@ -129,7 +145,7 @@ export class NotificationsStorageMixin {
       .from(userNotifications)
       .where(
         and(
-          eq(userNotifications.userId, userId),
+          visibleTo(userId),
           isNull(userNotifications.readAt),
           isNull(userNotifications.emailedAt),
           // The digest runs as a job (never in demo), so demo notifications stay out of it.
