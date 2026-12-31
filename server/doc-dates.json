@@ -1,6 +1,6 @@
 {
   "PROJECT_REFERENCE.md": {
-    "updated": "2026-12-31T00:08:57Z",
+    "updated": "2026-12-31T16:38:28Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/admin/demo-mode.md": {
@@ -100,7 +100,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/map-system-architecture.md": {
-    "updated": "2026-12-31T14:51:43Z",
+    "updated": "2026-12-31T16:32:23Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/features/mcp-server.md": {
@@ -172,7 +172,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/api-reference.md": {
-    "updated": "2026-12-30T21:32:30Z",
+    "updated": "2026-12-31T16:32:23Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/azure-sso-setup.md": {
@@ -204,7 +204,7 @@
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/local-dev-setup.md": {
-    "updated": "2026-12-30T18:04:57Z",
+    "updated": "2026-12-31T16:38:28Z",
     "posted": "2026-11-18T16:38:56Z"
   },
   "docs/guides/memory-management-guide.md": {
