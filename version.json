@@ -1,10 +1,17 @@
 {
-  "version": "v0.13.21",
+  "version": "v0.13.22",
   "release": "v0.13.0",
-  "buildDate": "2027-01-01T19:13:43Z",
-  "gitCommit": "b741b72",
+  "buildDate": "2027-01-01T23:00:15Z",
+  "gitCommit": "95993ad",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.22",
+      "date": "2027-01-01",
+      "pr": 65,
+      "title": "chore(deps): Bump the npm-major group across 1 directory with 4 updates",
+      "category": "security"
+    },
     {
       "version": "v0.13.21",
       "date": "2027-01-01",
