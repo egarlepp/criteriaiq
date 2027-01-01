@@ -1,10 +1,24 @@
 {
-  "version": "v0.13.19",
+  "version": "v0.13.21",
   "release": "v0.13.0",
-  "buildDate": "2026-12-31T20:57:28Z",
-  "gitCommit": "25a3e54",
+  "buildDate": "2027-01-01T19:13:43Z",
+  "gitCommit": "b741b72",
   "environment": "production",
   "updates": [
+    {
+      "version": "v0.13.21",
+      "date": "2027-01-01",
+      "pr": 64,
+      "title": "chore(deps): Bump the npm-minor-and-patch group with 59 updates",
+      "category": "security"
+    },
+    {
+      "version": "v0.13.20",
+      "date": "2027-01-01",
+      "pr": 63,
+      "title": "chore(deps): Bump actions/setup-node from 7.1.0 to 7.2.0 in the actions group",
+      "category": "security"
+    },
     {
       "version": "v0.13.19",
       "date": "2026-12-31",
